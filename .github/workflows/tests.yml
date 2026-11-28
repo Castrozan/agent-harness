@@ -1,0 +1,26 @@
+name: Agent Harness tests
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  a2a:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest==9.0.3
+      - run: python -m pytest -q agent-to-agent-communication/server/a2a_server/__tests__
+
+  reporting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test measurement-and-reporting/quality-overview/publishing/__tests__/*.test.mjs
