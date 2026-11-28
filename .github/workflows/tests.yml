@@ -23,4 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test measurement-and-reporting/quality-overview/publishing/__tests__/*.test.mjs
+      - run: |
+          node --test \
+            measurement-and-reporting/quality-overview/publishing/__tests__/compact_evidence.test.mjs \
+            measurement-and-reporting/quality-overview/publishing/__tests__/evidence_inputs.test.mjs
