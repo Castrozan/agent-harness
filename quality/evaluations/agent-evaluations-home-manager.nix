@@ -2,7 +2,7 @@
 let
   agentEvals = inputs.agent-evals.packages.${pkgs.stdenv.hostPlatform.system}.default;
   dotfilesEvals = pkgs.writeShellScriptBin "dotfiles-evals" ''
-    export AGENT_EVALS_CONFIG=agent-harness/quality/evaluations/config.yaml
+    unset AGENT_EVALS_CONFIG
     exec ${pkgs.lib.getExe agentEvals} "$@"
   '';
 in

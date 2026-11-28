@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-EVALUATION_CONFIGURATION = Path("agent-harness/quality/evaluations/config.yaml")
+EVALUATION_CONFIGURATION = Path("evals/config.yaml")
 ROUTING_CATEGORY = "skill_routing"
 SKILL_SUITE_CATEGORY_PREFIX = "skills/"
 

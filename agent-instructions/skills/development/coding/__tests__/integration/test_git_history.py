@@ -11,10 +11,11 @@ import pytest
 SCRIPT = Path(__file__).resolve().parent.parent.parent / "scripts" / "git-history.py"
 REPO_ROOT = Path(
     subprocess.check_output(
-        ["git", "rev-parse", "--show-toplevel"],
+        ["git", "rev-parse", "--show-superproject-working-tree", "--show-toplevel"],
         text=True,
         cwd=str(Path(__file__).resolve().parent),
-    ).strip()
+        timeout=5,
+    ).splitlines()[0]
 )
 
 

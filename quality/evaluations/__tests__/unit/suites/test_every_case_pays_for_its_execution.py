@@ -4,14 +4,13 @@ import yaml
 
 from instructions.instruction_surface_scanner import REPO_ROOT
 
-EVALUATION_CONFIGURATION = (
-    REPO_ROOT / "agent-harness" / "quality" / "evaluations" / "config.yaml"
-)
+EVALUATION_CONFIGURATION = REPO_ROOT / "evals" / "config.yaml"
 EXECUTION_BUDGET = 156
 MAXIMUM_JUDGE_CRITERIA = 2
 JUSTIFICATION_CLAUSE = re.compile(
     r"\b(explains?|explaining|justif(?:y|ies|ying)|mentions why)\b", re.IGNORECASE
 )
+
 
 def configuration():
     return yaml.safe_load(EVALUATION_CONFIGURATION.read_text())
