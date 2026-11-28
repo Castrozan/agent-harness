@@ -3,10 +3,11 @@ from pathlib import Path
 import yaml
 
 
-ROOT = next(
-    parent for parent in Path(__file__).parents if (parent / ".github").is_dir()
+WORKFLOW = next(
+    workflow
+    for parent in Path(__file__).resolve().parents
+    if (workflow := parent / ".github/workflows/publish-quality-overview.yml").is_file()
 )
-WORKFLOW = ROOT / ".github/workflows/publish-quality-overview.yml"
 
 
 def workflow_steps():
