@@ -55,6 +55,8 @@ configuration, and indirection. Never trade a working product for unfinished com
 
 Make architectural decisions for the long term. Keep components modular and concerns clearly separated.
 
+Keep everything you build or decide agent and harness agnostic unless the user has already scoped it to one.
+
 Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations; preserve backward compatibility
 only when the user asks for it.
 
