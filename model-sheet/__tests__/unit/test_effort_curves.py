@@ -48,7 +48,7 @@ def test_any_benchmark_entries_yield_only_curves_with_positive_costs(entries):
 
 def test_efforts_of_one_model_become_one_curve_ordered_by_cost():
     entries = [
-        benchmark_entry("Model X (high)", 60.0, 4.0),
+        benchmark_entry("Model X (high, default fallback)", 60.0, 4.0),
         benchmark_entry("Model X (low)", 40.0, 1.0),
     ]
 

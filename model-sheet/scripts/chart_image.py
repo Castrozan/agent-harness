@@ -1,15 +1,24 @@
 import math
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from dataclasses import replace
 
 from chart_data import ChartLayer
 from chart_keys import key_hint_marks
-from chart_legend import SERIES_COLORS, legend_marks, readout_marks, tab_marks
+from chart_legend import (
+    DASH_PATTERN,
+    SeriesStyle,
+    legend_marks,
+    marker_mark,
+    readout_marks,
+    series_style,
+    tab_marks,
+)
 from chart_scale import LEFT_MARGIN, SCORE_STEP, Scale
 from chart_text import EDGE_PADDING, text_element
-from effort_curves import EffortCurve
+from chart_view import ChartView
+from effort_curves import MAXIMUM_CURVES, EffortCurve
 
 MAXIMUM_SCORE_TICKS = 20
-MAXIMUM_CURVES = len(SERIES_COLORS)
 UNFOCUSED_COLOR = "#4a4a4a"
 LABEL_OFFSET_ABOVE = -12
 LABEL_OFFSET_BELOW = 20
@@ -21,7 +30,6 @@ text.keycap { fill: #efefef; font-weight: bold; }
 text.hint { fill: #c8c8c8; }
 .grid { stroke: #303030; stroke-width: 1; }
 .curve { fill: none; stroke-width: 2; }
-.point { stroke: #191919; stroke-width: 2; }
 """
 TITLE = "Model and effort"
 SUBTITLE = (
@@ -73,7 +81,7 @@ def axis_marks(scale: Scale) -> list[str]:
 
 
 def curve_marks(
-    scale: Scale, curve: EffortCurve, color: str, label_offset: float | None
+    scale: Scale, curve: EffortCurve, style: SeriesStyle, label_offset: float | None
 ) -> list[str]:
     if not curve.points:
         return []
@@ -82,16 +90,32 @@ def curve_marks(
         for point in curve.points
     ]
     path = " ".join(f"{x:.1f},{y:.1f}" for x, y in positions)
-    marks = [f'<polyline class="curve" stroke="{color}" points="{path}"/>']
-    for point, (x, y) in zip(curve.points, positions):
-        marks.append(
-            f'<circle class="point" fill="{color}" cx="{x:.1f}" cy="{y:.1f}" r="6"/>'
-        )
+    dash = f' stroke-dasharray="{DASH_PATTERN}"' if style.is_dashed else ""
+    marks = [f'<polyline class="curve" stroke="{style.color}"{dash} points="{path}"/>']
+    for point, (x, y) in zip(curve.points, positions, strict=True):
+        marks.append(marker_mark(x, y, style, "point"))
         if label_offset is not None:
             marks.append(
                 text_element(x, y + label_offset, point.effort, anchor="middle")
             )
     return marks
+
+
+def unfocused_marks(
+    scale: Scale, curves: Sequence[EffortCurve], focused_slots: frozenset[int]
+) -> Iterator[str]:
+    for slot, curve in enumerate(curves):
+        if slot not in focused_slots:
+            style = replace(series_style(slot), color=UNFOCUSED_COLOR)
+            yield from curve_marks(scale, curve, style, None)
+
+
+def focused_marks(
+    scale: Scale, curves: Sequence[EffortCurve], focused_slots: frozenset[int]
+) -> Iterator[str]:
+    for slot in sorted(focused_slots):
+        label_offset = LABEL_OFFSET_ABOVE if slot % 2 == 0 else LABEL_OFFSET_BELOW
+        yield from curve_marks(scale, curves[slot], series_style(slot), label_offset)
 
 
 def plot_marks(
@@ -104,43 +128,40 @@ def plot_marks(
     if not points:
         return [text_element(width / 2, height / 2, NO_DATA_NOTICE, anchor="middle")]
     scale = Scale.fitting(points, width, height)
-    marks = axis_marks(scale)
-    for slot, curve in enumerate(curves):
-        if highlighted_slots and slot not in highlighted_slots:
-            marks.extend(curve_marks(scale, curve, UNFOCUSED_COLOR, None))
-    for slot, curve in enumerate(curves):
-        if not highlighted_slots or slot in highlighted_slots:
-            label_offset = LABEL_OFFSET_ABOVE if slot % 2 == 0 else LABEL_OFFSET_BELOW
-            marks.extend(curve_marks(scale, curve, SERIES_COLORS[slot], label_offset))
-    return marks
+    focused_slots = highlighted_slots or frozenset(range(len(curves)))
+    return [
+        *axis_marks(scale),
+        *unfocused_marks(scale, curves, focused_slots),
+        *focused_marks(scale, curves, focused_slots),
+    ]
+
+
+def active_curves(
+    layers: Sequence[ChartLayer], active_layer: int
+) -> tuple[EffortCurve, ...]:
+    layer = layers[active_layer] if 0 <= active_layer < len(layers) else EMPTY_LAYER
+    return layer.curves[:MAXIMUM_CURVES]
 
 
 def chart_svg(
-    layers: Sequence[ChartLayer],
-    active_layer: int,
-    cursor: int | None,
-    pinned_slots: frozenset[int],
-    width: float,
-    height: float,
+    layers: Sequence[ChartLayer], view: ChartView, width: float, height: float
 ) -> str:
-    layer = layers[active_layer] if 0 <= active_layer < len(layers) else EMPTY_LAYER
-    curves = layer.curves[:MAXIMUM_CURVES]
-    slots = frozenset(range(len(curves)))
-    cursor_slot = cursor if cursor in slots else None
-    pinned = pinned_slots & slots
-    highlighted = pinned | (slots & {cursor_slot})
+    curves = active_curves(layers, view.active_layer)
+    visible_view = view.within(len(curves))
     marks = [
         text_element(LEFT_MARGIN, 28, TITLE, "title"),
         text_element(width - EDGE_PADDING, 28, ATTRIBUTION, anchor="end"),
         text_element(LEFT_MARGIN, 48, SUBTITLE),
-        *tab_marks([layer.name for layer in layers], active_layer),
-        *legend_marks(curves, highlighted, cursor_slot, pinned, width),
-        *plot_marks(curves, highlighted, width, height),
+        *tab_marks([layer.name for layer in layers], view.active_layer),
+        *legend_marks(curves, visible_view, width),
+        *plot_marks(curves, visible_view.highlighted_slots, width, height),
         *key_hint_marks(height),
     ]
-    if cursor_slot is not None:
+    if visible_view.cursor is not None:
         marks.extend(
-            readout_marks(curves[cursor_slot], cursor_slot, len(curves), width)
+            readout_marks(
+                curves[visible_view.cursor], visible_view.cursor, len(curves), width
+            )
         )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height:g}">'

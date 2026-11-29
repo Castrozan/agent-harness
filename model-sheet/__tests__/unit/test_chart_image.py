@@ -1,10 +1,10 @@
-from xml.etree import ElementTree
-
+from defusedxml import ElementTree
 from hypothesis import given
 from hypothesis import strategies as st
 
 from chart_data import ChartLayer
 from chart_image import chart_svg
+from chart_view import ChartView
 from effort_curves import EffortCurve, EffortPoint
 
 points = st.builds(
@@ -25,27 +25,32 @@ layers = st.lists(
     st.builds(
         ChartLayer,
         name=st.text(max_size=24),
-        curves=st.lists(curves, max_size=8).map(tuple),
+        curves=st.lists(curves, max_size=12).map(tuple),
     ),
     min_size=1,
     max_size=3,
 )
 
 
+views = st.builds(
+    ChartView,
+    active_layer=st.integers(0, 2),
+    cursor=st.one_of(st.none(), st.integers(0, 13)),
+    pinned_slots=st.frozensets(st.integers(0, 13), max_size=8),
+)
+
+
 @given(
     layers,
-    st.integers(0, 2),
-    st.one_of(st.none(), st.integers(0, 9)),
-    st.frozensets(st.integers(0, 9), max_size=8),
+    views,
     st.floats(min_value=200, max_value=4000),
     st.floats(min_value=200, max_value=4000),
 )
 def test_any_layer_and_focus_yield_a_parsable_svg_with_one_circle_per_point(
-    layer_list, active_layer, cursor, pinned_slots, width, height
+    layer_list, view, width, height
 ):
-    root = ElementTree.fromstring(
-        chart_svg(layer_list, active_layer, cursor, pinned_slots, width, height)
-    )
+    root = ElementTree.fromstring(chart_svg(layer_list, view, width, height))
+    active_layer = view.active_layer
 
     drawn_points = [
         element

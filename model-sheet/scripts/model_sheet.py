@@ -27,7 +27,9 @@ def format_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[
         max(len(line[column]) for line in lines) for column in range(len(headers))
     ]
     return [
-        "  ".join(cell.ljust(width) for cell, width in zip(line, widths)).rstrip()
+        "  ".join(
+            cell.ljust(width) for cell, width in zip(line, widths, strict=True)
+        ).rstrip()
         for line in lines
     ]
 
@@ -81,33 +83,39 @@ def favorite_model_table(favorites: Sequence[FavoriteModel]) -> list[str]:
     return format_table(["OPENCODE FAVORITE", "EFFORT"], rows)
 
 
-def read_opencode_favorites(state_file: Path) -> list[FavoriteModel]:
+def read_json_object(file: Path) -> dict:
     try:
-        state = json.loads(state_file.read_text())
+        value = json.loads(file.read_text())
     except (OSError, ValueError):
-        return []
-    if not isinstance(state, dict):
-        return []
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def favorite_identifier(favorite: object) -> str | None:
+    if not isinstance(favorite, dict):
+        return None
+    provider = favorite.get("providerID")
+    model = favorite.get("modelID")
+    if not isinstance(provider, str) or not isinstance(model, str):
+        return None
+    return f"{provider}/{model}"
+
+
+def saved_variant(variants: object, identifier: str) -> str:
+    variant = variants.get(identifier) if isinstance(variants, dict) else None
+    return variant if isinstance(variant, str) else UNSET
+
+
+def read_opencode_favorites(state_file: Path) -> list[FavoriteModel]:
+    state = read_json_object(state_file)
     declared_favorites = state.get("favorite")
-    variants = state.get("variant")
     if not isinstance(declared_favorites, list):
         return []
-    if not isinstance(variants, dict):
-        variants = {}
-    favorites = []
-    for favorite in declared_favorites:
-        if not isinstance(favorite, dict):
-            continue
-        provider = favorite.get("providerID")
-        model = favorite.get("modelID")
-        if not isinstance(provider, str) or not isinstance(model, str):
-            continue
-        identifier = f"{provider}/{model}"
-        variant = variants.get(identifier)
-        favorites.append(
-            FavoriteModel(identifier, variant if isinstance(variant, str) else UNSET)
-        )
-    return favorites
+    identifiers = filter(None, map(favorite_identifier, declared_favorites))
+    return [
+        FavoriteModel(identifier, saved_variant(state.get("variant"), identifier))
+        for identifier in identifiers
+    ]
 
 
 def render_model_sheet(lineup: Mapping, favorites: Sequence[FavoriteModel]) -> str:

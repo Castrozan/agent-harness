@@ -4,39 +4,27 @@ import os
 import select
 import signal
 import struct
-import subprocess
 import sys
 import termios
 import tty
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
-from functools import lru_cache, partial
+from functools import partial
 from types import FrameType
 
 from chart_data import ChartLayer
-from chart_image import chart_svg
-from chart_view import ChartView, closes_window, view_after_key
+from chart_raster import TerminalSize, rasterize_chart
+from chart_view import ChartExtent, ChartView, closes_window, view_after_key
 
 CLEAR_SCREEN = "\x1b[2J\x1b[H"
 HIDE_CURSOR = "\x1b[?25l"
 SHOW_CURSOR = "\x1b[?25h"
-LOGICAL_CELL_HEIGHT = 27
 CLOSE_HINT = "q or esc: close"
 KEY_READ_BYTES = 16
-RASTER_CACHE_SIZE = 64
 NO_MATCH_NOTICE = "no declared model matched the benchmark data"
 CHART_UNAVAILABLE_NOTICE = (
     "Chart unavailable: the terminal reports no pixel size or rsvg-convert failed."
 )
-
-
-@dataclass(frozen=True)
-class TerminalSize:
-    rows: int
-    columns: int
-    pixel_width: int
-    pixel_height: int
 
 
 def ignore_signal(signal_number: int, frame: FrameType | None) -> None:
@@ -49,37 +37,6 @@ def terminal_size() -> TerminalSize:
     except OSError:
         return TerminalSize(0, 0, 0, 0)
     return TerminalSize(*struct.unpack("HHHH", packed))
-
-
-@lru_cache(maxsize=RASTER_CACHE_SIZE)
-def rasterize_chart(
-    layers: tuple[ChartLayer, ...], view: ChartView, size: TerminalSize
-) -> bytes | None:
-    if not layers or not (size.rows and size.pixel_width and size.pixel_height):
-        return None
-    cell_height = size.pixel_height // size.rows
-    image_width = size.pixel_width
-    image_height = size.pixel_height - cell_height
-    if image_height <= 0:
-        return None
-    scale = cell_height / LOGICAL_CELL_HEIGHT
-    svg = chart_svg(
-        layers,
-        view.active_layer,
-        view.cursor,
-        view.pinned_slots,
-        image_width / scale,
-        image_height / scale,
-    )
-    try:
-        completed = subprocess.run(
-            ["rsvg-convert", "-w", str(image_width), "-h", str(image_height)],
-            input=svg.encode(),
-            capture_output=True,
-        )
-    except FileNotFoundError:
-        return None
-    return completed.stdout if completed.returncode == 0 else None
 
 
 def paint_chart_page(layers: tuple[ChartLayer, ...], view: ChartView) -> bool:
@@ -109,16 +66,24 @@ def read_key(resize_descriptor: int) -> bytes | None:
     return os.read(sys.stdin.fileno(), KEY_READ_BYTES)
 
 
-def show_page(paint: Callable[[], bool], resize_descriptor: int) -> bool:
+def ends_session(view: ChartView, key: bytes) -> bool:
+    return not key or closes_window(view, key)
+
+
+def closed_before_resize(resize_descriptor: int) -> bool:
     while True:
-        if not paint():
+        key = read_key(resize_descriptor)
+        if key is None:
             return False
-        while True:
-            key = read_key(resize_descriptor)
-            if key is None:
-                break
-            if not key or closes_window(ChartView(), key):
-                return True
+        if ends_session(ChartView(), key):
+            return True
+
+
+def show_page(paint: Callable[[], bool], resize_descriptor: int) -> bool:
+    while paint():
+        if closed_before_resize(resize_descriptor):
+            return True
+    return False
 
 
 def next_view(
@@ -126,13 +91,14 @@ def next_view(
     view: ChartView,
     resize_descriptor: int,
 ) -> ChartView | None:
+    extent = ChartExtent(len(layers), len(layers[0].curves))
     while True:
         key = read_key(resize_descriptor)
         if key is None:
             return view
-        if not key or closes_window(view, key):
+        if ends_session(view, key):
             return None
-        changed_view = view_after_key(view, key, len(layers), len(layers[0].curves))
+        changed_view = view_after_key(view, key, extent)
         if changed_view != view:
             return changed_view
 

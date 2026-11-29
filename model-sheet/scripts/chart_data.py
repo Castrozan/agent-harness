@@ -2,13 +2,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from effort_curves import (
-    CurveDataUnavailable,
-    EffortCurve,
-    current_entries,
-    curves_for_models,
-    effort_curves,
-)
+from benchmark_source import CurveDataUnavailable, current_entries
+from effort_curves import EffortCurve, curves_for_models, effort_curves
 
 CACHE_DIRECTORY_NAME = "model-sheet"
 BENCHMARK_CACHE_NAME = "benchmark-models.json"
