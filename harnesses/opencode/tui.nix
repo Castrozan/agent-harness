@@ -10,6 +10,8 @@ _: {
       "session.undo" = "ctrl+e,<leader>u";
       "session.first" = "ctrl+g,ctrl+home,alt+home";
       "session.last" = "ctrl+alt+g,ctrl+end";
+      "session.line.up" = "ctrl+alt+y,shift+pageup";
+      "session.line.down" = "ctrl+alt+e,shift+pagedown";
     };
     attention = {
       notifications = true;
