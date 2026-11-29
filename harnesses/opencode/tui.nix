@@ -6,7 +6,11 @@ _: {
     mouse = true;
     diffs.view = "auto";
     session.sidebar = "hide";
-    keybinds."session.undo" = "ctrl+e,<leader>u";
+    keybinds = {
+      "session.undo" = "ctrl+e,<leader>u";
+      "session.first" = "ctrl+g,ctrl+home,alt+home";
+      "session.last" = "ctrl+alt+g,ctrl+end";
+    };
     attention = {
       notifications = true;
       sound = false;
