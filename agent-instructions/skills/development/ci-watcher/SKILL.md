@@ -9,8 +9,8 @@ Use `ci-watcher --help` for the runnable interface. Start one invocation for eac
 background execution facility, then continue independent work or yield until completion. The watcher owns polling;
 reading its log repeatedly recreates the model loop it replaces.
 
-Resolve the target with the [forge skill](../forge/SKILL.md); numeric run identifiers are scoped to their hosting
-provider and repository. An explicit repository URL prevents a default CLI host from selecting another account.
+Pass the full repository URL when known. Numeric run identifiers are scoped to the provider and repository. For an
+implicit target, use the upstream guidance in the [forge skill](../forge/SKILL.md).
 
 ### Result
 
