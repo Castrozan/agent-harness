@@ -20,7 +20,8 @@ let
     (import ../../../../../agent-instructions/skills/development/forge/install { inherit pkgs; })
     .packages;
   rebuild =
-    import ../../../../../../machine-configuration/development/system-rebuild/scripts/rebuild
+    import
+      ../../../../../../machine-configuration/operating-system/package-management/system-rebuild/scripts/rebuild
       {
         inherit pkgs hostname;
       };

@@ -19,7 +19,7 @@ let
   '';
 
   opencodePythonLspEnvironment =
-    import ../../../machine-configuration/development/testing/python-test-environment.nix
+    import ../../../repository/verification/tooling/python-test-environment.nix
       {
         inherit pkgs inputs;
       };
