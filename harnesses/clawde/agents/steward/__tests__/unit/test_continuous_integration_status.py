@@ -10,7 +10,11 @@ REVISION = "b" * 40
 
 def report(runs, code=0):
     def command(arguments, directory, timeout):
-        assert arguments == ["git-forge", "--commit", REVISION]
+        assert arguments[:3] == ["gh", "run", "list"]
+        assert (
+            arguments[arguments.index("--repo") + 1] == "github.com/Castrozan/.dotfiles"
+        )
+        assert arguments[arguments.index("--commit") + 1] == REVISION
         assert directory == Path("/repository")
         assert timeout == 45
         return code, json.dumps(runs)

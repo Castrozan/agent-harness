@@ -5,10 +5,9 @@ description: Manage pull requests, merge requests, reviews and hosted CI using t
 
 ### Repository context
 
-Run `git-forge` to resolve the effective upstream before a hosting operation; read its help for explicit targets. Git
-URL rewrites and the branch's upstream decide the host; a configured default CLI host can point at another account. Use
-the resolved repository URL explicitly for native commands. An unsupported host or authentication error is unresolved
-access, never an empty result.
+For an implicit target, use the branch's upstream remote and resolve its URL with `git remote get-url`. Resolve SSH
+host aliases with `ssh -G` when needed. Pass the resulting repository explicitly to `gh` or `glab`: the CLI default
+may target another account. An unsupported host or authentication error leaves access unresolved.
 
 ### Native operations
 

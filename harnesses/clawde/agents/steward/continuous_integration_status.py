@@ -11,7 +11,21 @@ def continuous_integration_status_for_revision(
     if not revision:
         return {"available": True, "state": "none"}
     return_code, output = run_capturing(
-        ["git-forge", "--commit", revision], repository, 45
+        [
+            "gh",
+            "run",
+            "list",
+            "--repo",
+            "github.com/Castrozan/.dotfiles",
+            "--commit",
+            revision,
+            "--limit",
+            "100",
+            "--json",
+            "headSha,status,conclusion,workflowName,url",
+        ],
+        repository,
+        45,
     )
     return _status_for_captured_runs(return_code, output, revision)
 

@@ -16,9 +16,6 @@ let
   machineLocalEntrypointOwner = "chise";
   activatesDuringActiveUse = hostname == "rin";
 
-  forgePackages =
-    (import ../../../../../agent-instructions/skills/development/forge/install { inherit pkgs; })
-    .packages;
   rebuild =
     import
       ../../../../../../machine-configuration/operating-system/package-management/system-rebuild/scripts/rebuild
@@ -58,8 +55,7 @@ let
     pkgs.coreutils
     pkgs.gh
   ]
-  ++ lib.optional isLinux pkgs.systemd
-  ++ forgePackages;
+  ++ lib.optional isLinux pkgs.systemd;
   platformCommandDirectories = if isLinux then "/run/wrappers/bin" else "/usr/sbin:/usr/bin:/bin";
 
   stewardCycle = pkgs.writeShellScriptBin "steward-cycle" ''

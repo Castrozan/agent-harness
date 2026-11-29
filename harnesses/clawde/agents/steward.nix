@@ -7,7 +7,7 @@
 }:
 let
   stewardPayloadRoot = inputs.clawde.stewardPayloadPath;
-  forgeTools = import ./steward/forge-tools.nix { inherit inputs pkgs lib; };
+  statusTools = import ./steward/status-tools.nix { inherit inputs pkgs lib; };
 
   machinesRegistryPath = ../../../../private-configuration/machines.nix;
   machinesRegistry =
@@ -71,12 +71,11 @@ in
     otherHarnessModels = removeAttrs modelByHarness [ "claude" ];
   };
 
-  home.packages = forgeTools.profilePackages;
-  clawde.agentTypes.steward.packages = lib.mkForce forgeTools.packages;
+  home.packages = statusTools.profilePackages;
+  clawde.agentTypes.steward.packages = lib.mkForce statusTools.packages;
 
   clawdeAgentSkillSets.steward = [
     "coding"
-    "forge"
     "ci-watcher"
     "nix"
     "deep-work"

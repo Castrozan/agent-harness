@@ -15,7 +15,7 @@ operator's desktop.
 ### Attention kinds
 
 For `build-red`, `ci-failing` and `activation-failed`, the named log or failing workflow holds the cause; read CI
-through the forge skill, and a `build-red` whose cause is a wrapper commit is fixed in the wrapper. For
+with `gh`, and a `build-red` whose cause is a wrapper commit is fixed in the wrapper. For
 `rebase-conflict` and `entrypoint-diverged`, rebase the local commits onto their origin by hand and resolve the
 conflict, never resetting or force-pushing. For `submodule-pin-unpublished`, publish the pinned submodule commit to its
 own remote fast-forward-only. For `inbox`, act on each named message within the steward scope, then move it into

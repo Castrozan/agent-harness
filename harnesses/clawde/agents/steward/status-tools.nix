@@ -6,9 +6,7 @@
 let
   upstreamPayload = inputs.clawde.stewardPayloadPath;
   upstreamPackages = (import (upstreamPayload + "/install/default.nix") { inherit pkgs; }).packages;
-  forgePackage =
-    (import ../../../../agent-instructions/skills/development/forge/install { inherit pkgs; }).packages;
-  statusSource = pkgs.runCommand "steward-forge-status-source" { } ''
+  statusSource = pkgs.runCommand "steward-status-source" { } ''
     mkdir -p $out
     cp ${upstreamPayload}/scripts/steward-status.py $out/steward-status.py
     cp ${upstreamPayload}/scripts/repository_status.py $out/repository_status.py
@@ -18,15 +16,11 @@ let
   '';
   status = pkgs.writeShellScriptBin "steward-status" ''
     export PATH="${
-      lib.makeBinPath (
-        forgePackage
-        ++ [
-          pkgs.git
-          pkgs.gh
-          pkgs.glab
-          pkgs.coreutils
-        ]
-      )
+      lib.makeBinPath [
+        pkgs.git
+        pkgs.gh
+        pkgs.coreutils
+      ]
     }:''${PATH:+:$PATH}"
     exec ${pkgs.python312}/bin/python3 ${statusSource}/steward-status.py "$@"
   '';

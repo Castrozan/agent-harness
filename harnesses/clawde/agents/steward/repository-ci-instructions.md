@@ -1,11 +1,8 @@
 ### Repo ci tooling
 
-Use the forge skill for every hosted operation, including retries, in place of provider-specific commands in the
-upstream steward skill.
-
-Load the forge and CI watcher skills. Resolve the repository's effective upstream, find runs for the full commit SHA,
-and start a background watcher for every required run. Inspect every job and require the provider's terminal successful
-verdict. A just-pushed commit can have no run for a few seconds; retry an empty list rather than treating it as green.
+Use `gh` with the explicit `Castrozan/.dotfiles` repository or the GitHub repository of the affected submodule. Look
+up runs for the full commit SHA and use the CI watcher skill to start a background watcher for each required run.
+Inspect every job and require terminal success. Retry an empty run list after a push.
 
 The integration and runtime tiers need the live machine, so a nightly 03:00 job owns them and no tick of yours ever runs
 them; a red night is repo breakage you fix like a red CI. It reaches you as an inbox message from `nightly-deep-tiers`
