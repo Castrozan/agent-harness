@@ -5,6 +5,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from chart_data import load_curves
+from chart_window import show_chart_window
+
 SELECTION_RULE = (
     "Pick the cheapest tier and effort that reliably finishes the job. "
     "Lower the effort before lowering the tier."
@@ -129,7 +132,14 @@ def opencode_state_file(environment: Mapping[str, str]) -> Path:
 def main(arguments: Sequence[str]) -> int:
     lineup = json.loads(Path(arguments[0]).read_text())
     favorites = read_opencode_favorites(opencode_state_file(os.environ))
-    sys.stdout.write(render_model_sheet(lineup, favorites))
+    sheet = render_model_sheet(lineup, favorites)
+    if "--chart" in arguments[1:] and sys.stdin.isatty() and sys.stdout.isatty():
+        curves, notice = load_curves(
+            lineup, [favorite.identifier for favorite in favorites], os.environ
+        )
+        show_chart_window(curves, notice, sheet)
+        return 0
+    sys.stdout.write(sheet)
     return 0
 
 

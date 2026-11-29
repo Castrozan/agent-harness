@@ -45,7 +45,9 @@ let
   );
 
   modelSheet = pkgs.writeShellScriptBin "model-sheet" ''
-    exec ${pkgs.python312}/bin/python3 -P ${./scripts/model_sheet.py} ${lineup} "$@"
+    export PYTHONPATH=${./scripts}
+    export PATH=${pkgs.librsvg}/bin:$PATH
+    exec ${pkgs.python312}/bin/python3 -P ${./scripts}/model_sheet.py ${lineup} "$@"
   '';
 in
 {
