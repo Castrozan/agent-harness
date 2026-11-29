@@ -3,6 +3,8 @@ from hypothesis import strategies as st
 
 from effort_curves import EffortPoint, effort_curves
 
+SCORE_PATH = ("evaluations", "artificial_analysis_intelligence_index")
+
 json_values = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats() | st.text(max_size=8),
     lambda children: (
@@ -27,10 +29,10 @@ json_values = st.recursive(
 )
 
 
-def benchmark_entry(name, intelligence, total_cost):
+def benchmark_entry(name, score, total_cost):
     return {
         "name": name,
-        "evaluations": {"artificial_analysis_intelligence_index": intelligence},
+        "evaluations": {"artificial_analysis_intelligence_index": score},
         "artificial_analysis_intelligence_index_cost": {
             "cost_per_task": {"total_cost": total_cost}
         },
@@ -39,7 +41,7 @@ def benchmark_entry(name, intelligence, total_cost):
 
 @given(st.lists(json_values, max_size=6))
 def test_any_benchmark_entries_yield_only_curves_with_positive_costs(entries):
-    for curve in effort_curves(entries):
+    for curve in effort_curves(entries, SCORE_PATH):
         assert curve.points
         assert all(point.cost_per_task > 0 for point in curve.points)
 
@@ -50,7 +52,7 @@ def test_efforts_of_one_model_become_one_curve_ordered_by_cost():
         benchmark_entry("Model X (low)", 40.0, 1.0),
     ]
 
-    [curve] = effort_curves(entries)
+    [curve] = effort_curves(entries, SCORE_PATH)
 
     assert curve.model == "Model X"
     assert curve.points == (

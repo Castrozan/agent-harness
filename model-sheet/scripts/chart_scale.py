@@ -7,8 +7,8 @@ from effort_curves import EffortPoint
 
 LEFT_MARGIN = 80
 RIGHT_MARGIN = 260
-TOP_MARGIN = 92
-BOTTOM_MARGIN = 110
+TOP_MARGIN = 116
+BOTTOM_MARGIN = 104
 DOMAIN_PADDING = 1.3
 SCORE_STEP = 5
 
@@ -28,12 +28,10 @@ class Scale:
     def fitting(points: Sequence[EffortPoint], width: float, height: float) -> "Scale":
         padding = math.log10(DOMAIN_PADDING)
         score_low = (
-            math.floor(min(point.intelligence for point in points) / SCORE_STEP)
-            * SCORE_STEP
+            math.floor(min(point.score for point in points) / SCORE_STEP) * SCORE_STEP
         )
         score_high = (
-            math.ceil(max(point.intelligence for point in points) / SCORE_STEP)
-            * SCORE_STEP
+            math.ceil(max(point.score for point in points) / SCORE_STEP) * SCORE_STEP
         )
         return Scale(
             math.log10(min(point.cost_per_task for point in points)) - padding,

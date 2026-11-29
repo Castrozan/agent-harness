@@ -1,28 +1,24 @@
-import html
 import math
 from collections.abc import Sequence
 
+from chart_data import ChartLayer
+from chart_keys import key_hint_marks
+from chart_legend import SERIES_COLORS, legend_marks, readout_marks, tab_marks
 from chart_scale import LEFT_MARGIN, SCORE_STEP, Scale
+from chart_text import EDGE_PADDING, text_element
 from effort_curves import EffortCurve
 
-MAXIMUM_SCORE_TICKS = 40
-CHARACTER_WIDTH = 8
-EDGE_PADDING = 24
-SERIES_COLORS = (
-    "#338ced",
-    "#e76624",
-    "#00a888",
-    "#d28e05",
-    "#e24d8b",
-    "#0aac23",
-    "#9887ef",
-    "#eb6263",
-)
+MAXIMUM_SCORE_TICKS = 20
 MAXIMUM_CURVES = len(SERIES_COLORS)
+UNFOCUSED_COLOR = "#4a4a4a"
+LABEL_OFFSET_ABOVE = -12
+LABEL_OFFSET_BELOW = 20
 STYLE = """
 text { font-family: sans-serif; font-size: 14px; fill: #9c9c9c; }
 text.title { font-size: 18px; fill: #efefef; }
-text.model { font-size: 15px; fill: #efefef; }
+text.bright { fill: #efefef; }
+text.keycap { fill: #efefef; font-weight: bold; }
+text.hint { fill: #c8c8c8; }
 .grid { stroke: #303030; stroke-width: 1; }
 .curve { fill: none; stroke-width: 2; }
 .point { stroke: #191919; stroke-width: 2; }
@@ -30,25 +26,11 @@ text.model { font-size: 15px; fill: #efefef; }
 TITLE = "Model and effort"
 SUBTITLE = (
     "Each curve is one model; each point is one effort level. "
-    "Up is smarter, left is cheaper."
+    "Up is better, left is cheaper."
 )
 ATTRIBUTION = "Benchmark data: Artificial Analysis (artificialanalysis.ai)"
-
-
-def escaped(text: str) -> str:
-    return html.escape(
-        "".join(character if character.isprintable() else " " for character in text)
-    )
-
-
-def text_element(
-    x: float, y: float, content: str, css_class: str = "", anchor: str = "start"
-) -> str:
-    class_attribute = f' class="{css_class}"' if css_class else ""
-    return (
-        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"{class_attribute}>'
-        f"{escaped(content)}</text>"
-    )
+NO_DATA_NOTICE = "No data for this benchmark"
+EMPTY_LAYER = ChartLayer("", ())
 
 
 def cost_ticks(scale: Scale) -> list[tuple[float, float]]:
@@ -87,62 +69,79 @@ def axis_marks(scale: Scale) -> list[str]:
             anchor="middle",
         )
     )
-    marks.append(text_element(scale.left, scale.top - 14, "intelligence index"))
     return marks
 
 
-def curve_marks(scale: Scale, curve: EffortCurve, slot: int) -> list[str]:
-    color = SERIES_COLORS[slot - 1]
+def curve_marks(
+    scale: Scale, curve: EffortCurve, color: str, label_offset: float | None
+) -> list[str]:
+    if not curve.points:
+        return []
     positions = [
-        (scale.horizontal(point.cost_per_task), scale.vertical(point.intelligence))
+        (scale.horizontal(point.cost_per_task), scale.vertical(point.score))
         for point in curve.points
     ]
     path = " ".join(f"{x:.1f},{y:.1f}" for x, y in positions)
     marks = [f'<polyline class="curve" stroke="{color}" points="{path}"/>']
-    label_offset = -12 if slot % 2 else 20
     for point, (x, y) in zip(curve.points, positions):
         marks.append(
             f'<circle class="point" fill="{color}" cx="{x:.1f}" cy="{y:.1f}" r="6"/>'
-            + text_element(x, y + label_offset, point.effort, anchor="middle")
         )
-    last_x, last_y = positions[-1]
-    marks.append(text_element(last_x + 14, last_y + 5, curve.model, "model"))
+        if label_offset is not None:
+            marks.append(
+                text_element(x, y + label_offset, point.effort, anchor="middle")
+            )
     return marks
 
 
-def footer_marks(
-    curves: Sequence[EffortCurve], width: float, height: float
+def plot_marks(
+    curves: Sequence[EffortCurve],
+    highlighted_slots: frozenset[int],
+    width: float,
+    height: float,
 ) -> list[str]:
-    row = height - 28
-    attribution_start = width - EDGE_PADDING - len(ATTRIBUTION) * CHARACTER_WIDTH
-    marks = [text_element(width - EDGE_PADDING, row, ATTRIBUTION, anchor="end")]
-    x = float(LEFT_MARGIN)
-    for slot, curve in enumerate(curves, start=1):
-        entry_width = 22 + len(curve.model) * CHARACTER_WIDTH
-        if x + entry_width > attribution_start - EDGE_PADDING:
-            break
-        marks.append(
-            f'<circle cx="{x + 6:.1f}" cy="{row - 5:.1f}" r="6" '
-            f'fill="{SERIES_COLORS[slot - 1]}"/>'
-            + text_element(x + 18, row, curve.model)
-        )
-        x += entry_width + EDGE_PADDING
+    points = [point for curve in curves for point in curve.points]
+    if not points:
+        return [text_element(width / 2, height / 2, NO_DATA_NOTICE, anchor="middle")]
+    scale = Scale.fitting(points, width, height)
+    marks = axis_marks(scale)
+    for slot, curve in enumerate(curves):
+        if highlighted_slots and slot not in highlighted_slots:
+            marks.extend(curve_marks(scale, curve, UNFOCUSED_COLOR, None))
+    for slot, curve in enumerate(curves):
+        if not highlighted_slots or slot in highlighted_slots:
+            label_offset = LABEL_OFFSET_ABOVE if slot % 2 == 0 else LABEL_OFFSET_BELOW
+            marks.extend(curve_marks(scale, curve, SERIES_COLORS[slot], label_offset))
     return marks
 
 
-def chart_svg(curves: Sequence[EffortCurve], width: float, height: float) -> str:
-    drawable = [curve for curve in curves[:MAXIMUM_CURVES] if curve.points]
-    scale = Scale.fitting(
-        [point for curve in drawable for point in curve.points], width, height
-    )
+def chart_svg(
+    layers: Sequence[ChartLayer],
+    active_layer: int,
+    cursor: int | None,
+    pinned_slots: frozenset[int],
+    width: float,
+    height: float,
+) -> str:
+    layer = layers[active_layer] if 0 <= active_layer < len(layers) else EMPTY_LAYER
+    curves = layer.curves[:MAXIMUM_CURVES]
+    slots = frozenset(range(len(curves)))
+    cursor_slot = cursor if cursor in slots else None
+    pinned = pinned_slots & slots
+    highlighted = pinned | (slots & {cursor_slot})
     marks = [
         text_element(LEFT_MARGIN, 28, TITLE, "title"),
+        text_element(width - EDGE_PADDING, 28, ATTRIBUTION, anchor="end"),
         text_element(LEFT_MARGIN, 48, SUBTITLE),
-        *axis_marks(scale),
+        *tab_marks([layer.name for layer in layers], active_layer),
+        *legend_marks(curves, highlighted, cursor_slot, pinned, width),
+        *plot_marks(curves, highlighted, width, height),
+        *key_hint_marks(height),
     ]
-    for slot, curve in enumerate(drawable, start=1):
-        marks.extend(curve_marks(scale, curve, slot))
-    marks.extend(footer_marks(drawable, width, height))
+    if cursor_slot is not None:
+        marks.extend(
+            readout_marks(curves[cursor_slot], cursor_slot, len(curves), width)
+        )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height:g}">'
         f"<style>{STYLE}</style>"

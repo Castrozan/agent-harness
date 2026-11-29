@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from chart_data import load_curves
+from chart_data import load_layers
 from chart_window import show_chart_window
 
 SELECTION_RULE = (
@@ -134,10 +134,10 @@ def main(arguments: Sequence[str]) -> int:
     favorites = read_opencode_favorites(opencode_state_file(os.environ))
     sheet = render_model_sheet(lineup, favorites)
     if "--chart" in arguments[1:] and sys.stdin.isatty() and sys.stdout.isatty():
-        curves, notice = load_curves(
+        layers, notice = load_layers(
             lineup, [favorite.identifier for favorite in favorites], os.environ
         )
-        show_chart_window(curves, notice, sheet)
+        show_chart_window(layers, notice)
         return 0
     sys.stdout.write(sheet)
     return 0

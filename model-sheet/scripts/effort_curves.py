@@ -25,7 +25,7 @@ class CurveDataUnavailable(Exception):
 class EffortPoint:
     effort: str
     cost_per_task: float
-    intelligence: float
+    score: float
 
 
 @dataclass(frozen=True)
@@ -50,27 +50,27 @@ def number_at(entry: object, *path: str) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def effort_curves(entries: Iterable[object]) -> list[EffortCurve]:
+def effort_curves(
+    entries: Iterable[object], score_path: Sequence[str]
+) -> list[EffortCurve]:
     points_by_model: dict[str, list[EffortPoint]] = {}
     release_date_by_model: dict[str, str] = {}
     for entry in entries:
         if not isinstance(entry, dict) or not isinstance(entry.get("name"), str):
             continue
-        intelligence = number_at(
-            entry, "evaluations", "artificial_analysis_intelligence_index"
-        )
+        score = number_at(entry, *score_path)
         cost_per_task = number_at(
             entry,
             "artificial_analysis_intelligence_index_cost",
             "cost_per_task",
             "total_cost",
         )
-        if intelligence is None or cost_per_task is None or cost_per_task <= 0:
+        if score is None or cost_per_task is None or cost_per_task <= 0:
             continue
         suffixed = EFFORT_SUFFIX.match(entry["name"].strip())
         model, effort = suffixed.groups() if suffixed else (entry["name"].strip(), "")
         points_by_model.setdefault(model, []).append(
-            EffortPoint(effort, cost_per_task, intelligence)
+            EffortPoint(effort, cost_per_task, score)
         )
         release_date = entry.get("release_date")
         if isinstance(release_date, str):
@@ -110,7 +110,7 @@ def curves_for_models(
             selected[newest.model] = newest
     strongest_first = sorted(
         selected.values(),
-        key=lambda curve: max(point.intelligence for point in curve.points),
+        key=lambda curve: max(point.score for point in curve.points),
         reverse=True,
     )
     return strongest_first[:MAXIMUM_CURVES]
