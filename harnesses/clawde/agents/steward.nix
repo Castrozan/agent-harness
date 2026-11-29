@@ -49,12 +49,27 @@ let
     personalityWithMachineIdentity
     + localInstructions.machineLocalWrapperDirective
     + localInstructions.repoCiToolingDirective;
+
+  modelByHarness = {
+    claude = "sonnet";
+    codex = "gpt-6.1-terra";
+    opencode = "opencode/ling-3.0-flash-fin-free";
+  };
+  reasoningEffort = "high";
 in
 {
   imports = [
     ./steward/validation-resource-bound.nix
     ./steward/cycle
+    ../../../model-sheet/model-sheet-home-manager.nix
   ];
+
+  modelSheet.pinnedRoles.steward = {
+    job = "unattended upkeep";
+    tier = modelByHarness.claude;
+    inherit reasoningEffort;
+    otherHarnessModels = removeAttrs modelByHarness [ "claude" ];
+  };
 
   home.packages = forgeTools.profilePackages;
   clawde.agentTypes.steward.packages = lib.mkForce forgeTools.packages;
@@ -81,12 +96,7 @@ in
       "codex"
       "opencode"
     ];
-    modelByHarness = {
-      claude = "sonnet";
-      codex = "gpt-6.1-terra";
-      opencode = "opencode/ling-3.0-flash-fin-free";
-    };
-    reasoningEffort = "high";
+    inherit modelByHarness reasoningEffort;
     personality = effectivePersonality;
     mcpServers = { };
     expose.a2a.agentDescriptionForCard = "keeps every machine's checkout synced, green and pushed";

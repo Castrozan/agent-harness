@@ -17,5 +17,13 @@
     ./plugins/retired-marketplaces-home-manager.nix
     ./private.nix
     ./scripts
+    ../../model-sheet/model-sheet-home-manager.nix
   ];
+
+  modelSheet.tierModels.claude = {
+    fable = "fable";
+    opus = "opus";
+    sonnet = "sonnet";
+    haiku = "haiku";
+  };
 }

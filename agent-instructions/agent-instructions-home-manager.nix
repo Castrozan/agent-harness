@@ -8,6 +8,21 @@ let
   codingSkillInstall = import ./skills/development/coding/install {
     inherit pkgs;
   };
+
+  subagentPin =
+    role: key:
+    let
+      definition = builtins.readFile (./rulesync/sources/subagents + "/${role}.md");
+      pin = builtins.match ".*\n  ${key}: ([a-z0-9.-]+)\n.*" definition;
+    in
+    if pin == null then null else builtins.head pin;
+
+  subagentJobs = {
+    explore = "search and read";
+    runner = "run, wait, report";
+    software-engineer = "implement a decided design";
+    quality-assurance = "judge finished work";
+  };
 in
 {
   imports = [
@@ -25,7 +40,14 @@ in
     ./skills/services/url-shortener/url-shortener-cli-home-manager.nix
     inputs.read-it-later.homeManagerModules.default
     ./skills/knowledge/todo/install/todo-home-manager.nix
+    ../model-sheet/model-sheet-home-manager.nix
   ];
+
+  modelSheet.pinnedRoles = builtins.mapAttrs (role: job: {
+    inherit job;
+    tier = subagentPin role "model";
+    reasoningEffort = subagentPin role "model_reasoning_effort";
+  }) subagentJobs;
 
   programs.orchestrator.userModelPath = "~/.dotfiles/private-configuration/agent-harness/user-model/USER.md";
 

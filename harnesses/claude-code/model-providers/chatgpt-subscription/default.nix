@@ -153,6 +153,13 @@ in
   config = lib.mkIf claudexEnabledOnThisHost (
     lib.mkMerge [
       {
+        modelSheet.tierModels.chatgpt = {
+          fable = gptModelForFableTier;
+          opus = gptModelForOpusTier;
+          sonnet = gptModelForSonnetTier;
+          haiku = gptModelForHaikuTier;
+        };
+
         home.packages = [
           cliProxyApiPackage
           claudexLauncher

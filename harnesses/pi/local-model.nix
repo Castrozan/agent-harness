@@ -37,9 +37,12 @@ in
   imports = [
     ./default.nix
     (import ./plugins.nix { inherit profileDirectory; })
+    ../../model-sheet/model-sheet-home-manager.nix
   ];
 
   config = {
+    modelSheet.localModels.${modelId} = { inherit contextWindow; };
+
     home.packages = [ launcher ];
     home.file = {
       ".local/bin/local-agent".source = "${launcher}/bin/local-agent";

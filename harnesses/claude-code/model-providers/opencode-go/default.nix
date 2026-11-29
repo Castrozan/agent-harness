@@ -124,6 +124,8 @@ in
   config = lib.mkIf claudeGoEnabledOnThisHost (
     lib.mkMerge [
       {
+        modelSheet.tierModels.opencode-go = opencodeGo.models;
+
         home.packages = [ claudeGoLauncher ];
 
         home.activation.ensureClaudeGoProxyStateDirectories = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
