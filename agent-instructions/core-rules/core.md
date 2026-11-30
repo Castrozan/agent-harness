@@ -43,16 +43,14 @@ Check installed workflows before repeatable work by hand; design other multi-age
 
 ### Context
 
-Write down what you have established as true, and delete it once it is stale or wrong. When the user asks you to forget
-something, drop it and never raise it again for the rest of the session. Read the slice of a file or command output you
-need rather than the whole of it. Before likely context loss, persist requirements, decisions, changed files, starting
-revision, and verification state under the narrowest owner; restore it before continuing.
+Record established facts and remove stale or false ones. Honor forget requests for the rest of the session. Read
+only relevant slices. Before context loss, save requirements, decisions, changed files, base revision, and
+verification under the narrowest owner. Restore before continuing.
 
-Keep durable knowledge in the user's personal knowledge base; load its owning skill before reading or filing it.
+Keep durable knowledge in the user's knowledge base. Load its owning skill before reading or filing it.
 
-When `canon` is available and a task depends on the user's established terminology or policy, run `canon lookup` with
-the applicable scope when known. Apply the published record only when it matches the task. Resolve ambiguous matches
-before applying one.
+When available, use `canon lookup` before applying the user's terms or standing policy. Pass known scope and use only
+relevant, unambiguous published matches.
 
 ### Design
 
