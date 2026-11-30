@@ -45,7 +45,7 @@ MAXIMUM_RESEARCH_SOURCE_CALLS = 7
 MODEL_TIERS = {"small", "medium", "large"}
 SUPPORTED_EFFORT_LEVELS = {"low", "medium", "high", "xhigh", "max"}
 MODEL_NODE_KEYS = {"prompt", "command", "loop"}
-CHECKOUT_MUTATING_WORKFLOWS = {"dotfiles-fix-loop"}
+CHECKOUT_MUTATING_WORKFLOWS = {"dotfiles-fix-loop", "supervised-session"}
 
 
 def load_workflows():
@@ -121,7 +121,9 @@ def test_only_the_named_workflows_mutate_the_checkout_and_a_person_confirms_them
     assert mutating == CHECKOUT_MUTATING_WORKFLOWS
     for name in mutating:
         assert workflows[name].get("worktree") == {"enabled": False}, name
-        assert any("wait" in node for node in workflows[name]["nodes"]), name
+        assert any(
+            "wait" in node for node in flattened_nodes(workflows[name]["nodes"])
+        ), name
 
 
 def test_every_other_workflow_is_read_only_and_runs_in_place():

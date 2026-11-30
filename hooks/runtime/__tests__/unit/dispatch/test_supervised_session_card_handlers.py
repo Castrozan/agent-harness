@@ -1,7 +1,8 @@
+import shutil
+import subprocess
 from types import SimpleNamespace
 from unittest.mock import Mock
 
-import supervised_session_card
 import supervised_session_prompt_card_handler
 import supervised_session_stop_card_handler
 
@@ -13,10 +14,8 @@ def test_the_card_reaches_only_the_session_that_owns_a_supervised_run(
 ):
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
     run_command = Mock(return_value=SimpleNamespace(returncode=0, stdout="CARD\n"))
-    monkeypatch.setattr(supervised_session_card.subprocess, "run", run_command)
-    monkeypatch.setattr(
-        supervised_session_card.shutil, "which", lambda name: f"/bin/{name}"
-    )
+    monkeypatch.setattr(subprocess, "run", run_command)
+    monkeypatch.setattr(shutil, "which", lambda name: f"/bin/{name}")
     stop = {"hook_event_name": "Stop", "session_id": SESSION}
 
     assert supervised_session_stop_card_handler.handle(stop) is None

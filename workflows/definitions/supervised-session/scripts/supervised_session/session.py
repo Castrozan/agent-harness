@@ -1,4 +1,3 @@
-import json
 import shutil
 import subprocess
 import time
@@ -6,25 +5,22 @@ from pathlib import Path
 
 from archon_runs import TERMINAL_STATUSES
 from supervised_session import archon
-from supervised_session.board import (
-    find_question,
-    load_board,
-    load_record,
-    save_record,
-)
+from supervised_session.board import find_question, load_board, save_record
 from supervised_session.card import render_card
 from supervised_session.laps import append_inbox, read_inbox
 from supervised_session.planning import normalize_check
+from supervised_session.runs import (
+    FINISHED_CARD_MARKER,
+    current_run,
+    launch_run,
+    read_json,
+    root_of,
+)
 
 WAIT_TIMEOUT_SECONDS = 3300
 NO_SESSION = "No session here yet. Use start."
-FINISHED_CARD_MARKER = "finished-card-printed"
 PHASE_OF_ENDED_STATUS = {"failed": "failed", "cancelled": "stopped"}
 GIT_TIMEOUT_SECONDS = 30
-
-
-def read_json(path: Path) -> dict:
-    return json.loads(path.read_text()) if path.exists() else {}
 
 
 def project_root() -> Path:
@@ -36,53 +32,6 @@ def project_root() -> Path:
         timeout=GIT_TIMEOUT_SECONDS,
     )
     return Path(completed.stdout.strip()) if completed.returncode == 0 else Path.cwd()
-
-
-def root_of(state_directory: Path) -> Path:
-    return Path(load_record(state_directory)["root"])
-
-
-def save_run(state_directory: Path, run: dict) -> None:
-    temporary = state_directory / "run.json.tmp"
-    temporary.write_text(json.dumps(run))
-    temporary.replace(state_directory / "run.json")
-
-
-def launch_run(state_directory: Path) -> None:
-    record = load_record(state_directory)
-    run = read_json(state_directory / "run.json")
-    run["run_id"] = archon.launch(
-        Path(record["root"]), record["goal"], state_directory, record["provider"]
-    )
-    run.setdefault("first_launched_at", time.time())
-    run.pop("ended_at", None)
-    save_run(state_directory, run | {"status": "running", "error": ""})
-    (state_directory / FINISHED_CARD_MARKER).unlink(missing_ok=True)
-
-
-def observe_run(state_directory: Path, run: dict) -> dict:
-    observed = archon.run_status(root_of(state_directory), run["run_id"])
-    transcripts = run.get("transcripts", [])
-    if observed["transcript"] and observed["transcript"] not in transcripts:
-        transcripts = [*transcripts, observed["transcript"]]
-    refreshed = run | {
-        "status": observed["status"],
-        "error": observed["error"],
-        "transcripts": transcripts,
-    }
-    if refreshed["status"] in TERMINAL_STATUSES:
-        refreshed["ended_at"] = time.time()
-    return refreshed
-
-
-def current_run(state_directory: Path) -> dict:
-    run = read_json(state_directory / "run.json")
-    if not run or run["status"] in TERMINAL_STATUSES:
-        return run
-    refreshed = observe_run(state_directory, run)
-    if refreshed != run:
-        save_run(state_directory, refreshed)
-    return refreshed
 
 
 def keep_running(state_directory: Path) -> str:
@@ -174,15 +123,30 @@ def render_run(state_directory: Path, run: dict) -> str:
     return render_card(board, shown_phase(state_directory, run), summary, unread)
 
 
+def claim_finished_card(state_directory: Path) -> bool:
+    marker = state_directory / FINISHED_CARD_MARKER
+    if marker.exists():
+        return False
+    marker.touch()
+    return True
+
+
+def shows_finished_card(
+    state_directory: Path, once_when_finished: bool, while_running: bool
+) -> bool:
+    if while_running:
+        return False
+    return not once_when_finished or claim_finished_card(state_directory)
+
+
 def card(
     state_directory: Path, once_when_finished: bool = False, while_running: bool = False
 ) -> str:
     run = current_run(state_directory)
-    if not run or (while_running and run["status"] in TERMINAL_STATUSES):
+    if not run:
         return ""
-    marker = state_directory / FINISHED_CARD_MARKER
-    if once_when_finished and run["status"] in TERMINAL_STATUSES:
-        if marker.exists():
-            return ""
-        marker.touch()
+    if run["status"] in TERMINAL_STATUSES and not shows_finished_card(
+        state_directory, once_when_finished, while_running
+    ):
+        return ""
     return render_run(state_directory, run)

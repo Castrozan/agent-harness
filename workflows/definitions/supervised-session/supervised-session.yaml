@@ -7,6 +7,7 @@ description: >-
   or one replan call per lap for at most sixteen laps.
 inputs:
   state: { required: true }
+mutates_checkout: true
 worktree:
   enabled: false
 nodes:
