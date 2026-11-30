@@ -174,9 +174,11 @@ def render_run(state_directory: Path, run: dict) -> str:
     return render_card(board, shown_phase(state_directory, run), summary, unread)
 
 
-def card(state_directory: Path, once_when_finished: bool = False) -> str:
+def card(
+    state_directory: Path, once_when_finished: bool = False, while_running: bool = False
+) -> str:
     run = current_run(state_directory)
-    if not run:
+    if not run or (while_running and run["status"] in TERMINAL_STATUSES):
         return ""
     marker = state_directory / FINISHED_CARD_MARKER
     if once_when_finished and run["status"] in TERMINAL_STATUSES:

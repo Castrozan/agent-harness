@@ -10,7 +10,7 @@ CARD_CONTEXT_HEADING = (
 
 
 def handle(hook_input: dict):
-    card = session_card(hook_input.get("session_id", ""))
+    card = session_card(hook_input.get("session_id", ""), ("--while-running",))
     if not card:
         return None
     return HandlerResult(additional_context=f"{CARD_CONTEXT_HEADING}\n\n{card}")

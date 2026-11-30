@@ -30,9 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     answering.add_argument("question")
     answering.add_argument("text")
     commands.add_parser("wait")
-    commands.add_parser("card").add_argument(
-        "--once-when-finished", action="store_true"
-    )
+    carding = commands.add_parser("card")
+    carding.add_argument("--once-when-finished", action="store_true")
+    carding.add_argument("--while-running", action="store_true")
     commands.add_parser("stop")
     return parser
 
@@ -41,7 +41,11 @@ def run_command(options: argparse.Namespace, state_directory: Path) -> list[str]
     from supervised_session import session
 
     if options.command == "card":
-        return [session.card(state_directory, options.once_when_finished)]
+        return [
+            session.card(
+                state_directory, options.once_when_finished, options.while_running
+            )
+        ]
     actions = {
         "start": lambda: session.start(
             state_directory, options.goal, options.check, options.provider

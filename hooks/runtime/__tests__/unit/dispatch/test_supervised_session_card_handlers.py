@@ -40,3 +40,4 @@ def test_the_card_reaches_only_the_session_that_owns_a_supervised_run(
     prompt = {"hook_event_name": "UserPromptSubmit", "session_id": SESSION}
     injected = supervised_session_prompt_card_handler.handle(prompt)
     assert injected.additional_context.endswith("CARD")
+    assert run_command.call_args.args[0][-2:] == ["card", "--while-running"]

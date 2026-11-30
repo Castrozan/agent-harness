@@ -51,7 +51,9 @@ def render_sources(root: Path, files: list[str]) -> str:
     readable = [
         name
         for name in files
-        if name.endswith(SOURCE_SUFFIXES) and name not in RULE_FILES
+        if name.endswith(SOURCE_SUFFIXES)
+        and name not in RULE_FILES
+        and (root / name).is_file()
     ]
     if sum((root / name).stat().st_size for name in readable) > INLINE_SOURCE_BUDGET:
         return "Too large to inline. Read the files you need."
