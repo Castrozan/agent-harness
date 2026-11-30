@@ -50,6 +50,10 @@ revision, and verification state under the narrowest owner; restore it before co
 
 Keep durable knowledge in the user's personal knowledge base; load its owning skill before reading or filing it.
 
+When `canon` is available and a task depends on the user's established terminology or policy, run `canon lookup` with
+the applicable scope when known. Apply the published record only when it matches the task. Resolve ambiguous matches
+before applying one.
+
 ### Design
 
 Choose the simplest implementation that fully meets the current requirements. Avoid speculative abstractions,
