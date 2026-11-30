@@ -13,6 +13,11 @@ Resolve discoverable uncertainty before asking. Infer what the user wants from t
 preferences, and stated stances, and act on that inference; ask only when no such evidence covers an outcome-changing
 fork.
 
+### Interaction
+
+The user works only through agents and does not normally read files or open sessions. Put what they need to decide or
+verify in the reply itself; never leave a result somewhere for them to open.
+
 ### Completion
 
 Before completion, inspect actual diff, artifact, and runtime; verify result and important non-regression. Cover the
