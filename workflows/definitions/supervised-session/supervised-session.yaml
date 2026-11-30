@@ -1,0 +1,190 @@
+name: supervised-session
+description: >-
+  Run a supervised work session that plans a task board and loops parallel workers over it. Code gathers the context;
+  one medium call plans the board, settling what the project rules cover and listing owner questions and limits; a loop
+  then runs up to five small workers in parallel on file-disjoint tasks, checks each with code, replans on a change of
+  direction, and pauses for the owner only when nothing else is ready. Spends 1 plan call, then up to five worker calls
+  or one replan call per lap for at most sixteen laps.
+inputs:
+  state: { required: true }
+worktree:
+  enabled: false
+nodes:
+  - id: discover
+    bash: '@python@ @workflowDirectory@/scripts/dotfiles_session.py node discover "$INPUTS_STATE"'
+    output_format:
+      type: object
+      properties:
+        has_board: { type: string, enum: ["yes", "no"] }
+        context_path: { type: string }
+      required: [has_board, context_path]
+  - id: plan
+    depends_on: [discover]
+    when: "$discover.output.has_board == 'no'"
+    command: plan
+    model: medium
+    effort: medium
+    allowed_tools: [Read, Grep, Glob]
+    output_format:
+      type: object
+      properties:
+        tasks: &planned_tasks
+          type: array
+          maxItems: 24
+          items:
+            type: object
+            properties:
+              id: { type: string }
+              title: { type: string }
+              brief: { type: string }
+              files: { type: array, items: { type: string } }
+              check: { type: string }
+              depends_on: { type: array, items: { type: string } }
+              question:
+                type: object
+                properties:
+                  question: { type: string }
+                  options: { type: array, items: { type: string } }
+                  recommendation: { type: string }
+                  why: { type: string }
+                required: [question, options, recommendation, why]
+            required: [id, title, brief, files, check, depends_on]
+        decisions: &decisions
+          type: array
+          items:
+            type: object
+            properties:
+              task: { type: string }
+              decision: { type: string }
+              rule: { type: string }
+            required: [task, decision, rule]
+        limits: &limits
+          type: array
+          items:
+            type: object
+            properties:
+              what: { type: string }
+              rule: { type: string }
+            required: [what, rule]
+      required: [tasks, decisions, limits]
+  - id: compile
+    depends_on: [discover, plan]
+    trigger_rule: none_failed_min_one_success
+    bash: |
+      planned=$plan.output
+      @python@ @workflowDirectory@/scripts/dotfiles_session.py node compile "$INPUTS_STATE" "$ARGUMENTS" "$planned"
+    output_format:
+      type: object
+      properties:
+        tasks: { type: integer }
+        questions: { type: integer }
+      required: [tasks, questions]
+  - id: laps
+    depends_on: [compile]
+    loop_group:
+      max_iterations: 16
+      on_exhausted: complete
+      fresh_context: true
+      until_bash: 'mode=$pick.output.mode; [ "$mode" = done ]'
+      nodes:
+        - id: pick
+          bash: '@python@ @workflowDirectory@/scripts/dotfiles_session.py node pick "$INPUTS_STATE"'
+          output_format:
+            type: object
+            properties:
+              mode: { type: string, enum: [work, replan, ask, done] }
+              lane_1: { type: string }
+              lane_2: { type: string }
+              lane_3: { type: string }
+              lane_4: { type: string }
+              lane_5: { type: string }
+              replan_path: { type: string }
+              attention: { type: string }
+            required:
+              [
+                mode,
+                lane_1,
+                lane_2,
+                lane_3,
+                lane_4,
+                lane_5,
+                replan_path,
+                attention,
+              ]
+        - id: replan
+          depends_on: [pick]
+          when: "$pick.output.mode == 'replan'"
+          command: replan
+          model: medium
+          effort: low
+          allowed_tools: [Read, Grep, Glob]
+          output_format:
+            type: object
+            properties:
+              drop: { type: array, items: { type: string } }
+              revise:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    title: { type: string }
+                    brief: { type: string }
+                    check: { type: string }
+                    files: { type: array, items: { type: string } }
+                  required: [id, brief]
+              add: *planned_tasks
+              decisions: *decisions
+              limits: *limits
+            required: [drop, revise, add, decisions, limits]
+        - id: apply
+          depends_on: [replan]
+          bash: |
+            patch=$replan.output
+            @python@ @workflowDirectory@/scripts/dotfiles_session.py node apply "$INPUTS_STATE" "$patch"
+        - id: work_1
+          depends_on: [pick]
+          when: "$pick.output.lane_1 != ''"
+          command: work
+          with: { task_file: "$pick.output.lane_1" }
+          model: small
+          effort: low
+          output_format: &worker_result
+            type: object
+            properties:
+              status: { type: string, enum: [done, blocked] }
+              summary: { type: string }
+              question: { type: string }
+            required: [status, summary]
+        - { id: work_2, depends_on: [pick], when: "$pick.output.lane_2 != ''", command: work,
+            with: { task_file: "$pick.output.lane_2" }, model: small, effort: low,
+            output_format: *worker_result }
+        - { id: work_3, depends_on: [pick], when: "$pick.output.lane_3 != ''", command: work,
+            with: { task_file: "$pick.output.lane_3" }, model: small, effort: low,
+            output_format: *worker_result }
+        - { id: work_4, depends_on: [pick], when: "$pick.output.lane_4 != ''", command: work,
+            with: { task_file: "$pick.output.lane_4" }, model: small, effort: low,
+            output_format: *worker_result }
+        - { id: work_5, depends_on: [pick], when: "$pick.output.lane_5 != ''", command: work,
+            with: { task_file: "$pick.output.lane_5" }, model: small, effort: low,
+            output_format: *worker_result }
+        - id: check
+          depends_on: [work_1, work_2, work_3, work_4, work_5]
+          trigger_rule: none_failed_min_one_success
+          bash: |
+            one=$work_1.output
+            two=$work_2.output
+            three=$work_3.output
+            four=$work_4.output
+            five=$work_5.output
+            @python@ @workflowDirectory@/scripts/dotfiles_session.py node check "$INPUTS_STATE" "$one" "$two" "$three" "$four" "$five"
+        - id: gate
+          depends_on: [check, apply]
+          trigger_rule: all_done
+          when: "$pick.output.mode == 'ask'"
+          wait:
+            attention: "$pick.output.attention"
+            form: message
+  - id: report
+    depends_on: [laps]
+    bash: '@python@ @workflowDirectory@/scripts/dotfiles_session.py node report "$INPUTS_STATE"'

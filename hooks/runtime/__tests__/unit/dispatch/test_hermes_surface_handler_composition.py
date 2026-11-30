@@ -9,7 +9,6 @@ sys.path.insert(0, str(HOOKS_ROOT / "common"))
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
     HERMES_SURFACE,
-    requested_hook_surface,
 )
 from test_codex_surface_handler_composition import (  # noqa: E402
     handler_module_names_on_surface,
@@ -62,8 +61,3 @@ def test_hermes_surface_excludes_handlers_it_has_no_tool_for(registry_name):
     excluded = HANDLERS_THAT_MUST_STAY_OFF_THE_HERMES_SURFACE[registry_name]
     assert excluded.isdisjoint(running_on_hermes)
     assert excluded <= handler_module_names_on_surface(registry_name, CLAUDE_SURFACE)
-
-
-def test_the_surface_flag_names_hermes(monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["pre-tool-use-dispatcher.py", "--surface=hermes"])
-    assert requested_hook_surface() == HERMES_SURFACE

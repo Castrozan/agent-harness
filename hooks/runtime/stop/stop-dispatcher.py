@@ -12,6 +12,7 @@ for importable_directory in (
     os.path.join(hooks_root_directory, "common"),
     os.path.join(hooks_root_directory, "wellput"),
     os.path.join(hooks_root_directory, "nix-rebuild"),
+    os.path.join(hooks_root_directory, "supervised-session"),
 ):
     if os.path.isdir(importable_directory) and importable_directory not in sys.path:
         sys.path.insert(0, importable_directory)
@@ -38,6 +39,7 @@ STOP_HANDLERS = [
         handler_module_name="herdr_agent_session_report_handler",
         surfaces=(CLAUDE_SURFACE, CODEX_SURFACE),
     ),
+    HookHandler(handler_module_name="supervised_session_stop_card_handler"),
 ]
 
 COMPLETION_HANDLERS = [

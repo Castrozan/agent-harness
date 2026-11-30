@@ -15,6 +15,7 @@ let
     dotfiles-housekeeping-slice = ./definitions/dotfiles-housekeeping-slice;
     dotfiles-housekeeping-verify = ./definitions/dotfiles-housekeeping-verify;
     dotfiles-test-cut = ./definitions/dotfiles-test-cut;
+    supervised-session = ./definitions/supervised-session;
     avatar-rust-analysis = ./definitions/avatar-rust-analysis;
     avatar-rust-analysis-topic = ./definitions/avatar-rust-analysis-topic;
     compose-page = skillsDirectory + "/writing/page-composer/workflow/compose-page";
@@ -38,26 +39,10 @@ let
     ${lib.concatStrings (lib.mapAttrsToList installWorkflowDefinition workflowDefinitionDirectories)}
   '';
 
-  yamlFormat = pkgs.formats.yaml { };
-
-  archonConfiguration = yamlFormat.generate "archon-config.yaml" {
-    defaultAssistant = "claude";
-    assistants =
-      lib.optionalAttrs (config ? claude) {
-        claude.claudeBinaryPath = "${config.claude.unwrappedPackage}/bin/claude";
-      }
-      // lib.optionalAttrs (config ? codex) {
-        codex.codexBinaryPath = "${config.codex.unwrappedPackage}/bin/codex";
-      };
-  };
-
-  providerRunConfigurations = lib.genAttrs [ "claude" "codex" ] (
-    provider:
-    yamlFormat.generate "archon-run-${provider}.yaml" {
-      assistant = provider;
-      env.CLAUDE_CODE_WORKSPACE_STATE_FILE = "/dev/null";
-    }
-  );
+  inherit (import ./archon-configuration.nix { inherit pkgs lib config; })
+    archonConfiguration
+    providerRunConfigurations
+    ;
 
   workflowRuntimePath = lib.makeBinPath [
     archon
@@ -80,6 +65,13 @@ let
       export DOTFILES_WORKFLOW_PROVIDER_CONFIGURATIONS=${lib.escapeShellArg (builtins.toJSON providerRunConfigurations)}
       exec ${pkgs.python312}/bin/python3 ${./scripts}/dotfiles_workflow.py "$@"
     '';
+
+  sessionCommand = pkgs.writeShellScriptBin "dotfiles-session" ''
+    export PATH="${workflowRuntimePath}:$PATH"
+    export PYTHONPATH="${./scripts}"
+    export DOTFILES_WORKFLOW_PROVIDER_CONFIGURATIONS=${lib.escapeShellArg (builtins.toJSON providerRunConfigurations)}
+    exec ${pkgs.python312}/bin/python3 ${dotfilesWorkflowPack}/supervised-session/scripts/dotfiles_session.py "$@"
+  '';
 
   workflowWaitCommand = pkgs.writeShellScriptBin "dotfiles-workflow-wait" ''
     export PATH="${workflowRuntimePath}:$PATH"
@@ -148,6 +140,13 @@ let
     }
   ];
 
+  catalogedCommands = workflowCommands ++ [
+    {
+      commandName = "dotfiles-session";
+      workflowName = "supervised-session";
+    }
+  ];
+
   workflowCommandCatalogEntry = workflowCommand: ''
     yq --output-format=json --indent=0 \
       '{"command": "${workflowCommand.commandName}", "purpose": (.description | split(". ") | .[0] | sub("\.\s*$", ""))}' \
@@ -164,7 +163,7 @@ let
       }
       ''
         {
-        ${lib.concatMapStrings workflowCommandCatalogEntry workflowCommands}
+        ${lib.concatMapStrings workflowCommandCatalogEntry catalogedCommands}
         } | jq --slurp . > "$out"
       '';
 
@@ -178,6 +177,7 @@ in
     workflowWaitCommand
     workflowAnswerCommand
     workflowListCommand
+    sessionCommand
   ]
   ++ map mkWorkflowCommand workflowCommands;
 

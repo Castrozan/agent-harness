@@ -11,6 +11,7 @@ for importable_directory in (
     hook_script_directory,
     os.path.join(hooks_root_directory, "common"),
     os.path.join(hooks_root_directory, "session-start"),
+    os.path.join(hooks_root_directory, "supervised-session"),
 ):
     if os.path.isdir(importable_directory) and importable_directory not in sys.path:
         sys.path.insert(0, importable_directory)
@@ -29,6 +30,7 @@ USER_PROMPT_SUBMIT_HANDLERS = [
         handler_module_name="codex_servant_status_handler", surfaces=(CODEX_SURFACE,)
     ),
     HookHandler(handler_module_name="named_servant_peer_handler"),
+    HookHandler(handler_module_name="supervised_session_prompt_card_handler"),
 ]
 
 

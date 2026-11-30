@@ -13,7 +13,7 @@ DEFINITIONS = sorted(
     ]
 )
 FIX_LOOP = WORKFLOWS_DIRECTORY / "definitions/dotfiles-fix-loop/dotfiles-fix-loop.yaml"
-FIX_LOOP_MODEL_CALL_CEILING = 10
+WORKFLOW_MODEL_CALL_CEILINGS = {"dotfiles-fix-loop": 10, "supervised-session": 97}
 AI_NODE_KEYS = ("command", "prompt", "loop")
 CONDITION = re.compile(r"^(\S+) (==|!=) '([^']*)'$")
 
@@ -67,25 +67,25 @@ def ai_calls_per_pass(nodes: list[dict]) -> int:
     return (1 if exclusive else len(ai_nodes)) + decisions
 
 
-def fix_loop_group() -> dict:
+def loop_group(path: Path) -> dict:
     return next(
-        node["loop_group"]
-        for node in workflow(FIX_LOOP)["nodes"]
-        if "loop_group" in node
+        node["loop_group"] for node in workflow(path)["nodes"] if "loop_group" in node
     )
 
 
-def test_the_fix_loop_structure_caps_its_model_calls():
-    nodes = workflow(FIX_LOOP)["nodes"]
-    group = fix_loop_group()
+@pytest.mark.parametrize("name", WORKFLOW_MODEL_CALL_CEILINGS)
+def test_a_looped_workflow_structure_caps_its_model_calls(name):
+    path = WORKFLOWS_DIRECTORY / f"definitions/{name}/{name}.yaml"
+    nodes = workflow(path)["nodes"]
+    group = loop_group(path)
     outside = [node for node in nodes if "loop_group" not in node]
     ceiling = group["max_iterations"] * ai_calls_per_pass(group["nodes"])
     ceiling += ai_calls_per_pass(outside)
-    assert ceiling <= FIX_LOOP_MODEL_CALL_CEILING
+    assert ceiling <= WORKFLOW_MODEL_CALL_CEILINGS[name]
 
 
 def test_the_next_step_guard_shares_the_loop_cap():
-    group = fix_loop_group()
+    group = loop_group(FIX_LOOP)
     decision = next(node for node in group["nodes"] if is_decision_node(node))
     cap = re.search(r"--max-iterations (\d+)", decision["bash"])
     assert cap and int(cap.group(1)) == group["max_iterations"]

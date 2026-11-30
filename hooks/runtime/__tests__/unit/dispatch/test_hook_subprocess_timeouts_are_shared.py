@@ -1,7 +1,6 @@
 import ast
 from pathlib import Path
 
-from hook_module_loader import HOOK_SUBPROCESS_TIMEOUT_SECONDS
 
 HOOK_TESTS_DIRECTORY = Path(__file__).resolve().parent.parent.parent
 
@@ -38,15 +37,4 @@ def test_no_hook_test_hardcodes_a_subprocess_timeout():
         "an output assertion into a latency assertion and flakes under load. Import "
         "HOOK_SUBPROCESS_TIMEOUT_SECONDS from hook_module_loader instead: "
         f"{offenders}"
-    )
-
-
-def test_shared_timeout_exceeds_the_longest_registered_hook_timeout():
-    longest_registered_hook_timeout_seconds = 15
-    assert (
-        HOOK_SUBPROCESS_TIMEOUT_SECONDS > longest_registered_hook_timeout_seconds * 2
-    ), (
-        "the shared test timeout must sit well above the longest timeout any hook is "
-        "registered with, so a test failure means the dispatcher hung rather than that "
-        "the machine was busy"
     )

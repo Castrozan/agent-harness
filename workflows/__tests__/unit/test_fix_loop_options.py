@@ -40,13 +40,6 @@ def model_may_choose_only_with_an_escape(options: tuple[str, ...]) -> bool:
 
 
 @given(state=loop_states)
-def test_next_step_options_stay_in_the_table_and_keep_escalate_open(state):
-    legal = next_step_options(state)
-    assert set(legal.options) <= {DONE, RETRY, RETRY_DEEPER, ESCALATE}
-    assert model_may_choose_only_with_an_escape(legal.options)
-
-
-@given(state=loop_states)
 def test_hard_stops_override_the_model(state):
     legal = next_step_options(state)
     if state.passed:

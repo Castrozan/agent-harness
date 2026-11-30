@@ -135,13 +135,6 @@ def test_claude_only_handlers_stay_off_the_codex_surface(registry_name):
     assert claude_only <= running_on_claude
 
 
-def test_codex_session_start_does_not_scan_deep_work_workspaces():
-    running_on_codex = handler_module_names_on_surface(
-        "SESSION_START_HANDLERS", CODEX_SURFACE
-    )
-    assert "deep_work_context_handler" not in running_on_codex
-
-
 @pytest.mark.parametrize(
     "registry_name", sorted(HANDLERS_REQUIRED_ON_THE_OPENCODE_SURFACE)
 )

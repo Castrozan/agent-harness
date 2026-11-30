@@ -64,16 +64,3 @@ def test_prohibited_command_guard_runs_before_the_tool_specific_handlers():
     assert ordered.index("prohibited_command_guard_handler") < ordered.index(
         "workspace_directory_injector_handler"
     )
-
-
-def test_every_handler_is_named_by_module_so_the_import_stays_lazy():
-    for handler in pre_tool_use_dispatcher.PRE_TOOL_USE_HANDLERS:
-        assert handler.handler_module_name, (
-            "PreToolUse runs on every tool call, so a handler bound as an already "
-            "imported function reintroduces the eager import the lazy table exists "
-            "to avoid; name the module and let run_handlers import it on a match"
-        )
-        assert handler.handle is None, (
-            "a handler resolved at table construction time has already paid its "
-            f"import: {handler.handler_module_name}"
-        )

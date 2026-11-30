@@ -8,6 +8,9 @@ public-interface change at any file count, and is the only tier that spends a th
 Scouts are read-only `explore` agents outside every tier's count. Send them in parallel when an answer needs a sweep
 across many files, areas, or submodules, and make one or two targeted reads yourself.
 
+Guided and orchestrated work runs as a supervised session unless the user opted into a free session; the agent counts
+here bound that free session.
+
 Risk outranks counts, so a two-file auth change is orchestrated. A user request for `AIDP patch` or the lightest safe
 AIDP mode overrides the mapping.
 

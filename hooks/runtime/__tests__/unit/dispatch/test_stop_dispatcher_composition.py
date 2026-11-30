@@ -19,6 +19,7 @@ def test_stop_dispatcher_composes_only_active_handlers():
         "nix_rebuild_reminder_handler",
         "wellput_hook_handler",
         "herdr_agent_session_report_handler",
+        "supervised_session_stop_card_handler",
     }
 
 
