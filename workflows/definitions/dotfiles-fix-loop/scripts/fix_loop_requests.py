@@ -123,14 +123,20 @@ def rendered_finding(finding: dict) -> str:
     )
 
 
+def review_evidence(review: dict | None, findings: list[dict]) -> str:
+    if review is None:
+        return "No review ran because the loop did not end with done."
+    return "Review findings:\n" + ("\n".join(map(rendered_finding, findings)) or "none")
+
+
 def merge_request(arguments: argparse.Namespace, outcome: dict) -> dict:
     artifacts = arguments.artifacts
-    findings = outcome["review"]["findings"]
+    findings = (outcome["review"] or {}).get("findings", [])
     legal = merge_options(outcome["loop"]["choice"], findings)
     task = (artifacts / "task.txt").read_text()
     evidence = (
         f"Task:\n{task}\n\nThe fix loop ended with {outcome['loop']['choice']}. "
-        "Review findings:\n" + ("\n".join(map(rendered_finding, findings)) or "none")
+        + review_evidence(outcome["review"], findings)
     )
     summary = (
         f"Push the fix for: {task.strip().splitlines()[0]}? {legal.reason}. "

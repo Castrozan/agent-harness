@@ -9,7 +9,7 @@ FAILURE_TAIL_LINES = 80
 
 
 def context_document(
-    task: str, test_command: str, base_revision: str, failure: str
+    root: Path, task: str, test_command: str, base_revision: str, failure: str
 ) -> str:
     return f"""### Task
 
@@ -17,8 +17,8 @@ def context_document(
 
 ### Scoped test
 
-`{test_command}` runs from the checkout root and fails at base revision {base_revision}.
-Its latest output is in the file `test.log` beside this one; its first failure ends with:
+The checkout root is `{root}`. `{test_command}` runs from that directory and fails at base revision
+{base_revision}. Its latest output is in the file `test.log` beside this one; its first failure ends with:
 
 ```text
 {tail(failure, FAILURE_TAIL_LINES)}
@@ -26,8 +26,10 @@ Its latest output is in the file `test.log` beside this one; its first failure e
 
 ### Rules
 
-Edit only what the task needs. The workflow formats changed files, runs the lint gate and the scoped test after
-every edit, and owns staging, committing and pushing, so never run git add, git commit, git stash or a formatter.
+Edit only what the task needs, and only files under the checkout root; other checkouts of this repository on this
+machine are not yours. Your shell starts in the checkout root and a `cd` persists across your commands, so never
+change directory. The workflow formats changed files, runs the lint gate and the scoped test after every edit,
+and owns staging, committing and pushing, so never run git add, git commit, git stash or a formatter.
 """
 
 
@@ -67,7 +69,11 @@ def main() -> int:
     context_path = artifacts / "context.md"
     context_path.write_text(
         context_document(
-            arguments.task, arguments.test_command, base_revision, initial.output
+            arguments.root.resolve(),
+            arguments.task,
+            arguments.test_command,
+            base_revision,
+            initial.output,
         )
     )
     print(

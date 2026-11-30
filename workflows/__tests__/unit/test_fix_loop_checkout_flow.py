@@ -68,11 +68,13 @@ def gather(monkeypatch, capsys, root: Path, artifacts: Path) -> dict:
     )  # fmt: skip
 
 
-def check(monkeypatch, capsys, root: Path, artifacts: Path) -> dict:
+def check(
+    monkeypatch, capsys, root: Path, artifacts: Path, lint_command: str = ""
+) -> dict:
     return run_script(
         fix_loop_check, monkeypatch, capsys,
         "--root", str(root), "--test-command", TEST_COMMAND,
-        "--lint-command", "", "--artifacts", str(artifacts),
+        "--lint-command", lint_command, "--artifacts", str(artifacts),
     )  # fmt: skip
 
 
@@ -129,6 +131,46 @@ def test_a_broken_format_fails_the_gate_and_a_fix_passes(checkout, monkeypatch, 
     fixed = check(monkeypatch, capsys, root, artifacts)
     assert fixed["passed"] and fixed["failure_signature"] == ""
     assert "-    return first + second + 1" in (artifacts / "change.diff").read_text()
+
+
+def test_a_submodule_checkout_lints_from_its_superproject(
+    checkout, monkeypatch, capsys
+):
+    _, origin, artifacts = checkout
+    superproject = artifacts.parent / "superproject"
+    git_command("init", "-q", "-b", "main", str(superproject))
+    git(
+        superproject, "-c", "protocol.file.allow=always",
+        "submodule", "-q", "add", str(origin), "module",
+    )  # fmt: skip
+    root = superproject / "module"
+    recorder, recorded = artifacts.parent / "recorder.py", artifacts.parent / "linted"
+    recorder.write_text(
+        "import os, sys\n"
+        f"open({str(recorded)!r}, 'w').write(os.getcwd() + '\\n' + sys.argv[1])\n"
+    )
+    gather(monkeypatch, capsys, root, artifacts)
+    (root / "calculator.py").write_text(FIXED)
+    lint_command = f"{sys.executable} {recorder}"
+    assert check(monkeypatch, capsys, root, artifacts, lint_command)["passed"]
+    assert recorded.read_text().splitlines() == [
+        str(superproject.resolve()),
+        "module/calculator.py",
+    ]
+
+
+def test_a_loop_that_escalated_asks_for_a_hold_without_a_review(
+    checkout, monkeypatch, capsys
+):
+    root, _, artifacts = checkout
+    gather(monkeypatch, capsys, root, artifacts)
+    outcome = {"loop": {"choice": "escalate"}, "review": None}
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(outcome)))
+    request = run_script(
+        fix_loop_requests, monkeypatch, capsys, "merge", "--artifacts", str(artifacts)
+    )
+    assert [option["id"] for option in request["options"]] == ["escalate"]
+    assert "No review ran" in request["evidence"]
 
 
 def test_a_committing_fixer_fails_the_gate(checkout, monkeypatch, capsys):

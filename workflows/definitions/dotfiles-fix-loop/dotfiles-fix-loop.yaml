@@ -1,9 +1,10 @@
 name: dotfiles-fix-loop
 description: >-
   Fix a change that a failing scoped test reproduces. A small-tier fixer edits until the test, the formatters and the
-  lint gate pass; a medium-tier reviewer reads the diff once; a Decisions API step recommends merge or escalate; and a
-  person confirms before code commits, rebases and pushes fast-forward. Needs a clean checkout. Spends 2 to 10 model
-  calls: up to four fixes, one review and up to five decisions. Not for work without a reproducing test.
+  lint gate pass; a medium-tier reviewer reads a green diff once; a Decisions API step recommends merge or escalate;
+  and a person confirms before code commits, rebases and pushes fast-forward. Needs a clean checkout; a submodule
+  checkout lints from its superproject. Spends 2 to 10 model calls: up to four fixes, one review and up to five
+  decisions. Not for work without a reproducing test.
 inputs:
   root: { required: true }
   task: { required: true }
@@ -96,6 +97,7 @@ nodes:
   - id: review
     command: review-change
     depends_on: [fix_loop]
+    when: "$fix_loop.output.choice == 'done'"
     context: fresh
     model: medium
     effort: high
@@ -118,12 +120,13 @@ nodes:
       required: [findings]
   - id: decide_merge
     depends_on: [fix_loop, review]
+    trigger_rule: none_failed_min_one_success
     mutates_checkout: false
     bash: |
       set -o pipefail
       looped=$fix_loop.output
       reviewed=$review.output
-      printf '{"loop":%s,"review":%s}' "$looped" "$reviewed" \
+      printf '{"loop":%s,"review":%s}' "$looped" "${reviewed:-null}" \
         | @python@ @workflowDirectory@/scripts/fix_loop_requests.py merge --artifacts "$ARTIFACTS_DIR/fix-loop" \
         | @decide@ --record "$ARTIFACTS_DIR/fix-loop/decisions.jsonl"
     output_format: *decision

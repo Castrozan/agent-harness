@@ -6,7 +6,14 @@ import shlex
 import sys
 from pathlib import Path
 
-from fix_loop_checkout import change_diff, changed_paths, git, run_program, run_shell
+from fix_loop_checkout import (
+    change_diff,
+    changed_paths,
+    git,
+    lint_scope,
+    run_program,
+    run_shell,
+)
 
 FORMATTERS = {".py": ("ruff", "format"), ".nix": ("nixfmt",)}
 VOLATILE_TEXT = re.compile(r"\b\d+(\.\d+)?\s?(ms|s|sec|seconds)\b|0x[0-9a-f]+")
@@ -29,7 +36,9 @@ def lint_problems(root: Path, lint_command: str, paths: list[str]) -> list[str]:
     existing = [path for path in paths if (root / path).exists()]
     if not lint_command or not existing:
         return []
-    linted = run_program(root, [*shlex.split(lint_command), *existing])
+    scope = lint_scope(root)
+    scoped_paths = [scope.path_prefix + path for path in existing]
+    linted = run_program(scope.directory, [*shlex.split(lint_command), *scoped_paths])
     return [f"{lint_command}:\n{linted.output}"] if linted.exit_code else []
 
 

@@ -54,6 +54,20 @@ def git(root: Path, *arguments: str) -> str:
     return completed.stdout
 
 
+@dataclasses.dataclass(frozen=True)
+class LintScope:
+    directory: Path
+    path_prefix: str
+
+
+def lint_scope(root: Path) -> LintScope:
+    superproject = git(root, "rev-parse", "--show-superproject-working-tree").strip()
+    if not superproject:
+        return LintScope(root, "")
+    checkout = Path(git(root, "rev-parse", "--show-toplevel").strip())
+    return LintScope(Path(superproject), f"{checkout.relative_to(superproject)}/")
+
+
 def changed_paths(root: Path) -> list[str]:
     entries = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
     fields = iter(entries.split("\0"))
