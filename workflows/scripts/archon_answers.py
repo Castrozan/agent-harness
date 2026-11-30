@@ -36,12 +36,6 @@ def answer_run(run_identifier: str, choice: str) -> str:
     gate = open_gate(run_identifier)
     if gate is None:
         raise SystemExit(f"run {run_identifier} is not waiting for an answer")
-    legal = [option.get("id") for option in gate.get("options") or []]
-    if choice not in legal:
-        raise SystemExit(
-            f"{choice} is not an option at {gate.get('node')}: choose one of "
-            + ", ".join(legal)
-        )
     run_archon_json(
         [
             "archon",

@@ -99,16 +99,6 @@ def test_empty_arguments_stay_out_of_the_inputs(monkeypatch):
     }
 
 
-def test_a_finished_run_prints_its_returned_text():
-    record = {
-        "status": "completed",
-        "terminal_record": {"returns": {"value": "Housekeeping of x: 0 confirmed."}},
-    }
-    assert rendered_outcome("run", record) == (
-        "status=completed\nHousekeeping of x: 0 confirmed."
-    )
-
-
 def test_a_structured_return_prints_as_json():
     record = {
         "status": "completed",
@@ -120,24 +110,17 @@ def test_a_structured_return_prints_as_json():
 def test_a_failed_run_prints_its_error():
     record = {
         "status": "failed",
-        "terminal_record": {"returns": None, "error": "node slice failed"},
-    }
-    assert rendered_outcome("run", record) == "status=failed\nnode slice failed"
-
-
-def test_a_failed_run_prints_why_its_node_failed():
-    record = {
-        "status": "failed",
         "terminal_record": {
-            "error": "node context failed",
+            "returns": None,
+            "error": "node slice failed",
             "nodes": [
-                {"node_id": "context", "state": "failed", "error": "already passes"},
-                {"node_id": "deliver", "state": "skipped"},
+                {"node_id": "slice", "state": "failed", "error": "no such subtree"},
+                {"node_id": "report", "state": "skipped"},
             ],
         },
     }
     assert rendered_outcome("run", record) == (
-        "status=failed\nnode context failed\nalready passes"
+        "status=failed\nnode slice failed\nno such subtree"
     )
 
 

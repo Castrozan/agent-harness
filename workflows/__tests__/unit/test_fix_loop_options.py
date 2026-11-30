@@ -1,6 +1,11 @@
+import io
+import json
+import sys
+
 from hypothesis import given
 from hypothesis import strategies as st
 
+import fix_loop_requests
 from fix_loop_options import (
     DONE,
     ESCALATE,
@@ -69,3 +74,18 @@ def test_merge_is_legal_only_after_green_tests_without_blocking_findings(
 def test_a_clean_review_after_green_tests_settles_without_a_model(review):
     legal = merge_options(DONE, review)
     assert (legal.options == (MERGE,)) == (not review)
+
+
+def test_a_loop_that_escalated_asks_for_a_hold_without_a_review(
+    tmp_path, monkeypatch, capsys
+):
+    (tmp_path / "task.txt").write_text("add(2, 2) returns 5")
+    outcome = {"loop": {"choice": "escalate"}, "review": None}
+    monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(outcome)))
+    monkeypatch.setattr(
+        sys, "argv", ["fix-loop-requests", "merge", "--artifacts", str(tmp_path)]
+    )
+    fix_loop_requests.main()
+    request = json.loads(capsys.readouterr().out)
+    assert [option["id"] for option in request["options"]] == ["escalate"]
+    assert "No review ran" in request["evidence"]

@@ -35,14 +35,12 @@ def superproject(tmp_path, monkeypatch) -> Path:
     return superproject.resolve()
 
 
-def test_a_plain_checkout_lints_from_its_own_root(superproject):
-    assert lint_scope(superproject) == LintScope(superproject, "")
-
-
-@pytest.mark.parametrize("worktree", ["", ".worktrees/fix"])
-def test_a_submodule_checkout_lints_from_its_superproject(superproject, worktree):
-    root = superproject / "module" / worktree
-    if worktree:
-        git(superproject / "module", "worktree", "add", "-q", "-b", "fix", str(root))
-    expected_prefix = Path("module", worktree).as_posix() + "/"
-    assert lint_scope(root) == LintScope(superproject, expected_prefix)
+def test_a_submodule_checkout_lints_from_its_superproject(superproject):
+    module = superproject / "module"
+    worktree = module / ".worktrees" / "fix"
+    git(module, "worktree", "add", "-q", "-b", "fix", str(worktree))
+    assert [lint_scope(root) for root in (superproject, module, worktree)] == [
+        LintScope(superproject, ""),
+        LintScope(superproject, "module/"),
+        LintScope(superproject, "module/.worktrees/fix/"),
+    ]

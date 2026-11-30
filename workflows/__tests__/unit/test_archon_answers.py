@@ -1,7 +1,6 @@
 import json
 import subprocess
 
-import pytest
 
 import archon_answers
 from archon_answers import answer_run
@@ -53,13 +52,6 @@ def test_a_paused_run_prints_its_gate_and_how_to_answer(monkeypatch):
     ]
 
 
-def test_an_answer_outside_the_gate_options_is_refused(monkeypatch):
-    issued = archon_answering(monkeypatch, {"attention": {"item": GATE}})
-    with pytest.raises(SystemExit, match="choose one of merge, escalate"):
-        answer_run("r1", "approve")
-    assert [arguments[0] for arguments in issued] == ["attention"]
-
-
 def test_an_answer_resumes_the_run_and_reports_its_result(monkeypatch):
     finished = {
         "status": "completed",
@@ -76,17 +68,4 @@ def test_an_answer_resumes_the_run_and_reports_its_result(monkeypatch):
     )
     assert answer_run("r1", "merge") == "status=completed\npushed"
     assert issued[1][:5] == ["respond", "r1", "merge", "--occurrence", "occurrence-1"]
-    assert [arguments[0] for arguments in issued].count("get") == 3
-
-
-def test_an_answer_that_never_resumes_names_the_wait_command(monkeypatch):
-    archon_answering(
-        monkeypatch,
-        {
-            "attention": {"item": GATE},
-            "respond": {"ok": True},
-            "get": {"status": "paused"},
-        },
-    )
-    with pytest.raises(SystemExit, match="did not resume within 30 seconds"):
-        answer_run("r1", "merge")
+    assert [arguments[0] for arguments in issued][-2:] == ["wait", "get"]

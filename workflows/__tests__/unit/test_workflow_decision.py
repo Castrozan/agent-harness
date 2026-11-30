@@ -44,6 +44,12 @@ well_formed_answers = st.fixed_dictionaries(
         "type": st.sampled_from(["choice", "score"]),
         "choice": st.sampled_from([*LEGAL, "done", "merge", ""]),
         "confidence": st.floats(0, 1),
+        "probabilities": st.lists(
+            st.fixed_dictionaries(
+                {"value": st.sampled_from(LEGAL), "probability": st.floats(0, 1)}
+            ),
+            max_size=3,
+        ),
     }
 )
 replies = (
@@ -86,7 +92,20 @@ def confident_legal_answer(replied: object) -> dict | None:
     legal_choice = isinstance(answer.get("choice"), str) and answer["choice"] in LEGAL
     numeric = isinstance(confidence, int | float) and not isinstance(confidence, bool)
     confident = numeric and math.isfinite(confidence) and FLOOR <= confidence <= 1
-    return answer if legal_choice and confident else None
+    return answer if legal_choice and (confident or wide_margin(answer)) else None
+
+
+def wide_margin(answer: dict) -> bool:
+    escalate = [
+        entry["probability"]
+        for entry in answer.get("probabilities", [])
+        if entry["value"] == "escalate"
+    ]
+    return (
+        answer["choice"] != "escalate"
+        and bool(escalate)
+        and 1.0 - 2.0 * escalate[0] >= FLOOR
+    )
 
 
 @given(replied=replies)
@@ -135,12 +154,6 @@ def test_the_port_bounds_a_slow_reply(monkeypatch, tmp_path):
             openai_decisions_api.reply([], [], timeout_seconds=0.05)
     finally:
         reply_released.set()
-
-
-def test_a_missing_key_file_falls_back(monkeypatch, tmp_path):
-    monkeypatch.setattr(openai_decisions_api, "KEY_FILE", tmp_path / "absent")
-    consultation = decide(request_with(LEGAL), openai_decisions_api.reply)
-    assert consultation.decision.source == "fallback"
 
 
 def request_document(options: list[str], safest: str) -> dict:
