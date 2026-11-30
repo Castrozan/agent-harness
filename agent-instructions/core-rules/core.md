@@ -49,7 +49,7 @@ verification under the narrowest owner. Restore before continuing.
 
 Keep durable knowledge in the user's knowledge base. Load its owning skill before reading or filing it.
 
-When available, use `canon lookup` before applying the user's terms or standing policy. Pass known scope and use only
+When available, run `canon refresh` then `canon lookup` for the user's terms or policy. Pass known scope and use only
 relevant, unambiguous published matches.
 
 ### Design
