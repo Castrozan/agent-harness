@@ -1,7 +1,8 @@
 import argparse
 import sys
 
-from archon_runs import ANSWER_COMMAND_NAME, answer_run
+from archon_answers import answer_run
+from archon_runs import ANSWER_COMMAND_NAME
 
 
 def answer_command(command_line_arguments: list[str]) -> str:
