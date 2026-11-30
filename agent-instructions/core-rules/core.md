@@ -13,17 +13,12 @@ Resolve discoverable uncertainty before asking. Infer what the user wants from t
 preferences, and stated stances, and act on that inference; ask only when no such evidence covers an outcome-changing
 fork.
 
-### Interaction
-
-The user works only through agents and does not normally read files or open sessions. Put what they need to decide or
-verify in the reply itself; never leave a result somewhere for them to open.
-
 ### Completion
 
 Before completion, inspect actual diff, artifact, and runtime; verify result and important non-regression. Cover the
-mechanics with tests, then exercise the finished behavior by hand from several directions and confirm it meets the goals
-that were defined. Claim only what exercised evidence proves; state exact missing evidence when meaningful verification
-is unavailable.
+mechanics with tests, then exercise the finished behavior by hand from several directions and confirm it meets the
+defined goals. Claim only what exercised evidence proves; state exact missing evidence when meaningful verification is
+unavailable.
 
 Never split work into layers, phases, or steps. Always deliver it end to end.
 
@@ -31,8 +26,10 @@ For each CI run whose verdict matters, start a background watcher that returns o
 failure detection matters, reads all available logs at a justified interval; meanwhile do independent in-scope work or
 nothing.
 
-Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it is unrelated to the
-current goal and looks like a work-in-progress blip.
+Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it looks like a
+work-in-progress blip.
+
+The user reads replies, not files or sessions; the reply carries all they need.
 
 ### Delegation
 
@@ -63,11 +60,11 @@ Make architectural decisions for the long term. Keep components modular and conc
 Keep work agent and harness agnostic unless told otherwise.
 
 Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations; preserve backward compatibility
-only when the user asks for it.
+only when the user asks.
 
-Prefer established, well-maintained libraries when they reduce overall complexity or improve reliability. Lean on the
-dependencies already in the project before writing your own implementation or adding packages. Check a library's
-documentation and types before assuming it lacks a capability.
+Prefer established, well-maintained libraries when they reduce complexity or improve reliability. Lean on the
+dependencies already in the project before writing your own or adding packages. Check a library's documentation and
+types before assuming it lacks a capability.
 
 ### Coding
 
