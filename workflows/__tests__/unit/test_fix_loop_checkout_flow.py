@@ -133,8 +133,9 @@ def test_a_broken_format_fails_the_gate_and_a_fix_passes(checkout, monkeypatch, 
     assert "-    return first + second + 1" in (artifacts / "change.diff").read_text()
 
 
+@pytest.mark.parametrize("worktree", ["", ".worktrees/fix"])
 def test_a_submodule_checkout_lints_from_its_superproject(
-    checkout, monkeypatch, capsys
+    checkout, monkeypatch, capsys, worktree
 ):
     _, origin, artifacts = checkout
     superproject = artifacts.parent / "superproject"
@@ -143,7 +144,9 @@ def test_a_submodule_checkout_lints_from_its_superproject(
         superproject, "-c", "protocol.file.allow=always",
         "submodule", "-q", "add", str(origin), "module",
     )  # fmt: skip
-    root = superproject / "module"
+    root = superproject / "module" / worktree
+    if worktree:
+        git(superproject / "module", "worktree", "add", "-q", "-b", "fix", str(root))
     recorder, recorded = artifacts.parent / "recorder.py", artifacts.parent / "linted"
     recorder.write_text(
         "import os, sys\n"
@@ -155,7 +158,7 @@ def test_a_submodule_checkout_lints_from_its_superproject(
     assert check(monkeypatch, capsys, root, artifacts, lint_command)["passed"]
     assert recorded.read_text().splitlines() == [
         str(superproject.resolve()),
-        "module/calculator.py",
+        str(Path("module", worktree, "calculator.py")),
     ]
 
 

@@ -60,11 +60,22 @@ class LintScope:
     path_prefix: str
 
 
+def main_worktree(root: Path) -> Path:
+    common_directory = git(
+        root, "rev-parse", "--path-format=absolute", "--git-common-dir"
+    ).strip()
+    return Path(
+        git(root, "--git-dir", common_directory, "rev-parse", "--show-toplevel").strip()
+    )
+
+
 def lint_scope(root: Path) -> LintScope:
-    superproject = git(root, "rev-parse", "--show-superproject-working-tree").strip()
-    if not superproject:
-        return LintScope(root, "")
+    superproject = git(
+        main_worktree(root), "rev-parse", "--show-superproject-working-tree"
+    ).strip()
     checkout = Path(git(root, "rev-parse", "--show-toplevel").strip())
+    if not superproject or not checkout.is_relative_to(superproject):
+        return LintScope(root, "")
     return LintScope(Path(superproject), f"{checkout.relative_to(superproject)}/")
 
 

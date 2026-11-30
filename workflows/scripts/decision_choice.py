@@ -110,13 +110,13 @@ def probability_of(answer: dict, identifier: str) -> float | None:
     )
 
 
-def confidence_against_safest(
+def margin_over_safest(
     request: DecisionRequest, answer: dict, choice: str
 ) -> float | None:
     safest_probability = probability_of(answer, request.safest)
     if choice == request.safest or safest_probability is None:
         return None
-    return 1.0 - safest_probability
+    return 1.0 - 2.0 * safest_probability
 
 
 def reported_input_tokens(replied: object) -> object:
@@ -150,7 +150,7 @@ def legal_choice(answer: dict, identifiers: tuple[str, ...]) -> str | None:
 def supported_confidence(request: DecisionRequest, answer: dict, choice: str) -> float:
     supports = (
         confidence_of(answer),
-        confidence_against_safest(request, answer, choice),
+        margin_over_safest(request, answer, choice),
     )
     return max((support for support in supports if support is not None), default=0.0)
 

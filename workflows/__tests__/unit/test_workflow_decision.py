@@ -116,7 +116,7 @@ def test_a_thin_margin_follows_the_model_only_while_escalate_is_unlikely(
         "probabilities": [{"value": "escalate", "probability": escalate_probability}],
     }
     decision = decide(request_with(LEGAL), lambda *_: {"answers": [answer]}).decision
-    if 1.0 - escalate_probability >= FLOOR:
+    if 1.0 - 2.0 * escalate_probability >= FLOOR:
         assert (decision.choice, decision.source) == (choice, "model")
     else:
         assert (decision.choice, decision.source) == ("escalate", "fallback")
