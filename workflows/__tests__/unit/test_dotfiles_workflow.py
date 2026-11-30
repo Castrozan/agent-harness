@@ -125,6 +125,22 @@ def test_a_failed_run_prints_its_error():
     assert rendered_outcome("run", record) == "status=failed\nnode slice failed"
 
 
+def test_a_failed_run_prints_why_its_node_failed():
+    record = {
+        "status": "failed",
+        "terminal_record": {
+            "error": "node context failed",
+            "nodes": [
+                {"node_id": "context", "state": "failed", "error": "already passes"},
+                {"node_id": "deliver", "state": "skipped"},
+            ],
+        },
+    }
+    assert rendered_outcome("run", record) == (
+        "status=failed\nnode context failed\nalready passes"
+    )
+
+
 def test_a_running_workflow_points_at_the_wait_command():
     assert rendered_outcome("abc123", {"status": "running"}) == (
         "status=running: still running; run dotfiles-workflow-wait abc123 again"

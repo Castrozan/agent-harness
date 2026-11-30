@@ -1,8 +1,13 @@
 import json
 import subprocess
+import time
 from pathlib import Path
 
 WAIT_COMMAND_NAME = "dotfiles-workflow-wait"
+ANSWER_COMMAND_NAME = "dotfiles-workflow-answer"
+PAUSED_STATUS = "paused"
+RESUME_POLL_SECONDS = 1
+RESUME_POLL_ATTEMPTS = 30
 MAXIMUM_WAIT_SECONDS = 540
 ARCHON_REQUEST_TIMEOUT_SECONDS = 120
 WAIT_GRACE_SECONDS = 60
@@ -63,10 +68,25 @@ def wait_for_run(run_identifier: str) -> None:
         return
 
 
+def failed_node_errors(terminal_record: dict) -> list[str]:
+    return [
+        node["error"]
+        for node in terminal_record.get("nodes") or []
+        if isinstance(node, dict)
+        and node.get("state") == "failed"
+        and node.get("error")
+    ]
+
+
 def rendered_returns(terminal_record: dict) -> str:
     returned_value = (terminal_record.get("returns") or {}).get("value")
     if returned_value is None:
-        return terminal_record.get("error") or "the workflow returned no result"
+        return "\n".join(
+            [
+                terminal_record.get("error") or "the workflow returned no result",
+                *failed_node_errors(terminal_record),
+            ]
+        )
     return (
         returned_value
         if isinstance(returned_value, str)
@@ -86,9 +106,96 @@ def rendered_outcome(run_identifier: str, run_record: dict) -> str:
     )
 
 
+def rendered_option(option: dict) -> str:
+    return f"  {option.get('id')}: {option.get('label')}. {option.get('does')}"
+
+
+def rendered_recommendation(recommendation: dict) -> list[str]:
+    if not recommendation:
+        return []
+    return [
+        f"Recommended: {recommendation.get('option')} "
+        f"({recommendation.get('confidence')} confidence): {recommendation.get('why')}"
+    ]
+
+
+def rendered_gate(run_identifier: str, gate: dict | None) -> str:
+    if gate is None or not gate.get("options"):
+        return (
+            f"status={PAUSED_STATUS}: waiting at a gate; read it with archon "
+            f"workflow attention {run_identifier}"
+        )
+    return "\n".join(
+        [
+            f"status={PAUSED_STATUS}: {gate.get('node')} waits for an answer",
+            str(gate.get("message")),
+            *map(rendered_option, gate["options"]),
+            *rendered_recommendation(gate.get("recommendation") or {}),
+            f"Answer with: {ANSWER_COMMAND_NAME} {run_identifier} <option>",
+        ]
+    )
+
+
+def run_record_of(run_identifier: str) -> dict:
+    return run_archon_json(["archon", "workflow", "get", run_identifier, "--json"])
+
+
+def open_gate(run_identifier: str) -> dict | None:
+    gate = run_archon_json(
+        ["archon", "workflow", "attention", run_identifier, "--json"]
+    ).get("item")
+    return gate if isinstance(gate, dict) and gate.get("kind") == "attention" else None
+
+
 def report_run(run_identifier: str) -> str:
     wait_for_run(run_identifier)
-    run_record = run_archon_json(
-        ["archon", "workflow", "get", run_identifier, "--json"]
-    )
+    run_record = run_record_of(run_identifier)
+    if run_record.get("status") == PAUSED_STATUS:
+        return rendered_gate(run_identifier, open_gate(run_identifier))
     return rendered_outcome(run_identifier, run_record)
+
+
+def waits_at(run_identifier: str, occurrence: str) -> bool:
+    if run_record_of(run_identifier).get("status") != PAUSED_STATUS:
+        return False
+    gate = open_gate(run_identifier)
+    return gate is not None and gate.get("occurrence") == occurrence
+
+
+def wait_until_resumed(run_identifier: str, occurrence: str) -> None:
+    for _ in range(RESUME_POLL_ATTEMPTS):
+        if not waits_at(run_identifier, occurrence):
+            return
+        time.sleep(RESUME_POLL_SECONDS)
+    raise SystemExit(
+        f"the answer was recorded but run {run_identifier} did not resume within "
+        f"{RESUME_POLL_ATTEMPTS * RESUME_POLL_SECONDS} seconds; run "
+        f"{WAIT_COMMAND_NAME} {run_identifier}"
+    )
+
+
+def answer_run(run_identifier: str, choice: str) -> str:
+    gate = open_gate(run_identifier)
+    if gate is None:
+        raise SystemExit(f"run {run_identifier} is not waiting for an answer")
+    legal = [option.get("id") for option in gate.get("options") or []]
+    if choice not in legal:
+        raise SystemExit(
+            f"{choice} is not an option at {gate.get('node')}: choose one of "
+            + ", ".join(legal)
+        )
+    run_archon_json(
+        [
+            "archon",
+            "workflow",
+            "respond",
+            run_identifier,
+            choice,
+            "--occurrence",
+            gate["occurrence"],
+            "--detach",
+            "--json",
+        ]
+    )
+    wait_until_resumed(run_identifier, gate["occurrence"])
+    return report_run(run_identifier)

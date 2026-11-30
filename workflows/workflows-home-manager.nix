@@ -52,7 +52,11 @@ let
   };
 
   providerRunConfigurations = lib.genAttrs [ "claude" "codex" ] (
-    provider: yamlFormat.generate "archon-run-${provider}.yaml" { assistant = provider; }
+    provider:
+    yamlFormat.generate "archon-run-${provider}.yaml" {
+      assistant = provider;
+      env.CLAUDE_CODE_WORKSPACE_STATE_FILE = "/dev/null";
+    }
   );
 
   workflowRuntimePath = lib.makeBinPath [
@@ -80,6 +84,11 @@ let
   workflowWaitCommand = pkgs.writeShellScriptBin "dotfiles-workflow-wait" ''
     export PATH="${workflowRuntimePath}:$PATH"
     exec ${pkgs.python312}/bin/python3 ${./scripts}/wait_for_dotfiles_workflow.py "$@"
+  '';
+
+  workflowAnswerCommand = pkgs.writeShellScriptBin "dotfiles-workflow-answer" ''
+    export PATH="${workflowRuntimePath}:$PATH"
+    exec ${pkgs.python312}/bin/python3 ${./scripts}/answer_dotfiles_workflow.py "$@"
   '';
   workflowCommands = [
     {
@@ -167,6 +176,7 @@ in
   home.packages = [
     archon
     workflowWaitCommand
+    workflowAnswerCommand
     workflowListCommand
   ]
   ++ map mkWorkflowCommand workflowCommands;
