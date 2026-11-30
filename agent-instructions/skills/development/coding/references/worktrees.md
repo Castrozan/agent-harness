@@ -18,8 +18,9 @@ unexcluded paths. The accepted destinations are `.worktrees/<branch>` and the bu
 `--worktree` and EnterWorktree create; a bare name, `../<name>`, an absolute path, and anything under `/tmp` are all
 refused.
 
-The rule binds you, not the tooling: the `worktree_location_guard` PreToolUse hook refuses a stray `git worktree add`
-only where the harness runs hooks, so never read the absence of a refusal as permission. For a genuinely sanctioned
+Git enforces this for every actor: the global `post-checkout` hook fails a stray or nested `git worktree add` and
+removes the worktree it created, leaving any branch `-b` made. A repository with its own `core.hooksPath` and
+`--no-checkout` both bypass it, so never read the absence of a refusal as permission. For a genuinely sanctioned
 exception prefix the command with `WORKTREE_OUTSIDE_REPOSITORY_SANCTIONED=1`.
 
 Relocate a stray worktree with `git worktree move`, which preserves its branch and uncommitted state, except where the
