@@ -84,13 +84,39 @@ def named_answer(replied: object, name: str) -> dict:
     )
 
 
+def unit_interval(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    if not math.isfinite(value) or not 0.0 <= value <= 1.0:
+        return None
+    return float(value)
+
+
 def confidence_of(answer: dict) -> float | None:
-    confidence = answer.get("confidence")
-    if isinstance(confidence, bool) or not isinstance(confidence, int | float):
+    return unit_interval(answer.get("confidence"))
+
+
+def probability_of(answer: dict, identifier: str) -> float | None:
+    probabilities = answer.get("probabilities")
+    if not isinstance(probabilities, list):
         return None
-    if not math.isfinite(confidence) or not 0.0 <= confidence <= 1.0:
+    return next(
+        (
+            unit_interval(entry.get("probability"))
+            for entry in probabilities
+            if isinstance(entry, dict) and entry.get("value") == identifier
+        ),
+        None,
+    )
+
+
+def confidence_against_safest(
+    request: DecisionRequest, answer: dict, choice: str
+) -> float | None:
+    safest_probability = probability_of(answer, request.safest)
+    if choice == request.safest or safest_probability is None:
         return None
-    return float(confidence)
+    return 1.0 - safest_probability
 
 
 def reported_input_tokens(replied: object) -> object:
@@ -121,22 +147,24 @@ def legal_choice(answer: dict, identifiers: tuple[str, ...]) -> str | None:
     return choice if isinstance(choice, str) and choice in identifiers else None
 
 
+def supported_confidence(request: DecisionRequest, answer: dict, choice: str) -> float:
+    supports = (
+        confidence_of(answer),
+        confidence_against_safest(request, answer, choice),
+    )
+    return max((support for support in supports if support is not None), default=0.0)
+
+
 def validated(request: DecisionRequest, replied: object) -> Decision:
     answer = named_answer(replied, request.decision)
     choice = legal_choice(answer, request.identifiers)
-    confidence = confidence_of(answer)
     if choice is None:
         return fallback(request, "the Decisions API named no legal option")
-    if confidence is None or confidence < request.floor:
-        return fallback(
-            request, "the Decisions API answered below the confidence floor"
-        )
-    return Decision(
-        choice,
-        confidence,
-        "model",
-        f"{request.reason}; the Decisions API chose {choice}",
-    )
+    stated = f"the Decisions API chose {choice} at confidence {confidence_of(answer)}"
+    confidence = supported_confidence(request, answer, choice)
+    if confidence < request.floor:
+        return fallback(request, f"{stated}, below the floor of {request.floor}")
+    return Decision(choice, confidence, "model", f"{request.reason}; {stated}")
 
 
 def elapsed_milliseconds(started: float) -> int:

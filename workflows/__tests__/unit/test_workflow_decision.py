@@ -100,6 +100,28 @@ def test_any_reply_yields_a_legal_option_and_misses_yield_escalate(replied):
         assert (decision.choice, decision.source) == (expected["choice"], "model")
 
 
+@given(
+    choice=st.sampled_from(["retry", "retry-deeper"]),
+    confidence=st.floats(0, FLOOR, exclude_max=True),
+    escalate_probability=st.floats(0, 1),
+)
+def test_a_thin_margin_follows_the_model_only_while_escalate_is_unlikely(
+    choice, confidence, escalate_probability
+):
+    answer = {
+        "name": "next",
+        "type": "choice",
+        "choice": choice,
+        "confidence": confidence,
+        "probabilities": [{"value": "escalate", "probability": escalate_probability}],
+    }
+    decision = decide(request_with(LEGAL), lambda *_: {"answers": [answer]}).decision
+    if 1.0 - escalate_probability >= FLOOR:
+        assert (decision.choice, decision.source) == (choice, "model")
+    else:
+        assert (decision.choice, decision.source) == ("escalate", "fallback")
+
+
 @given(error=st.sampled_from([OSError, ValueError, TimeoutError, ConnectionError]))
 def test_a_failed_or_slow_call_yields_escalate(error):
     def failing(*_):
