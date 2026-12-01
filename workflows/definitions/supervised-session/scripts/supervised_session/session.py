@@ -4,8 +4,13 @@ import time
 from pathlib import Path
 
 from archon_runs import TERMINAL_STATUSES
-from supervised_session import archon
-from supervised_session.board import find_question, load_board, save_record
+from supervised_session import archon, roles
+from supervised_session.board import (
+    find_question,
+    load_board,
+    load_record,
+    save_record,
+)
 from supervised_session.card import render_card
 from supervised_session.laps import append_inbox, read_inbox
 from supervised_session.planning import normalize_check
@@ -49,18 +54,29 @@ def keep_running(state_directory: Path) -> str:
     return "queued for the next lap"
 
 
-def start(state_directory: Path, goal: str, check: str, requested_provider: str) -> str:
+def start(
+    state_directory: Path,
+    goal: str,
+    check: str,
+    requested_provider: str,
+    minimum_tier: str,
+) -> str:
     run = current_run(state_directory)
     if run and run["status"] not in TERMINAL_STATUSES:
         return "A run is already active here. Use steer to change its direction."
     shutil.rmtree(state_directory, ignore_errors=True)
+    provider = archon.resolve_run_provider(requested_provider)
+    model_bindings = roles.model_bindings_for(minimum_tier)
+    root = project_root()
     save_record(
         state_directory,
         {
-            "root": str(project_root()),
+            "root": str(root),
             "goal": goal,
             "check": normalize_check(check),
-            "provider": archon.resolve_run_provider(requested_provider),
+            "provider": provider,
+            "model_bindings": model_bindings,
+            "roles": archon.resolve_roles(root, provider, model_bindings),
         },
     )
     launch_run(state_directory)
@@ -120,7 +136,13 @@ def render_run(state_directory: Path, run: dict) -> str:
         "error": run["error"],
         "cost": archon.transcript_cost(run["transcripts"]),
     }
-    return render_card(board, shown_phase(state_directory, run), summary, unread)
+    return render_card(
+        board,
+        shown_phase(state_directory, run),
+        summary,
+        unread,
+        load_record(state_directory)["roles"],
+    )
 
 
 def claim_finished_card(state_directory: Path) -> bool:

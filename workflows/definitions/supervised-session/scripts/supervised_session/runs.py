@@ -27,7 +27,11 @@ def launch_run(state_directory: Path) -> None:
     record = load_record(state_directory)
     run = read_json(state_directory / "run.json")
     run["run_id"] = archon.launch(
-        Path(record["root"]), record["goal"], state_directory, record["provider"]
+        Path(record["root"]),
+        record["goal"],
+        state_directory,
+        record["provider"],
+        record["model_bindings"],
     )
     run.setdefault("first_launched_at", time.time())
     run.pop("ended_at", None)
