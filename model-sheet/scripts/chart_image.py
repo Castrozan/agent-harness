@@ -4,17 +4,11 @@ from dataclasses import replace
 
 from chart_data import ChartLayer
 from chart_keys import key_hint_marks
-from chart_legend import (
-    DASH_PATTERN,
-    SeriesStyle,
-    legend_marks,
-    marker_mark,
-    readout_marks,
-    series_style,
-    tab_marks,
-)
+from chart_readout import READOUT_WIDTH, ReadoutSubject, readout_marks
 from chart_scale import LEFT_MARGIN, SCORE_STEP, Scale
-from chart_text import EDGE_PADDING, text_element
+from chart_series import DASH_PATTERN, SeriesStyle, marker_mark, series_style
+from chart_tabs import tab_marks
+from chart_text import EDGE_PADDING, NO_DATA_NOTICE, text_element
 from chart_view import ChartView
 from effort_curves import MAXIMUM_CURVES, EffortCurve
 
@@ -26,6 +20,7 @@ STYLE = """
 text { font-family: sans-serif; font-size: 14px; fill: #9c9c9c; }
 text.title { font-size: 18px; fill: #efefef; }
 text.bright { fill: #efefef; }
+text.model { font-weight: bold; paint-order: stroke; stroke: #191919; stroke-width: 5px; stroke-linejoin: round; }
 text.keycap { fill: #efefef; font-weight: bold; }
 text.hint { fill: #c8c8c8; }
 .grid { stroke: #303030; stroke-width: 1; }
@@ -37,7 +32,6 @@ SUBTITLE = (
     "Up is better, left is cheaper."
 )
 ATTRIBUTION = "Benchmark data: Artificial Analysis (artificialanalysis.ai)"
-NO_DATA_NOTICE = "No data for this benchmark"
 EMPTY_LAYER = ChartLayer("", ())
 
 
@@ -81,10 +75,14 @@ def axis_marks(scale: Scale) -> list[str]:
 
 
 def curve_marks(
-    scale: Scale, curve: EffortCurve, style: SeriesStyle, label_offset: float | None
+    scale: Scale,
+    curve: EffortCurve,
+    style: SeriesStyle,
+    effort_label_offset: float | None,
 ) -> list[str]:
     if not curve.points:
         return []
+    cheapest_point = min(curve.points, key=lambda point: point.cost_per_task)
     positions = [
         (scale.horizontal(point.cost_per_task), scale.vertical(point.score))
         for point in curve.points
@@ -93,11 +91,22 @@ def curve_marks(
     dash = f' stroke-dasharray="{DASH_PATTERN}"' if style.is_dashed else ""
     marks = [f'<polyline class="curve" stroke="{style.color}"{dash} points="{path}"/>']
     for point, (x, y) in zip(curve.points, positions, strict=True):
+        carries_model_name = point is cheapest_point
         marks.append(marker_mark(x, y, style, "point"))
-        if label_offset is not None:
+        if carries_model_name:
             marks.append(
-                text_element(x, y + label_offset, point.effort, anchor="middle")
+                text_element(
+                    x,
+                    y + LABEL_OFFSET_ABOVE,
+                    curve.model,
+                    "model",
+                    "middle",
+                    style.color,
+                )
             )
+        if effort_label_offset is not None:
+            offset = LABEL_OFFSET_BELOW if carries_model_name else effort_label_offset
+            marks.append(text_element(x, y + offset, point.effort, anchor="middle"))
     return marks
 
 
@@ -114,8 +123,12 @@ def focused_marks(
     scale: Scale, curves: Sequence[EffortCurve], focused_slots: frozenset[int]
 ) -> Iterator[str]:
     for slot in sorted(focused_slots):
-        label_offset = LABEL_OFFSET_ABOVE if slot % 2 == 0 else LABEL_OFFSET_BELOW
-        yield from curve_marks(scale, curves[slot], series_style(slot), label_offset)
+        effort_label_offset = (
+            LABEL_OFFSET_ABOVE if slot % 2 == 0 else LABEL_OFFSET_BELOW
+        )
+        yield from curve_marks(
+            scale, curves[slot], series_style(slot), effort_label_offset
+        )
 
 
 def plot_marks(
@@ -148,21 +161,21 @@ def chart_svg(
 ) -> str:
     curves = active_curves(layers, view.active_layer)
     visible_view = view.within(len(curves))
+    cursor = visible_view.cursor
+    plot_width = width if cursor is None else width - READOUT_WIDTH
     marks = [
         text_element(LEFT_MARGIN, 28, TITLE, "title"),
         text_element(width - EDGE_PADDING, 28, ATTRIBUTION, anchor="end"),
         text_element(LEFT_MARGIN, 48, SUBTITLE),
         *tab_marks([layer.name for layer in layers], view.active_layer),
-        *legend_marks(curves, visible_view, width),
-        *plot_marks(curves, visible_view.highlighted_slots, width, height),
+        *plot_marks(curves, visible_view.highlighted_slots, plot_width, height),
         *key_hint_marks(height),
     ]
-    if visible_view.cursor is not None:
-        marks.extend(
-            readout_marks(
-                curves[visible_view.cursor], visible_view.cursor, len(curves), width
-            )
+    if cursor is not None:
+        subject = ReadoutSubject(
+            curves[cursor], series_style(cursor), cursor in visible_view.pinned_slots
         )
+        marks.extend(readout_marks(subject, width))
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height:g}">'
         f"<style>{STYLE}</style>"
