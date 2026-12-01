@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 import signal
-import socket
 import subprocess
 import sys
 import tempfile
@@ -9,28 +8,17 @@ import threading
 import time
 
 from approve import approve_private_launch_hooks
+from native_codex_fallback import exec_native_codex_after_readiness_timeout
 from profile_connection import profile_connection_path
-from session_server_configuration import server_configuration_for
+from session_server_configuration import (
+    CodexServerConfiguration,
+    server_configuration_for,
+)
 from session_server_diagnostics import SessionServerDiagnostics
-
-
-def wait_for_session_server(server, socket_path: Path) -> None:
-    deadline = time.monotonic() + 5.0
-    while time.monotonic() < deadline:
-        if server.poll() is not None:
-            raise RuntimeError("Codex private session server exited during startup")
-        if socket_path.is_socket():
-            try:
-                with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
-                    connection.settimeout(
-                        min(0.25, max(0.0, deadline - time.monotonic()))
-                    )
-                    connection.connect(str(socket_path))
-                    return
-            except OSError:
-                pass
-        time.sleep(0.05)
-    raise TimeoutError("Codex private session server did not become ready within 5s")
+from session_server_readiness import (
+    SessionServerReadinessTimeout,
+    wait_for_session_server,
+)
 
 
 def process_group_exists(process_identifier: int) -> bool:
@@ -81,27 +69,12 @@ def stop_client_when_server_exits(server, client) -> None:
         client.terminate()
 
 
-def run_private_session(arguments: list[str]) -> int:
-    managed_permission_arguments = [
-        "--config",
-        'default_permissions=":danger-full-access"',
-        "--ask-for-approval",
-        "never",
-    ]
-    managed_permissions = arguments[:4] == managed_permission_arguments
-    client_arguments = arguments[4:] if managed_permissions else arguments
-    configuration = server_configuration_for(client_arguments)
-    server_arguments = list(configuration.arguments)
-    if managed_permissions:
-        server_arguments.extend(
-            [
-                "-c",
-                'default_permissions=":danger-full-access"',
-                "-c",
-                'approval_policy="never"',
-            ]
-        )
-    binary = os.environ["CODEX_LAUNCHER_BINARY"]
+def run_with_private_server(
+    binary: str,
+    configuration: CodexServerConfiguration,
+    server_arguments: list[str],
+    client_arguments: list[str],
+) -> int | None:
     with (
         tempfile.TemporaryDirectory(prefix="codex-session-", dir="/tmp") as directory,
         SessionServerDiagnostics(Path(directory)) as diagnostics,
@@ -132,6 +105,8 @@ def run_private_session(arguments: list[str]) -> int:
                 stop_process(server, process_group=True)
                 server = None
                 diagnostics.close()
+                if isinstance(error, SessionServerReadinessTimeout):
+                    return None
                 details = diagnostics.startup_failure_details()
                 if details:
                     raise RuntimeError(f"{error}\n{details}") from error
@@ -154,6 +129,35 @@ def run_private_session(arguments: list[str]) -> int:
         finally:
             stop_process(client)
             stop_process(server, process_group=True)
+
+
+def run_private_session(arguments: list[str]) -> int:
+    managed_permission_arguments = [
+        "--config",
+        'default_permissions=":danger-full-access"',
+        "--ask-for-approval",
+        "never",
+    ]
+    managed_permissions = arguments[:4] == managed_permission_arguments
+    client_arguments = arguments[4:] if managed_permissions else arguments
+    configuration = server_configuration_for(client_arguments)
+    server_arguments = list(configuration.arguments)
+    if managed_permissions:
+        server_arguments.extend(
+            [
+                "-c",
+                'default_permissions=":danger-full-access"',
+                "-c",
+                'approval_policy="never"',
+            ]
+        )
+    binary = os.environ["CODEX_LAUNCHER_BINARY"]
+    session_status = run_with_private_server(
+        binary, configuration, server_arguments, client_arguments
+    )
+    if session_status is not None:
+        return session_status
+    exec_native_codex_after_readiness_timeout(binary, arguments)
 
 
 def keep_interrupt_with_terminal_client(signal_number, frame) -> None:
