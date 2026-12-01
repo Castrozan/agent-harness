@@ -69,6 +69,15 @@ def stop_client_when_server_exits(server, client) -> None:
         client.terminate()
 
 
+def raise_startup_failure(
+    error: OSError | RuntimeError, diagnostics: SessionServerDiagnostics
+) -> None:
+    details = diagnostics.startup_failure_details()
+    if details:
+        raise RuntimeError(f"{error}\n{details}") from error
+    raise error
+
+
 def run_with_private_server(
     binary: str,
     configuration: CodexServerConfiguration,
@@ -101,16 +110,13 @@ def run_with_private_server(
             diagnostics.close_stderr_descriptor()
             try:
                 wait_for_session_server(server, socket_path)
+            except SessionServerReadinessTimeout:
+                return None
             except (OSError, RuntimeError) as error:
                 stop_process(server, process_group=True)
                 server = None
                 diagnostics.close()
-                if isinstance(error, SessionServerReadinessTimeout):
-                    return None
-                details = diagnostics.startup_failure_details()
-                if details:
-                    raise RuntimeError(f"{error}\n{details}") from error
-                raise
+                raise_startup_failure(error, diagnostics)
             approve_private_launch_hooks(socket_path, client_arguments)
             with profile_connection_path(
                 socket_path, configuration.profile_path

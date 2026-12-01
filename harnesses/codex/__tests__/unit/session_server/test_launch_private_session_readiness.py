@@ -1,11 +1,13 @@
 from pathlib import Path
 import signal
+from types import SimpleNamespace
 from unittest.mock import Mock, call
 
 import pytest
 
 import launch_private_session as launcher
 import native_codex_fallback
+import session_server_readiness
 
 
 @pytest.mark.parametrize("failure_stage", ["readiness", "approval"])
@@ -25,18 +27,24 @@ def test_failed_startup_never_opens_client_and_reaps_server(
 
 
 def test_readiness_timeout_tears_down_server_then_runs_native_codex(
-    private_launch, monkeypatch
+    private_launch, monkeypatch, tmp_path
 ):
-    server, _, processes, ready, kill_group = private_launch
-    ready.side_effect = launcher.SessionServerReadinessTimeout(
-        "Codex private session server did not become ready within 5s"
+    server, _, processes, _, kill_group = private_launch
+    clock = SimpleNamespace(monotonic=Mock(side_effect=[0, 4.99, 5]), sleep=Mock())
+    monkeypatch.setattr(session_server_readiness, "time", clock)
+    monkeypatch.setattr(
+        launcher,
+        "wait_for_session_server",
+        session_server_readiness.wait_for_session_server,
     )
     openlog = Mock()
     syslog_record = Mock()
     monkeypatch.setattr(native_codex_fallback.syslog, "openlog", openlog)
     monkeypatch.setattr(native_codex_fallback.syslog, "syslog", syslog_record)
     arguments = ["--sandbox", "danger-full-access", "resume", "--last"]
-    monkeypatch.setenv("CODEX_SESSION_SOCKET_PATH", "/tmp/inherited-codex.sock")
+    monkeypatch.setenv(
+        "CODEX_SESSION_SOCKET_PATH", str(tmp_path / "inherited-codex.sock")
+    )
 
     def exec_native(binary, command, environment):
         socket_path = Path(
@@ -60,19 +68,11 @@ def test_readiness_timeout_tears_down_server_then_runs_native_codex(
         launcher.run_private_session(arguments)
     assert exited.value.code == 5
     assert processes.call_count == 1
+    clock.sleep.assert_called_once_with(0.05)
 
 
 def test_readiness_rejects_a_dead_server(tmp_path):
     server = Mock()
     server.poll.return_value = 1
     with pytest.raises(RuntimeError, match="exited during startup"):
-        launcher.wait_for_session_server(server, tmp_path / "server.sock")
-
-
-def test_readiness_is_bounded_when_socket_never_appears(tmp_path, monkeypatch):
-    server = Mock()
-    server.poll.return_value = None
-    monkeypatch.setattr(launcher.time, "monotonic", Mock(side_effect=[0, 0, 6]))
-    monkeypatch.setattr(launcher.time, "sleep", Mock())
-    with pytest.raises(TimeoutError, match="within 5s"):
         launcher.wait_for_session_server(server, tmp_path / "server.sock")
