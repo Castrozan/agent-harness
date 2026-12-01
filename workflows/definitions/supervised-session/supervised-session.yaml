@@ -24,7 +24,7 @@ nodes:
     when: "$discover.output.has_board == 'no'"
     command: plan
     model: medium
-    effort: medium
+    effort: high
     allowed_tools: [Read, Grep, Glob]
     output_format:
       type: object
@@ -117,7 +117,7 @@ nodes:
           when: "$pick.output.mode == 'replan'"
           command: replan
           model: medium
-          effort: low
+          effort: medium
           allowed_tools: [Read, Grep, Glob]
           output_format:
             type: object
@@ -149,7 +149,7 @@ nodes:
           command: work
           with: { task_file: "$pick.output.lane_1" }
           model: small
-          effort: low
+          effort: medium
           output_format: &worker_result
             type: object
             properties:
@@ -158,16 +158,16 @@ nodes:
               question: { type: string }
             required: [status, summary]
         - { id: work_2, depends_on: [pick], when: "$pick.output.lane_2 != ''", command: work,
-            with: { task_file: "$pick.output.lane_2" }, model: small, effort: low,
+            with: { task_file: "$pick.output.lane_2" }, model: small, effort: medium,
             output_format: *worker_result }
         - { id: work_3, depends_on: [pick], when: "$pick.output.lane_3 != ''", command: work,
-            with: { task_file: "$pick.output.lane_3" }, model: small, effort: low,
+            with: { task_file: "$pick.output.lane_3" }, model: small, effort: medium,
             output_format: *worker_result }
         - { id: work_4, depends_on: [pick], when: "$pick.output.lane_4 != ''", command: work,
-            with: { task_file: "$pick.output.lane_4" }, model: small, effort: low,
+            with: { task_file: "$pick.output.lane_4" }, model: small, effort: medium,
             output_format: *worker_result }
         - { id: work_5, depends_on: [pick], when: "$pick.output.lane_5 != ''", command: work,
-            with: { task_file: "$pick.output.lane_5" }, model: small, effort: low,
+            with: { task_file: "$pick.output.lane_5" }, model: small, effort: medium,
             output_format: *worker_result }
         - id: check
           depends_on: [work_1, work_2, work_3, work_4, work_5]
