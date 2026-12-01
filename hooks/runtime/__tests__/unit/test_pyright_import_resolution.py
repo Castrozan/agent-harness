@@ -26,7 +26,7 @@ EXPECTED_EXTRA_PATHS = {
     "agent-harness/hooks/runtime/pre-tool-use",
     "agent-harness/hooks/runtime/pre-tool-use/agent-instruction-file-authoring-router",
     "agent-harness/hooks/runtime/pre-tool-use/background-bash-anti-pattern-validator",
-    "agent-harness/hooks/runtime/pre-tool-use/blocked-skill-invocation-guard",
+    "agent-harness/hooks/runtime/pre-tool-use/tool-invocation-guards",
     "agent-harness/hooks/runtime/pre-tool-use/common",
     "agent-harness/hooks/runtime/pre-tool-use/documentation-authoring-router",
     "agent-harness/hooks/runtime/pre-tool-use/mcp-tool-guards",
