@@ -28,10 +28,6 @@ BENCHMARKS = (
         ("evaluations", "artificial_analysis_intelligence_index"),
     ),
     Benchmark(
-        "Engineering index",
-        ("evaluations", "artificial_analysis_engineering_index"),
-    ),
-    Benchmark(
         "Output tokens per second",
         ("performance_v3", "mean_output_tokens_per_second"),
     ),
