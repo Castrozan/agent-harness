@@ -49,7 +49,7 @@ nodes:
                   recommendation: { type: string }
                   why: { type: string }
                 required: [question, options, recommendation, why]
-            required: [id, title, brief, files, check, depends_on]
+            required: [id, title, brief, files, check, depends_on, question]
         decisions: &decisions
           type: array
           items:
@@ -133,7 +133,7 @@ nodes:
                     brief: { type: string }
                     check: { type: string }
                     files: { type: array, items: { type: string } }
-                  required: [id, brief]
+                  required: [id, title, brief, check, files]
               add: *planned_tasks
               decisions: *decisions
               limits: *limits
@@ -156,7 +156,7 @@ nodes:
               status: { type: string, enum: [done, blocked] }
               summary: { type: string }
               question: { type: string }
-            required: [status, summary]
+            required: [status, summary, question]
         - { id: work_2, depends_on: [pick], when: "$pick.output.lane_2 != ''", command: work,
             with: { task_file: "$pick.output.lane_2" }, model: small, effort: medium,
             output_format: *worker_result }

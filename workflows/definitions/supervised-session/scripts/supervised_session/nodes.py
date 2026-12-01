@@ -13,6 +13,7 @@ from supervised_session.board import (
     pending_steering,
     save_board,
 )
+from supervised_session.check_logs import FINAL_CHECK_LOG, write_check_log
 from supervised_session.discovery import (
     LANE_CHECK_TIMEOUT_SECONDS,
     WHOLE_CHECK_TIMEOUT_SECONDS,
@@ -139,10 +140,12 @@ def check_lap(state_directory: Path, root: Path, worker_outputs: list[str]) -> d
     lanes = json.loads((state_directory / "lanes.json").read_text())
     passed_count = 0
     for task_id, worker_output in zip(lanes, worker_outputs, strict=False):
-        passed, output = run_check(
-            root, find_task(board, task_id)["check"], LANE_CHECK_TIMEOUT_SECONDS
-        )
+        task = find_task(board, task_id)
+        passed, output = run_check(root, task["check"], LANE_CHECK_TIMEOUT_SECONDS)
         record_work(board, task_id, parse_json_or_empty(worker_output), passed, output)
+        write_check_log(
+            state_directory, task_id, task["attempts"], passed, task["check"], output
+        )
         passed_count += int(passed)
     save_board(state_directory, board)
     return {"passed": passed_count, "failed": len(lanes) - passed_count}
@@ -156,16 +159,18 @@ def apply_replan_patch(state_directory: Path, patch_text: str) -> dict:
     return {"tasks": len(board["tasks"])}
 
 
-def final_check_result(root: Path, check: str) -> dict:
+def final_check_result(state_directory: Path, root: Path, check: str) -> dict:
     if not check:
         return {"passed": None, "verdict": NO_FINAL_CHECK_VERDICT}
     passed, output = run_check(root, check, WHOLE_CHECK_TIMEOUT_SECONDS)
+    write_check_log(state_directory, FINAL_CHECK_LOG, 1, passed, check, output)
     verdict = (output.strip().splitlines() or ["no output"])[-1]
     return {"passed": passed, "verdict": verdict}
 
 
 def report(state_directory: Path, root: Path) -> dict:
-    final_check = final_check_result(root, load_board(state_directory)["suite_check"])
+    suite_check = load_board(state_directory)["suite_check"]
+    final_check = final_check_result(state_directory, root, suite_check)
     document = {
         "phase": "done",
         "lanes": [],

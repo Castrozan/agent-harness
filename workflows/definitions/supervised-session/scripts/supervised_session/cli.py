@@ -3,7 +3,9 @@ import os
 from pathlib import Path
 
 from supervised_session import nodes
+from supervised_session.observation.redaction import DEFAULT_EVENT_COUNT
 from supervised_session.board import (
+    NO_SESSION,
     BoardError,
     resolve_session_key,
     state_directory_for,
@@ -67,6 +69,25 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="show the card only while the run is still going",
     )
+    inspecting = commands.add_parser(
+        "inspect",
+        help=(
+            "show what each role is doing now, the board, a task's diff and check "
+            "output, spend and a stuck signal"
+        ),
+    )
+    inspecting.add_argument(
+        "subject",
+        nargs="?",
+        default="",
+        help="a task id such as T3, or a step such as plan or work_2; omit for the overview",
+    )
+    inspecting.add_argument(
+        "--events",
+        type=int,
+        default=DEFAULT_EVENT_COUNT,
+        help="how many recent events of a step to show",
+    )
     commands.add_parser("stop", help="cancel the active run")
     return parser
 
@@ -80,6 +101,8 @@ def run_command(options: argparse.Namespace, state_directory: Path) -> list[str]
                 state_directory, options.once_when_finished, options.while_running
             )
         ]
+    if options.command == "inspect":
+        return [session.inspect(state_directory, options.subject, options.events)]
     actions = {
         "start": lambda: session.start(
             state_directory,
@@ -121,6 +144,9 @@ def main(arguments: list[str]) -> int:
         resolve_session_key(options.session, os.environ), os.environ
     )
     if options.command == "card" and not state_directory.is_dir():
+        return 0
+    if options.command == "inspect" and not state_directory.is_dir():
+        print(NO_SESSION)
         return 0
     print_lines(run_command_or_exit(options, state_directory))
     return 0

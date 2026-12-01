@@ -8,6 +8,6 @@ check. Once it passes, stop; with no check, stop once the change is complete. Do
 tests. Never publish, push, commit or install anything.
 
 If the task cannot be done without a choice that only the owner can make, change nothing, set `status` to `blocked` and
-put that one question in `question`.
+put that one question in `question`. Otherwise leave `question` an empty string.
 
 Report `status`, and in `summary` one sentence naming what you changed.

@@ -14,6 +14,7 @@ FAILED = "failed"
 WAITING_OWNER = "waiting_owner"
 DROPPED = "dropped"
 
+NO_SESSION = "No session here yet. Use start."
 SESSION_VARIABLES = ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")
 SESSION_KEY_PATTERN = re.compile(r"[A-Za-z0-9_-]+")
 

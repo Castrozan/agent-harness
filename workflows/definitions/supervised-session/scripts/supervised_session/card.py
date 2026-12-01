@@ -6,11 +6,20 @@ from supervised_session.board import (
     WORKING,
     live_tasks,
     open_questions,
-    pending_steering,
     summarize,
 )
 
+from supervised_session.card_sections import (
+    decision_lines,
+    limit_lines,
+    needs_you_lines,
+    received_lines,
+)
+from supervised_session.observation.redaction import format_duration
+
 TASK_MARKS = {DONE: "✓", WORKING: "⟳", READY: "·", WAITING_OWNER: "?", FAILED: "✗"}
+
+PLANNING_STEPS = ("plan", "replan")
 
 HEADLINES = {
     "discovering": "DISCOVERING",
@@ -24,22 +33,6 @@ HEADLINES = {
 }
 
 
-def format_elapsed(seconds: float) -> str:
-    minutes, remainder = divmod(int(seconds), 60)
-    return f"{minutes}m{remainder:02d}s"
-
-
-def render_question(question: dict) -> list[str]:
-    lines = [f"  {question['id']} ({question['task']}) {question['question']}"]
-    if question["options"]:
-        lines.append("     options: " + " | ".join(question["options"]))
-    if question["recommendation"]:
-        lines.append(
-            f"     recommended: {question['recommendation']}. {question['why']}".rstrip()
-        )
-    return lines
-
-
 def render_final_check(final_check: dict) -> str:
     if final_check["passed"] is None:
         return f"FINAL CHECK not run: {final_check['verdict']}"
@@ -47,9 +40,15 @@ def render_final_check(final_check: dict) -> str:
     return f"FINAL CHECK {outcome}: {final_check['verdict']}"
 
 
-def render_open_task(task: dict, questions_by_task: dict[str, str]) -> str:
+def lane_step(lanes: list[str], task_id: str) -> str:
+    return f"work_{lanes.index(task_id) + 1}" if task_id in lanes else ""
+
+
+def render_open_task(
+    task: dict, questions_by_task: dict[str, str], lane_activity: str
+) -> str:
     detail = {
-        WORKING: "in a lane now",
+        WORKING: f"in lane {lane_activity}" if lane_activity else "in a lane now",
         READY: "queued"
         + (f" after {', '.join(task['depends_on'])}" if task["depends_on"] else ""),
         WAITING_OWNER: f"waits on {questions_by_task[task['id']]}"
@@ -60,7 +59,10 @@ def render_open_task(task: dict, questions_by_task: dict[str, str]) -> str:
     return f"  {TASK_MARKS[task['state']]} {task['id']} {task['title']}: {detail}"
 
 
-def render_graph(board: dict, phase_name: str, unanswered: list[dict]) -> list[str]:
+def render_graph(
+    board: dict, phase: dict, unanswered: list[dict], activity: dict[str, str]
+) -> list[str]:
+    phase_name = phase.get("phase", "discovering")
     planned = "✓" if board["tasks"] else ("⟳" if phase_name == "planning" else "·")
     marks = " ".join(
         f"{task['id']}{TASK_MARKS[task['state']]}" for task in live_tasks(board)
@@ -69,11 +71,21 @@ def render_graph(board: dict, phase_name: str, unanswered: list[dict]) -> list[s
     spine = f"discover ✓ → plan {planned} → loop lap {board['lap']} [ {marks or '·'} ] → report {reported}"
     questions_by_task = {question["task"]: question["id"] for question in unanswered}
     unfinished = [task for task in live_tasks(board) if task["state"] != DONE]
-    return [spine, *(render_open_task(task, questions_by_task) for task in unfinished)]
+    lanes = phase.get("lanes", [])
+    return [
+        spine,
+        *role_activity_lines(activity),
+        *(
+            render_open_task(
+                task, questions_by_task, activity.get(lane_step(lanes, task["id"]), "")
+            )
+            for task in unfinished
+        ),
+    ]
 
 
-def titled(title: str, lines: list[str]) -> list[str]:
-    return [title, *lines] if lines else []
+def role_activity_lines(activity: dict[str, str]) -> list[str]:
+    return [f"  {activity[step]}" for step in PLANNING_STEPS if step in activity]
 
 
 def unanswered_questions(board: dict, unread_inbox: list[dict]) -> list[dict]:
@@ -101,40 +113,6 @@ def unverified_lines(board: dict) -> list[str]:
     return [f"UNVERIFIED (no check): {', '.join(identifiers)}"] if identifiers else []
 
 
-def needs_you_lines(unanswered: list[dict]) -> list[str]:
-    return titled(
-        "NEEDS YOU",
-        [line for question in unanswered for line in render_question(question)],
-    )
-
-
-def decision_lines(board: dict) -> list[str]:
-    return titled(
-        "DECIDED FOR YOU",
-        [
-            f"  {decision['task']} {decision['decision']} ({decision['rule']})".rstrip()
-            for decision in board["decisions"]
-        ],
-    )
-
-
-def limit_lines(board: dict) -> list[str]:
-    return titled(
-        "AT A LIMIT, yours to do",
-        [f"  {limit['what']} ({limit['rule']})" for limit in board["limits"]],
-    )
-
-
-def received_lines(board: dict, unread_inbox: list[dict]) -> list[str]:
-    return titled(
-        "RECEIVED, applies at the next lap",
-        [
-            f"  {entry.get('kind', 'steer')}: {entry['text'][:120]}"
-            for entry in [*pending_steering(board), *unread_inbox]
-        ],
-    )
-
-
 def error_lines(run: dict) -> list[str]:
     return [f"ERROR {run['error'][:300]}"] if run.get("error") else []
 
@@ -144,7 +122,7 @@ def header_line(board: dict, headline: str, run: dict) -> str:
     cost = f" · ${run['cost']:.2f}" if run.get("cost") is not None else ""
     return (
         f"◆ SUPERVISED SESSION · {headline} · {summary['done']}/{summary['total']} tasks"
-        f" · {format_elapsed(run.get('elapsed', 0))}{cost}"
+        f" · {format_duration(run.get('elapsed', 0))}{cost}"
     )
 
 
@@ -166,14 +144,17 @@ def render_card(
     run: dict,
     unread_inbox: list[dict],
     roles: list[dict],
+    activity: dict[str, str] | None = None,
 ) -> str:
     phase_name = phase.get("phase", "discovering")
     headline = HEADLINES.get(phase_name, phase_name.upper())
     if board is None:
         return "\n".join(
             [
-                f"◆ SUPERVISED SESSION · {headline} · {format_elapsed(run.get('elapsed', 0))}",
+                f"◆ SUPERVISED SESSION · {headline} · {format_duration(run.get('elapsed', 0))}",
                 *role_lines(roles),
+                *role_activity_lines(activity or {}),
+                *error_lines(run),
             ]
         )
     unanswered = unanswered_questions(board, unread_inbox)
@@ -182,7 +163,7 @@ def render_card(
             header_line(board, headline, run),
             f"goal: {board['goal'][:140]}",
             *role_lines(roles),
-            *render_graph(board, phase_name, unanswered),
+            *render_graph(board, phase, unanswered, activity or {}),
             *final_check_lines(phase),
             *unverified_lines(board),
             *needs_you_lines(unanswered),
