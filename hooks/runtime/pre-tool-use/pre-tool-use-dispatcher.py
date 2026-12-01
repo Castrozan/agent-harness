@@ -80,6 +80,10 @@ PRE_TOOL_USE_HANDLERS = [
         surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
     ),
     HookHandler(
+        handler_module_name="question_tool_guard_handler",
+        tool_matcher="AskUserQuestion|clarify|question|request_user_input",
+    ),
+    HookHandler(
         handler_module_name="url_to_skill_router_handler",
         tool_matcher="WebFetch",
         surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
