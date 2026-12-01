@@ -53,8 +53,8 @@ in
     ];
   };
   codexcli.hooks = {
-    sessionStart = [ ((registration "SessionStart" 5) // { matcher = ".*"; }) ];
-    beforeSubmitPrompt = [ (registration "UserPromptSubmit" 5) ];
+    sessionStart = [ ((registration "SessionStart" 30) // { matcher = ".*"; }) ];
+    beforeSubmitPrompt = [ (registration "UserPromptSubmit" 10) ];
   };
   opencode = {
     apiVersion = 2;

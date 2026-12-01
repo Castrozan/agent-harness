@@ -26,6 +26,7 @@ def verify(path, surface):
         dispatchers["SubagentStop"] = "stop-dispatcher.py"
         expected |= {"SubagentStop", "PermissionRequest"}
     else:
+        timeouts |= {"SessionStart": 30, "UserPromptSubmit": 10}
         assert configuration["features"]["hooks"] is True
     assert set(hooks) == expected, hooks
     for event, dispatcher in dispatchers.items():
