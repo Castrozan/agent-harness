@@ -36,7 +36,8 @@ def test_question_tools_are_denied_across_surfaces_and_other_tools_are_allowed()
         )
         assert result is not None
         assert result.decision == "deny"
-        assert "decision model" in result.reason
+        assert "orchestrator user list" in result.reason
+        assert "orchestrator user add" in result.reason
         assert "end your turn" in result.reason
         assert result.system_message == result.reason
         outcome = hook_dispatch.run_handlers(
@@ -49,7 +50,7 @@ def test_question_tools_are_denied_across_surfaces_and_other_tools_are_allowed()
             surface,
         )
         assert outcome.decision == "deny"
-        assert "decision model" in outcome.reason
+        assert "orchestrator user list" in outcome.reason
     for tool_name in ["Bash", "Skill", "Agent", "Question", ""]:
         assert (
             question_tool_guard_handler.handle(

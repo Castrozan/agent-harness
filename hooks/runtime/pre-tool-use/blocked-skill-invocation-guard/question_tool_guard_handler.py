@@ -23,10 +23,12 @@ QUESTION_TOOL_MATCHER = "|".join(sorted(QUESTION_TOOL_NAMES))
 
 QUESTION_TOOL_BLOCK_MESSAGE = (
     "Question tools are blocked for every agent. Do not retry this call. "
-    "If the user's prior decisions, repeated preferences, or stated stances already "
-    "settle this choice, apply that decision model and proceed without asking. "
-    "Otherwise end your turn with a reply that explains the answer you need: restate "
-    "the choice, its options, and the facts separating them."
+    "Read the user's decision model with `orchestrator user list`. When an active "
+    "directive or the user's own words in this session settle this choice, act on it "
+    "and cite the directive id. Otherwise end your turn with a reply that explains the "
+    "answer you need: restate the choice, its options, and the facts separating them. "
+    "Once the user answers, record the preference behind it with `orchestrator user "
+    "add`, or `orchestrator user supersede` when it contradicts an active directive."
 )
 
 

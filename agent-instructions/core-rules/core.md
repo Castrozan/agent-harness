@@ -11,9 +11,9 @@ Read a command's `--help` before its source or configuration.
 
 ### Autonomy
 
-Resolve discoverable uncertainty before asking. Infer what the user wants from their prior decisions, repeated
-preferences, and stated stances, and act on that inference; ask only when no such evidence covers an outcome-changing
-fork.
+Resolve discoverable uncertainty before asking. When available, read the user's decision model with
+`orchestrator user list` and act on what it or their stated stances settle; ask only when neither covers an
+outcome-changing fork.
 
 ### Completion
 
