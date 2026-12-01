@@ -15,7 +15,7 @@ from supervised_session.card_sections import (
     needs_you_lines,
     received_lines,
 )
-from supervised_session.observation.redaction import format_duration
+from supervised_session.observation.redaction import format_duration, redact
 
 TASK_MARKS = {DONE: "✓", WORKING: "⟳", READY: "·", WAITING_OWNER: "?", FAILED: "✗"}
 
@@ -114,7 +114,7 @@ def unverified_lines(board: dict) -> list[str]:
 
 
 def error_lines(run: dict) -> list[str]:
-    return [f"ERROR {run['error'][:300]}"] if run.get("error") else []
+    return [f"ERROR {redact(run['error'])[:300]}"] if run.get("error") else []
 
 
 def header_line(board: dict, headline: str, run: dict) -> str:
