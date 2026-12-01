@@ -20,9 +20,17 @@ in
 
   providerRunConfigurations = lib.genAttrs [ "claude" "codex" ] (
     provider:
-    yamlFormat.generate "archon-run-${provider}.yaml" {
-      assistant = provider;
-      env.CLAUDE_CODE_WORKSPACE_STATE_FILE = "/dev/null";
-    }
+    yamlFormat.generate "archon-run-${provider}.yaml" (
+      {
+        assistant = provider;
+        env.CLAUDE_CODE_WORKSPACE_STATE_FILE = "/dev/null";
+      }
+      // lib.optionalAttrs (provider == "codex") {
+        tiers.large = {
+          provider = "codex";
+          model = "gpt-6.2-sol";
+        };
+      }
+    )
   );
 }
