@@ -128,19 +128,14 @@ def test_named_browser_is_still_denied_when_window_lookup_fails(monkeypatch):
     assert decide("key", {"target_app": "com.google.Chrome"}).decision == "deny"
 
 
-@pytest.mark.parametrize(
-    "tool_name",
-    [
+def test_dispatcher_routes_only_computer_use_tool_names_to_the_guard():
+    handler = computer_use_handler()
+    assert isinstance(handler, HookHandler)
+    for tool_name in [
         "mcp__plugin_dotfiles_desktop-computer-use__left_click",
         "mcp__desktop-computer-use__left_click",
         "desktop-computer-use_left_click",
-    ],
-)
-def test_dispatcher_routes_every_harness_tool_name_to_the_guard(tool_name):
-    assert handler_matches_tool(computer_use_handler(), tool_name)
-
-
-@pytest.mark.parametrize("tool_name", ["Bash", "mcp__codex__codex", "Read"])
-def test_dispatcher_keeps_other_tools_away_from_the_guard(tool_name):
-    assert isinstance(computer_use_handler(), HookHandler)
-    assert not handler_matches_tool(computer_use_handler(), tool_name)
+    ]:
+        assert handler_matches_tool(handler, tool_name)
+    for tool_name in ["Bash", "mcp__codex__codex", "Read"]:
+        assert not handler_matches_tool(handler, tool_name)

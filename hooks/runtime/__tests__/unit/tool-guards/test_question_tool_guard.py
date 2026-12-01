@@ -1,8 +1,6 @@
 import sys
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
 from hook_module_loader import import_hyphenated_hook_module  # noqa: E402
@@ -29,43 +27,33 @@ def registered_question_tool_guard():
     )
 
 
-@pytest.mark.parametrize("tool_name", sorted(QUESTION_TOOL_NAME_BY_SURFACE.values()))
-def test_denies_every_question_tool_with_the_two_ways_forward(tool_name):
-    result = question_tool_guard_handler.handle(
-        {"tool_name": tool_name, "tool_input": {}}
-    )
-    assert result is not None
-    assert result.decision == "deny"
-    assert "decision model" in result.reason
-    assert "end your turn" in result.reason
-    assert result.system_message == result.reason
-
-
-@pytest.mark.parametrize("tool_name", ["Bash", "Skill", "Agent", "Question", ""])
-def test_leaves_other_tools_alone(tool_name):
-    assert (
-        question_tool_guard_handler.handle({"tool_name": tool_name, "tool_input": {}})
-        is None
-    )
-
-
-def test_registration_matches_exactly_the_tools_the_handler_denies():
-    assert (
-        registered_question_tool_guard().tool_matcher
-        == question_tool_guard_handler.QUESTION_TOOL_MATCHER
-    )
-
-
-@pytest.mark.parametrize("surface", sorted(QUESTION_TOOL_NAME_BY_SURFACE))
-def test_dispatcher_chain_denies_the_question_tool_on_each_surface(surface):
-    outcome = hook_dispatch.run_handlers(
-        {
-            "hook_event_name": "PreToolUse",
-            "tool_name": QUESTION_TOOL_NAME_BY_SURFACE[surface],
-            "tool_input": {"questions": []},
-        },
-        [registered_question_tool_guard()],
-        surface,
-    )
-    assert outcome.decision == "deny"
-    assert "decision model" in outcome.reason
+def test_question_tools_are_denied_across_surfaces_and_other_tools_are_allowed():
+    handler = registered_question_tool_guard()
+    assert handler.tool_matcher == question_tool_guard_handler.QUESTION_TOOL_MATCHER
+    for surface, tool_name in QUESTION_TOOL_NAME_BY_SURFACE.items():
+        result = question_tool_guard_handler.handle(
+            {"tool_name": tool_name, "tool_input": {}}
+        )
+        assert result is not None
+        assert result.decision == "deny"
+        assert "decision model" in result.reason
+        assert "end your turn" in result.reason
+        assert result.system_message == result.reason
+        outcome = hook_dispatch.run_handlers(
+            {
+                "hook_event_name": "PreToolUse",
+                "tool_name": tool_name,
+                "tool_input": {"questions": []},
+            },
+            [handler],
+            surface,
+        )
+        assert outcome.decision == "deny"
+        assert "decision model" in outcome.reason
+    for tool_name in ["Bash", "Skill", "Agent", "Question", ""]:
+        assert (
+            question_tool_guard_handler.handle(
+                {"tool_name": tool_name, "tool_input": {}}
+            )
+            is None
+        )
