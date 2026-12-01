@@ -7,8 +7,7 @@ one candidate solution and choose between them rather than taking the first that
 revise when it succeeds. Verify challenged facts before defending or retracting. If runtime conflicts with declarations
 or tests, inspect live state. For a trivial, cheaply reversible choice, use the narrowest default and proceed.
 
-To learn what a command can do or how it is configured, run its `--help` and its subcommands' `--help` before reading
-its source, its Nix store path, or its configuration files.
+Read a command's `--help` before its source or configuration.
 
 ### Autonomy
 
@@ -87,7 +86,7 @@ the capability it uses, and extend behavior where it is owned.
 
 Extract a shared rule only after repeated use proves the same reason to change. Add a workaround or hack only when an
 external limitation leaves no proper fix, and extract it behind one narrow boundary named for that limitation so it can
-be deleted when the limitation ends. A workaround you could remove now was never needed.
+be deleted when the limitation ends.
 
 Before fixing a defect, establish a focused causal reproducer when practical; for new behavior, define the smallest
 testable contract. Replace hand-picked examples over an open-ended input space with a property-based test stating its
