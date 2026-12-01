@@ -1,3 +1,4 @@
+import argparse
 import sys
 from importlib import import_module
 from pathlib import Path
@@ -13,6 +14,8 @@ board_module = import_module("supervised_session.board")
 card_module = import_module("supervised_session.card")
 laps_module = import_module("supervised_session.laps")
 planning_module = import_module("supervised_session.planning")
+roles_module = import_module("supervised_session.roles")
+cli_module = import_module("supervised_session.cli")
 
 FILE_NAMES = ["a.py", "b.py", "c.py", "d.py", "e.py"]
 
@@ -162,12 +165,104 @@ def test_the_card_shows_what_needs_the_owner_and_the_final_check_verdict():
         "phase": "done",
         "final_check": {"passed": None, "verdict": "no check given"},
     }
-    card = card_module.render_card(board, failed, run, [])
+    card = card_module.render_card(board, failed, run, [], [])
     assert "NEEDS YOU" in card
     assert "Q1 (T2) which?" in card
     assert "options: x | y" in card
     assert "UNVERIFIED (no check): T1" in card
     assert "FINAL CHECK RED: 1 failed" in card
     assert "FINAL CHECK not run: no check given" in card_module.render_card(
-        board, ungiven, run, []
+        board, ungiven, run, [], []
     )
+
+    assert "models:" not in card
+
+
+ROLES = [
+    {"role": "planner", "provider": "claude", "model": "sonnet", "effort": "medium"},
+    {"role": "workers", "provider": "claude", "model": "sonnet", "effort": "low"},
+]
+MODELS_LINE = "models: planner claude/sonnet medium · workers claude/sonnet low"
+
+
+def test_card_shows_models_line_after_goal_with_board():
+    board = board_module.empty_board("ship it")
+    lines = card_module.render_card(board, {"phase": "working"}, {}, [], ROLES).split(
+        "\n"
+    )
+    assert lines[lines.index("goal: ship it") + 1] == MODELS_LINE
+
+
+def test_card_shows_models_line_after_header_without_board():
+    lines = card_module.render_card(None, {"phase": "planning"}, {}, [], ROLES).split(
+        "\n"
+    )
+    assert lines[0].startswith("◆ SUPERVISED SESSION")
+    assert lines[1:] == [MODELS_LINE]
+
+
+def test_card_without_roles_has_no_models_line():
+    card = card_module.render_card(None, {"phase": "planning"}, {}, [], [])
+    assert "\n" not in card and "models:" not in card
+
+
+@given(st.sampled_from(["", "small", "medium", "large"]))
+def test_model_bindings_raise_only_tiers_below_the_floor(minimum_tier):
+    tiers = roles_module.TIERS
+    bindings = roles_module.model_bindings_for(minimum_tier)
+    lower_tiers = set()
+    for binding in bindings:
+        lower, floor = binding.split("=")
+        assert floor == minimum_tier
+        assert tiers.index(lower) < tiers.index(floor)
+        lower_tiers.add(lower)
+    expected = set(tiers[: tiers.index(minimum_tier)]) if minimum_tier else set()
+    assert lower_tiers == expected
+
+
+def test_roles_from_trace_orders_resolved_roles():
+    def resolution(model):
+        return {"provider": "anthropic", "model": model, "effort": "high"}
+
+    trace = [
+        {"nodeId": "work_1", "resolution": resolution("worker-model")},
+        {"nodeId": "check", "type": "bash"},
+        {"nodeId": "replan", "resolution": resolution("replanner-model")},
+        {"nodeId": "work_2", "skipped": True},
+        {"nodeId": "plan", "resolution": resolution("planner-model")},
+    ]
+    assert roles_module.roles_from_trace(trace) == [
+        {
+            "role": "planner",
+            "provider": "anthropic",
+            "model": "planner-model",
+            "effort": "high",
+        },
+        {
+            "role": "replanner",
+            "provider": "anthropic",
+            "model": "replanner-model",
+            "effort": "high",
+        },
+        {
+            "role": "workers",
+            "provider": "anthropic",
+            "model": "worker-model",
+            "effort": "high",
+        },
+    ]
+
+
+def test_every_cli_command_and_option_has_help():
+    parser = cli_module.build_parser()
+    subparsers_action = next(
+        action
+        for action in parser._actions
+        if isinstance(action, argparse._SubParsersAction)
+    )
+    assert all(choice.help for choice in subparsers_action._choices_actions)
+    for command_parser in [parser, *subparsers_action.choices.values()]:
+        for action in command_parser._actions:
+            if isinstance(action, (argparse._HelpAction, argparse._SubParsersAction)):
+                continue
+            assert action.help, (command_parser.prog, action.dest)

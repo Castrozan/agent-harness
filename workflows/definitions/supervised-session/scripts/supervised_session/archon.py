@@ -1,10 +1,12 @@
 import json
 import os
 import subprocess
+import tempfile
 from pathlib import Path
 
 from archon_runs import TERMINAL_STATUSES, run_archon_json
 from dotfiles_workflow import PROVIDER_CONFIGURATIONS_VARIABLE, resolve_provider
+from supervised_session import roles
 from workspaces import is_inside_git_checkout, workspace_arguments
 
 WORKFLOW_NAME = "supervised-session"
@@ -34,7 +36,17 @@ def run_archon_text(root: Path, *arguments: str) -> None:
         raise SystemExit((completed.stderr or completed.stdout)[-600:])
 
 
-def launch(root: Path, goal: str, state_directory: Path, provider: str) -> str:
+def model_arguments(model_bindings: list[str]) -> list[str]:
+    return [argument for binding in model_bindings for argument in ("--model", binding)]
+
+
+def launch(
+    root: Path,
+    goal: str,
+    state_directory: Path,
+    provider: str,
+    model_bindings: list[str],
+) -> str:
     reply = run_archon_json(
         [
             "archon",
@@ -44,6 +56,7 @@ def launch(root: Path, goal: str, state_directory: Path, provider: str) -> str:
             *workspace_arguments(root, is_inside_git_checkout(root)),
             "--config",
             provider_configurations()[provider],
+            *model_arguments(model_bindings),
             "--detach",
             "--json",
             "--input",
@@ -53,6 +66,34 @@ def launch(root: Path, goal: str, state_directory: Path, provider: str) -> str:
         root,
     )
     return reply["runId"]
+
+
+def resolve_roles(root: Path, provider: str, model_bindings: list[str]) -> list[dict]:
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json") as stubs_file:
+        stubs_file.write(json.dumps(roles.ROLE_REACHING_STUBS))
+        stubs_file.flush()
+        reply = run_archon_json(
+            [
+                "archon",
+                "workflow",
+                "run",
+                WORKFLOW_NAME,
+                *workspace_arguments(root, is_inside_git_checkout(root)),
+                "--dry-run",
+                "--stubs",
+                stubs_file.name,
+                "--default-stubs",
+                "--json",
+                "--config",
+                provider_configurations()[provider],
+                *model_arguments(model_bindings),
+                "--input",
+                "state=unused",
+                "resolve roles",
+            ],
+            root,
+        )
+    return roles.roles_from_trace(reply["trace"])
 
 
 def run_status(root: Path, run_id: str) -> dict:

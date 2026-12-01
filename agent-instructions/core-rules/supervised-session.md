@@ -16,3 +16,6 @@ user's stated decisions settle it. Keep one `dotfiles-session wait` running in t
 A hook shows the user the session card after every reply and hands it to you with every message, so never repeat it;
 say only what you routed or what changed. When the card reports the run finished, verify the diff and the final check
 yourself, repair what the workers left wrong, then deliver under the project's rules.
+
+The card lists each role's provider, model and effort. `dotfiles-session start --min-tier medium` keeps one run off
+small models, and `archon ai tier list` prints the tier to model mapping.

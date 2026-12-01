@@ -7,6 +7,9 @@ one candidate solution and choose between them rather than taking the first that
 revise when it succeeds. Verify challenged facts before defending or retracting. If runtime conflicts with declarations
 or tests, inspect live state. For a trivial, cheaply reversible choice, use the narrowest default and proceed.
 
+To learn what a command can do or how it is configured, run its `--help` and its subcommands' `--help` before reading
+its source, its Nix store path, or its configuration files.
+
 ### Autonomy
 
 Resolve discoverable uncertainty before asking. Infer what the user wants from their prior decisions, repeated

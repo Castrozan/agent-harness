@@ -148,18 +148,40 @@ def header_line(board: dict, headline: str, run: dict) -> str:
     )
 
 
+def role_lines(roles: list[dict]) -> list[str]:
+    if not roles:
+        return []
+    return [
+        "models: "
+        + " · ".join(
+            f"{role['role']} {role['provider']}/{role['model']} {role['effort']}"
+            for role in roles
+        )
+    ]
+
+
 def render_card(
-    board: dict | None, phase: dict, run: dict, unread_inbox: list[dict]
+    board: dict | None,
+    phase: dict,
+    run: dict,
+    unread_inbox: list[dict],
+    roles: list[dict],
 ) -> str:
     phase_name = phase.get("phase", "discovering")
     headline = HEADLINES.get(phase_name, phase_name.upper())
     if board is None:
-        return f"◆ SUPERVISED SESSION · {headline} · {format_elapsed(run.get('elapsed', 0))}"
+        return "\n".join(
+            [
+                f"◆ SUPERVISED SESSION · {headline} · {format_elapsed(run.get('elapsed', 0))}",
+                *role_lines(roles),
+            ]
+        )
     unanswered = unanswered_questions(board, unread_inbox)
     return "\n".join(
         [
             header_line(board, headline, run),
             f"goal: {board['goal'][:140]}",
+            *role_lines(roles),
             *render_graph(board, phase_name, unanswered),
             *final_check_lines(phase),
             *unverified_lines(board),

@@ -21,19 +21,53 @@ def build_parser() -> argparse.ArgumentParser:
         help="session id, defaulting to CLAUDE_CODE_SESSION_ID then CODEX_THREAD_ID",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    starting = commands.add_parser("start")
-    starting.add_argument("--check", default="")
-    starting.add_argument("--provider", default="")
-    starting.add_argument("goal")
-    commands.add_parser("steer").add_argument("text")
-    answering = commands.add_parser("answer")
-    answering.add_argument("question")
-    answering.add_argument("text")
-    commands.add_parser("wait")
-    carding = commands.add_parser("card")
-    carding.add_argument("--once-when-finished", action="store_true")
-    carding.add_argument("--while-running", action="store_true")
-    commands.add_parser("stop")
+    starting = commands.add_parser(
+        "start", help="start a new supervised run toward a goal"
+    )
+    starting.add_argument(
+        "--check",
+        default="",
+        help="one plain whole-project test or lint command that judges the result",
+    )
+    starting.add_argument(
+        "--provider",
+        default="",
+        help="harness that runs the agent steps, defaulting to the calling harness",
+    )
+    starting.add_argument(
+        "--min-tier",
+        choices=["medium", "large"],
+        default="",
+        help=(
+            "rebind lower model tiers to this tier for this run only; effort stays "
+            "as each role pins it; `archon ai tier list` prints the tier to model "
+            "mapping"
+        ),
+    )
+    starting.add_argument("goal", help="outcome the run works toward")
+    steering = commands.add_parser(
+        "steer", help="send new direction to the running session"
+    )
+    steering.add_argument("text", help="direction for the next lap")
+    answering = commands.add_parser("answer", help="answer an open board question")
+    answering.add_argument("question", help="id of the question being answered")
+    answering.add_argument("text", help="the answer")
+    commands.add_parser("wait", help="block until the run needs attention or ends")
+    carding = commands.add_parser(
+        "card",
+        help="show the session card, listing each role's provider, model and effort",
+    )
+    carding.add_argument(
+        "--once-when-finished",
+        action="store_true",
+        help="show a finished run's card only the first time",
+    )
+    carding.add_argument(
+        "--while-running",
+        action="store_true",
+        help="show the card only while the run is still going",
+    )
+    commands.add_parser("stop", help="cancel the active run")
     return parser
 
 
@@ -48,7 +82,11 @@ def run_command(options: argparse.Namespace, state_directory: Path) -> list[str]
         ]
     actions = {
         "start": lambda: session.start(
-            state_directory, options.goal, options.check, options.provider
+            state_directory,
+            options.goal,
+            options.check,
+            options.provider,
+            options.min_tier,
         ),
         "steer": lambda: session.steer(state_directory, options.text),
         "answer": lambda: session.answer(
