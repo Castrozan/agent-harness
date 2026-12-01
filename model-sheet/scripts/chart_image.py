@@ -2,11 +2,12 @@ import math
 from collections.abc import Iterator, Sequence
 from dataclasses import replace
 
+from chart_curve import LABEL_OFFSET_ABOVE, LABEL_OFFSET_BELOW, curve_marks
 from chart_data import ChartLayer
 from chart_keys import key_hint_marks
 from chart_readout import READOUT_WIDTH, ReadoutSubject, readout_marks
 from chart_scale import LEFT_MARGIN, SCORE_STEP, Scale
-from chart_series import DASH_PATTERN, SeriesStyle, marker_mark, series_style
+from chart_series import series_style
 from chart_tabs import tab_marks
 from chart_text import EDGE_PADDING, NO_DATA_NOTICE, text_element
 from chart_view import ChartView
@@ -14,13 +15,14 @@ from effort_curves import MAXIMUM_CURVES, EffortCurve
 
 MAXIMUM_SCORE_TICKS = 20
 UNFOCUSED_COLOR = "#4a4a4a"
-LABEL_OFFSET_ABOVE = -12
-LABEL_OFFSET_BELOW = 20
 STYLE = """
 text { font-family: sans-serif; font-size: 14px; fill: #9c9c9c; }
 text.title { font-size: 18px; fill: #efefef; }
 text.bright { fill: #efefef; }
-text.model { font-weight: bold; paint-order: stroke; stroke: #191919; stroke-width: 5px; stroke-linejoin: round; }
+text.model {
+  fill: currentColor; font-weight: bold; paint-order: stroke;
+  stroke: #191919; stroke-width: 5px; stroke-linejoin: round;
+}
 text.keycap { fill: #efefef; font-weight: bold; }
 text.hint { fill: #c8c8c8; }
 .grid { stroke: #303030; stroke-width: 1; }
@@ -71,42 +73,6 @@ def axis_marks(scale: Scale) -> list[str]:
             anchor="middle",
         )
     )
-    return marks
-
-
-def curve_marks(
-    scale: Scale,
-    curve: EffortCurve,
-    style: SeriesStyle,
-    effort_label_offset: float | None,
-) -> list[str]:
-    if not curve.points:
-        return []
-    cheapest_point = min(curve.points, key=lambda point: point.cost_per_task)
-    positions = [
-        (scale.horizontal(point.cost_per_task), scale.vertical(point.score))
-        for point in curve.points
-    ]
-    path = " ".join(f"{x:.1f},{y:.1f}" for x, y in positions)
-    dash = f' stroke-dasharray="{DASH_PATTERN}"' if style.is_dashed else ""
-    marks = [f'<polyline class="curve" stroke="{style.color}"{dash} points="{path}"/>']
-    for point, (x, y) in zip(curve.points, positions, strict=True):
-        carries_model_name = point is cheapest_point
-        marks.append(marker_mark(x, y, style, "point"))
-        if carries_model_name:
-            marks.append(
-                text_element(
-                    x,
-                    y + LABEL_OFFSET_ABOVE,
-                    curve.model,
-                    "model",
-                    "middle",
-                    style.color,
-                )
-            )
-        if effort_label_offset is not None:
-            offset = LABEL_OFFSET_BELOW if carries_model_name else effort_label_offset
-            marks.append(text_element(x, y + offset, point.effort, anchor="middle"))
     return marks
 
 

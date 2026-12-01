@@ -17,11 +17,9 @@ def text_element(
     content: str,
     css_class: str = "",
     anchor: str = "start",
-    fill: str = "",
 ) -> str:
     class_attribute = f' class="{css_class}"' if css_class else ""
-    fill_attribute = f' style="fill:{fill}"' if fill else ""
     return (
         f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"'
-        f"{class_attribute}{fill_attribute}>{escaped(content)}</text>"
+        f"{class_attribute}>{escaped(content)}</text>"
     )
