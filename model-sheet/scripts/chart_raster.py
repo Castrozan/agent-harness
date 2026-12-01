@@ -30,11 +30,10 @@ def image_geometry(size: TerminalSize) -> ImageGeometry | None:
     if not (size.rows and size.pixel_width and size.pixel_height):
         return None
     cell_height = size.pixel_height // size.rows
-    image_height = size.pixel_height - cell_height
-    if min(cell_height, image_height) <= 0:
+    if cell_height <= 0:
         return None
     return ImageGeometry(
-        size.pixel_width, image_height, cell_height / LOGICAL_CELL_HEIGHT
+        size.pixel_width, size.pixel_height, cell_height / LOGICAL_CELL_HEIGHT
     )
 
 

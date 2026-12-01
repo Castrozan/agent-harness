@@ -46,7 +46,8 @@ def paint_chart_page(layers: tuple[ChartLayer, ...], view: ChartView) -> bool:
         return False
     payload = base64.b64encode(png).decode("ascii")
     sys.stdout.write(
-        f"{CLEAR_SCREEN}\x1b]1337;File=inline=1;size={len(png)}:{payload}\x07"
+        f"{CLEAR_SCREEN}\x1b]1337;File=inline=1;size={len(png)};"
+        f"doNotMoveCursor=1:{payload}\x07"
     )
     sys.stdout.flush()
     return True
