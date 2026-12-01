@@ -1,6 +1,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 HOOKS_ROOT = Path(__file__).resolve().parents[3]
 CODEX_TOOL_PAYLOAD_SOURCE = HOOKS_ROOT / "common" / "codex_tool_payload.py"
 
@@ -31,24 +33,14 @@ def test_codex_shell_quotes_arguments_with_spaces():
     assert normalized["tool_input"]["command"] == "git commit -m 'a b'"
 
 
-def test_shell_interpreter_wrapper_exposes_the_script_it_would_run():
+@pytest.mark.parametrize(
+    "flag,script", [("-lc", "git add -A"), ("-c", "echo hi\ngit add -A")]
+)
+def test_shell_interpreter_wrapper_exposes_the_script_it_would_run(flag, script):
     normalized = normalize_codex_tool_payload(
-        {
-            "tool_name": "shell",
-            "tool_input": {"command": ["bash", "-lc", "git add -A"]},
-        }
+        {"tool_name": "shell", "tool_input": {"command": ["bash", flag, script]}}
     )
-    assert normalized["tool_input"]["command"] == "git add -A"
-
-
-def test_shell_interpreter_wrapper_exposes_a_multi_line_script():
-    normalized = normalize_codex_tool_payload(
-        {
-            "tool_name": "shell",
-            "tool_input": {"command": ["bash", "-c", "echo hi\ngit add -A"]},
-        }
-    )
-    assert normalized["tool_input"]["command"] == "echo hi\ngit add -A"
+    assert normalized["tool_input"]["command"] == script
 
 
 def test_shell_interpreter_without_a_command_flag_still_joins():
@@ -56,11 +48,6 @@ def test_shell_interpreter_without_a_command_flag_still_joins():
         {"tool_name": "shell", "tool_input": {"command": ["bash", "script.sh"]}}
     )
     assert normalized["tool_input"]["command"] == "bash script.sh"
-
-
-def test_claude_bash_payload_is_unchanged():
-    payload = {"tool_name": "Bash", "tool_input": {"command": "git add -A"}}
-    assert normalize_codex_tool_payload(payload) == payload
 
 
 def test_apply_patch_shell_call_is_named_as_the_write_tool():
@@ -73,6 +60,12 @@ def test_apply_patch_shell_call_is_named_as_the_write_tool():
     assert normalized["tool_input"] == payload["tool_input"]
 
 
-def test_non_shell_tool_is_left_untouched():
-    payload = {"tool_name": "apply_patch", "tool_input": {"input": "x"}}
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"tool_name": "Bash", "tool_input": {"command": "git add -A"}},
+        {"tool_name": "apply_patch", "tool_input": {"input": "x"}},
+    ],
+)
+def test_non_codex_shell_payload_is_left_untouched(payload):
     assert normalize_codex_tool_payload(payload) == payload
