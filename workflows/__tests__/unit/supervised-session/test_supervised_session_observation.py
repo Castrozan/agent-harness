@@ -43,6 +43,19 @@ def test_activity_describes_only_the_latest_invocation_of_a_repeated_step():
     assert activity.cost == 0.25
 
 
+def test_a_command_reported_as_a_subtask_counts_as_a_tool_call():
+    command = {"taskId": "c1", "description": "bash -lc ls"}
+    rows = [
+        row(0, "node_start", "plan"),
+        event(1, "plan", "subtask", status="started", taskId="c0", description="cat"),
+        event(2, "plan", "subtask", status="completed", taskId="c0", description="cat"),
+        event(3, "plan", "subtask", status="started", **command),
+    ]
+    [activity] = activity_module.step_activities(rows)
+    assert activity.tool_calls == 2
+    assert activity.open_tool_calls == ("subtask started: bash -lc ls",)
+
+
 def test_spend_counts_failed_attempts_and_ignores_the_run_total_row():
     rows = [
         row(1, "node_error", "plan", cost_usd=1.5, error="dropped"),
