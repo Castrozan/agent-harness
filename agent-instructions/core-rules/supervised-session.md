@@ -14,8 +14,16 @@ answer`, and a halt through `dotfiles-session stop`, each in the user's words. A
 user's stated decisions settle it. Keep one `dotfiles-session wait` running in the background and act when it returns.
 
 A hook shows the user the session card after every reply and hands it to you with every message, so never repeat it;
-say only what you routed or what changed. When the card reports the run finished, verify the diff and the final check
-yourself, repair what the workers left wrong, then deliver under the project's rules.
+say only what you routed or what changed. The card shows each active role's last action and its age.
+
+Run `dotfiles-session inspect` whenever the card cannot tell you whether the run is doing the right thing: it lists
+every step's activity, the board, spend and the planner's latest events. `dotfiles-session inspect <task-id>` shows one
+task's brief, diff, check output and worker events; `dotfiles-session inspect <step>`, such as `plan` or `work_2`, shows
+that role's recent tool calls and text. QUIET is normal thinking. SILENT, past ten minutes without an event, or STALLED
+is the signal to stop or steer. Never read Archon's or a harness's private stores to watch a run.
+
+When the card reports the run finished, verify the diff and the final check yourself, repair what the workers left
+wrong, then deliver under the project's rules.
 
 The card lists each role's provider, model and effort. `dotfiles-session start --min-tier medium` keeps one run off
 small models, and `archon ai tier list` prints the tier to model mapping.

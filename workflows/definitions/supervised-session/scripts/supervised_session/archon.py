@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import subprocess
 import tempfile
 from pathlib import Path
@@ -103,6 +104,7 @@ def run_status(root: Path, run_id: str) -> dict:
         "status": detail["status"],
         "error": record.get("error") or "",
         "transcript": detail.get("transcript_path") or "",
+        "owner": (detail.get("metadata") or {}).get("execution_owner") or {},
     }
 
 
@@ -161,19 +163,14 @@ def wait_for_attention(root: Path, run_id: str, timeout: float) -> None:
         return
 
 
-def node_completions(transcript_path: str) -> list[dict]:
-    path = Path(transcript_path)
-    if not path.exists():
-        return []
-    return [
-        json.loads(line)
-        for line in path.read_text().splitlines()
-        if '"node_complete"' in line and '"cost_usd"' in line
-    ]
-
-
-def transcript_cost(transcript_paths: list[str]) -> float:
-    completions = [
-        entry for path in transcript_paths for entry in node_completions(path)
-    ]
-    return sum(entry.get("cost_usd") or 0.0 for entry in completions)
+def owner_is_alive(owner: dict) -> bool | None:
+    process_identifier = owner.get("pid")
+    if not process_identifier or owner.get("host") != socket.gethostname():
+        return None
+    try:
+        os.kill(int(process_identifier), 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True

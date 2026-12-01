@@ -7,7 +7,7 @@ from hypothesis import strategies as st
 
 sys.path.insert(
     0,
-    str(Path(__file__).resolve().parents[2] / "definitions/supervised-session/scripts"),
+    str(Path(__file__).resolve().parents[3] / "definitions/supervised-session/scripts"),
 )
 board_module = import_module("supervised_session.board")
 card_module = import_module("supervised_session.card")

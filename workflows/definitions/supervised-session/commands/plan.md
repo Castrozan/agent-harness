@@ -34,6 +34,9 @@ for the work that follows the answer; the worker receives the answer with it.
 
 Decide everything the rules let you decide. A question costs the owner a trip back, so ask only what is truly theirs.
 
+Every task carries a `question` object. For a task with nothing to ask, leave its `question` text, `recommendation` and
+`why` empty and its `options` an empty list.
+
 ### Decisions and limits
 
 Record in `decisions` only the choices the owner could have expected to be asked about and that a project rule let you

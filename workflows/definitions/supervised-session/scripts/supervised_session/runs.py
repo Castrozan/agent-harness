@@ -48,6 +48,7 @@ def observe_run(state_directory: Path, run: dict) -> dict:
         "status": observed["status"],
         "error": observed["error"],
         "transcripts": transcripts,
+        "owner": observed["owner"],
     }
     if refreshed["status"] in TERMINAL_STATUSES:
         refreshed["ended_at"] = time.time()
