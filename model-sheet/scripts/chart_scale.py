@@ -6,7 +6,7 @@ from fractions import Fraction
 from effort_curves import EffortPoint
 
 LEFT_MARGIN = 80
-RIGHT_MARGIN = 260
+RIGHT_MARGIN = 64
 TOP_MARGIN = 116
 BOTTOM_MARGIN = 104
 DOMAIN_PADDING = 1.3

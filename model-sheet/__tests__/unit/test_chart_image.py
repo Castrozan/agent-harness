@@ -40,6 +40,14 @@ views = st.builds(
 )
 
 
+def elements_of_class(root, tag, css_class):
+    return [
+        element
+        for element in root.iter()
+        if element.tag.endswith(tag) and element.get("class") == css_class
+    ]
+
+
 @given(
     layers,
     views,
@@ -52,11 +60,38 @@ def test_any_layer_and_focus_yield_a_parsable_svg_with_one_circle_per_point(
     root = ElementTree.fromstring(chart_svg(layer_list, view, width, height))
     active_layer = view.active_layer
 
-    drawn_points = [
-        element
-        for element in root.iter()
-        if element.tag.endswith("circle") and element.get("class") == "point"
-    ]
     active = layer_list[active_layer] if active_layer < len(layer_list) else None
-    expected = sum(len(curve.points) for curve in active.curves) if active else 0
-    assert len(drawn_points) == expected
+    active_curves = active.curves if active else ()
+    assert len(elements_of_class(root, "circle", "point")) == sum(
+        len(curve.points) for curve in active_curves
+    )
+    assert len(elements_of_class(root, "text", "model")) == sum(
+        1 for curve in active_curves if curve.points
+    )
+
+
+@given(
+    st.builds(
+        EffortCurve,
+        model=st.just("model"),
+        release_date=st.just(""),
+        points=st.lists(points, min_size=1, max_size=5).map(tuple),
+    ),
+    st.floats(min_value=200, max_value=4000),
+    st.floats(min_value=200, max_value=4000),
+)
+def test_the_model_name_sits_above_the_cheapest_point_of_its_curve(
+    curve, width, height
+):
+    layer = ChartLayer("benchmark", (curve,))
+    root = ElementTree.fromstring(chart_svg([layer], ChartView(), width, height))
+
+    (name,) = elements_of_class(root, "text", "model")
+    circles = elements_of_class(root, "circle", "point")
+    leftmost = min(float(circle.get("cx")) for circle in circles)
+    assert float(name.get("x")) == leftmost
+    assert any(
+        float(circle.get("cx")) == leftmost
+        and float(name.get("y")) < float(circle.get("cy"))
+        for circle in circles
+    )
