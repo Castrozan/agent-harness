@@ -97,17 +97,29 @@ def last_action(invocation: list[dict]) -> str:
     return clip(actions[-1], LAST_ACTION_LIMIT) if actions else ""
 
 
+def starts_call(event: dict) -> bool:
+    return event.get("type") == "tool_call" or (
+        event.get("type") == "subtask" and event.get("status") == "started"
+    )
+
+
+def ends_call(event: dict) -> bool:
+    return event.get("type") == "tool_call_update" or (
+        event.get("type") == "subtask" and event.get("status") != "started"
+    )
+
+
+def call_identifier(event: dict) -> str | None:
+    return event.get("toolCallId") or event.get("taskId")
+
+
 def open_tool_calls(invocation: list[dict]) -> tuple[str, ...]:
     events = [event_of(row) for row in invocation]
-    closed = {
-        event.get("toolCallId")
-        for event in events
-        if event.get("type") == "tool_call_update"
-    }
+    closed = {call_identifier(event) for event in events if ends_call(event)}
     return tuple(
-        one_line(EVENT_RENDERERS["tool_call"](event), LAST_ACTION_LIMIT)
+        one_line(EVENT_RENDERERS[event["type"]](event), LAST_ACTION_LIMIT)
         for event in events
-        if event.get("type") == "tool_call" and event.get("toolCallId") not in closed
+        if starts_call(event) and call_identifier(event) not in closed
     )
 
 
@@ -131,9 +143,7 @@ def step_activity(step: str, step_rows: list[dict]) -> StepActivity:
         state=step_state(invocation),
         started_at=times[0],
         last_event_at=times[-1],
-        tool_calls=len(
-            [row for row in invocation if event_of(row).get("type") == "tool_call"]
-        ),
+        tool_calls=len([row for row in invocation if starts_call(event_of(row))]),
         open_tool_calls=open_tool_calls(invocation),
         last_action=last_action(invocation),
         cost=step_cost(step_rows),
