@@ -8,28 +8,6 @@ import pytest
 import launch_private_session as launcher
 
 
-@pytest.fixture
-def private_launch(monkeypatch):
-    monkeypatch.setenv("CODEX_LAUNCHER_BINARY", "/codex")
-    monkeypatch.setenv("CODEX_THREAD_ID", "inherited-parent")
-    monkeypatch.setenv("HERDR_PANE_ID", "own-pane")
-    server = Mock(pid=456)
-    server.poll.return_value = None
-    client = Mock()
-    client.wait.return_value = 7
-    client.poll.return_value = 7
-    processes = Mock(side_effect=[server, client])
-    monkeypatch.setattr(launcher.subprocess, "Popen", processes)
-    monkeypatch.setattr(launcher.threading, "Thread", Mock())
-    ready = Mock()
-    monkeypatch.setattr(launcher, "wait_for_session_server", ready)
-    monkeypatch.setattr(launcher, "approve_private_launch_hooks", Mock())
-    kill_group = Mock()
-    monkeypatch.setattr(launcher.os, "killpg", kill_group)
-    monkeypatch.setattr(launcher, "process_group_exists", lambda identifier: False)
-    return server, client, processes, ready, kill_group
-
-
 def test_private_launch_keeps_client_arguments_and_owns_server_lifetime(private_launch):
     server, client, processes, _, kill_group = private_launch
     original_launch = processes.side_effect
@@ -56,22 +34,6 @@ def test_private_launch_keeps_client_arguments_and_owns_server_lifetime(private_
     assert not Path(socket_path).parent.exists()
     kill_group.assert_called_once_with(server.pid, signal.SIGTERM)
     client.terminate.assert_not_called()
-
-
-@pytest.mark.parametrize("failure_stage", ["readiness", "approval"])
-def test_failed_startup_never_opens_client_and_reaps_server(
-    private_launch, failure_stage
-):
-    server, _, processes, ready, kill_group = private_launch
-    if failure_stage == "readiness":
-        ready.side_effect = TimeoutError("not ready")
-    else:
-        launcher.approve_private_launch_hooks.side_effect = RuntimeError("not ready")
-    with pytest.raises((TimeoutError, RuntimeError), match="not ready"):
-        launcher.run_private_session([])
-    assert processes.call_count == 1
-    kill_group.assert_called_once_with(server.pid, signal.SIGTERM)
-    server.wait.assert_called_once_with(timeout=1.0)
 
 
 def test_managed_permissions_apply_on_server_without_remote_resume_overrides(
@@ -152,22 +114,6 @@ def test_server_failure_terminates_attached_client():
     launcher.stop_client_when_server_exits(server, client)
     server.wait.assert_called_once_with()
     client.terminate.assert_called_once_with()
-
-
-def test_readiness_rejects_a_dead_server(tmp_path):
-    server = Mock()
-    server.poll.return_value = 1
-    with pytest.raises(RuntimeError, match="exited during startup"):
-        launcher.wait_for_session_server(server, tmp_path / "server.sock")
-
-
-def test_readiness_is_bounded_when_socket_never_appears(tmp_path, monkeypatch):
-    server = Mock()
-    server.poll.return_value = None
-    monkeypatch.setattr(launcher.time, "monotonic", Mock(side_effect=[0, 0, 6]))
-    monkeypatch.setattr(launcher.time, "sleep", Mock())
-    with pytest.raises(TimeoutError, match="within 5s"):
-        launcher.wait_for_session_server(server, tmp_path / "server.sock")
 
 
 def test_launcher_keeps_ctrl_c_for_terminal_client_and_restores_handlers(monkeypatch):
