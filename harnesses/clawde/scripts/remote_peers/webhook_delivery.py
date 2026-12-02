@@ -62,7 +62,7 @@ def validated_webhook_url(url: str) -> str:
 def webhook_request_headers(delivery: WebhookDelivery) -> dict[str, str]:
     headers = {"Content-Type": "application/json", "User-Agent": WEBHOOK_USER_AGENT}
     if delivery.secret_file is not None:
-        headers[delivery.secret_header] = read_private_file(
+        headers[delivery.secret_header] = delivery.secret_prefix + read_private_file(
             delivery.secret_file, "webhook secret not configured"
         )
     return headers
