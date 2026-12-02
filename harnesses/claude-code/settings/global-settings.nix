@@ -66,6 +66,7 @@ let
     skillOverrides = lib.genAttrs neverUsedSkills (_: "off");
     language = "english";
     spinnerTipsEnabled = false;
+    promptSuggestionEnabled = false;
     feedbackDrafts = "off";
     spinnerVerbs = {
       mode = "replace";
