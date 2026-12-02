@@ -28,11 +28,26 @@ let
   ];
   linuxConfiguration = helpers.homeManagerTestConfiguration agentModules;
   darwinConfiguration = helpers.homeManagerTestConfigurationForDarwin agentModules;
+  remotePeerModules = agentModules ++ [
+    {
+      clawde.a2a.remotePeers.Gardas = {
+        servant = "Gardas";
+        harness = "grok";
+      };
+    }
+  ];
+  linuxRemotePeerConfiguration = helpers.homeManagerTestConfiguration remotePeerModules;
+  darwinRemotePeerConfiguration = helpers.homeManagerTestConfigurationForDarwin remotePeerModules;
+  remotePeersFile = "/home/test/.config/clawde/a2a-remote-peers.json";
+  remotePeersFileVariable = "CLAWDE_A2A_REMOTE_PEERS_FILE=${remotePeersFile}";
+  renderedRemotePeers =
+    configuration: builtins.fromJSON configuration.xdg.configFile."clawde/a2a-remote-peers.json".text;
   python = pkgs.python312.withPackages (packages: [
     packages.pytest
     packages.hypothesis
   ]);
   harnessTests = "${self}/agent-harness/harnesses/clawde/__tests__";
+  remotePeerTests = "${self}/agent-harness/harnesses/clawde/peer-transport/__tests__/integration";
   clientTests = "${inputs.a2a-client.outPath}/__tests__/unit";
   a2aClient = import ../../../../agent-to-agent-communication/client/a2a-client-package.nix {
     inherit pkgs inputs;
@@ -70,12 +85,55 @@ in
       )
       "the launch agent must import the same patched live owner";
 
+  clawde-a2a-remote-peers-file-is-wired-on-both-platforms =
+    helpers.mkEvalCheck "clawde-a2a-remote-peers-file-is-wired-on-both-platforms"
+      (
+        lib.elem remotePeersFileVariable linuxConfiguration.systemd.user.services.clawde-a2a.Service.Environment
+        &&
+          darwinConfiguration.launchd.agents.clawde-a2a.config.EnvironmentVariables.CLAWDE_A2A_REMOTE_PEERS_FILE
+          == remotePeersFile
+        && !(linuxConfiguration.xdg.configFile ? "clawde/a2a-remote-peers.json")
+        && !(darwinConfiguration.xdg.configFile ? "clawde/a2a-remote-peers.json")
+      )
+      "the daemon must always know where remote peers live, and machines without remote peers render no file";
+
+  clawde-a2a-remote-peers-render-file-references-only =
+    helpers.mkEvalCheck "clawde-a2a-remote-peers-render-file-references-only"
+      (lib.all
+        (
+          configuration:
+          renderedRemotePeers configuration == {
+            remotePeers = [
+              {
+                name = "Gardas";
+                servant = "Gardas";
+                harness = "grok";
+                description = "remote peer Gardas";
+                replyTimeoutSeconds = 900;
+                delivery = {
+                  type = "webhook";
+                  urlFile = "/home/test/.config/clawde/secrets/gardas-a2a-webhook-url";
+                  secretFile = "/home/test/.config/clawde/secrets/gardas-a2a-webhook-secret";
+                  secretHeader = "X-A2A-Webhook-Secret";
+                };
+              }
+            ];
+          }
+        )
+        [
+          linuxRemotePeerConfiguration
+          darwinRemotePeerConfiguration
+        ]
+      )
+      "a remote peer entry renders runtime secret paths, never secret values";
+
   clawde-a2a-packaged-delivery-contract =
     pkgs.runCommandLocal "clawde-a2a-packaged-delivery-contract"
       {
         nativeBuildInputs = [
           python
           a2aClient
+          pkgs.curl
         ];
         CLAWDE_A2A_TRANSPORT_SOURCE = transportSource;
         PYTHONDONTWRITEBYTECODE = "1";
@@ -100,6 +158,12 @@ in
           ${harnessTests}/integration/test_a2a_notification_commands.py \
           ${harnessTests}/unit/test_peer_notification_mailbox.py \
           ${harnessTests}/unit/test_peer_notification_claims.py \
+          ${harnessTests}/unit/test_remote_peer_configuration.py \
+          ${harnessTests}/unit/test_remote_webhook_payload.py \
+          ${remotePeerTests}/test_remote_peer_tasks.py \
+          ${remotePeerTests}/test_remote_peer_delivery_failures.py \
+          ${remotePeerTests}/test_remote_peer_configuration_reload.py \
+          ${remotePeerTests}/test_a2a_cli_reaches_remote_peers.py \
           ${clientTests}/test_a2a_cli_notifications.py \
           ${clientTests}/test_a2a_cli_peer_transport.py
         touch "$out"

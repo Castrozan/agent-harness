@@ -50,3 +50,108 @@ The fleet/deployment owner integrates the tested commit and verifies the configu
 normal deployment workflow. No Herdr restart, pane/tab mutation, harness interruption or test prompt is needed for this
 code change. Keep deployment separate from live incident attribution: the defect is reproduced, while B11/Orion message
 and sender attribution remain unverified. Preserve the user's resumed B11 and edited history.
+
+# Remote webhook peers
+
+Cloud agents without a herdr pane, such as a Grok bot, join the fleet as A2A peers. Declare one per entry:
+
+```nix
+clawde.a2a.remotePeers.Gardas = {
+  servant = "Gardas";
+  harness = "grok";
+  description = "Grok bot";
+  replyTimeoutSeconds = 900;
+  delivery.secretHeader = "X-A2A-Webhook-Secret";
+};
+```
+
+Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads the path from
+`CLAWDE_A2A_REMOTE_PEERS_FILE`, which every machine sets even without remote peers. Each entry names files, never values:
+
+```json
+{"remotePeers": [{"name": "Gardas", "servant": "Gardas", "harness": "grok", "description": "Grok bot",
+  "replyTimeoutSeconds": 900, "delivery": {"type": "webhook",
+  "urlFile": "~/.config/clawde/secrets/gardas-a2a-webhook-url",
+  "secretFile": "~/.config/clawde/secrets/gardas-a2a-webhook-secret", "secretHeader": "X-A2A-Webhook-Secret"}}]}
+```
+
+`urlFile` and `secretFile` default to those paths and must be absolute and outside the Nix store; `secretFile = null`
+sends no secret header. The daemon reads both files at every delivery, so placing or rotating them needs no restart.
+Every observation pass rechecks the configuration file and applies added, edited or removed entries in place. An
+unreadable or invalid file keeps the previous remote peers and an invalid entry is skipped; both are reported on the
+daemon's standard error, and herdr peers are never affected. A herdr peer with the same name shadows a remote one.
+
+Remote peers appear in `GET /agents` with `"transport": "webhook"` and no `paneId`, and serve the agent card,
+`tasks/send`, `tasks/<id>`, `tasks/<id>/cancel` and `messages`. So `a2a list`, `a2a ask Gardas`, `a2a send Gardas`
+and `a2a notify Gardas` work unchanged. A remote peer holds any number of concurrent tasks.
+
+## Webhook payload
+
+The daemon POSTs `application/json` to the URL in `urlFile`, with the secret in `secretHeader`:
+
+```json
+{
+  "protocol": "clawde-a2a-webhook",
+  "version": 1,
+  "kind": "task",
+  "peer": "Gardas",
+  "taskId": "<uuid>",
+  "notificationId": null,
+  "sender": "Gawain",
+  "message": "status of AP-1? — Gawain",
+  "machine": {"hostname": "kira"},
+  "daemon": {"baseUrl": "http://127.0.0.1:7000"},
+  "createdAt": "2026-12-02T18:00:00Z",
+  "expiresAt": "2026-12-02T18:15:00Z",
+  "replyExpected": true,
+  "reply": {
+    "host": "kira",
+    "method": "POST",
+    "url": "http://127.0.0.1:7000/agents/Gardas/tasks/<uuid>/reply",
+    "contentType": "application/json",
+    "body": {"output": "<your answer>", "state": "completed"},
+    "allowedStates": ["completed", "failed"],
+    "command": "curl -fsS -X POST -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:7000/agents/Gardas/tasks/<uuid>/reply",
+    "commandInput": "the JSON body on standard input",
+    "instructions": "Run the command on host kira; the daemon listens on loopback only. Reply once: the first reply finishes the task, later replies get 409. Use state failed to report that you cannot answer."
+  }
+}
+```
+
+A notification has `"kind": "notification"`, a `notificationId`, a null `taskId`, `expiresAt` and `reply`, and
+`"replyExpected": false`. `sender` is the signature after the last ` — ` of a task message, or the claimed sender of a
+notification, and null when absent. Any 2xx answer is acceptance; its body is ignored.
+
+## Replies
+
+The a2a client lives in its own flake input, so the reply has no `a2a` subcommand. Run on the daemon's host:
+
+```sh
+printf '%s' '{"output":"AP-1 shipped","state":"completed"}' | curl -fsS -X POST \
+  -H 'Content-Type: application/json' --data-binary @- \
+  http://127.0.0.1:7000/agents/Gardas/tasks/<task-id>/reply
+```
+
+`state` defaults to `completed`; `failed` fails the task with the output kept and error `Gardas reported failure`. The
+first reply answers 200 with the task; later replies answer 409 `task_already_finished`; an unknown task answers 404;
+a missing `output` or other state answers 400; output over 1 MiB answers 413. Herdr peers refuse the endpoint with 409.
+
+## Failures
+
+| # | Condition | Task outcome |
+|---|---|---|
+| 1 | `urlFile` missing, empty or unreadable | 502, failed: `delivery to Gardas failed: webhook not configured: <path> does not exist` (or `is empty`) |
+| 2 | `secretFile` declared but missing | 502, failed: `webhook secret not configured`; nothing is sent |
+| 3 | Non-2xx answer, redirects included | 502, failed: `webhook answered HTTP <code>` |
+| 4 | Connection error or 5 s timeout | 502, failed: `webhook unreachable: <error type>` |
+| 5 | No reply within `replyTimeoutSeconds` | failed: `Gardas did not reply within 900s` |
+
+A refused notification answers 502 `webhook_delivery_failed`. Only https URLs are accepted, plus plain http to
+loopback. Redirects are never followed and proxies are never used, so the secret reaches only the configured URL.
+Errors and task records never contain the URL or the secret. Removing an entry fails its open tasks.
+
+## Deployment
+
+Any change to the transport source or to the clawde-a2a service environment makes home-manager restart the daemon,
+which loses its process-local notification mailboxes as described above. Adding, editing or removing remote peers
+changes only the JSON file and takes effect on the next observation pass without a restart. The tests use fake local webhook servers and never call a real webhook.
