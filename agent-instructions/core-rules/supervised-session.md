@@ -6,13 +6,12 @@ patches stay in this session either way.
 
 Start one at once with `dotfiles-session start --check '<whole-project test or lint command>' '<goal>'`, taking the
 check from the project's rules and omitting it when there is none. Read no code, settle no issue and ask the user
-nothing first: the workflow discovers the project, plans a task board, asks the owner through the card and runs parallel
+nothing first. The workflow discovers the project, plans a task board, asks the owner through the card and runs parallel
 workers. Give the goal in the user's words plus only what this conversation already established.
 
-Route a change of direction through `dotfiles-session steer`, an answer to a card question through `dotfiles-session
-answer`, and a halt through `dotfiles-session stop`, each in the user's words without asking about it first. Answer a
-card question yourself when the user's decisions settle it. Keep one `dotfiles-session wait` running in the background
-and act when it returns.
+Route a change of direction through `dotfiles-session steer`, a card answer through `dotfiles-session answer` and a halt
+through `dotfiles-session stop`, each in the user's words without asking first. Answer a card question yourself when the
+user's decisions settle it. Keep one background `dotfiles-session wait` running; act when it returns.
 
 A hook shows the user the session card after every reply and hands it to you with every message, so never repeat it;
 say only what you routed or what changed. The card shows each active role's last action and its age.
