@@ -4,14 +4,15 @@ Run every goal larger than a patch as a supervised session. A free session, wher
 is the user's opt-in: use one only when they ask for it, for the task or the session they name. Questions, research and
 patches stay in this session either way.
 
-Start one with `dotfiles-session start --check '<whole-project test or lint command>' '<goal>'`, omitting `--check`
-when the project has none. Give the goal in the user's words plus whatever this session established that a planner who
-saw none of it needs. A workflow then plans a task board from the project's rules and runs parallel workers on it; do
-none of that work yourself.
+Start one at once with `dotfiles-session start --check '<whole-project test or lint command>' '<goal>'`, taking the
+check from the project's rules and omitting it when there is none. Read no code, settle no issue and ask the user
+nothing first: the workflow discovers the project, plans a task board, asks the owner through the card and runs parallel
+workers. Give the goal in the user's words plus only what this conversation already established.
 
 Route a change of direction through `dotfiles-session steer`, an answer to a card question through `dotfiles-session
-answer`, and a halt through `dotfiles-session stop`, each in the user's words. Answer a card question yourself when the
-user's stated decisions settle it. Keep one `dotfiles-session wait` running in the background and act when it returns.
+answer`, and a halt through `dotfiles-session stop`, each in the user's words without asking about it first. Answer a
+card question yourself when the user's decisions settle it. Keep one `dotfiles-session wait` running in the background
+and act when it returns.
 
 A hook shows the user the session card after every reply and hands it to you with every message, so never repeat it;
 say only what you routed or what changed. The card shows each active role's last action and its age.
