@@ -49,9 +49,9 @@ let
           description = "Description served in the directory and agent card.";
         };
         replyTimeoutSeconds = lib.mkOption {
-          type = lib.types.ints.positive;
+          type = lib.types.ints.between 1 2592000;
           default = 900;
-          description = "Seconds a task waits for a reply before it fails.";
+          description = "Seconds a task waits for a reply before it fails, at most 30 days.";
         };
         delivery = {
           type = lib.mkOption {

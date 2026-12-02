@@ -76,7 +76,8 @@ Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads 
 ```
 
 `urlFile` and `secretFile` default to those paths and must be absolute and outside the Nix store; `secretFile = null`
-sends no secret header. The daemon reads both files at every delivery, so placing or rotating them needs no restart.
+sends no secret header. `replyTimeoutSeconds` is a finite number above 0 and at most 2592000 (30 days). The daemon
+reads both files at every delivery, so placing or rotating them needs no restart.
 Every observation pass rechecks the configuration file and applies added, edited or removed entries in place. An
 unreadable or invalid file keeps the previous remote peers and an invalid entry is skipped; both are reported on the
 daemon's standard error, and herdr peers are never affected. A herdr peer with the same name shadows a remote one.
@@ -120,7 +121,8 @@ The daemon POSTs `application/json` to the URL in `urlFile`, with the secret in 
 
 A notification has `"kind": "notification"`, a `notificationId`, a null `taskId`, `expiresAt` and `reply`, and
 `"replyExpected": false`. `sender` is the signature after the last ` — ` of a task message, or the claimed sender of a
-notification, and null when absent. Any 2xx answer is acceptance; its body is ignored.
+notification, and null when absent. A 2xx status is acceptance; the daemon closes the connection without reading the
+body.
 
 ## Replies
 
@@ -134,7 +136,9 @@ printf '%s' '{"output":"AP-1 shipped","state":"completed"}' | curl -fsS -X POST 
 
 `state` defaults to `completed`; `failed` fails the task with the output kept and error `Gardas reported failure`. The
 first reply answers 200 with the task; later replies answer 409 `task_already_finished`; an unknown task answers 404;
-a missing `output` or other state answers 400; output over 1 MiB answers 413. Herdr peers refuse the endpoint with 409.
+a missing `output` or other state answers 400. A request announcing more than 1 MiB plus 64 KiB answers 413
+`reply_request_too_large` before its body is read, and output over 1 MiB answers 413. Herdr peers refuse the endpoint
+with 409.
 
 ## Failures
 

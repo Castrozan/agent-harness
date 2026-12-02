@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 DEFAULT_REPLY_TIMEOUT_SECONDS = 900.0
+MAXIMUM_REPLY_TIMEOUT_SECONDS = 2592000.0
 DEFAULT_SECRET_HEADER = "X-A2A-Webhook-Secret"
 PEER_NAME_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
 HTTP_HEADER_NAME_PATTERN = re.compile(r"[A-Za-z0-9-]+")
@@ -129,8 +130,11 @@ def parse_reply_timeout_seconds(entry: dict) -> float:
     timeout = entry.get("replyTimeoutSeconds", DEFAULT_REPLY_TIMEOUT_SECONDS)
     if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
         raise RemotePeerConfigurationError("replyTimeoutSeconds must be a number")
-    if timeout <= 0:
-        raise RemotePeerConfigurationError("replyTimeoutSeconds must be positive")
+    if not 0 < timeout <= MAXIMUM_REPLY_TIMEOUT_SECONDS:
+        raise RemotePeerConfigurationError(
+            "replyTimeoutSeconds must be a finite number above 0 and at most "
+            f"{MAXIMUM_REPLY_TIMEOUT_SECONDS:g} (30 days)"
+        )
     return float(timeout)
 
 
