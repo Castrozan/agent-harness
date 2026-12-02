@@ -9,6 +9,7 @@ MAXIMUM_REPLY_TIMEOUT_SECONDS = 2592000.0
 DEFAULT_SECRET_HEADER = "X-A2A-Webhook-Secret"
 PEER_NAME_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
 HTTP_HEADER_NAME_PATTERN = re.compile(r"[A-Za-z0-9-]+")
+HTTP_HEADER_VALUE_PREFIX_PATTERN = re.compile(r"[\x20-\x7e]*")
 NIX_STORE_PREFIX = "/nix/store/"
 
 
@@ -21,6 +22,7 @@ class WebhookDelivery:
     url_file: Path
     secret_file: Path | None
     secret_header: str
+    secret_prefix: str = ""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -151,12 +153,24 @@ def parse_webhook_delivery(delivery: object) -> WebhookDelivery:
             "delivery.secretHeader must be an HTTP header name"
         )
     secret_file = delivery.get("secretFile")
+    secret_prefix = delivery.get("secretPrefix", "")
+    if not isinstance(
+        secret_prefix, str
+    ) or not HTTP_HEADER_VALUE_PREFIX_PATTERN.fullmatch(secret_prefix):
+        raise RemotePeerConfigurationError(
+            "delivery.secretPrefix must be printable ASCII without line breaks"
+        )
+    if secret_prefix and secret_file is None:
+        raise RemotePeerConfigurationError(
+            "delivery.secretPrefix needs delivery.secretFile"
+        )
     return WebhookDelivery(
         url_file=parse_private_file_path(delivery.get("urlFile"), "delivery.urlFile"),
         secret_file=None
         if secret_file is None
         else parse_private_file_path(secret_file, "delivery.secretFile"),
         secret_header=secret_header,
+        secret_prefix=secret_prefix,
     )
 
 

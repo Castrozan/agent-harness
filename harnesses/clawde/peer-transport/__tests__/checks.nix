@@ -115,6 +115,7 @@ in
                   urlFile = "/home/test/.config/clawde/secrets/gardas-a2a-webhook-url";
                   secretFile = "/home/test/.config/clawde/secrets/gardas-a2a-webhook-secret";
                   secretHeader = "X-A2A-Webhook-Secret";
+                  secretPrefix = "";
                 };
               }
             ];
@@ -126,6 +127,29 @@ in
         ]
       )
       "a remote peer entry renders runtime secret paths, never secret values";
+
+  clawde-a2a-remote-peers-render-a-bearer-authorization-header =
+    helpers.mkEvalCheck "clawde-a2a-remote-peers-render-a-bearer-authorization-header"
+      (
+        let
+          configuration = helpers.homeManagerTestConfiguration (
+            agentModules
+            ++ [
+              {
+                clawde.a2a.remotePeers.Gardas.delivery = {
+                  secretHeader = "Authorization";
+                  secretPrefix = "Bearer ";
+                };
+              }
+            ]
+          );
+          delivery = (lib.head (renderedRemotePeers configuration).remotePeers).delivery;
+        in
+        delivery.secretHeader == "Authorization"
+        && delivery.secretPrefix == "Bearer "
+        && delivery.secretFile == "/home/test/.config/clawde/secrets/gardas-a2a-webhook-secret"
+      )
+      "a Bearer-token webhook renders its header and prefix while the secret stays in its runtime file";
 
   clawde-a2a-packaged-delivery-contract =
     pkgs.runCommandLocal "clawde-a2a-packaged-delivery-contract"
@@ -160,9 +184,11 @@ in
           ${harnessTests}/unit/test_peer_notification_claims.py \
           ${harnessTests}/unit/test_remote_peer_configuration.py \
           ${harnessTests}/unit/test_remote_webhook_payload.py \
+          ${harnessTests}/unit/test_remote_webhook_secret_prefix.py \
           ${remotePeerTests}/test_remote_peer_tasks.py \
           ${remotePeerTests}/test_remote_peer_delivery_failures.py \
           ${remotePeerTests}/test_remote_peer_configuration_reload.py \
+          ${remotePeerTests}/test_remote_peer_secret_prefix.py \
           ${remotePeerTests}/test_a2a_cli_reaches_remote_peers.py \
           ${clientTests}/test_a2a_cli_notifications.py \
           ${clientTests}/test_a2a_cli_peer_transport.py

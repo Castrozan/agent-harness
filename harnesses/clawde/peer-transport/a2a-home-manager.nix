@@ -74,6 +74,12 @@ let
             default = "X-A2A-Webhook-Secret";
             description = "HTTP header that carries the shared secret.";
           };
+          secretPrefix = lib.mkOption {
+            type = lib.types.strMatching "[ -~]*";
+            default = "";
+            example = "Bearer ";
+            description = "Text sent before the secret in secretHeader, so secretFile holds only the raw secret.";
+          };
         };
       };
     }
@@ -120,6 +126,12 @@ in
           lib.attrNames remotePeers
         );
         message = "clawde.a2a.remotePeers names must be letters, digits, '.', '_' or '-' so they route as /agents/<name>.";
+      }
+      {
+        assertion = lib.all (peer: peer.delivery.secretPrefix == "" || peer.delivery.secretFile != null) (
+          lib.attrValues remotePeers
+        );
+        message = "clawde.a2a.remotePeers delivery.secretPrefix needs a delivery.secretFile to prefix.";
       }
       {
         assertion = lib.all (

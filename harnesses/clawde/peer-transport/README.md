@@ -61,7 +61,10 @@ clawde.a2a.remotePeers.Gardas = {
   harness = "grok";
   description = "Grok bot";
   replyTimeoutSeconds = 900;
-  delivery.secretHeader = "X-A2A-Webhook-Secret";
+  delivery = {
+    secretHeader = "Authorization";
+    secretPrefix = "Bearer ";
+  };
 };
 ```
 
@@ -72,15 +75,20 @@ Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads 
 {"remotePeers": [{"name": "Gardas", "servant": "Gardas", "harness": "grok", "description": "Grok bot",
   "replyTimeoutSeconds": 900, "delivery": {"type": "webhook",
   "urlFile": "~/.config/clawde/secrets/gardas-a2a-webhook-url",
-  "secretFile": "~/.config/clawde/secrets/gardas-a2a-webhook-secret", "secretHeader": "X-A2A-Webhook-Secret"}}]}
+  "secretFile": "~/.config/clawde/secrets/gardas-a2a-webhook-secret", "secretHeader": "Authorization",
+  "secretPrefix": "Bearer "}}]}
 ```
 
 `urlFile` and `secretFile` default to those paths and must be absolute and outside the Nix store; `secretFile = null`
-sends no secret header. `replyTimeoutSeconds` is a finite number above 0 and at most 2592000 (30 days). The daemon
-reads both files at every delivery, so placing or rotating them needs no restart.
-Every observation pass rechecks the configuration file and applies added, edited or removed entries in place. An
-unreadable or invalid file keeps the previous remote peers and an invalid entry is skipped; both are reported on the
-daemon's standard error, and herdr peers are never affected. A herdr peer with the same name shadows a remote one.
+sends no secret header. The secret file holds only the raw secret; the daemon sends
+`<secretHeader>: <secretPrefix><secret>`, so a Bearer-token webhook sets `secretHeader = "Authorization"` and
+`secretPrefix = "Bearer "`. `secretHeader` defaults to `X-A2A-Webhook-Secret` and `secretPrefix` to empty; a prefix must
+be printable ASCII without line breaks and needs a `secretFile`. Neither the prefix nor the secret appears in errors,
+reports or task records. `replyTimeoutSeconds` is a finite number above 0 and at most 2592000 (30 days). The daemon
+reads both files at every delivery, so placing or rotating them needs no restart. Every observation pass rechecks the
+configuration file and applies added, edited or removed entries in place. An unreadable or invalid file keeps the
+previous remote peers and an invalid entry is skipped; both are reported on the daemon's standard error, and herdr peers
+are never affected. A herdr peer with the same name shadows a remote one.
 
 Remote peers appear in `GET /agents` with `"transport": "webhook"` and no `paneId`, and serve the agent card,
 `tasks/send`, `tasks/<id>`, `tasks/<id>/cancel` and `messages`. So `a2a list`, `a2a ask Gardas`, `a2a send Gardas`
@@ -88,7 +96,7 @@ and `a2a notify Gardas` work unchanged. A remote peer holds any number of concur
 
 ## Webhook payload
 
-The daemon POSTs `application/json` to the URL in `urlFile`, with the secret in `secretHeader`:
+The daemon POSTs `application/json` to the URL in `urlFile`, with `secretPrefix` and the secret in `secretHeader`:
 
 ```json
 {
