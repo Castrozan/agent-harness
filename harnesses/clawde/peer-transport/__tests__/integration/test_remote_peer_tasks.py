@@ -1,4 +1,8 @@
+import http.client
+import json
+import socket
 import time
+import urllib.parse
 
 from remote_peer_daemon_requests import (
     WEBHOOK_PATH,
@@ -124,3 +128,30 @@ def test_a_herdr_peer_refuses_the_reply_endpoint(remote_fleet):
     status, refusal = reply(remote_fleet, "any-task", {"output": "x"}, peer="Gawain")
     assert status == 409
     assert refusal == {"error": "pane_tasks_complete_from_observed_turns"}
+
+
+def post_reply_announcing_more_than_it_sends(fleet, task_id, announced_bytes):
+    endpoint = urllib.parse.urlsplit(fleet.endpoint)
+    with socket.create_connection(
+        (endpoint.hostname, endpoint.port), timeout=10
+    ) as peer:
+        peer.sendall(
+            f"POST /agents/Gardas/tasks/{task_id}/reply HTTP/1.1\r\n"
+            f"Host: {endpoint.netloc}\r\n"
+            "Content-Type: application/json\r\n"
+            f"Content-Length: {announced_bytes}\r\n\r\n"
+            '{"output": "x"'.encode("utf-8")
+        )
+        response = http.client.HTTPResponse(peer)
+        response.begin()
+        return response.status, json.loads(response.read())
+
+
+def test_an_oversized_reply_request_is_refused_before_its_body_is_read(remote_fleet):
+    _, task = send_task(remote_fleet, "work — Gawain")
+    status, refusal = post_reply_announcing_more_than_it_sends(
+        remote_fleet, task["id"], 2 * 1048576
+    )
+    assert status == 413
+    assert refusal == {"error": "reply_request_too_large"}
+    assert read_task(remote_fleet, task["id"])["state"] == "working"

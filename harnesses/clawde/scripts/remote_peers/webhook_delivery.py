@@ -10,7 +10,6 @@ from .configuration import WebhookDelivery
 from .webhook_payload import WEBHOOK_PROTOCOL, WEBHOOK_PROTOCOL_VERSION
 
 WEBHOOK_REQUEST_TIMEOUT_SECONDS = 5.0
-MAXIMUM_WEBHOOK_RESPONSE_BYTES_READ = 65536
 WEBHOOK_USER_AGENT = f"{WEBHOOK_PROTOCOL}/{WEBHOOK_PROTOCOL_VERSION}"
 LOOPBACK_HOST_NAMES = frozenset({"localhost"})
 
@@ -97,10 +96,7 @@ def post_webhook_payload(delivery: WebhookDelivery, payload: dict) -> None:
         method="POST",
     )
     try:
-        with WEBHOOK_OPENER.open(
-            request, timeout=WEBHOOK_REQUEST_TIMEOUT_SECONDS
-        ) as response:
-            response.read(MAXIMUM_WEBHOOK_RESPONSE_BYTES_READ)
+        WEBHOOK_OPENER.open(request, timeout=WEBHOOK_REQUEST_TIMEOUT_SECONDS).close()
     except urllib.error.HTTPError as refused:
         refused.close()
         raise WebhookDeliveryFailure(f"webhook answered HTTP {refused.code}") from None

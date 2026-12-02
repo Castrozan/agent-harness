@@ -4,6 +4,7 @@ import pytest
 from remote_peer_daemon_requests import (
     WEBHOOK_PATH,
     WEBHOOK_SECRET,
+    reply,
     request_json,
     send_task,
 )
@@ -111,3 +112,25 @@ def test_a_refused_notification_answers_502(remote_fleet):
         "error": "webhook_delivery_failed",
         "detail": "delivery to Gardas failed: webhook answered HTTP 500",
     }
+
+
+def test_a_2xx_answer_is_acceptance_even_when_its_body_never_arrives(
+    remote_fleet, transport, monkeypatch
+):
+    monkeypatch.setattr(transport.delivery, "WEBHOOK_REQUEST_TIMEOUT_SECONDS", 0.3)
+    remote_fleet.webhook.status_code = 200
+    remote_fleet.webhook.stalled_body_seconds = 1.0
+    status, task = send_task(remote_fleet, "hello — Gawain")
+    assert status == 201
+    assert task["state"] == "working"
+    assert reply(remote_fleet, task["id"], {"output": "done"})[0] == 200
+
+
+def test_a_non_finite_reply_timeout_drops_the_entry_instead_of_failing_requests(
+    remote_fleet,
+):
+    remote_fleet.declare(remote_fleet.gardas_entry(replyTimeoutSeconds=float("nan")))
+    assert any("replyTimeoutSeconds" in report for report in remote_fleet.reports)
+    status, unknown = send_task(remote_fleet, "hello — Gawain")
+    assert status == 404
+    assert unknown["attached"] == ["Gawain"]

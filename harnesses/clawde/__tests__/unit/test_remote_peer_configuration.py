@@ -1,9 +1,13 @@
 import json
+import math
 import os
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from remote_peers.configuration import (
     DEFAULT_REPLY_TIMEOUT_SECONDS,
+    MAXIMUM_REPLY_TIMEOUT_SECONDS,
     DEFAULT_SECRET_HEADER,
     RemotePeerConfigurationError,
     fingerprint_configuration_file,
@@ -138,3 +142,30 @@ def test_relinking_the_file_to_new_content_changes_its_fingerprint(tmp_path):
     link.unlink()
     link.symlink_to(second_target)
     assert fingerprint_configuration_file(link) != before
+
+
+def reply_timeout_of(timeout):
+    document = {"remotePeers": [webhook_entry(replyTimeoutSeconds=timeout)]}
+    configuration = parse_remote_peer_configuration(
+        json.loads(json.dumps(document, allow_nan=True))
+    )
+    if not configuration.declarations:
+        return None
+    return configuration.declarations[0].reply_timeout_seconds
+
+
+@given(
+    st.floats(min_value=0, max_value=MAXIMUM_REPLY_TIMEOUT_SECONDS, exclude_min=True)
+    | st.integers(min_value=1, max_value=int(MAXIMUM_REPLY_TIMEOUT_SECONDS))
+)
+def test_every_finite_timeout_within_the_bound_is_kept(timeout):
+    assert reply_timeout_of(timeout) == float(timeout)
+
+
+@given(
+    st.sampled_from([math.nan, math.inf, -math.inf, 10**400])
+    | st.floats(min_value=MAXIMUM_REPLY_TIMEOUT_SECONDS, exclude_min=True)
+    | st.integers(min_value=int(MAXIMUM_REPLY_TIMEOUT_SECONDS) + 1)
+)
+def test_non_finite_or_unbounded_timeouts_reject_the_entry(timeout):
+    assert reply_timeout_of(timeout) is None

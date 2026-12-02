@@ -59,21 +59,88 @@ diff -ruN a/a2a_server/fleet/daemon.py b/a2a_server/fleet/daemon.py
      observation_loop.run_one_pass()
 diff -ruN a/a2a_server/fleet/http_handler.py b/a2a_server/fleet/http_handler.py
 --- a/a2a_server/fleet/http_handler.py	2026-12-02 15:28:10
-+++ b/a2a_server/fleet/http_handler.py	2026-12-02 15:28:10
-@@ -63,6 +63,13 @@
++++ b/a2a_server/fleet/http_handler.py	2026-12-02 16:00:12
+@@ -3,7 +3,11 @@
+ from typing import Callable
+ 
+ from ..peer_notification_mailbox import MAXIMUM_NOTIFICATION_REQUEST_BYTES
+-from .request_router import FleetRequestRouter, json_response
++from .request_router import (
++    MAXIMUM_TASK_REPLY_REQUEST_BYTES,
++    FleetRequestRouter,
++    json_response,
++)
+ 
+ AGENT_PATH_PREFIX = "/agents/"
+ 
+@@ -38,6 +42,25 @@
+     return not_found_response
+ 
+ 
++def task_id_of_reply_path(path_within_agent: str) -> str | None:
++    if not (
++        path_within_agent.startswith("/tasks/") and path_within_agent.endswith("/reply")
++    ):
++        return None
++    task_id = path_within_agent[len("/tasks/") : -len("/reply")]
++    if not task_id or "/" in task_id:
++        return None
++    return task_id
++
++
++def bounded_request_limit(path_within_agent: str) -> tuple[int, str] | None:
++    if path_within_agent.startswith("/messages"):
++        return MAXIMUM_NOTIFICATION_REQUEST_BYTES, "notification_request_too_large"
++    if task_id_of_reply_path(path_within_agent) is not None:
++        return MAXIMUM_TASK_REPLY_REQUEST_BYTES, "reply_request_too_large"
++    return None
++
++
+ def route_post_request(
+     router: FleetRequestRouter, request_path: str, request_body_bytes: bytes
+ ) -> Callable[[], tuple[int, str, bytes]]:
+@@ -63,6 +86,9 @@
      ):
          task_id = path_within_agent[len("/tasks/") : -len("/cancel")]
          return lambda: router.cancel_task(peer_name, task_id)
-+    if path_within_agent.startswith("/tasks/") and path_within_agent.endswith(
-+        "/reply"
-+    ):
-+        task_id = path_within_agent[len("/tasks/") : -len("/reply")]
-+        if not task_id or "/" in task_id:
-+            return not_found_response
++    task_id = task_id_of_reply_path(path_within_agent)
++    if task_id is not None:
 +        return lambda: router.reply_to_task(peer_name, task_id, request_body_bytes)
      return not_found_response
  
  
+@@ -79,9 +105,13 @@
+ 
+         def do_POST(self) -> None:
+             agent_scoped_path = split_agent_scoped_path(self.path)
+-            if agent_scoped_path is not None and agent_scoped_path[1].startswith(
+-                "/messages"
+-            ):
++            request_limit = (
++                bounded_request_limit(agent_scoped_path[1])
++                if agent_scoped_path is not None
++                else None
++            )
++            if request_limit is not None:
++                maximum_request_bytes, too_large_error = request_limit
+                 try:
+                     content_length = int(self.headers.get("Content-Length", "0"))
+                     if (
+@@ -95,12 +125,10 @@
+                         lambda: json_response(400, {"error": "invalid_content_length"})
+                     )
+                     return
+-                if content_length > MAXIMUM_NOTIFICATION_REQUEST_BYTES:
++                if content_length > maximum_request_bytes:
+                     self.close_connection = True
+                     self._respond_with_router_result(
+-                        lambda: json_response(
+-                            413, {"error": "notification_request_too_large"}
+-                        )
++                        lambda: json_response(413, {"error": too_large_error})
+                     )
+                     return
+             self._respond_with_router_result(
 diff -ruN a/a2a_server/fleet/observation_loop.py b/a2a_server/fleet/observation_loop.py
 --- a/a2a_server/fleet/observation_loop.py	2026-12-02 15:28:10
 +++ b/a2a_server/fleet/observation_loop.py	2026-12-02 15:28:10
@@ -159,16 +226,17 @@ diff -ruN a/a2a_server/fleet/registry.py b/a2a_server/fleet/registry.py
              self._retire_session(session)
 diff -ruN a/a2a_server/fleet/request_router.py b/a2a_server/fleet/request_router.py
 --- a/a2a_server/fleet/request_router.py	2026-12-02 15:28:10
-+++ b/a2a_server/fleet/request_router.py	2026-12-02 15:28:10
-@@ -8,6 +8,7 @@
++++ b/a2a_server/fleet/request_router.py	2026-12-02 16:00:12
+@@ -8,6 +8,8 @@
  from .registry import AttachedAgentRegistry
  
  JSON_CONTENT_TYPE = "application/json"
 +MAXIMUM_TASK_REPLY_OUTPUT_BYTES = 1048576
++MAXIMUM_TASK_REPLY_REQUEST_BYTES = MAXIMUM_TASK_REPLY_OUTPUT_BYTES + 65536
  
  
  def json_response(status_code: int, document: dict) -> tuple[int, str, bytes]:
-@@ -79,27 +80,15 @@
+@@ -79,27 +81,15 @@
              return json_response(400, {"error": "missing_claimed_sender"})
          if not isinstance(content, str) or not content:
              return json_response(400, {"error": "missing_content"})
@@ -199,7 +267,7 @@ diff -ruN a/a2a_server/fleet/request_router.py b/a2a_server/fleet/request_router
  
      def acknowledge_notification(
          self, peer_name: str, notification_identifier: str
-@@ -107,14 +96,8 @@
+@@ -107,14 +97,8 @@
          session = self._registry.session_named(peer_name)
          if session is None:
              return self._unknown_agent_response(peer_name)
@@ -215,7 +283,7 @@ diff -ruN a/a2a_server/fleet/request_router.py b/a2a_server/fleet/request_router
          )
  
      def get_task(self, peer_name: str, task_id: str) -> tuple[int, str, bytes]:
-@@ -134,6 +117,28 @@
+@@ -134,6 +118,28 @@
          if task is None:
              return json_response(404, {"error": "task_not_found"})
          return task_response(200, task)
