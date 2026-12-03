@@ -1,13 +1,12 @@
 ### Supervised session
 
-Run every goal larger than a patch as a supervised session. A free session, where this session does that work itself,
-is the user's opt-in: use one only when they ask for it, for the task or the session they name. Questions, research and
-patches stay in this session either way.
+Do every goal in this session by default. A supervised session, where a workflow plans the goal and runs parallel
+workers, is the user's opt-in: use one only when they ask for it, for the task or the session they name.
 
-Start one at once with `dotfiles-session start --check '<whole-project test or lint command>' '<goal>'`, taking the
-check from the project's rules and omitting it when there is none. Read no code, settle no issue and ask the user
-nothing first. The workflow discovers the project, plans a task board, asks the owner through the card and runs parallel
-workers. Give the goal in the user's words plus only what this conversation already established.
+When they opt in, start one at once with `dotfiles-session start --check '<check>' '<goal>'`, taking the whole-project
+test or lint command from the project's rules and omitting `--check` when there is none. Read no code, settle no issue
+and ask the user nothing first. The workflow discovers the project, plans a task board, asks the owner through the card
+and runs parallel workers. Give the goal in the user's words plus only what this conversation already established.
 
 Route a change of direction through `dotfiles-session steer`, a card answer through `dotfiles-session answer` and a halt
 through `dotfiles-session stop`, each in the user's words without asking first. Answer a card question yourself when the
