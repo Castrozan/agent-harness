@@ -7,8 +7,8 @@ does not become cheap because its calls run in parallel or happen behind one too
 ### Routine workflows
 
 Keep a mandatory or routine workflow at two model calls or fewer unless the owner explicitly accepts a larger fixed
-budget. The owner accepted ten per `dotfiles-fix-loop` run, capped by its loop's `max_iterations`. The owner made
-`supervised-session` the default for larger interactive work at one plan call, then at most five worker calls and one
+budget. The owner accepted ten per `dotfiles-fix-loop` run, capped by its loop's `max_iterations`. The owner accepted
+`supervised-session`, opt-in for larger interactive work, at one plan call, then at most five worker calls and one
 replan call per lap, capped the same way. Never launch one call per review dimension; let one reviewer apply all related
 lenses, then batch all candidate verification and synthesis into one independent pass.
 
