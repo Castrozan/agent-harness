@@ -25,11 +25,6 @@ def test_the_descriptor_comes_from_the_initialize_reply_amid_log_lines():
     assert descriptor_from_initialize_response(lines) == DESCRIPTOR
 
 
-def test_a_silent_provider_is_refused():
-    with pytest.raises(SystemExit, match="no initialize response"):
-        descriptor_from_initialize_response(["not json"])
-
-
 def test_the_receipt_names_the_maintained_plugin_and_its_digest():
     receipt = build_receipt(ARGUMENTS, DESCRIPTOR, "ab" * 32)
     assert receipt["id"] == "coleam00/Archon/plugins/provider-claude"
@@ -39,6 +34,20 @@ def test_the_receipt_names_the_maintained_plugin_and_its_digest():
     assert receipt["descriptor"] == DESCRIPTOR
 
 
-def test_a_binary_describing_another_provider_is_refused():
-    with pytest.raises(SystemExit, match="describes provider 'codex'"):
-        build_receipt(ARGUMENTS, {**DESCRIPTOR, "id": "codex"}, "ab" * 32)
+@pytest.mark.parametrize(
+    ("attempt", "message"),
+    [
+        (
+            lambda: descriptor_from_initialize_response(["not json"]),
+            "no initialize response",
+        ),
+        (
+            lambda: build_receipt(ARGUMENTS, {**DESCRIPTOR, "id": "codex"}, "ab" * 32),
+            "describes provider 'codex'",
+        ),
+    ],
+    ids=["silent provider", "binary describing another provider"],
+)
+def test_a_provider_that_cannot_vouch_for_itself_is_refused(attempt, message):
+    with pytest.raises(SystemExit, match=message):
+        attempt()

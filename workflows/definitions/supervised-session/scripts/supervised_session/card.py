@@ -1,3 +1,5 @@
+from dataclasses import dataclass, field
+
 from supervised_session.board import (
     DONE,
     FAILED,
@@ -138,38 +140,42 @@ def role_lines(roles: list[dict]) -> list[str]:
     ]
 
 
-def render_card(
-    board: dict | None,
-    phase: dict,
-    run: dict,
-    unread_inbox: list[dict],
-    roles: list[dict],
-    activity: dict[str, str] | None = None,
-) -> str:
+@dataclass(frozen=True)
+class CardInputs:
+    board: dict | None
+    phase: dict
+    run: dict
+    unread_inbox: list[dict]
+    roles: list[dict]
+    activity: dict[str, str] = field(default_factory=dict)
+
+
+def render_card(inputs: CardInputs) -> str:
+    board, phase, run = inputs.board, inputs.phase, inputs.run
     phase_name = phase.get("phase", "discovering")
     headline = HEADLINES.get(phase_name, phase_name.upper())
     if board is None:
         return "\n".join(
             [
                 f"◆ SUPERVISED SESSION · {headline} · {format_duration(run.get('elapsed', 0))}",
-                *role_lines(roles),
-                *role_activity_lines(activity or {}),
+                *role_lines(inputs.roles),
+                *role_activity_lines(inputs.activity),
                 *error_lines(run),
             ]
         )
-    unanswered = unanswered_questions(board, unread_inbox)
+    unanswered = unanswered_questions(board, inputs.unread_inbox)
     return "\n".join(
         [
             header_line(board, headline, run),
             f"goal: {board['goal'][:140]}",
-            *role_lines(roles),
-            *render_graph(board, phase, unanswered, activity or {}),
+            *role_lines(inputs.roles),
+            *render_graph(board, phase, unanswered, inputs.activity),
             *final_check_lines(phase),
             *unverified_lines(board),
             *needs_you_lines(unanswered),
             *decision_lines(board),
             *limit_lines(board),
-            *received_lines(board, unread_inbox),
+            *received_lines(board, inputs.unread_inbox),
             *error_lines(run),
         ]
     )

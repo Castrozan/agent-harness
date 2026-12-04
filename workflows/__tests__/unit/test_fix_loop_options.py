@@ -61,12 +61,8 @@ def test_merge_is_legal_only_after_green_tests_without_blocking_findings(
     assert set(legal.options) <= {MERGE, ESCALATE}
     assert model_may_choose_only_with_an_escape(legal.options)
     assert (MERGE in legal.options) == (loop_choice == DONE and not blocked)
-
-
-@given(review=findings)
-def test_a_clean_review_after_green_tests_settles_without_a_model(review):
-    legal = merge_options(DONE, review)
-    assert (legal.options == (MERGE,)) == (not review)
+    if loop_choice == DONE:
+        assert (legal.options == (MERGE,)) == (not review)
 
 
 def test_a_loop_that_escalated_asks_for_a_hold_without_a_review(

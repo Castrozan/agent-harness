@@ -56,14 +56,17 @@ def step_lines(observation: Observation) -> list[str]:
     )
 
 
+def lane_placement(observation: Observation, task: dict) -> str:
+    if task["state"] != "working":
+        return ""
+    lane = lane_step(observation.lanes, task["id"])
+    return f" · lane {lane}" if lane else ""
+
+
 def task_summary_lines(observation: Observation, task: dict) -> list[str]:
-    lane = (
-        lane_step(observation.lanes, task["id"]) if task["state"] == "working" else ""
-    )
-    placed = f" · lane {lane}" if lane else ""
     return [
         f"  {TASK_MARKS[task['state']]} {task['id']} {task['title']} · {task['state']}"
-        f" · attempts {task['attempts']}{placed}",
+        f" · attempts {task['attempts']}{lane_placement(observation, task)}",
         f"      files: {', '.join(task['files']) or 'any'}",
         f"      check: {task['check'] or 'none'}",
         *([f"      result: {one_line(task['note'])}"] if task["note"] else []),

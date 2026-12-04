@@ -97,14 +97,21 @@ def resolve_roles(root: Path, provider: str, model_bindings: list[str]) -> list[
     return roles.roles_from_trace(reply["trace"])
 
 
+def terminal_error(detail: dict) -> str:
+    return (detail.get("terminal_record") or {}).get("error") or ""
+
+
+def execution_owner(detail: dict) -> dict:
+    return (detail.get("metadata") or {}).get("execution_owner") or {}
+
+
 def run_status(root: Path, run_id: str) -> dict:
     detail = run_archon_json(["archon", "workflow", "get", run_id, "--json"], root)
-    record = detail.get("terminal_record") or {}
     return {
         "status": detail["status"],
-        "error": record.get("error") or "",
+        "error": terminal_error(detail),
         "transcript": detail.get("transcript_path") or "",
-        "owner": (detail.get("metadata") or {}).get("execution_owner") or {},
+        "owner": execution_owner(detail),
     }
 
 

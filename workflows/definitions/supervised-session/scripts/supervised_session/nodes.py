@@ -13,7 +13,7 @@ from supervised_session.board import (
     pending_steering,
     save_board,
 )
-from supervised_session.check_logs import FINAL_CHECK_LOG, write_check_log
+from supervised_session.check_logs import FINAL_CHECK_LOG, CheckOutcome, write_check_log
 from supervised_session.discovery import (
     LANE_CHECK_TIMEOUT_SECONDS,
     WHOLE_CHECK_TIMEOUT_SECONDS,
@@ -143,9 +143,8 @@ def check_lap(state_directory: Path, root: Path, worker_outputs: list[str]) -> d
         task = find_task(board, task_id)
         passed, output = run_check(root, task["check"], LANE_CHECK_TIMEOUT_SECONDS)
         record_work(board, task_id, parse_json_or_empty(worker_output), passed, output)
-        write_check_log(
-            state_directory, task_id, task["attempts"], passed, task["check"], output
-        )
+        outcome = CheckOutcome(task["attempts"], passed, task["check"], output)
+        write_check_log(state_directory, task_id, outcome)
         passed_count += int(passed)
     save_board(state_directory, board)
     return {"passed": passed_count, "failed": len(lanes) - passed_count}
@@ -163,7 +162,8 @@ def final_check_result(state_directory: Path, root: Path, check: str) -> dict:
     if not check:
         return {"passed": None, "verdict": NO_FINAL_CHECK_VERDICT}
     passed, output = run_check(root, check, WHOLE_CHECK_TIMEOUT_SECONDS)
-    write_check_log(state_directory, FINAL_CHECK_LOG, 1, passed, check, output)
+    outcome = CheckOutcome(1, passed, check, output)
+    write_check_log(state_directory, FINAL_CHECK_LOG, outcome)
     verdict = (output.strip().splitlines() or ["no output"])[-1]
     return {"passed": passed, "verdict": verdict}
 

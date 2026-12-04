@@ -162,12 +162,12 @@ def test_the_card_shows_what_needs_the_owner_and_the_final_check_verdict():
         "phase": "done",
         "final_check": {"passed": None, "verdict": "no check given"},
     }
-    card = card_module.render_card(board, failed, run, [], [])
+    card = card_module.render_card(card_module.CardInputs(board, failed, run, [], []))
     assert "NEEDS YOU" in card
     assert "Q1 (T2) which?" in card
     assert "options: x | y" in card
     assert "UNVERIFIED (no check): T1" in card
     assert "FINAL CHECK RED: 1 failed" in card
     assert "FINAL CHECK not run: no check given" in card_module.render_card(
-        board, ungiven, run, [], []
+        card_module.CardInputs(board, ungiven, run, [], [])
     )

@@ -46,32 +46,42 @@ def test_running_the_script_directly_is_refused():
         resolve_workflow_command({})
 
 
+def provider_or_refusal(requested, environment):
+    try:
+        return resolve_provider(requested, environment, PROVIDER_CONFIGURATIONS)
+    except SystemExit as refusal:
+        return str(refusal)
+
+
 @pytest.mark.parametrize(
-    ("environment", "provider"),
+    ("requested", "environment", "outcome"),
     [
-        ({"CLAUDECODE": "1"}, "claude"),
-        ({"CODEX_THREAD_ID": "01a1"}, "codex"),
+        (None, {"CLAUDECODE": "1"}, "claude"),
+        (None, {"CODEX_THREAD_ID": "01a1"}, "codex"),
+        ("codex", {"CLAUDECODE": "1"}, "codex"),
+        (
+            None,
+            {},
+            "cannot tell which harness is calling: pass --provider claude|codex",
+        ),
+        (
+            None,
+            {"OPENCODE": "1"},
+            "opencode cannot run dotfiles workflows yet: pass --provider claude|codex",
+        ),
+    ],
+    ids=[
+        "calling claude",
+        "calling codex",
+        "explicit provider wins",
+        "unknown caller",
+        "harness without a run configuration",
     ],
 )
-def test_the_calling_harness_runs_the_agent_steps(environment, provider):
-    assert resolve_provider(None, environment, PROVIDER_CONFIGURATIONS) == provider
-
-
-def test_an_explicit_provider_wins_over_the_calling_harness():
-    assert (
-        resolve_provider("codex", {"CLAUDECODE": "1"}, PROVIDER_CONFIGURATIONS)
-        == "codex"
-    )
-
-
-def test_an_unknown_caller_must_name_a_provider():
-    with pytest.raises(SystemExit, match="pass --provider claude\\|codex"):
-        resolve_provider(None, {}, PROVIDER_CONFIGURATIONS)
-
-
-def test_a_harness_without_a_run_configuration_is_refused():
-    with pytest.raises(SystemExit, match="opencode cannot run dotfiles workflows"):
-        resolve_provider(None, {"OPENCODE": "1"}, PROVIDER_CONFIGURATIONS)
+def test_the_provider_is_the_explicit_one_or_the_calling_harness_or_a_refusal(
+    requested, environment, outcome
+):
+    assert provider_or_refusal(requested, environment) == outcome
 
 
 def test_the_launch_runs_detached_in_place_with_the_provider_configuration():
@@ -99,32 +109,40 @@ def test_empty_arguments_stay_out_of_the_inputs(monkeypatch):
     }
 
 
-def test_a_structured_return_prints_as_json():
-    record = {
-        "status": "completed",
-        "terminal_record": {"returns": {"value": {"page": "<main/>"}}},
-    }
-    assert rendered_outcome("run", record).endswith('"page": "<main/>"\n}')
-
-
-def test_a_failed_run_prints_its_error():
-    record = {
-        "status": "failed",
-        "terminal_record": {
-            "returns": None,
-            "error": "node slice failed",
-            "nodes": [
-                {"node_id": "slice", "state": "failed", "error": "no such subtree"},
-                {"node_id": "report", "state": "skipped"},
-            ],
-        },
-    }
-    assert rendered_outcome("run", record) == (
-        "status=failed\nnode slice failed\nno such subtree"
-    )
-
-
-def test_a_running_workflow_points_at_the_wait_command():
-    assert rendered_outcome("abc123", {"status": "running"}) == (
-        "status=running: still running; run dotfiles-workflow-wait abc123 again"
-    )
+@pytest.mark.parametrize(
+    ("record", "printed"),
+    [
+        (
+            {
+                "status": "completed",
+                "terminal_record": {"returns": {"value": {"page": "<main/>"}}},
+            },
+            'status=completed\n{\n  "page": "<main/>"\n}',
+        ),
+        (
+            {
+                "status": "failed",
+                "terminal_record": {
+                    "returns": None,
+                    "error": "node slice failed",
+                    "nodes": [
+                        {
+                            "node_id": "slice",
+                            "state": "failed",
+                            "error": "no such subtree",
+                        },
+                        {"node_id": "report", "state": "skipped"},
+                    ],
+                },
+            },
+            "status=failed\nnode slice failed\nno such subtree",
+        ),
+        (
+            {"status": "running"},
+            "status=running: still running; run dotfiles-workflow-wait run again",
+        ),
+    ],
+    ids=["structured return as json", "failed run with its error", "running workflow"],
+)
+def test_a_run_prints_its_outcome(record, printed):
+    assert rendered_outcome("run", record) == printed

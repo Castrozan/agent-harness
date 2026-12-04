@@ -30,15 +30,19 @@ def liveness(
     )
 
 
-def activity_line(
-    activity: StepActivity, now: float, run_is_live: bool, owner_alive: bool | None
-) -> str:
+def step_summary(activity: StepActivity) -> str:
     cost = "" if activity.cost is None else f" · ${activity.cost:.2f}"
     action = f" · last: {activity.last_action}" if activity.last_action else ""
-    line = (
+    return (
         f"{activity.step} {STATE_MARKS[activity.state]}"
         f" {activity.tool_calls} tool calls{cost}{action}"
     )
+
+
+def activity_line(
+    activity: StepActivity, now: float, run_is_live: bool, owner_alive: bool | None
+) -> str:
+    line = step_summary(activity)
     if activity.state != RUNNING:
         return line
     if not run_is_live:
