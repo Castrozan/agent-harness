@@ -11,7 +11,7 @@ from supervised_session.board import (
     load_board,
     save_record,
 )
-from supervised_session.card import render_card
+from supervised_session.card import CardInputs, render_card
 from supervised_session.laps import append_inbox, read_inbox
 from supervised_session.observation import inspection
 from supervised_session.observation.activity import total_cost
@@ -50,9 +50,7 @@ def keep_running(state_directory: Path) -> str:
     run = current_run(state_directory)
     if run["status"] == "paused":
         archon.release_gate(
-            root_of(state_directory),
-            run["run_id"],
-            "the owner replied; read the inbox",
+            root_of(state_directory), run["run_id"], "the owner replied; read the inbox"
         )
         return "released the gate"
     if run["status"] in TERMINAL_STATUSES:
@@ -155,12 +153,14 @@ def render_run(state_directory: Path, run: dict) -> str:
         "cost": total_cost(observation.rows),
     }
     return render_card(
-        board,
-        shown_phase(state_directory, run),
-        summary,
-        unread,
-        observation.record["roles"],
-        running_activity_lines(observation),
+        CardInputs(
+            board,
+            shown_phase(state_directory, run),
+            summary,
+            unread,
+            observation.record["roles"],
+            running_activity_lines(observation),
+        )
     )
 
 

@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as strategies
 
@@ -27,21 +28,33 @@ def test_a_serialized_value_is_one_inline_code_span_that_round_trips(value):
     assert json.loads(serialized[1:-1]) == value
 
 
-def test_text_and_json_variables_become_named_fields():
-    values = serialized_values(
-        ["INPUTS_BRIEF", "TOPIC"],
-        ["INPUTS_BATCH"],
-        {"INPUTS_BRIEF": "a `page`", "TOPIC": "x", "INPUTS_BATCH": '[{"index": 0}]'},
-    )
-    assert values == {
-        "brief": '`"a \\u0060page\\u0060"`',
-        "topic": '`"x"`',
-        "batch": '`[{"index":0}]`',
-    }
-
-
-def test_an_absent_variable_serializes_as_empty_or_null():
-    assert serialized_values(["INPUTS_CONSTRAINTS"], ["DRAFT"], {}) == {
-        "constraints": '`""`',
-        "draft": "`null`",
-    }
+@pytest.mark.parametrize(
+    ("text_names", "json_names", "environment", "fields"),
+    [
+        (
+            ["INPUTS_BRIEF", "TOPIC"],
+            ["INPUTS_BATCH"],
+            {
+                "INPUTS_BRIEF": "a `page`",
+                "TOPIC": "x",
+                "INPUTS_BATCH": '[{"index": 0}]',
+            },
+            {
+                "brief": '`"a \\u0060page\\u0060"`',
+                "topic": '`"x"`',
+                "batch": '`[{"index":0}]`',
+            },
+        ),
+        (
+            ["INPUTS_CONSTRAINTS"],
+            ["DRAFT"],
+            {},
+            {"constraints": '`""`', "draft": "`null`"},
+        ),
+    ],
+    ids=["present variables become named fields", "absent variables"],
+)
+def test_text_and_json_variables_become_named_fields(
+    text_names, json_names, environment, fields
+):
+    assert serialized_values(text_names, json_names, environment) == fields

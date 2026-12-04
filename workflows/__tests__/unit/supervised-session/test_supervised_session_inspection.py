@@ -96,12 +96,14 @@ def test_the_card_shows_what_a_working_lane_is_doing(tmp_path):
         now=250,
     )
     card = card_module.render_card(
-        observation.board,
-        observation.phase,
-        {"elapsed": 250, "status": "running"},
-        [],
-        [],
-        observed_module.running_activity_lines(observation),
+        card_module.CardInputs(
+            observation.board,
+            observation.phase,
+            {"elapsed": 250, "status": "running"},
+            [],
+            [],
+            observed_module.running_activity_lines(observation),
+        )
     )
     assert "⟳ T1 first: in lane work_1 ⟳ 2 tool calls" in card
     assert "QUIET 3m20s" in card

@@ -11,6 +11,8 @@ from supervised_session.board import (
     state_directory_for,
 )
 
+REPLIES_WITHOUT_SESSION = {"card": "", "inspect": NO_SESSION}
+
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -143,10 +145,8 @@ def main(arguments: list[str]) -> int:
     state_directory = state_directory_for(
         resolve_session_key(options.session, os.environ), os.environ
     )
-    if options.command == "card" and not state_directory.is_dir():
-        return 0
-    if options.command == "inspect" and not state_directory.is_dir():
-        print(NO_SESSION)
+    if options.command in REPLIES_WITHOUT_SESSION and not state_directory.is_dir():
+        print_lines([REPLIES_WITHOUT_SESSION[options.command]])
         return 0
     print_lines(run_command_or_exit(options, state_directory))
     return 0

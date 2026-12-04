@@ -30,30 +30,48 @@ SECRET_VALUES = st.text(
 )
 
 
-def test_activity_describes_only_the_latest_invocation_of_a_repeated_step():
-    [activity] = activity_module.step_activities(twice_run_worker_rows())
-    assert activity.step == "work_1"
-    assert activity.state == activity_module.RUNNING
-    assert activity.tool_calls == 2
-    assert activity.open_tool_calls == ("Bash command=pytest -q",)
-    assert activity.last_action == "Bash command=pytest -q"
-    assert activity.started_at == START + 10
-    assert activity.last_event_at == START + 50
-    assert activity.longest_gap == 37
-    assert activity.cost == 0.25
+SUBTASK_ROWS = [
+    row(0, "node_start", "plan"),
+    event(1, "plan", "subtask", status="started", taskId="c0", description="cat"),
+    event(2, "plan", "subtask", status="completed", taskId="c0", description="cat"),
+    event(
+        3, "plan", "subtask", status="started", taskId="c1", description="bash -lc ls"
+    ),
+]
 
 
-def test_a_command_reported_as_a_subtask_counts_as_a_tool_call():
-    command = {"taskId": "c1", "description": "bash -lc ls"}
-    rows = [
-        row(0, "node_start", "plan"),
-        event(1, "plan", "subtask", status="started", taskId="c0", description="cat"),
-        event(2, "plan", "subtask", status="completed", taskId="c0", description="cat"),
-        event(3, "plan", "subtask", status="started", **command),
-    ]
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        (
+            twice_run_worker_rows(),
+            {
+                "step": "work_1",
+                "state": activity_module.RUNNING,
+                "tool_calls": 2,
+                "open_tool_calls": ("Bash command=pytest -q",),
+                "last_action": "Bash command=pytest -q",
+                "started_at": START + 10,
+                "last_event_at": START + 50,
+                "longest_gap": 37,
+                "cost": 0.25,
+            },
+        ),
+        (
+            SUBTASK_ROWS,
+            {
+                "tool_calls": 2,
+                "open_tool_calls": ("subtask started: bash -lc ls",),
+            },
+        ),
+    ],
+    ids=["latest invocation of a repeated step", "command reported as a subtask"],
+)
+def test_activity_describes_the_latest_invocation_and_counts_reported_commands(
+    rows, expected
+):
     [activity] = activity_module.step_activities(rows)
-    assert activity.tool_calls == 2
-    assert activity.open_tool_calls == ("subtask started: bash -lc ls",)
+    assert {name: getattr(activity, name) for name in expected} == expected
 
 
 def test_spend_counts_failed_attempts_and_ignores_the_run_total_row():
@@ -66,24 +84,27 @@ def test_spend_counts_failed_attempts_and_ignores_the_run_total_row():
     assert activity_module.total_cost([row(1, "node_start", "plan")]) is None
 
 
+VERDICT_MARKERS = ("QUIET", "SILENT", "STALLED", "interrupted")
+
+
 @pytest.mark.parametrize(
-    ("silence", "owner_alive", "verdict"),
+    ("silence", "run_is_live", "owner_alive", "markers"),
     [
-        (119, True, "ACTIVE"),
-        (120, True, "QUIET"),
-        (599, None, "QUIET"),
-        (600, True, "SILENT"),
-        (5, False, "STALLED"),
+        (119, True, True, []),
+        (120, True, True, ["QUIET"]),
+        (599, True, None, ["QUIET"]),
+        (600, True, True, ["SILENT"]),
+        (5, True, False, ["STALLED"]),
+        (9000, False, None, ["interrupted"]),
     ],
 )
-def test_liveness_verdict_turns_at_two_and_ten_minutes(silence, owner_alive, verdict):
-    assert liveness_module.liveness(silence, 30, owner_alive).startswith(verdict)
-
-
-def test_a_step_cut_off_by_a_finished_run_is_not_reported_as_live():
+def test_a_running_step_line_turns_at_two_and_ten_minutes_and_at_the_end_of_the_run(
+    silence, run_is_live, owner_alive, markers
+):
     [activity] = activity_module.step_activities(twice_run_worker_rows())
-    line = liveness_module.activity_line(activity, START + 9000, False, None)
-    assert line.endswith("interrupted when the run ended")
+    now = activity.last_event_at + silence
+    line = liveness_module.activity_line(activity, now, run_is_live, owner_alive)
+    assert [word for word in VERDICT_MARKERS if word in line] == markers
 
 
 @given(SECRET_VALUES, st.sampled_from(["Bearer {}", "token={}", 'api_key: "{}"']))
