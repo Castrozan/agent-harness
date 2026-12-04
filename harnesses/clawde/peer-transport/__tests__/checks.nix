@@ -143,7 +143,7 @@ in
               }
             ]
           );
-          delivery = (lib.head (renderedRemotePeers configuration).remotePeers).delivery;
+          inherit (lib.head (renderedRemotePeers configuration).remotePeers) delivery;
         in
         delivery.secretHeader == "Authorization"
         && delivery.secretPrefix == "Bearer "
