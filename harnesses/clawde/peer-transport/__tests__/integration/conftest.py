@@ -14,7 +14,7 @@ from fake_webhook_server import (
     serve_fake_webhook,
     serve_in_background,
 )
-from remote_peer_daemon_requests import WEBHOOK_SECRET
+from remote_peer_daemon_requests import LEAK_CANARY
 
 
 @pytest.fixture(scope="module")
@@ -94,7 +94,7 @@ def remote_fleet(transport, fake_webhook, tmp_path, monkeypatch):
     secret_file = tmp_path / "secrets" / "gardas-a2a-webhook-secret"
     url_file.parent.mkdir()
     url_file.write_text(f"{fake_webhook.url}\n", encoding="utf-8")
-    secret_file.write_text(f"{WEBHOOK_SECRET}\n", encoding="utf-8")
+    secret_file.write_text(f"{LEAK_CANARY}\n", encoding="utf-8")
     configuration_path = tmp_path / "a2a-remote-peers.json"
     reports = []
     fleet = SimpleNamespace(

@@ -1,12 +1,10 @@
 import http.client
 import ipaddress
 import json
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 
-from .configuration import WebhookDelivery
+from .peer_declaration_fields import WebhookDelivery
 from .webhook_payload import WEBHOOK_PROTOCOL, WEBHOOK_PROTOCOL_VERSION
 
 WEBHOOK_REQUEST_TIMEOUT_SECONDS = 5.0
@@ -45,37 +43,32 @@ def is_loopback_host(host: str | None) -> bool:
         return False
 
 
+def is_permitted_webhook_endpoint(parsed: urllib.parse.SplitResult) -> bool:
+    if parsed.scheme == "https":
+        return bool(parsed.hostname)
+    return parsed.scheme == "http" and is_loopback_host(parsed.hostname)
+
+
 def validated_webhook_url(url: str) -> str:
     try:
         parsed = urllib.parse.urlsplit(url)
     except ValueError as malformed:
         raise WebhookDeliveryFailure("webhook url is malformed") from malformed
-    if parsed.scheme == "https" and parsed.hostname:
-        return url
-    if parsed.scheme == "http" and is_loopback_host(parsed.hostname):
-        return url
-    raise WebhookDeliveryFailure(
-        "webhook url must use https (plain http is accepted only for loopback)"
-    )
+    if not is_permitted_webhook_endpoint(parsed):
+        raise WebhookDeliveryFailure(
+            "webhook url must use https (plain http is accepted only for loopback)"
+        )
+    return url
 
 
 def webhook_request_headers(delivery: WebhookDelivery) -> dict[str, str]:
     headers = {"Content-Type": "application/json", "User-Agent": WEBHOOK_USER_AGENT}
     if delivery.secret_file is not None:
-        headers[delivery.secret_header] = delivery.secret_prefix + read_private_file(
-            delivery.secret_file, "webhook secret not configured"
+        headers[delivery.authentication_header_name] = (
+            delivery.secret_prefix
+            + read_private_file(delivery.secret_file, "webhook secret not configured")
         )
     return headers
-
-
-class RefuseEveryRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, request, fp, code, message, headers, new_url):
-        return None
-
-
-WEBHOOK_OPENER = urllib.request.build_opener(
-    RefuseEveryRedirect, urllib.request.ProxyHandler({})
-)
 
 
 def transport_failure_reason(failure: BaseException) -> str:
@@ -85,22 +78,47 @@ def transport_failure_reason(failure: BaseException) -> str:
     return f"{description} ({strerror})" if strerror else description
 
 
+def open_webhook_connection(parsed: urllib.parse.SplitResult):
+    connection_class = (
+        http.client.HTTPSConnection
+        if parsed.scheme == "https"
+        else http.client.HTTPConnection
+    )
+    return connection_class(
+        parsed.hostname, parsed.port, timeout=WEBHOOK_REQUEST_TIMEOUT_SECONDS
+    )
+
+
+def webhook_request_target(parsed: urllib.parse.SplitResult) -> str:
+    target = parsed.path or "/"
+    return f"{target}?{parsed.query}" if parsed.query else target
+
+
+def post_without_following_redirects(
+    url: str, body: bytes, headers: dict[str, str]
+) -> int:
+    parsed = urllib.parse.urlsplit(url)
+    connection = open_webhook_connection(parsed)
+    try:
+        connection.request(
+            "POST", webhook_request_target(parsed), body=body, headers=headers
+        )
+        return connection.getresponse().status
+    finally:
+        connection.close()
+
+
 def post_webhook_payload(delivery: WebhookDelivery, payload: dict) -> None:
     url = validated_webhook_url(
         read_private_file(delivery.url_file, "webhook not configured")
     )
-    request = urllib.request.Request(
-        url=url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers=webhook_request_headers(delivery),
-        method="POST",
-    )
+    body = json.dumps(payload).encode("utf-8")
+    headers = webhook_request_headers(delivery)
     try:
-        WEBHOOK_OPENER.open(request, timeout=WEBHOOK_REQUEST_TIMEOUT_SECONDS).close()
-    except urllib.error.HTTPError as refused:
-        refused.close()
-        raise WebhookDeliveryFailure(f"webhook answered HTTP {refused.code}") from None
+        status = post_without_following_redirects(url, body, headers)
     except (OSError, ValueError, http.client.HTTPException) as unreachable:
         raise WebhookDeliveryFailure(
             f"webhook unreachable: {transport_failure_reason(unreachable)}"
         ) from None
+    if not 200 <= status < 300:
+        raise WebhookDeliveryFailure(f"webhook answered HTTP {status}")

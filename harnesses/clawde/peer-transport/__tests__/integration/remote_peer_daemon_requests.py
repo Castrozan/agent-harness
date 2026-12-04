@@ -1,25 +1,28 @@
+import http.client
 import json
-import urllib.error
-import urllib.request
+import urllib.parse
 
-WEBHOOK_SECRET = "s3cret-value-never-echoed"
+LEAK_CANARY = "s3cret-value-never-echoed"
 WEBHOOK_PATH = "/hook/private-token-in-path"
 
 
 def request_json(endpoint, method, path, document=None):
     body = None if document is None else json.dumps(document).encode("utf-8")
-    request = urllib.request.Request(
-        f"{endpoint}{path}",
-        data=body,
-        method=method,
-        headers={"Content-Type": "application/json"},
+    location = urllib.parse.urlsplit(endpoint)
+    connection = http.client.HTTPConnection(
+        location.hostname, location.port, timeout=10
     )
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
-            return response.status, json.loads(response.read())
-    except urllib.error.HTTPError as refusal:
-        with refusal:
-            return refusal.code, json.loads(refusal.read())
+        connection.request(
+            method,
+            f"{location.path}{path}",
+            body=body,
+            headers={"Content-Type": "application/json"},
+        )
+        response = connection.getresponse()
+        return response.status, json.loads(response.read())
+    finally:
+        connection.close()
 
 
 def send_task(fleet, text, peer="Gardas"):

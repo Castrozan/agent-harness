@@ -5,11 +5,11 @@ from typing import Callable
 
 from .configuration import (
     ConfigurationFileFingerprint,
-    RemotePeerConfigurationError,
     RemotePeerDeclaration,
     fingerprint_configuration_file,
     read_remote_peer_configuration,
 )
+from .peer_declaration_fields import RemotePeerConfigurationError
 from .session import RemoteWebhookPeerSession
 from .webhook_payload import WebhookOrigin
 
@@ -70,20 +70,32 @@ class RemotePeerDirectory:
             declaration.name: declaration for declaration in declarations
         }
         with self._lock:
-            retired_sessions = [
-                session
-                for peer_name, session in self._sessions_by_peer_name.items()
-                if peer_name not in declaration_by_peer_name
-            ]
-            for session in retired_sessions:
-                del self._sessions_by_peer_name[session.peer_name]
-            for peer_name, declaration in declaration_by_peer_name.items():
-                existing_session = self._sessions_by_peer_name.get(peer_name)
-                if existing_session is None:
-                    self._sessions_by_peer_name[peer_name] = RemoteWebhookPeerSession(
-                        declaration, self._origin
-                    )
-                elif existing_session.declaration != declaration:
-                    existing_session.update_declaration(declaration)
+            retired_sessions = self._retire_undeclared_sessions(
+                declaration_by_peer_name
+            )
+            for declaration in declaration_by_peer_name.values():
+                self._declare_session(declaration)
         for session in retired_sessions:
             session.stop()
+
+    def _retire_undeclared_sessions(
+        self, declaration_by_peer_name: dict[str, RemotePeerDeclaration]
+    ) -> list[RemoteWebhookPeerSession]:
+        retired_peer_names = [
+            peer_name
+            for peer_name in self._sessions_by_peer_name
+            if peer_name not in declaration_by_peer_name
+        ]
+        return [
+            self._sessions_by_peer_name.pop(peer_name)
+            for peer_name in retired_peer_names
+        ]
+
+    def _declare_session(self, declaration: RemotePeerDeclaration) -> None:
+        existing_session = self._sessions_by_peer_name.get(declaration.name)
+        if existing_session is None:
+            self._sessions_by_peer_name[declaration.name] = RemoteWebhookPeerSession(
+                declaration, self._origin
+            )
+        elif existing_session.declaration != declaration:
+            existing_session.update_declaration(declaration)

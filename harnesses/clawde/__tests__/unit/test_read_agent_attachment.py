@@ -22,7 +22,16 @@ def test_reads_watchlist_without_modifying_it(attachment):
 
 
 @pytest.mark.parametrize(
-    "kind", ["outside", "symlink", "oversized", "binary", "directory", "missing"]
+    "kind",
+    [
+        "outside",
+        "symlink",
+        "oversized",
+        "binary",
+        "directory",
+        "missing",
+        "another-agents-inbox",
+    ],
 )
 def test_refuses_paths_and_content_outside_attachment_contract(
     attachment, tmp_path, kind
@@ -41,15 +50,10 @@ def test_refuses_paths_and_content_outside_attachment_contract(
         path.write_bytes(b"\x00\xff")
     elif kind == "directory":
         path = path.parent
+    elif kind == "another-agents-inbox":
+        workspace = workspace.parent / "other"
+        workspace.mkdir()
     else:
         path.unlink()
     with pytest.raises((ValueError, OSError)):
         reader.read_attachment(path, workspace)
-
-
-def test_refuses_another_agents_inbox(attachment, tmp_path):
-    path, workspace = attachment
-    other = workspace.parent / "other"
-    other.mkdir()
-    with pytest.raises(ValueError):
-        reader.read_attachment(path, other)

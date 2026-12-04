@@ -36,16 +36,22 @@ def run(
     }
 
 
-def test_missing_pipeline_and_other_revisions_are_pending():
-    assert report([])["state"] == "pending"
-    assert report([run(revision="c" * 40)])["state"] == "pending"
-
-
-@pytest.mark.parametrize("code", [1, 2, 127])
-def test_inaccessible_provider_never_reports_clean(code):
-    result = report([], code)
+@pytest.mark.parametrize(
+    ("runs", "code"),
+    [
+        ([], 0),
+        ([run(revision="c" * 40)], 0),
+        ([], 1),
+        ([], 2),
+        ([], 127),
+    ],
+)
+def test_a_missing_pipeline_or_an_inaccessible_provider_is_pending_never_clean(
+    runs, code
+):
+    result = report(runs, code)
     assert result["state"] == "pending"
-    assert result["query_error"]
+    assert bool(result.get("query_error")) == (code != 0)
 
 
 @pytest.mark.parametrize(

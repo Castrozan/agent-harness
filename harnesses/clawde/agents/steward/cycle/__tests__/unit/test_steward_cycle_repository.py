@@ -36,26 +36,28 @@ def test_dirty_paths_keep_a_leading_status_space_and_skip_rename_sources():
     ]
 
 
-def test_divergence_that_cannot_be_counted_is_an_error_not_zero():
-    repository, _ = repository_answering(
-        (("rev-list",), CommandResult(128, "", "fatal: bad revision"))
-    )
-
-    with pytest.raises(RepositoryStateUnknown):
-        repository.divergence()
-
-
 def test_divergence_reads_behind_then_ahead():
     repository, _ = repository_answering((("rev-list",), CommandResult(0, "3\t2\n")))
 
     assert repository.divergence() == (3, 2)
 
 
-def test_unresolvable_reference_is_an_error():
-    repository, _ = repository_answering((("rev-parse",), CommandResult(1, "")))
+@pytest.mark.parametrize(
+    ("command", "result", "question"),
+    [
+        ("rev-list", CommandResult(128, "", "fatal: bad revision"), "divergence"),
+        ("rev-parse", CommandResult(1, ""), "revision"),
+    ],
+)
+def test_state_that_cannot_be_read_is_an_error_not_a_default(command, result, question):
+    repository, _ = repository_answering(((command,), result))
+    ask = {
+        "divergence": repository.divergence,
+        "revision": lambda: repository.revision("origin/main"),
+    }[question]
 
     with pytest.raises(RepositoryStateUnknown):
-        repository.revision("origin/main")
+        ask()
 
 
 def test_rebase_that_stops_on_a_conflict_is_aborted(tmp_path):

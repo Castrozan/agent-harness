@@ -43,14 +43,19 @@ def searching_agent(media_agent_workspace, monkeypatch):
     return media_agent_workspace
 
 
-def test_takes_the_largest_tier_that_still_fits():
-    chosen = generate_agent_gif_search.choose_rendition(gif_item(), 7_000_000)
-    assert chosen.endswith("/md.gif")
-
-
-def test_refuses_a_candidate_whose_every_tier_is_oversized():
-    oversized = gif_item(sizes=(30_000_000,) * 4)
-    assert generate_agent_gif_search.choose_rendition(oversized, 1_000_000) is None
+@pytest.mark.parametrize(
+    ("sizes", "ceiling", "expected_filename"),
+    [
+        (LIFELIKE_SIZES, 7_000_000, "md.gif"),
+        ((30_000_000,) * 4, 1_000_000, None),
+    ],
+)
+def test_takes_the_largest_tier_that_still_fits_and_refuses_when_every_tier_is_oversized(
+    sizes, ceiling, expected_filename
+):
+    chosen = generate_agent_gif_search.choose_rendition(gif_item(sizes=sizes), ceiling)
+    filename = None if chosen is None else chosen.rsplit("/", 1)[1]
+    assert filename == expected_filename
 
 
 def test_a_query_searches_and_an_empty_query_trends():
@@ -61,32 +66,28 @@ def test_a_query_searches_and_an_empty_query_trends():
     assert "/gifs/trending" in trending
 
 
-def test_brings_back_a_small_file_to_judge_and_a_good_one_to_send(
-    searching_agent, monkeypatch, capsys
+@pytest.mark.parametrize(
+    ("arguments", "sizes", "expected_file_count"),
+    [
+        (["--query", "cursed cat"], LIFELIKE_SIZES, 2),
+        ([], (400_000,) * 4, 1),
+    ],
+)
+def test_brings_back_a_small_file_to_judge_and_a_good_one_to_send_or_one_when_it_serves_both(
+    searching_agent, monkeypatch, capsys, arguments, sizes, expected_file_count
 ):
-    stub_klipy(monkeypatch, [gif_item()])
+    stub_klipy(monkeypatch, [gif_item(sizes=sizes)])
 
-    assert generate_agent_gif_search.main(["--query", "cursed cat"]) == 0
-
-    reported = capsys.readouterr().out
-    assert "candidate 1: Cursed Cat" in reported
-    written = sorted(path.name for path in (searching_agent / "media").glob("*.gif"))
-    assert len(written) == 2
-    assert any(name.startswith("gif-look-") for name in written)
-
-
-def test_one_file_is_enough_when_the_same_tier_serves_both(
-    searching_agent, monkeypatch, capsys
-):
-    stub_klipy(monkeypatch, [gif_item(sizes=(400_000,) * 4)])
-
-    assert generate_agent_gif_search.main([]) == 0
+    assert generate_agent_gif_search.main(arguments) == 0
 
     reported = capsys.readouterr().out
     judged = reported.split("open this to judge it: ")[1].splitlines()[0]
     attached = reported.split("attach this one if you pick it: ")[1].splitlines()[0]
-    assert judged == attached
-    assert len(list((searching_agent / "media").glob("*.gif"))) == 1
+    written = sorted(path.name for path in (searching_agent / "media").glob("*.gif"))
+    assert "candidate 1: Cursed Cat" in reported
+    assert len(written) == expected_file_count
+    assert (judged == attached) == (expected_file_count == 1)
+    assert any(name.startswith("gif-look-") for name in written)
 
 
 def test_asks_for_no_more_than_the_ceiling(searching_agent, monkeypatch):
@@ -95,24 +96,6 @@ def test_asks_for_no_more_than_the_ceiling(searching_agent, monkeypatch):
     generate_agent_gif_search.main(["--query", "cat", "--count", "40"])
 
     assert f"per_page={generate_agent_gif_search.MAX_COUNT}" in seen["searched"]
-
-
-def test_says_so_when_the_search_finds_nothing(searching_agent, monkeypatch, capsys):
-    stub_klipy(monkeypatch, [])
-
-    assert generate_agent_gif_search.main(["--query", "asdfghjkl"]) == 1
-    assert "asdfghjkl" in capsys.readouterr().err
-
-
-def test_never_prints_the_key_back_out(searching_agent, monkeypatch, capsys):
-    def refuse(url):
-        raise MediaRequestRefused(f"provider refused {url}")
-
-    monkeypatch.setattr(generate_agent_gif_search, "get_json", refuse)
-
-    assert generate_agent_gif_search.main(["--query", "cat"]) == 1
-    reported = capsys.readouterr().err
-    assert "klipy-test" not in reported and "***" in reported
 
 
 def test_refuses_once_the_day_is_spent(searching_agent, monkeypatch, capsys):
@@ -124,28 +107,56 @@ def test_refuses_once_the_day_is_spent(searching_agent, monkeypatch, capsys):
     assert "budget is spent" in capsys.readouterr().err
 
 
-def test_refuses_when_every_candidate_is_too_big_to_send(
-    searching_agent, monkeypatch, capsys
-):
+def find_nothing(monkeypatch, workspace, secrets_directory):
+    stub_klipy(monkeypatch, [])
+    return ["--query", "asdfghjkl"]
+
+
+def get_refused_by_the_provider(monkeypatch, workspace, secrets_directory):
+    def refuse(url):
+        raise MediaRequestRefused(f"provider refused {url}")
+
+    monkeypatch.setattr(generate_agent_gif_search, "get_json", refuse)
+    return ["--query", "cat"]
+
+
+def find_only_candidates_too_big_to_send(monkeypatch, workspace, secrets_directory):
     stub_klipy(monkeypatch, [gif_item(sizes=(90_000_000,) * 4)])
-
-    assert generate_agent_gif_search.main(["--query", "cat"]) == 1
-    assert "too big to send" in capsys.readouterr().err
+    return ["--query", "cat"]
 
 
-def test_a_machine_without_the_key_refuses_instead_of_crashing(
-    searching_agent, media_secrets_directory, monkeypatch, capsys
-):
-    (media_secrets_directory / "klipy-api-key").unlink()
+def lack_the_api_key(monkeypatch, workspace, secrets_directory):
+    (secrets_directory / "klipy-api-key").unlink()
     stub_klipy(monkeypatch, [gif_item()])
-
-    assert generate_agent_gif_search.main(["--query", "cat"]) == 1
-    assert "klipy-api-key" in capsys.readouterr().err
+    return ["--query", "cat"]
 
 
-def test_refuses_to_write_outside_an_agent_workspace(
-    media_agent_workspace, monkeypatch
+def run_outside_an_agent_workspace(monkeypatch, workspace, secrets_directory):
+    monkeypatch.chdir(workspace.parent)
+    return ["--query", "cat"]
+
+
+@pytest.mark.parametrize(
+    ("arrange", "stated_reason"),
+    [
+        (find_nothing, "asdfghjkl"),
+        (get_refused_by_the_provider, "***"),
+        (find_only_candidates_too_big_to_send, "too big to send"),
+        (lack_the_api_key, "klipy-api-key"),
+        (run_outside_an_agent_workspace, "only an agent workspace"),
+    ],
+)
+def test_refuses_with_a_stated_reason_and_never_prints_the_key_back_out(
+    searching_agent,
+    media_secrets_directory,
+    monkeypatch,
+    capsys,
+    arrange,
+    stated_reason,
 ):
-    monkeypatch.chdir(media_agent_workspace.parent)
+    arguments = arrange(monkeypatch, searching_agent, media_secrets_directory)
 
-    assert generate_agent_gif_search.main(["--query", "cat"]) == 1
+    assert generate_agent_gif_search.main(arguments) == 1
+    reported = capsys.readouterr().err
+    assert stated_reason in reported
+    assert "klipy-test" not in reported

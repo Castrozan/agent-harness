@@ -6,14 +6,18 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from remote_peers.configuration import (
-    DEFAULT_REPLY_TIMEOUT_SECONDS,
-    MAXIMUM_REPLY_TIMEOUT_SECONDS,
-    DEFAULT_SECRET_HEADER,
-    RemotePeerConfigurationError,
     fingerprint_configuration_file,
     parse_remote_peer_configuration,
     read_remote_peer_configuration,
 )
+from remote_peers.peer_declaration_fields import (
+    DEFAULT_AUTHENTICATION_HEADER_NAME,
+    DEFAULT_REPLY_TIMEOUT_SECONDS,
+    MAXIMUM_REPLY_TIMEOUT_SECONDS,
+    RemotePeerConfigurationError,
+)
+
+URL_FILE = "~/.config/clawde/secrets/gardas-a2a-webhook-url"
 
 
 def webhook_entry(**overrides):
@@ -23,7 +27,7 @@ def webhook_entry(**overrides):
         "description": "Grok bot",
         "delivery": {
             "type": "webhook",
-            "urlFile": "~/.config/clawde/secrets/gardas-a2a-webhook-url",
+            "urlFile": URL_FILE,
             "secretFile": "/run/secrets/gardas-a2a-webhook-secret",
             "secretHeader": "X-Gardas-Secret",
         },
@@ -32,115 +36,106 @@ def webhook_entry(**overrides):
     return entry
 
 
-def test_a_webhook_entry_becomes_a_declaration_with_expanded_private_paths():
-    configuration = parse_remote_peer_configuration({"remotePeers": [webhook_entry()]})
-    (declaration,) = configuration.declarations
-    assert configuration.rejected_entry_reasons == ()
-    assert declaration.name == "Gardas"
-    assert declaration.servant == "Gardas"
-    assert declaration.harness == "remote"
-    assert declaration.reply_timeout_seconds == DEFAULT_REPLY_TIMEOUT_SECONDS
-    assert str(declaration.delivery.url_file) == os.path.expanduser(
-        "~/.config/clawde/secrets/gardas-a2a-webhook-url"
+def delivery_entry(**delivery_overrides):
+    delivery = {"type": "webhook", "urlFile": "/run/url"} | delivery_overrides
+    return webhook_entry(delivery=delivery)
+
+
+def test_a_webhook_entry_becomes_a_declaration_and_optional_fields_take_defaults():
+    minimal = webhook_entry(name="Minimal", servant=None, description=None)
+    del minimal["delivery"]["secretFile"]
+    del minimal["delivery"]["secretHeader"]
+    configuration = parse_remote_peer_configuration(
+        {"remotePeers": [webhook_entry(), minimal]}
     )
-    assert declaration.delivery.secret_header == "X-Gardas-Secret"
+    full, defaulted = configuration.declarations
+    assert configuration.rejected_entry_reasons == ()
+    assert (full.name, full.servant, full.harness) == ("Gardas", "Gardas", "remote")
+    assert full.reply_timeout_seconds == DEFAULT_REPLY_TIMEOUT_SECONDS
+    assert str(full.delivery.url_file) == os.path.expanduser(URL_FILE)
+    assert full.delivery.authentication_header_name == "X-Gardas-Secret"
+    assert full.delivery.secret_prefix == ""
+    assert defaulted.servant is None
+    assert defaulted.description == "remote peer Minimal"
+    assert defaulted.delivery.secret_file is None
+    assert (
+        defaulted.delivery.authentication_header_name
+        == DEFAULT_AUTHENTICATION_HEADER_NAME
+    )
 
 
-def test_optional_fields_take_their_defaults():
-    entry = webhook_entry(servant=None, description=None)
-    del entry["delivery"]["secretFile"]
-    del entry["delivery"]["secretHeader"]
-    (declaration,) = parse_remote_peer_configuration(
-        {"remotePeers": [entry]}
-    ).declarations
-    assert declaration.servant is None
-    assert declaration.description == "remote peer Gardas"
-    assert declaration.delivery.secret_file is None
-    assert declaration.delivery.secret_header == DEFAULT_SECRET_HEADER
+def rejected_alone(entry, reason):
+    return ([entry], ["sibling"], 0, reason)
 
 
 @pytest.mark.parametrize(
-    ("entry", "reason"),
+    ("entries", "declared_descriptions", "position", "reason"),
     [
-        (webhook_entry(name="Gar das"), "name"),
-        (webhook_entry(name=""), "name"),
-        (webhook_entry(replyTimeoutSeconds=0), "replyTimeoutSeconds"),
-        (webhook_entry(replyTimeoutSeconds=True), "replyTimeoutSeconds"),
-        (webhook_entry(delivery={"type": "email"}), "delivery.type"),
-        (
-            webhook_entry(delivery={"type": "webhook", "urlFile": "relative/url"}),
-            "absolute",
+        rejected_alone(webhook_entry(name="Gar das"), "name"),
+        rejected_alone(webhook_entry(name=""), "name"),
+        rejected_alone(webhook_entry(servant=" "), "servant"),
+        rejected_alone(webhook_entry(harness=""), "harness"),
+        rejected_alone(webhook_entry(description=5), "description"),
+        rejected_alone(webhook_entry(replyTimeoutSeconds=0), "replyTimeoutSeconds"),
+        rejected_alone(webhook_entry(replyTimeoutSeconds=True), "replyTimeoutSeconds"),
+        rejected_alone(webhook_entry(delivery={"type": "email"}), "delivery.type"),
+        rejected_alone(delivery_entry(urlFile="relative/url"), "absolute"),
+        rejected_alone(delivery_entry(urlFile="/nix/store/abc-url"), "Nix store"),
+        rejected_alone(delivery_entry(secretHeader="X Bad: header"), "secretHeader"),
+        rejected_alone(
+            delivery_entry(secretPrefix="Bearer "),
+            "secretPrefix needs delivery.secretFile",
         ),
+        rejected_alone("not an object", "entry must be a JSON object"),
         (
-            webhook_entry(
-                delivery={"type": "webhook", "urlFile": "/nix/store/abc-url"}
-            ),
-            "Nix store",
-        ),
-        (
-            webhook_entry(
-                delivery={
-                    "type": "webhook",
-                    "urlFile": "/run/url",
-                    "secretHeader": "X Bad: header",
-                }
-            ),
-            "secretHeader",
+            [webhook_entry(), webhook_entry(description="second")],
+            ["Grok bot", "sibling"],
+            1,
+            "duplicate",
         ),
     ],
 )
 def test_an_invalid_entry_is_rejected_without_dropping_its_valid_siblings(
-    entry, reason
+    entries, declared_descriptions, position, reason
 ):
-    sibling = webhook_entry(name="Other")
-    configuration = parse_remote_peer_configuration({"remotePeers": [entry, sibling]})
-    assert [declaration.name for declaration in configuration.declarations] == ["Other"]
-    (rejection,) = configuration.rejected_entry_reasons
-    assert rejection.startswith("remotePeers[0]: ")
-    assert reason in rejection
-
-
-def test_a_duplicate_name_keeps_the_first_declaration():
+    sibling = webhook_entry(name="Other", description="sibling")
     configuration = parse_remote_peer_configuration(
-        {"remotePeers": [webhook_entry(), webhook_entry(description="second")]}
+        {"remotePeers": [*entries, sibling]}
     )
-    assert [declaration.description for declaration in configuration.declarations] == [
-        "Grok bot"
-    ]
-    assert "duplicate" in configuration.rejected_entry_reasons[0]
+    assert [
+        declaration.description for declaration in configuration.declarations
+    ] == declared_descriptions
+    (rejection,) = configuration.rejected_entry_reasons
+    assert rejection.startswith(f"remotePeers[{position}]: ")
+    assert reason in rejection
+    assert "Bearer" not in rejection
 
 
-@pytest.mark.parametrize("document", [[], "x", {"remotePeers": {}}])
-def test_a_malformed_document_raises_instead_of_yielding_an_empty_fleet(document):
-    with pytest.raises(RemotePeerConfigurationError):
-        parse_remote_peer_configuration(document)
-
-
-def test_a_missing_file_means_no_remote_peers_and_has_no_fingerprint(tmp_path):
-    missing = tmp_path / "absent.json"
-    assert read_remote_peer_configuration(missing).declarations == ()
-    assert fingerprint_configuration_file(missing) is None
-
-
-def test_unreadable_json_raises(tmp_path):
+@pytest.mark.parametrize(
+    "text", ["[]", '"x"', '{"remotePeers": {}}', "{not json", "\udcff"]
+)
+def test_a_malformed_document_raises_instead_of_yielding_an_empty_fleet(tmp_path, text):
     configuration_path = tmp_path / "peers.json"
-    configuration_path.write_text("{not json", encoding="utf-8")
+    configuration_path.write_bytes(text.encode("utf-8", errors="surrogateescape"))
     with pytest.raises(RemotePeerConfigurationError):
         read_remote_peer_configuration(configuration_path)
 
 
-def test_relinking_the_file_to_new_content_changes_its_fingerprint(tmp_path):
-    first_target = tmp_path / "first.json"
-    second_target = tmp_path / "second.json"
-    first_target.write_text(json.dumps({"remotePeers": []}), encoding="utf-8")
-    second_target.write_text(json.dumps({"remotePeers": []}), encoding="utf-8")
-    os.utime(first_target, ns=(1, 1))
-    os.utime(second_target, ns=(1, 1))
+def test_a_missing_file_is_no_peers_and_a_relinked_file_changes_its_fingerprint(
+    tmp_path,
+):
+    missing = tmp_path / "absent.json"
+    assert read_remote_peer_configuration(missing).declarations == ()
+    assert fingerprint_configuration_file(missing) is None
+    targets = [tmp_path / "first.json", tmp_path / "second.json"]
+    for target in targets:
+        target.write_text(json.dumps({"remotePeers": []}), encoding="utf-8")
+        os.utime(target, ns=(1, 1))
     link = tmp_path / "peers.json"
-    link.symlink_to(first_target)
+    link.symlink_to(targets[0])
     before = fingerprint_configuration_file(link)
     link.unlink()
-    link.symlink_to(second_target)
+    link.symlink_to(targets[1])
     assert fingerprint_configuration_file(link) != before
 
 
@@ -157,15 +152,10 @@ def reply_timeout_of(timeout):
 @given(
     st.floats(min_value=0, max_value=MAXIMUM_REPLY_TIMEOUT_SECONDS, exclude_min=True)
     | st.integers(min_value=1, max_value=int(MAXIMUM_REPLY_TIMEOUT_SECONDS))
-)
-def test_every_finite_timeout_within_the_bound_is_kept(timeout):
-    assert reply_timeout_of(timeout) == float(timeout)
-
-
-@given(
-    st.sampled_from([math.nan, math.inf, -math.inf, 10**400])
+    | st.sampled_from([math.nan, math.inf, -math.inf, 10**400])
     | st.floats(min_value=MAXIMUM_REPLY_TIMEOUT_SECONDS, exclude_min=True)
     | st.integers(min_value=int(MAXIMUM_REPLY_TIMEOUT_SECONDS) + 1)
 )
-def test_non_finite_or_unbounded_timeouts_reject_the_entry(timeout):
-    assert reply_timeout_of(timeout) is None
+def test_a_timeout_is_kept_only_when_finite_and_within_the_bound(timeout):
+    within_bound = 0 < timeout <= MAXIMUM_REPLY_TIMEOUT_SECONDS
+    assert reply_timeout_of(timeout) == (float(timeout) if within_bound else None)
