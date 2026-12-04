@@ -4,9 +4,10 @@ import socket
 import time
 import urllib.parse
 
+import pytest
 from remote_peer_daemon_requests import (
+    LEAK_CANARY,
     WEBHOOK_PATH,
-    WEBHOOK_SECRET,
     read_task,
     reply,
     request_json,
@@ -42,7 +43,7 @@ def test_a_task_is_posted_to_the_webhook_and_completes_on_the_first_reply(
     assert task["state"] == "working"
     (delivery,) = remote_fleet.webhook.deliveries
     assert delivery.path == WEBHOOK_PATH
-    assert delivery.headers["X-Gardas-Secret"] == WEBHOOK_SECRET
+    assert delivery.headers["X-Gardas-Secret"] == LEAK_CANARY
     payload = delivery.payload
     assert payload["kind"] == "task"
     assert payload["taskId"] == task["id"]
@@ -73,42 +74,46 @@ def test_a_reply_that_arrives_before_the_webhook_answers_still_completes_the_tas
     assert task["output"] == "instant"
 
 
-def test_a_failed_reply_fails_the_task_with_the_peer_output(remote_fleet):
-    _, task = send_task(remote_fleet, "impossible — Gawain")
-    status, answered = reply(
-        remote_fleet, task["id"], {"output": "cannot reach Jira", "state": "failed"}
-    )
-    assert status == 200
-    assert answered["state"] == "failed"
-    assert answered["output"] == "cannot reach Jira"
-    assert answered["errorMessage"] == "Gardas reported failure"
-
-
-def test_invalid_replies_leave_the_task_working(remote_fleet):
+@pytest.mark.parametrize(
+    ("document", "status", "expected_task"),
+    [
+        (
+            {"output": "cannot reach Jira", "state": "failed"},
+            200,
+            {
+                "state": "failed",
+                "output": "cannot reach Jira",
+                "errorMessage": "Gardas reported failure",
+            },
+        ),
+        ({"state": "completed"}, 400, {"state": "working"}),
+        ({"output": "x", "state": "done"}, 400, {"state": "working"}),
+    ],
+)
+def test_a_reply_document_decides_the_task_outcome_and_invalid_ones_leave_it_working(
+    remote_fleet, document, status, expected_task
+):
     _, task = send_task(remote_fleet, "work — Gawain")
-    assert reply(remote_fleet, task["id"], {"state": "completed"})[0] == 400
-    assert reply(remote_fleet, task["id"], {"output": "x", "state": "done"})[0] == 400
-    assert reply(remote_fleet, "missing-task", {"output": "x"})[0] == 404
-    assert read_task(remote_fleet, task["id"])["state"] == "working"
+    assert reply(remote_fleet, task["id"], document)[0] == status
+    answered = read_task(remote_fleet, task["id"])
+    assert {key: answered[key] for key in expected_task} == expected_task
 
 
-def test_remote_peers_hold_concurrent_tasks_independently(remote_fleet):
-    first = send_task(remote_fleet, "first — Gawain")[1]
-    second = send_task(remote_fleet, "second — Gawain")[1]
-    assert first["state"] == second["state"] == "working"
+def test_replying_to_or_canceling_one_task_leaves_the_others_untouched(remote_fleet):
+    first, second, third = (
+        send_task(remote_fleet, f"{name} — Gawain")[1]
+        for name in ("first", "second", "third")
+    )
+    assert first["state"] == second["state"] == third["state"] == "working"
     reply(remote_fleet, second["id"], {"output": "two"})
-    assert read_task(remote_fleet, first["id"])["state"] == "working"
-    assert read_task(remote_fleet, second["id"])["output"] == "two"
-
-
-def test_cancel_finishes_the_task_and_refuses_a_late_reply(remote_fleet):
-    _, task = send_task(remote_fleet, "long job — Gawain")
     status, canceled = request_json(
-        remote_fleet.endpoint, "POST", f"/agents/Gardas/tasks/{task['id']}/cancel"
+        remote_fleet.endpoint, "POST", f"/agents/Gardas/tasks/{third['id']}/cancel"
     )
     assert status == 200
     assert canceled["state"] == "canceled"
-    assert reply(remote_fleet, task["id"], {"output": "late"})[0] == 409
+    assert reply(remote_fleet, third["id"], {"output": "late"})[0] == 409
+    assert read_task(remote_fleet, first["id"])["state"] == "working"
+    assert read_task(remote_fleet, second["id"])["output"] == "two"
 
 
 def test_an_unanswered_task_fails_once_its_reply_window_closes(remote_fleet):
@@ -122,12 +127,6 @@ def test_an_unanswered_task_fails_once_its_reply_window_closes(remote_fleet):
     assert expired["state"] == "failed"
     assert expired["errorMessage"] == "Gardas did not reply within 0.2s"
     assert reply(remote_fleet, task["id"], {"output": "too late"})[0] == 409
-
-
-def test_a_herdr_peer_refuses_the_reply_endpoint(remote_fleet):
-    status, refusal = reply(remote_fleet, "any-task", {"output": "x"}, peer="Gawain")
-    assert status == 409
-    assert refusal == {"error": "pane_tasks_complete_from_observed_turns"}
 
 
 def post_reply_announcing_more_than_it_sends(fleet, task_id, announced_bytes):
@@ -147,7 +146,13 @@ def post_reply_announcing_more_than_it_sends(fleet, task_id, announced_bytes):
         return response.status, json.loads(response.read())
 
 
-def test_an_oversized_reply_request_is_refused_before_its_body_is_read(remote_fleet):
+def test_the_reply_endpoint_refuses_herdr_peers_unknown_tasks_and_oversized_requests(
+    remote_fleet,
+):
+    status, refusal = reply(remote_fleet, "any-task", {"output": "x"}, peer="Gawain")
+    assert status == 409
+    assert refusal == {"error": "pane_tasks_complete_from_observed_turns"}
+    assert reply(remote_fleet, "missing-task", {"output": "x"})[0] == 404
     _, task = send_task(remote_fleet, "work — Gawain")
     status, refusal = post_reply_announcing_more_than_it_sends(
         remote_fleet, task["id"], 2 * 1048576

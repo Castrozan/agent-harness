@@ -32,7 +32,9 @@ def append(workspace, **overrides):
     return append_agent_memory_fact(workspace, **arguments)
 
 
-def test_a_first_fact_creates_the_topic_file_with_a_heading(agent_workspace):
+def test_a_first_fact_creates_the_topic_file_with_a_heading_and_a_second_appends_below(
+    agent_workspace,
+):
     topic_file = append(agent_workspace)
 
     assert topic_file.read_text(encoding="utf-8") == (
@@ -41,10 +43,7 @@ def test_a_first_fact_creates_the_topic_file_with_a_heading(agent_workspace):
         "- 2026-08-08 (monster): gato a jato is the guild name for the Managarmr\n"
     )
 
-
-def test_a_second_fact_appends_below_the_first(agent_workspace):
-    append(agent_workspace)
-    topic_file = append(agent_workspace, fact="detetive maconha is Yofukashi no Uta")
+    append(agent_workspace, fact="detetive maconha is Yofukashi no Uta")
 
     assert topic_file.read_text(encoding="utf-8").splitlines()[-2:] == [
         "- 2026-08-08 (monster): gato a jato is the guild name for the Managarmr",
@@ -52,7 +51,9 @@ def test_a_second_fact_appends_below_the_first(agent_workspace):
     ]
 
 
-def test_the_index_carries_the_newest_fact_of_every_topic(agent_workspace):
+def test_the_index_carries_the_newest_fact_of_every_topic_and_drops_a_topic_whose_file_is_gone(
+    agent_workspace,
+):
     append(agent_workspace)
     append(agent_workspace, fact="the newest one wins the index line")
     append(
@@ -74,9 +75,6 @@ def test_the_index_carries_the_newest_fact_of_every_topic(agent_workspace):
     )
     assert "gato a jato" not in index
 
-
-def test_a_rewritten_index_drops_an_entry_whose_topic_file_is_gone(agent_workspace):
-    append(agent_workspace)
     (agent_workspace / "memory" / "project-guild-lingo.md").unlink()
     append(
         agent_workspace,
@@ -99,36 +97,31 @@ def test_a_multiline_fact_is_flattened_so_one_fact_stays_one_line(agent_workspac
     )
 
 
-def test_an_empty_fact_is_refused(agent_workspace):
-    with pytest.raises(MemoryWriteRefused):
-        append(agent_workspace, fact="   \n  ")
+def nested_workspace_inside(workspace):
+    nested = workspace / "memory"
+    nested.mkdir(parents=True, exist_ok=True)
+    return nested
 
 
 @pytest.mark.parametrize(
-    "topic_key", ["../../../etc/passwd", "has space", "UPPER", "", "a/b"]
+    ("workspace_of", "overrides"),
+    [
+        (lambda workspace, tmp_path: workspace, {"fact": "   \n  "}),
+        (lambda workspace, tmp_path: workspace, {"topic_key": "../../../etc/passwd"}),
+        (lambda workspace, tmp_path: workspace, {"topic_key": "has space"}),
+        (lambda workspace, tmp_path: workspace, {"topic_key": "UPPER"}),
+        (lambda workspace, tmp_path: workspace, {"topic_key": ""}),
+        (lambda workspace, tmp_path: workspace, {"topic_key": "a/b"}),
+        (
+            lambda workspace, tmp_path: workspace,
+            {"author": "monster](../../../etc/passwd)"},
+        ),
+        (lambda workspace, tmp_path: tmp_path / "somewhere-else", {}),
+        (lambda workspace, tmp_path: nested_workspace_inside(workspace), {}),
+    ],
 )
-def test_a_topic_key_that_could_escape_the_memory_directory_is_refused(
-    agent_workspace, topic_key
+def test_a_write_that_could_escape_the_memory_directory_or_corrupt_a_fact_is_refused(
+    agent_workspace, tmp_path, workspace_of, overrides
 ):
     with pytest.raises(MemoryWriteRefused):
-        append(agent_workspace, topic_key=topic_key)
-
-
-def test_an_author_carrying_markup_is_refused(agent_workspace):
-    with pytest.raises(MemoryWriteRefused):
-        append(agent_workspace, author="monster](../../../etc/passwd)")
-
-
-def test_a_working_directory_outside_the_agents_directory_is_refused(
-    agent_workspace, tmp_path
-):
-    with pytest.raises(MemoryWriteRefused):
-        append(tmp_path / "somewhere-else")
-
-
-def test_a_nested_directory_inside_an_agent_workspace_is_refused(agent_workspace):
-    nested = agent_workspace / "memory"
-    nested.mkdir(parents=True, exist_ok=True)
-
-    with pytest.raises(MemoryWriteRefused):
-        append(nested)
+        append(workspace_of(agent_workspace, tmp_path), **overrides)

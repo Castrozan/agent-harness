@@ -21,13 +21,11 @@ SENDER_NAMES = strategies.text(
 
 
 @given(strategies.text(), SENDER_NAMES)
-def test_the_sender_is_whatever_the_cli_appended_last(text, sender):
+def test_the_sender_is_whatever_the_cli_appended_last_and_unsigned_text_has_none(
+    text, sender
+):
     assert sender_signed_into(f"{text}{SIGNATURE_SEPARATOR}{sender}") == sender.strip()
-
-
-@given(strategies.text().filter(lambda text: SIGNATURE_SEPARATOR not in text))
-def test_unsigned_text_has_no_sender(text):
-    assert sender_signed_into(text) is None
+    assert sender_signed_into(text.replace(SIGNATURE_SEPARATOR, "")) is None
 
 
 def task_message(message="hello — Gawain"):
@@ -68,45 +66,54 @@ def test_a_task_payload_tells_a_cold_agent_everything_it_needs_to_reply():
     assert "kira" in reply["instructions"]
 
 
-def test_a_notification_payload_expects_no_reply():
+@given(
+    message=strategies.text(),
+    kind=strategies.sampled_from(["task", "notification"]),
+)
+def test_every_message_survives_the_json_round_trip_and_only_tasks_expect_a_reply(
+    message, kind
+):
+    is_task = kind == "task"
     payload = build_webhook_payload(
         WebhookMessage(
-            kind="notification",
+            kind=kind,
             peer_name="Gardas",
-            task_id=None,
-            notification_id="note-1",
+            task_id="task-1" if is_task else None,
+            notification_id=None if is_task else "note-1",
             sender="Gawain",
-            message="fyi",
+            message=message,
             created_at_epoch_seconds=0,
-            expires_at_epoch_seconds=None,
+            expires_at_epoch_seconds=900 if is_task else None,
         ),
         ORIGIN,
     )
-    assert payload["kind"] == "notification"
-    assert payload["notificationId"] == "note-1"
-    assert payload["replyExpected"] is False
-    assert payload["reply"] is None
-    assert payload["expiresAt"] is None
-
-
-@given(strategies.text())
-def test_every_message_survives_the_json_round_trip(message):
-    payload = build_webhook_payload(task_message(message), ORIGIN)
     assert json.loads(json.dumps(payload))["message"] == message
+    assert payload["kind"] == kind
+    assert payload["replyExpected"] is is_task
+    assert (payload["reply"] is not None) is is_task
+    assert (payload["expiresAt"] is not None) is is_task
+    assert payload["notificationId"] == (None if is_task else "note-1")
 
 
 @pytest.mark.parametrize(
-    "url",
-    ["https://hooks.example/a2a", "http://127.0.0.1:9/a", "http://localhost/a"],
+    ("url", "accepted"),
+    [
+        ("https://hooks.example/a2a", True),
+        ("http://127.0.0.1:9/a", True),
+        ("http://localhost/a", True),
+        ("http://hooks.example/a2a", False),
+        ("ftp://hooks.example/a", False),
+        ("https:///no-host", False),
+        ("not a url", False),
+        ("", False),
+    ],
 )
-def test_https_and_loopback_http_are_accepted(url):
-    assert validated_webhook_url(url) == url
-
-
-@pytest.mark.parametrize(
-    "url", ["http://hooks.example/a2a", "ftp://hooks.example/a", "not a url", ""]
-)
-def test_other_urls_are_refused_without_echoing_them(url):
+def test_only_https_and_loopback_http_urls_are_accepted_and_refusals_never_echo_them(
+    url, accepted
+):
+    if accepted:
+        assert validated_webhook_url(url) == url
+        return
     with pytest.raises(WebhookDeliveryFailure) as refusal:
         validated_webhook_url(url)
     assert "hooks.example" not in str(refusal.value)

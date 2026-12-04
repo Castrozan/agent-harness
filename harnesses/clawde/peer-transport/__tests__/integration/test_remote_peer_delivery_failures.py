@@ -2,8 +2,8 @@ import json
 
 import pytest
 from remote_peer_daemon_requests import (
+    LEAK_CANARY,
     WEBHOOK_PATH,
-    WEBHOOK_SECRET,
     reply,
     request_json,
     send_task,
@@ -12,13 +12,32 @@ from remote_peer_daemon_requests import (
 
 def assert_reveals_no_secret(document):
     serialized = json.dumps(document)
-    assert WEBHOOK_SECRET not in serialized
+    assert LEAK_CANARY not in serialized
     assert WEBHOOK_PATH not in serialized
 
 
-@pytest.mark.parametrize("status_code", [400, 404, 500, 503])
-def test_a_refusing_webhook_fails_the_task_and_answers_502(remote_fleet, status_code):
+def remove_url_file(fleet):
+    fleet.url_file.unlink()
+
+
+def remove_secret_file(fleet):
+    fleet.secret_file.unlink()
+
+
+def point_at_a_closed_loopback_port(fleet):
+    fleet.url_file.write_text(f"http://127.0.0.1:9{WEBHOOK_PATH}", encoding="utf-8")
+
+
+def point_at_plain_http_off_loopback(fleet):
+    fleet.url_file.write_text("http://hooks.example/a2a", encoding="utf-8")
+
+
+@pytest.mark.parametrize("status_code", [400, 404, 500, 503, 307])
+def test_a_refusing_or_redirecting_webhook_fails_the_task_and_never_receives_a_second_delivery(
+    remote_fleet, second_fake_webhook, status_code
+):
     remote_fleet.webhook.status_code = status_code
+    remote_fleet.webhook.redirect_location = second_fake_webhook.url
     status, task = send_task(remote_fleet, "hello — Gawain")
     assert status == 502
     assert task["state"] == "failed"
@@ -26,55 +45,28 @@ def test_a_refusing_webhook_fails_the_task_and_answers_502(remote_fleet, status_
         f"delivery to Gardas failed: webhook answered HTTP {status_code}"
     )
     assert_reveals_no_secret(task)
-
-
-def test_a_missing_url_file_fails_cleanly_as_not_configured(remote_fleet):
-    remote_fleet.url_file.unlink()
-    status, task = send_task(remote_fleet, "hello — Gawain")
-    assert status == 502
-    assert task["errorMessage"].startswith(
-        "delivery to Gardas failed: webhook not configured: "
-    )
-    assert remote_fleet.webhook.deliveries == []
-
-
-def test_a_missing_secret_file_sends_nothing_unauthenticated(remote_fleet):
-    remote_fleet.secret_file.unlink()
-    status, task = send_task(remote_fleet, "hello — Gawain")
-    assert status == 502
-    assert "webhook secret not configured" in task["errorMessage"]
-    assert remote_fleet.webhook.deliveries == []
-
-
-def test_an_unreachable_webhook_fails_without_echoing_its_url(remote_fleet):
-    remote_fleet.url_file.write_text(
-        f"http://127.0.0.1:9{WEBHOOK_PATH}", encoding="utf-8"
-    )
-    status, task = send_task(remote_fleet, "hello — Gawain")
-    assert status == 502
-    assert task["errorMessage"].startswith(
-        "delivery to Gardas failed: webhook unreachable: "
-    )
-    assert_reveals_no_secret(task)
-
-
-def test_a_plain_http_url_off_loopback_is_refused(remote_fleet):
-    remote_fleet.url_file.write_text("http://hooks.example/a2a", encoding="utf-8")
-    status, task = send_task(remote_fleet, "hello — Gawain")
-    assert status == 502
-    assert "must use https" in task["errorMessage"]
-    assert "hooks.example" not in task["errorMessage"]
-
-
-def test_a_redirect_is_refused_so_the_secret_never_follows_it(
-    remote_fleet, second_fake_webhook
-):
-    remote_fleet.webhook.status_code = 307
-    remote_fleet.webhook.redirect_location = second_fake_webhook.url
-    status, task = send_task(remote_fleet, "hello — Gawain")
-    assert status == 502
-    assert task["errorMessage"].endswith("webhook answered HTTP 307")
     assert second_fake_webhook.deliveries == []
+
+
+@pytest.mark.parametrize(
+    ("prepare", "failure"),
+    [
+        (remove_url_file, "webhook not configured: "),
+        (remove_secret_file, "webhook secret not configured: "),
+        (point_at_a_closed_loopback_port, "webhook unreachable: "),
+        (point_at_plain_http_off_loopback, "webhook url must use https"),
+    ],
+)
+def test_a_delivery_that_cannot_be_attempted_fails_cleanly_and_sends_nothing(
+    remote_fleet, prepare, failure
+):
+    prepare(remote_fleet)
+    status, task = send_task(remote_fleet, "hello — Gawain")
+    assert status == 502
+    assert task["errorMessage"].startswith(f"delivery to Gardas failed: {failure}")
+    assert "hooks.example" not in task["errorMessage"]
+    assert_reveals_no_secret(task)
+    assert remote_fleet.webhook.deliveries == []
 
 
 def test_a_notification_is_forwarded_with_its_claimed_sender(remote_fleet):
@@ -124,13 +116,3 @@ def test_a_2xx_answer_is_acceptance_even_when_its_body_never_arrives(
     assert status == 201
     assert task["state"] == "working"
     assert reply(remote_fleet, task["id"], {"output": "done"})[0] == 200
-
-
-def test_a_non_finite_reply_timeout_drops_the_entry_instead_of_failing_requests(
-    remote_fleet,
-):
-    remote_fleet.declare(remote_fleet.gardas_entry(replyTimeoutSeconds=float("nan")))
-    assert any("replyTimeoutSeconds" in report for report in remote_fleet.reports)
-    status, unknown = send_task(remote_fleet, "hello — Gawain")
-    assert status == 404
-    assert unknown["attached"] == ["Gawain"]

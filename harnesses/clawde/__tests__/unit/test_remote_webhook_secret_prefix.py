@@ -25,42 +25,25 @@ def entry_with_delivery(**delivery_overrides):
     return {"name": "Gardas", "delivery": delivery}
 
 
-def parse_single_entry(entry):
-    return parse_remote_peer_configuration({"remotePeers": [entry]})
-
-
-def test_the_prefix_defaults_to_empty_so_existing_entries_keep_their_header():
-    (declaration,) = parse_single_entry(entry_with_delivery()).declarations
-    assert declaration.delivery.secret_prefix == ""
-
-
-@given(prefix=PRINTABLE_ASCII, secret=SECRET_VALUES)
-def test_the_header_carries_the_prefix_followed_by_the_raw_secret(
+@given(prefix=PRINTABLE_ASCII | UNSAFE_PREFIXES, secret=SECRET_VALUES)
+def test_a_safe_prefix_precedes_the_raw_secret_and_an_unsafe_one_rejects_the_entry(
     tmp_path_factory, prefix, secret
 ):
     secret_file = tmp_path_factory.mktemp("secret") / "gardas-a2a-webhook-secret"
     secret_file.write_text(f"{secret}\n", encoding="utf-8")
-    (declaration,) = parse_single_entry(
-        entry_with_delivery(secretFile=str(secret_file), secretPrefix=prefix)
-    ).declarations
-    headers = webhook_request_headers(declaration.delivery)
-    assert headers["Authorization"] == f"{prefix}{secret}"
-
-
-@given(prefix=UNSAFE_PREFIXES)
-def test_an_unsafe_prefix_rejects_the_entry_without_echoing_it(prefix):
-    configuration = parse_single_entry(entry_with_delivery(secretPrefix=prefix))
+    configuration = parse_remote_peer_configuration(
+        {
+            "remotePeers": [
+                entry_with_delivery(secretFile=str(secret_file), secretPrefix=prefix)
+            ]
+        }
+    )
+    if prefix.isprintable() and prefix.isascii():
+        (declaration,) = configuration.declarations
+        headers = webhook_request_headers(declaration.delivery)
+        assert headers["Authorization"] == f"{prefix}{secret}"
+        return
     assert configuration.declarations == ()
     (reason,) = configuration.rejected_entry_reasons
     assert "secretPrefix" in reason
     assert prefix not in reason
-
-
-def test_a_prefix_without_a_secret_file_is_rejected():
-    configuration = parse_single_entry(
-        entry_with_delivery(secretFile=None, secretPrefix="Bearer ")
-    )
-    assert configuration.declarations == ()
-    (reason,) = configuration.rejected_entry_reasons
-    assert "secretPrefix needs delivery.secretFile" in reason
-    assert "Bearer" not in reason

@@ -52,72 +52,60 @@ def speak(workspace, **overrides):
     )
 
 
-def test_a_voice_note_is_written_as_a_playable_wave(media_agent_workspace, monkeypatch):
-    stub_provider(monkeypatch, [])
+@pytest.mark.parametrize("sample_rate", [24000, 16000])
+def test_a_voice_note_is_written_as_a_playable_wave_at_the_rate_the_provider_reports(
+    media_agent_workspace, monkeypatch, sample_rate
+):
+    stub_provider(monkeypatch, [], reported=spoken_answer(sample_rate=sample_rate))
 
     media_file = speak(media_agent_workspace)
 
     with wave.open(str(media_file), "rb") as container:
         assert container.getnchannels() == 1
         assert container.getsampwidth() == 2
-        assert container.getframerate() == 24000
+        assert container.getframerate() == sample_rate
         assert container.readframes(container.getnframes()) == PCM_SILENCE
 
 
-def test_the_delivery_note_steers_the_line_without_being_spoken(
+def test_the_delivery_note_steers_the_line_without_being_spoken_and_the_chosen_voice_reaches_the_provider(
     media_agent_workspace, monkeypatch
 ):
     calls = []
     stub_provider(monkeypatch, calls)
 
-    speak(media_agent_workspace, **{"--delivery": "irritada e arrastada"})
-
-    assert calls[0][2]["contents"][0]["parts"][0]["text"] == (
-        "irritada e arrastada: some daqui, verme"
+    speak(
+        media_agent_workspace,
+        **{"--delivery": "irritada e arrastada", "--voice": "Kore"},
     )
 
-
-def test_the_chosen_voice_reaches_the_provider(media_agent_workspace, monkeypatch):
-    calls = []
-    stub_provider(monkeypatch, calls)
-
-    speak(media_agent_workspace, **{"--voice": "Kore"})
-
-    speech_config = calls[0][2]["generationConfig"]["speechConfig"]
+    request = calls[0][2]
+    speech_config = request["generationConfig"]["speechConfig"]
+    assert request["contents"][0]["parts"][0]["text"] == (
+        "irritada e arrastada: some daqui, verme"
+    )
     assert speech_config["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Kore"
 
 
-def test_the_container_follows_the_rate_the_provider_reports(
-    media_agent_workspace, monkeypatch
-):
-    stub_provider(monkeypatch, [], reported=spoken_answer(sample_rate=16000))
-
-    with wave.open(str(speak(media_agent_workspace)), "rb") as container:
-        assert container.getframerate() == 16000
-
-
-def test_a_provider_answering_with_no_audio_is_reported(
-    media_agent_workspace, monkeypatch
-):
-    stub_provider(monkeypatch, [], reported={"candidates": []})
-
-    with pytest.raises(MediaRequestRefused, match="no audio"):
-        speak(media_agent_workspace)
-
-
-def test_an_oversized_line_is_refused_before_the_provider_is_called(
-    media_agent_workspace, monkeypatch
+@pytest.mark.parametrize(
+    ("spoken_text", "reported", "refusal", "provider_calls"),
+    [
+        ("some daqui, verme", {"candidates": []}, "no audio", 1),
+        ("a " * 400, None, "keep it under", 0),
+    ],
+)
+def test_a_provider_answering_with_no_audio_is_reported_and_an_oversized_line_never_reaches_it(
+    media_agent_workspace, monkeypatch, spoken_text, reported, refusal, provider_calls
 ):
     calls = []
-    stub_provider(monkeypatch, calls)
+    stub_provider(monkeypatch, calls, reported=reported)
 
-    with pytest.raises(MediaRequestRefused, match="keep it under"):
+    with pytest.raises(MediaRequestRefused, match=refusal):
         generate_agent_voice_note.generate_agent_voice_note(
             media_agent_workspace,
             generate_agent_voice_note.parse_command_line_arguments(
-                ["--text", "a " * 400]
+                ["--text", spoken_text]
             ),
             TODAY,
         )
 
-    assert calls == []
+    assert len(calls) == provider_calls

@@ -1,28 +1,18 @@
 import dataclasses
 import json
 import os
-import re
 from pathlib import Path
 
-DEFAULT_REPLY_TIMEOUT_SECONDS = 900.0
-MAXIMUM_REPLY_TIMEOUT_SECONDS = 2592000.0
-DEFAULT_SECRET_HEADER = "X-A2A-Webhook-Secret"
-PEER_NAME_PATTERN = re.compile(r"[A-Za-z0-9._-]+")
-HTTP_HEADER_NAME_PATTERN = re.compile(r"[A-Za-z0-9-]+")
-HTTP_HEADER_VALUE_PREFIX_PATTERN = re.compile(r"[\x20-\x7e]*")
-NIX_STORE_PREFIX = "/nix/store/"
-
-
-class RemotePeerConfigurationError(ValueError):
-    pass
-
-
-@dataclasses.dataclass(frozen=True)
-class WebhookDelivery:
-    url_file: Path
-    secret_file: Path | None
-    secret_header: str
-    secret_prefix: str = ""
+from .peer_declaration_fields import (
+    RemotePeerConfigurationError,
+    WebhookDelivery,
+    parse_description,
+    parse_harness,
+    parse_peer_name,
+    parse_reply_timeout_seconds,
+    parse_servant,
+    parse_webhook_delivery,
+)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -77,111 +67,44 @@ def read_remote_peer_configuration(configuration_path: Path) -> RemotePeerConfig
 
 
 def parse_remote_peer_configuration(document: object) -> RemotePeerConfiguration:
-    if not isinstance(document, dict):
-        raise RemotePeerConfigurationError("the document must be a JSON object")
-    entries = document.get("remotePeers", [])
-    if not isinstance(entries, list):
-        raise RemotePeerConfigurationError("remotePeers must be a list")
     declarations: dict[str, RemotePeerDeclaration] = {}
     rejected_entry_reasons = []
-    for position, entry in enumerate(entries):
+    for position, entry in enumerate(remote_peer_entries(document)):
         try:
             declaration = parse_remote_peer_declaration(entry)
+            reject_duplicate_peer_name(declaration.name, declarations)
         except RemotePeerConfigurationError as rejection:
             rejected_entry_reasons.append(f"remotePeers[{position}]: {rejection}")
-            continue
-        if declaration.name in declarations:
-            rejected_entry_reasons.append(
-                f"remotePeers[{position}]: duplicate peer name {declaration.name}"
-            )
-            continue
-        declarations[declaration.name] = declaration
+        else:
+            declarations[declaration.name] = declaration
     return RemotePeerConfiguration(
         tuple(declarations.values()), tuple(rejected_entry_reasons)
     )
 
 
+def remote_peer_entries(document: object) -> list:
+    if not isinstance(document, dict):
+        raise RemotePeerConfigurationError("the document must be a JSON object")
+    entries = document.get("remotePeers", [])
+    if not isinstance(entries, list):
+        raise RemotePeerConfigurationError("remotePeers must be a list")
+    return entries
+
+
+def reject_duplicate_peer_name(name: str, declarations: dict) -> None:
+    if name in declarations:
+        raise RemotePeerConfigurationError(f"duplicate peer name {name}")
+
+
 def parse_remote_peer_declaration(entry: object) -> RemotePeerDeclaration:
     if not isinstance(entry, dict):
         raise RemotePeerConfigurationError("entry must be a JSON object")
-    name = entry.get("name")
-    if not isinstance(name, str) or not PEER_NAME_PATTERN.fullmatch(name):
-        raise RemotePeerConfigurationError(
-            "name must be a nonempty string of letters, digits, '.', '_' or '-'"
-        )
-    servant = entry.get("servant")
-    if servant is not None and (not isinstance(servant, str) or not servant.strip()):
-        raise RemotePeerConfigurationError("servant must be a nonempty string")
-    harness = entry.get("harness", "remote")
-    if not isinstance(harness, str) or not harness:
-        raise RemotePeerConfigurationError("harness must be a nonempty string")
-    description = entry.get("description") or f"remote peer {name}"
-    if not isinstance(description, str):
-        raise RemotePeerConfigurationError("description must be a string")
+    name = parse_peer_name(entry.get("name"))
     return RemotePeerDeclaration(
         name=name,
-        servant=servant,
-        harness=harness,
-        description=description,
+        servant=parse_servant(entry.get("servant")),
+        harness=parse_harness(entry.get("harness", "remote")),
+        description=parse_description(entry.get("description"), name),
         reply_timeout_seconds=parse_reply_timeout_seconds(entry),
         delivery=parse_webhook_delivery(entry.get("delivery")),
     )
-
-
-def parse_reply_timeout_seconds(entry: dict) -> float:
-    timeout = entry.get("replyTimeoutSeconds", DEFAULT_REPLY_TIMEOUT_SECONDS)
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
-        raise RemotePeerConfigurationError("replyTimeoutSeconds must be a number")
-    if not 0 < timeout <= MAXIMUM_REPLY_TIMEOUT_SECONDS:
-        raise RemotePeerConfigurationError(
-            "replyTimeoutSeconds must be a finite number above 0 and at most "
-            f"{MAXIMUM_REPLY_TIMEOUT_SECONDS:g} (30 days)"
-        )
-    return float(timeout)
-
-
-def parse_webhook_delivery(delivery: object) -> WebhookDelivery:
-    if not isinstance(delivery, dict):
-        raise RemotePeerConfigurationError("delivery must be a JSON object")
-    if delivery.get("type") != "webhook":
-        raise RemotePeerConfigurationError("delivery.type must be webhook")
-    secret_header = delivery.get("secretHeader", DEFAULT_SECRET_HEADER)
-    if not isinstance(secret_header, str) or not HTTP_HEADER_NAME_PATTERN.fullmatch(
-        secret_header
-    ):
-        raise RemotePeerConfigurationError(
-            "delivery.secretHeader must be an HTTP header name"
-        )
-    secret_file = delivery.get("secretFile")
-    secret_prefix = delivery.get("secretPrefix", "")
-    if not isinstance(
-        secret_prefix, str
-    ) or not HTTP_HEADER_VALUE_PREFIX_PATTERN.fullmatch(secret_prefix):
-        raise RemotePeerConfigurationError(
-            "delivery.secretPrefix must be printable ASCII without line breaks"
-        )
-    if secret_prefix and secret_file is None:
-        raise RemotePeerConfigurationError(
-            "delivery.secretPrefix needs delivery.secretFile"
-        )
-    return WebhookDelivery(
-        url_file=parse_private_file_path(delivery.get("urlFile"), "delivery.urlFile"),
-        secret_file=None
-        if secret_file is None
-        else parse_private_file_path(secret_file, "delivery.secretFile"),
-        secret_header=secret_header,
-        secret_prefix=secret_prefix,
-    )
-
-
-def parse_private_file_path(candidate: object, field_name: str) -> Path:
-    if not isinstance(candidate, str) or not candidate:
-        raise RemotePeerConfigurationError(f"{field_name} must be a file path")
-    expanded = Path(os.path.expanduser(candidate))
-    if not expanded.is_absolute():
-        raise RemotePeerConfigurationError(f"{field_name} must be an absolute path")
-    if str(expanded).startswith(NIX_STORE_PREFIX):
-        raise RemotePeerConfigurationError(
-            f"{field_name} must not point into the world-readable Nix store"
-        )
-    return expanded

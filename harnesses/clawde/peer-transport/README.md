@@ -51,7 +51,7 @@ normal deployment workflow. No Herdr restart, pane/tab mutation, harness interru
 code change. Keep deployment separate from live incident attribution: the defect is reproduced, while B11/Orion message
 and sender attribution remain unverified. Preserve the user's resumed B11 and edited history.
 
-# Remote webhook peers
+## Remote webhook peers
 
 Cloud agents without a herdr pane, such as a Grok bot, join the fleet as A2A peers. Declare one per entry:
 
@@ -94,7 +94,7 @@ Remote peers appear in `GET /agents` with `"transport": "webhook"` and no `paneI
 `tasks/send`, `tasks/<id>`, `tasks/<id>/cancel` and `messages`. So `a2a list`, `a2a ask Gardas`, `a2a send Gardas`
 and `a2a notify Gardas` work unchanged. A remote peer holds any number of concurrent tasks.
 
-## Webhook payload
+### Webhook payload
 
 The daemon POSTs `application/json` to the URL in `urlFile`, with `secretPrefix` and the secret in `secretHeader`:
 
@@ -132,7 +132,7 @@ A notification has `"kind": "notification"`, a `notificationId`, a null `taskId`
 notification, and null when absent. A 2xx status is acceptance; the daemon closes the connection without reading the
 body.
 
-## Replies
+### Replies
 
 The a2a client lives in its own flake input, so the reply has no `a2a` subcommand. Run on the daemon's host:
 
@@ -148,21 +148,21 @@ a missing `output` or other state answers 400. A request announcing more than 1 
 `reply_request_too_large` before its body is read, and output over 1 MiB answers 413. Herdr peers refuse the endpoint
 with 409.
 
-## Failures
+### Failures
 
-| # | Condition | Task outcome |
-|---|---|---|
-| 1 | `urlFile` missing, empty or unreadable | 502, failed: `delivery to Gardas failed: webhook not configured: <path> does not exist` (or `is empty`) |
-| 2 | `secretFile` declared but missing | 502, failed: `webhook secret not configured`; nothing is sent |
-| 3 | Non-2xx answer, redirects included | 502, failed: `webhook answered HTTP <code>` |
-| 4 | Connection error or 5 s timeout | 502, failed: `webhook unreachable: <error type>` |
-| 5 | No reply within `replyTimeoutSeconds` | failed: `Gardas did not reply within 900s` |
+| #   | Condition                              | Task outcome                                                                                            |
+| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 1   | `urlFile` missing, empty or unreadable | 502, failed: `delivery to Gardas failed: webhook not configured: <path> does not exist` (or `is empty`) |
+| 2   | `secretFile` declared but missing      | 502, failed: `webhook secret not configured`; nothing is sent                                           |
+| 3   | Non-2xx answer, redirects included     | 502, failed: `webhook answered HTTP <code>`                                                             |
+| 4   | Connection error or 5 s timeout        | 502, failed: `webhook unreachable: <error type>`                                                        |
+| 5   | No reply within `replyTimeoutSeconds`  | failed: `Gardas did not reply within 900s`                                                              |
 
 A refused notification answers 502 `webhook_delivery_failed`. Only https URLs are accepted, plus plain http to
 loopback. Redirects are never followed and proxies are never used, so the secret reaches only the configured URL.
 Errors and task records never contain the URL or the secret. Removing an entry fails its open tasks.
 
-## Deployment
+### Deployment
 
 Any change to the transport source or to the clawde-a2a service environment makes home-manager restart the daemon,
 which loses its process-local notification mailboxes as described above. Adding, editing or removing remote peers
