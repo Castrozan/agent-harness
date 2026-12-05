@@ -40,6 +40,7 @@ package independently of policy changes.
 Codex's private app-server sends diagnostics to a bounded sink rather than the terminal owned by its remote TUI. The
 launcher owns that descriptor and teardown; hook policy cannot repair a backend sharing the terminal's stderr.
 
-Authoritative native protocols: https://learn.chatgpt.com/docs/hooks,
-https://code.claude.com/docs/en/hooks, https://github.com/anomalyco/opencode/tree/dev/packages/plugin,
-https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md.
+Authoritative native protocols: [Codex hooks](https://learn.chatgpt.com/docs/hooks),
+[Claude Code hooks](https://code.claude.com/docs/en/hooks),
+[OpenCode plugins](https://github.com/anomalyco/opencode/tree/dev/packages/plugin) and
+[Pi extensions](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md).
