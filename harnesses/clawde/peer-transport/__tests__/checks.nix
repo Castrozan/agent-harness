@@ -176,11 +176,11 @@ in
           ${harnessTests}/integration/test_tasks_sharing_a_turn.py \
           ${harnessTests}/integration/test_task_non_regression.py \
           ${harnessTests}/integration/test_a2a_mailbox_delivery.py \
-          ${harnessTests}/integration/test_a2a_notification_delivery.py \
-          ${harnessTests}/integration/test_a2a_notification_delivery_failures.py \
-          ${harnessTests}/integration/test_a2a_notification_uncertainty.py \
-          ${harnessTests}/integration/test_a2a_notification_requests.py \
-          ${harnessTests}/integration/test_a2a_notification_commands.py \
+          ${harnessTests}/integration/notifications/test_a2a_notification_delivery.py \
+          ${harnessTests}/integration/notifications/test_a2a_notification_delivery_failures.py \
+          ${harnessTests}/integration/notifications/test_a2a_notification_uncertainty.py \
+          ${harnessTests}/integration/notifications/test_a2a_notification_requests.py \
+          ${harnessTests}/integration/notifications/test_a2a_notification_commands.py \
           ${harnessTests}/unit/test_peer_notification_mailbox.py \
           ${harnessTests}/unit/test_peer_notification_claims.py \
           ${harnessTests}/unit/test_remote_peer_configuration.py \
