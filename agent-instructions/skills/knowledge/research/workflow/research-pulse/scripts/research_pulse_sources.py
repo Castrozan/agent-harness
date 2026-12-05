@@ -117,12 +117,15 @@ topic. Return up to 8 items.""",
 Find notable X/Twitter posts relevant to
 {topic_data}.
 
-Use the twikit-cli tool via Bash: run `twikit-cli search \\"<keywords>\\" -n 25` (it outputs JSON). Additionally
-peek at these high-signal SEED accounts as a soft signal boost - `twikit-cli user-tweets <handle> -n 10` for each of:
+First ask Grok, which searches X in real time, via Bash:
+`opencli grok ask --new true --timeout 300 -f json \\"<request>\\"`, where the request asks it to search X for the most
+discussed and most insightful posts on the topic from the last 7 days and to list each post's URL, author handle, date,
+and one-line gist. Then run `twikit-cli search \\"<keywords>\\" -n 25` (it outputs JSON) and peek at these high-signal
+SEED accounts as a soft signal boost - `twikit-cli user-tweets <handle> -n 10` for each of:
 {instruction_data(", ".join(seed_accounts))}.
 CRITICAL: the seed accounts are only a hint - rank by relevance to the topic and include the best posts regardless of
-author; never restrict results to the seed accounts. If twikit-cli errors, note it and return what you got. Return up to
-12 items with the post URL.""",
+author; never restrict results to the seed accounts. Keep only posts whose URL Grok or twikit-cli actually returned. If
+either tool errors, note it and return what you got. Return up to 12 items with the post URL.""",
         ),
     ]
 
