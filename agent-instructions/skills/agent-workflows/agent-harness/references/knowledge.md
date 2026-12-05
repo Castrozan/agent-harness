@@ -80,15 +80,16 @@ system-level managed-settings file, because a managed file seats sec-default (ne
 
 Claude Code 2.1.332 bundles `cc-plugin-sec-default@builtin`. When seated it runs outermost on classic events and prompt
 composition and skips every user-tier mod, such as cache-tax and crayon; the debug log states the reason either way.
-Binary strings show four seating triggers: a managed settings or managed MCP server file, a Team or Enterprise
-organization through org remote settings with no local file, the HIPAA mod unless managed `prependPlugins` is set, and
-an earlier seat in the same session. Kira has no managed file, but its `organizationType` is `claude_team`, so the org
-account seats it. The only lever that works on kira is signing in with a non-Team, non-Enterprise account while no
-managed files exist; deleting a local managed file leaves the org seat. Managed `prependPlugins` omitting it needs an
-org admin, and user settings count only when no managed settings exist. Mods in user or `--settings` sources cannot rise
-above the user tier; only organization settings place a mod above it. No `enabledPlugins` entry or environment variable
-switching the builtin off was found, though that absence is unverified. Codex, OpenCode, Pi and Hermes have no
-equivalent guard shadowing hooks; Codex's managed `requirements.toml` only registers this repo's own hooks.
+Binary strings show four seating triggers: a managed settings or MCP server file, a Team or Enterprise organization
+through org remote settings, the HIPAA mod unless managed `prependPlugins` is set, and an earlier seat in the session.
+Kira has no managed file, but its `claude_team` organization seats it.
+
+The only working lever on kira is a non-Team, non-Enterprise account with no managed files; deleting a local managed
+file leaves the org seat. Managed `prependPlugins` omitting it needs an org admin, and user settings count only without
+managed settings. User or `--settings` mods cannot rise above the user tier; only organization settings can. No
+`enabledPlugins` entry or environment variable switching the builtin off was found, though that absence is unverified.
+Codex, OpenCode, Pi and Hermes have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's
+hooks.
 
 ### Codex hooks and launch
 
