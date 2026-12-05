@@ -80,10 +80,10 @@ system-level managed-settings file, because a managed file seats sec-default (ne
 
 Claude Code 2.1.332 bundles `cc-plugin-sec-default@builtin`. When seated it runs outermost on classic events and prompt
 composition and skips every user-tier mod, such as cache-tax and crayon; the debug log states the reason either way.
-Binary strings show four seating triggers. A managed settings or managed MCP server file on the machine seats it, and
-so does a Team or Enterprise account organization, through org remote settings with no local file. The HIPAA mod seats
-it unless managed `prependPlugins` is set, and a seat earlier in the same session persists. On kira no managed file exists, but
-`organizationType` is `claude_team`, so the org account seats it.
+Binary strings show four seating triggers. A managed settings or managed MCP server file on the machine seats it, and so
+does a Team or Enterprise account organization, through org remote settings with no local file. The HIPAA mod seats it
+unless managed `prependPlugins` is set, and a seat earlier in the same session persists. On kira no managed file exists,
+but `organizationType` is `claude_team`, so the org account seats it.
 
 The only lever that works on kira is signing in with a non-Team, non-Enterprise account while no managed files exist.
 Deleting a local managed file leaves the org seat in place. Managed `prependPlugins` omitting it needs an org admin, and
