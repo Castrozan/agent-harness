@@ -150,6 +150,17 @@ a missing `output` or other state answers 400. A request announcing more than 1 
 `reply_request_too_large` before its body is read, and output over 1 MiB answers 413. Herdr peers refuse the endpoint
 with 409.
 
+### Grok bot routines
+
+A Grok bot receives the webhook through a routine with a webhook trigger. The web dashboard never shows the routine's
+key; only the Grok Bot desktop app mints it, through `DashboardService/CreateAutomationWebhookApiKey` on the routine's
+automation ID, which is the last segment of the webhook URL.
+
+The bot runs in a cloud box and cannot reach the daemon's loopback directly. It replies through its local command tool
+on the Grok Bot desktop app machine whose label equals `machine.hostname`, so that machine must be connected with local
+tools allowed. The routine prompt must answer task messages itself and run `reply.command` there with the JSON body on
+standard input. A routine that only wakes the bot's chat leaves every task to time out.
+
 ### Failures
 
 | #   | Condition                              | Task outcome                                                                                            |
