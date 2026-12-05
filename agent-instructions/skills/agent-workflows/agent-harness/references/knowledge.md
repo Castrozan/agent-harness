@@ -80,16 +80,16 @@ system-level managed-settings file, because a managed file seats sec-default (ne
 
 Claude Code 2.1.332's `cc-plugin-sec-default@builtin` seats on four triggers. Two are a managed settings or MCP server
 file and a Team or Enterprise organization through org remote settings. The others are the HIPAA mod unless managed
-`prependPlugins` is set, and an earlier seat in the session. Kira has no managed file, so the logged-in account decides:
-the work Team login seats it, the personal Max login does not. `oauthAccount.organizationType` in `~/.claude.json` names
-the account; a `claude --debug` log states the seat decision and reason.
+`prependPlugins` is set, and an earlier seat in the session. Kira has no managed file, so the login at session start is
+the only lever. The work Team login seats it and the personal Max login does not. `oauthAccount.organizationType` in
+`~/.claude.json` names the current account; a `claude --debug` log states the seat decision and reason.
 
 When seated it runs outermost and withholds `classic.*`, prompt composition and `session.compact` from user-tier mods.
-Crayon's guide, compaction-brief and cache-tax's resume handling go silent; command, turn and render hooks such as
-keepwarm still run. The personal login is the only lever on kira. Deleting a local managed file leaves the org seat;
-user-settings `prependPlugins` counts only without managed settings, so an org admin must omit it. `--settings` mods
-stay user tier, and no `enabledPlugins` entry or environment variable turns it off (unverified). Codex, OpenCode, Pi and
-Hermes have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
+Crayon's guide, compaction-brief and cache-tax's compact and resume hooks go silent; command, turn and render hooks like
+keepwarm still run. Running sessions stay seated after a login switch until restarted. Deleting a local managed file
+leaves the org seat; user-settings `prependPlugins` counts only without managed settings, so an org admin must omit it.
+`--settings` mods stay user tier; no `enabledPlugins` entry or environment variable turns it off (unverified). Codex,
+OpenCode, Pi and Hermes have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
 
 ### Codex hooks and launch
 
