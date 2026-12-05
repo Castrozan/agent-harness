@@ -21,15 +21,13 @@ live at `references/knowledge.md` beneath each skill.
 
 ### Stewardship
 
-This repo is kept synced, green, and pushed by an autonomous per-machine steward agent, declared in the clawde-agents
-module and built from the clawde flake input where its behavior lives. The steward keeps idle machines current. Its
-cycle waits rather than rebase a checkout under active work, so the session doing that work consolidates its own
-history.
+This repo is kept synced, green, and pushed by an autonomous per-machine steward, declared in the clawde-agents module
+and built from the clawde flake input where its behavior lives. The steward keeps idle machines current. Its cycle waits
+rather than rebase a checkout under active work, so the session doing that work consolidates its own history.
 
-Committing straight on the shared checkout's `main` is the usual path. When `main` is ahead of, behind, or diverged from
-`origin/main`, rebase your commits onto it and resolve conflicts yourself, submodule gitlinks included. Re-run the
-checks your change requires and push fast-forward only; never leave this to the steward or report it as pending on the
-human.
+Committing straight on the shared checkout's `main` is the usual path. When `main` and `origin/main` differ, rebase your
+commits onto `origin/main` and resolve conflicts yourself, submodule gitlinks included. Re-run the checks your change
+requires and push fast-forward only; never leave this to the steward or report it as pending on the human.
 
 Rebase in the shared checkout when its tree is clean, otherwise in your own worktree or a detached checkout. Never
 autostash, reset, or force-push there: each moves a peer's uncommitted or unpushed work. Once pushed, fast-forward the
@@ -44,9 +42,8 @@ requirements for changes you own still apply.
 Every configuration change lives in this repo and applies declaratively through its capabilities - nix modules,
 home-manager, agenix, overlays, packaged scripts - never by mutating a machine by hand outside the repo. Fold new config
 into the existing module structure rather than adding one-off files. Make it work on every system type this repo targets
-(NixOS and darwin) when the feature allows, guarding platform-specific pieces behind `isNixOS`/`isDarwin`. The same
-holds across the harnesses this repo drives: reach Claude Code, Codex and OpenCode together, then Pi where it
-supports the capability.
+(NixOS and darwin) when the feature allows, guarding platform-specific pieces behind `isNixOS`/`isDarwin`. Across the
+harnesses this repo drives, reach Claude Code, Codex and OpenCode together, then Pi where it supports the capability.
 
 Lucas always authorizes setting up agenix files: obtain the secret value, encrypt the `.age` file, register it in the
 secret sources, and deploy it without asking.
