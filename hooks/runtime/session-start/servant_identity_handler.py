@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import sys
 from pathlib import Path
 
@@ -45,7 +44,7 @@ def servant_context_line(servant: dict) -> str:
 
 
 def servant_for_hook_input(hook_input: dict) -> dict | None:
-    if os.environ.get("OPENCLAW_GATEWAY_PORT") or is_clawde_background_agent_session():
+    if is_clawde_background_agent_session():
         return None
     if not is_keyboard_driven_interactive_session():
         return None

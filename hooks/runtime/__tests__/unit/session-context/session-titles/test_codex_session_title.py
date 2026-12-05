@@ -113,7 +113,6 @@ def test_invalid_title_never_contacts_server(generated_title_client, task_title)
     [
         {"CODEX_SESSION_SOCKET_PATH": ""},
         {"CLAWDE_AGENT_NAME": "steward"},
-        {"OPENCLAW_GATEWAY_PORT": "18789"},
     ],
 )
 def test_noninteractive_command_does_not_contact_server(

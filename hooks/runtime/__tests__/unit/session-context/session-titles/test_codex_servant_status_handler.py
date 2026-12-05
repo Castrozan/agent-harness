@@ -139,7 +139,6 @@ def test_native_preview_takes_precedence_over_followup_prompt(session_client):
     [
         ({"CODEX_SESSION_SOCKET_PATH": ""}, {"session_id": "external"}),
         ({"CLAWDE_AGENT_NAME": "steward"}, {"session_id": "background"}),
-        ({"OPENCLAW_GATEWAY_PORT": "18789"}, {"session_id": "gateway"}),
         ({}, {"session_id": "child", "agent_id": "subagent"}),
         ({}, {}),
     ],
