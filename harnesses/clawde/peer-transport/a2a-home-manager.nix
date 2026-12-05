@@ -10,7 +10,7 @@ let
   remotePeers = config.clawde.a2a.remotePeers;
   remotePeersConfigurationFile = "clawde/a2a-remote-peers.json";
   remotePeersConfigurationPath = "${config.xdg.configHome}/${remotePeersConfigurationFile}";
-  remotePeerSecretsDirectory = "${config.xdg.configHome}/clawde/secrets";
+  remotePeerSecretsDirectory = "${config.home.homeDirectory}/.secrets";
   remotePeerNamePattern = "[A-Za-z0-9._-]+";
   remotePeerDocument = {
     remotePeers = lib.mapAttrsToList (
