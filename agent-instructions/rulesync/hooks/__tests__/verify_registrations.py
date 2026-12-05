@@ -4,6 +4,17 @@ import tomllib
 from pathlib import Path
 
 
+REX_SESSION_START = "rex __internal session-start"
+
+
+def verify_rex_learns_the_session_from_a_shell(hooks, surface):
+    session = [hook for group in hooks["SessionStart"] for hook in group["hooks"]]
+    rex = [hook for hook in session if REX_SESSION_START in hook["command"]]
+    assert len(rex) == 1 and rex[0]["timeout"] == 5, rex
+    assert rex[0]["command"].startswith("/bin/sh -c 'rex "), rex
+    assert f"--agent {surface} " in rex[0]["command"], rex
+
+
 def verify(path, surface):
     configuration = (
         tomllib.loads(path.read_text())
@@ -35,6 +46,7 @@ def verify(path, surface):
             hook
             for hook in registrations
             if "herdr-agent-state.sh" not in hook["command"]
+            and REX_SESSION_START not in hook["command"]
         ]
         assert len(commands) == 1, (event, commands)
         command = commands[0]
@@ -49,6 +61,7 @@ def verify(path, surface):
             assert any(group.get("matcher") == ".*" for group in hooks[event])
         if event == "PostToolUse" and surface == "claude":
             assert hooks[event][0]["matcher"] == "Skill|Edit|Write"
+    verify_rex_learns_the_session_from_a_shell(hooks, surface)
     if surface == "claude":
         exception = [
             hook for group in hooks["PermissionRequest"] for hook in group["hooks"]
