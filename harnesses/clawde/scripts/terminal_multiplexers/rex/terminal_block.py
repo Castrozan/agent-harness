@@ -28,6 +28,10 @@ def session_identifier_from_resume_command(command: list[str]) -> str | None:
     return None
 
 
+def resume_record_session_identifier(record: dict) -> str | None:
+    return session_identifier_from_resume_command(record.get("command") or [])
+
+
 @dataclasses.dataclass
 class RexTerminalBlock:
     session_id: str
@@ -63,21 +67,21 @@ class RexTerminalBlock:
     def working_directory(self) -> str | None:
         return (self.foreground_process or {}).get("cwd")
 
-    def session_identifier(self) -> str | None:
+    def owned_resume_records(self) -> list[dict]:
         owner_process_identifier = self.program_owner_process_identifier()
-        owned_records = [
+        return [
             record
             for record in self.resume_records
             if (record.get("owner") or {}).get("pid") == owner_process_identifier
         ]
+
+    def session_identifier(self) -> str | None:
+        owned_records = self.owned_resume_records()
         chosen_records = [record for record in owned_records if record.get("chosen")]
-        for record in chosen_records or owned_records:
-            session_identifier = session_identifier_from_resume_command(
-                record.get("command") or []
-            )
-            if session_identifier:
-                return session_identifier
-        return None
+        session_identifiers = map(
+            resume_record_session_identifier, chosen_records or owned_records
+        )
+        return next(filter(None, session_identifiers), None)
 
     def peer_label(self) -> str | None:
         if not self.window_label:
