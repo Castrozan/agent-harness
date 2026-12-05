@@ -73,7 +73,32 @@ OpenCode harness through its own configuration root instead of assuming Claude's
 
 Subscription-synced account connectors are not declared anywhere in this repository and are gated by server-side feature
 flags, recorded locally only as memos. There is no nix line to remove to switch them off. The one declarative off-switch
-is a denied-server list in the system-level managed settings, deployed from the host module.
+is `deniedMcpServers` in user settings (`harnesses/claude-code/settings/global-settings.nix`). It lives there, not in a
+system-level managed-settings file, because a managed file seats sec-default (next section).
+
+### sec-default seating
+
+Claude Code 2.1.332 bundles `cc-plugin-sec-default@builtin`. When seated it runs outermost on classic events and prompt
+composition, and skips every user-tier mod (cache-tax, crayon). The debug log states the reason either way. It is seated
+when any of these holds (verified from binary strings):
+
+- this machine has a managed settings file or a managed MCP server file;
+- the account organization is Team or Enterprise (including org remote settings, so no local file is needed);
+- the HIPAA mod is on, unless managed `prependPlugins` is set;
+- it was seated earlier in the same session.
+
+On kira there is no managed file, but `organizationType` is `claude_team`, so the org account seats it.
+
+| #   | Lever                                                                 | Works here                                                                      | Evidence   |
+| --- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------- |
+| 1   | Delete the local managed settings file                                | No, the org still seats it                                                      | verified   |
+| 2   | Managed `prependPlugins` omitting it                                  | Only an org admin can set it; user settings count only with no managed settings | verified   |
+| 3   | Mods in user or `--settings` sources above the user tier              | No, only organization settings place a mod above it                             | verified   |
+| 4   | Sign in with a non-Team, non-Enterprise account and no managed files  | Yes, it is then not seated                                                      | verified   |
+| 5   | `enabledPlugins` false for the builtin id, or an environment variable | No such switch found                                                            | unverified |
+
+Codex, OpenCode, Pi and Hermes have no equivalent guard shadowing hooks; Codex's managed `requirements.toml` only
+registers this repo's own hooks.
 
 ### Codex hooks and launch
 
