@@ -63,6 +63,10 @@ for (const corruption of [
     const { context, downloads } = await fixture(testContext, false);
     context.artifacts["verdr-artifact-evidence"] = { id: 1, reason: null };
     const manifest = frozenManifest(context);
+    const inventoryCount = manifest.inputs.length;
+    const verdrInputCount = manifest.inputs.filter(
+      (input) => input.format === "verdr",
+    ).length;
     if (corruption === "revision") manifest.subject.revision = "f".repeat(40);
     if (corruption === "run")
       manifest.inputs[0].runUrl = "https://example.test/foreign-run";
@@ -97,12 +101,12 @@ for (const corruption of [
       "https://example.test/report/",
       overviewManifestSchema,
     );
-    assert.equal(result.inputs.length, 28);
+    assert.equal(result.inputs.length, inventoryCount);
     if (corruption === "none") {
       assert.equal(result.artifactDigest, "b".repeat(64));
       assert.equal(
         result.inputs.filter((input) => input.format === "verdr").length,
-        6,
+        verdrInputCount,
       );
       assert.ok(
         result.inputs[0].path.startsWith(
@@ -113,11 +117,11 @@ for (const corruption of [
       assert.equal(result.artifactDigest, undefined);
       assert.equal(
         result.inputs.filter((input) => input.format === "malformed").length,
-        6,
+        verdrInputCount,
       );
       assert.equal(
         result.inputs.filter((input) => input.format === "unmeasured").length,
-        22,
+        inventoryCount - verdrInputCount,
       );
     }
   });
