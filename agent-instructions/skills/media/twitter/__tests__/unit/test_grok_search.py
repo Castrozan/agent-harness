@@ -92,3 +92,32 @@ def test_failed_request_still_closes_its_tab(grok_modules, answer):
     with pytest.raises((conversation.GrokSearchError, RuntimeError)):
         search.ask_grok("q", conversation.GROK_MODES["fast"], 10, devtools)
     assert devtools.closed == [42]
+
+
+@pytest.mark.parametrize(
+    ("output", "is_error"),
+    [
+        ("Error: No page found\n", True),
+        ('[{"type":"text","text":"Error: Navigation timeout"}]', True),
+        ("warning preamble\nError: Could not connect to Chrome\n", True),
+        ('{"pages":[{"id":3,"url":"https://a.test/","title":"Error: 502"}]}', False),
+        ("Script ran on page. Output saved to /tmp/result.json.", False),
+    ],
+)
+def test_only_lines_the_tool_starts_with_error_count_as_failures(output, is_error):
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.syspath_prepend(str(SCRIPTS_DIRECTORY))
+        devtools = importlib.import_module("grok_chrome_devtools")
+    assert devtools.reports_error(output) is is_error
+
+
+def test_failed_tab_close_keeps_the_answer(grok_modules):
+    conversation, search = grok_modules
+
+    class UnclosableDevtools(RecordingDevtools):
+        def close_page(self, page_identifier):
+            raise conversation.GrokSearchError("close failed")
+
+    devtools = UnclosableDevtools({"message": "m", "xposts": []})
+    answer = search.ask_grok("q", conversation.GROK_MODES["fast"], 10, devtools)
+    assert answer["message"] == "m"
