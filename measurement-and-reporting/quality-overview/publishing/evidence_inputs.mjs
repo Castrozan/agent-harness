@@ -1,4 +1,4 @@
-export const artifactTargets = ["claude", "codex", "opencode", "pi", "hermes"];
+export const artifactTargets = ["claude", "codex", "opencode", "pi"];
 
 export const artifactScope = {
   name: "CI emitted complete production package",

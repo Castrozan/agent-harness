@@ -2,7 +2,7 @@
 
 Migrate dotfiles-owned AI instructions from XML sections to minimal Markdown, preserve their prose and behavior, and
 make deterministic tests reject every document outside the accepted format. Deploy the result through the existing Nix
-owners across Claude Code, Codex, OpenCode, Pi, and Hermes wherever each supports the surface. This canonical tracker
+owners across Claude Code, Codex, OpenCode, and Pi wherever each supports the surface. This canonical tracker
 records the integrated implementation and incomplete behavioral verification.
 
 ### Starting evidence
@@ -118,16 +118,15 @@ literal. YAML metadata values are unchanged. The four authoring-policy changes w
 guidance preserves its original 24 sections in three ordered chapters. Two owned steward directives now have Markdown
 source files.
 
-Nix projects skills, core and index skills, project instructions, five harness interactive prompts, and steward
-directives through the positive parser and link-rebasing boundary. The obsolete XML validator is removed. Hermes keeps
-its YAML settings and installs the routed Humanize chapter on launch. Three owned workflows serialize dynamic input as
+Nix projects skills, core and index skills, project instructions, four harness interactive prompts, and steward
+directives through the positive parser and link-rebasing boundary. The obsolete XML validator is removed. Three owned workflows serialize dynamic input as
 literal JSON and retain their models, schemas, and call ceilings. Research schemas and source prompts are assembled at
 build time because its runner forbids imports and its authored files must stay below 200 lines.
 
 Integrated main passed [tests](https://github.com/Castrozan/.dotfiles/actions/runs/34365775476) and [Nix
 checks](https://github.com/Castrozan/.dotfiles/actions/runs/34365775561): 3,773 unit passes, 570 integration passes,
 four skips, and green QML, Lua, and quick checks. Nix covers 209 generated instruction files and deployed links,
-translated subagents, Hermes configuration, and the assembled research workflow. Behavioral evidence remains separate.
+translated subagents, and the assembled research workflow. Behavioral evidence remains separate.
 
 ### Local execution constraint
 
@@ -146,8 +145,7 @@ OpenCode session `ses_f7b28b262ffemY5ETdZe3BGZgK` loaded both skills and drafted
 an edit despite the read-only request; the tool rejected the absent original text, and no file changed. That behavioral
 probe failed; it does not establish a Markdown regression or all-harness behavioral success.
 
-Hermes launched with Markdown core, interactive policy, the Humanize reference, and both hooks; model responses remain
-unverified. Pi is absent on kira; Nix checks cover its projection. Runtime beyond kira remains unverified. All owned
+Pi is absent on kira; Nix checks cover its projection. Runtime beyond kira remains unverified. All owned
 probe panes were closed. [PR 147](https://github.com/Castrozan/.dotfiles/pull/147) was closed after verifying steward
 integration of its three migration patches. Later deployed inspection is recorded with delivery verification below.
 

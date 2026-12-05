@@ -8,7 +8,7 @@ produce plugin discovery from the complete package.
 
 | Configuration                | Authoritative input                               | Delivery                                                                                                            |
 | ---------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Shared core                  | Existing core instructions                        | Rulesync root rules, deployed at the existing Claude, Codex and OpenCode global paths and composed into Hermes SOUL |
+| Shared core                  | Existing core instructions                        | Rulesync root rules, deployed at the existing Claude, Codex and OpenCode global paths                               |
 | Public agents                | Canonical Rulesync subagents                      | Native Claude, Codex and OpenCode definitions with explicit target metadata; Codex declares each role in its config |
 | Skills and supporting assets | Existing skill catalog and instruction projection | Complete package, with original discovery scopes and opaque assets preserved                                        |
 | MCP                          | Existing portable server declarations             | Sentry discovery and existing native launchers                                                                      |
@@ -25,7 +25,7 @@ Interactive instructions and repository instructions retain their existing scope
 ## Build isolation and validation
 
 The dependency lock pins Rulesync. Generation uses project mode in fresh output
-directories with isolated home and Hermes profile roots. Home Manager selects the
+directories with isolated home roots. Home Manager selects the
 native deployment paths; the generator never operates on a live profile.
 
 Rulesync can skip malformed subagents with exit status zero. The build therefore
@@ -57,7 +57,7 @@ agents use Rulesync. Executable workflow commands retain their workflow engine;
 they are not converted into prompt files or skills. Receiving an extension does
 not establish that a harness executes it.
 
-Hermes hook translation and Pi reply correction retain their existing runtimes.
+Pi reply correction retains its existing runtime.
 Configuration discovery, native execution and model adherence are separate claims.
 
 ## Verification

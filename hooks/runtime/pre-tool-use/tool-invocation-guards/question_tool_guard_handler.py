@@ -16,9 +16,7 @@ for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
 
 from hook_dispatch import HandlerResult  # noqa: E402
 
-QUESTION_TOOL_NAMES = frozenset(
-    {"AskUserQuestion", "question", "request_user_input", "clarify"}
-)
+QUESTION_TOOL_NAMES = frozenset({"AskUserQuestion", "question", "request_user_input"})
 QUESTION_TOOL_MATCHER = "|".join(sorted(QUESTION_TOOL_NAMES))
 
 QUESTION_TOOL_BLOCK_MESSAGE = (

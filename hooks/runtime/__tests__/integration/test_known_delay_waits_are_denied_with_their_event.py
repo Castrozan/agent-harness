@@ -52,7 +52,7 @@ def test_a_mined_delay_wait_is_denied_naming_the_event_to_wait_on(
     assert reason.endswith(EVENT_REPLACEMENT_BY_WAIT_TARGET[target_name])
 
 
-@pytest.mark.parametrize("surface", ["claude", "codex", "opencode", "hermes", "pi"])
+@pytest.mark.parametrize("surface", ["claude", "codex", "opencode", "pi"])
 def test_every_surface_denies_a_foreground_ci_poll(surface):
     tool_call = {"tool_name": "Bash", "tool_input": {"command": CI_POLL}}
     hook_output = pre_tool_use_output(tool_call, surface)

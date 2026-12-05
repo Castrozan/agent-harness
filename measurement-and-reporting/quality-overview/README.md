@@ -21,8 +21,8 @@ These checks establish CI package preservation, registration origin and measured
 native discovery. They do not establish deployment to a user's machine, MCP
 invocation, model consumption, hook execution or instruction adherence. Discovery
 that is not run must remain explicitly unmeasured in the combined overview.
-Claude reload can initialize configured MCP servers; Hermes has no runtime
-provisioned in this workflow. Neither limitation is a successful discovery result.
+Claude reload can initialize configured MCP servers, so this workflow does not
+run it. That limitation is not a successful discovery result.
 
 The retained manifest can be consumed by `verdr overview` together with native
 JUnit and Cobertura inputs from the same producing run. A failed suite or missing

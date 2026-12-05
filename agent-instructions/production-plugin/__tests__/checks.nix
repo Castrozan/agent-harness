@@ -111,7 +111,7 @@ in
 
   production-plugin-avatar-carries-only-skills =
     helpers.mkEvalCheck "production-plugin-avatar-carries-only-skills" avatarPluginCarriesOnlySkills
-      "Claude, Codex, OpenCode, Pi and Hermes enable the avatar plugin in every session, unattended clawde agents and Discord bot profiles included, so its pinned source may ship skills alone: no hook, command, agent, theme, output style, monitor, workflow, MCP or LSP location at its root, and no component key in its Agent Plugins, Claude, Codex or marketplace manifests";
+      "Claude, Codex, OpenCode and Pi enable the avatar plugin in every session, unattended clawde agents included, so its pinned source may ship skills alone: no hook, command, agent, theme, output style, monitor, workflow, MCP or LSP location at its root, and no component key in its Agent Plugins, Claude, Codex or marketplace manifests";
 
   production-plugin-artifact-preservation =
     pkgs.runCommand "production-plugin-artifact-preservation" { }

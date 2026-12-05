@@ -85,7 +85,7 @@ def test_a_short_bounded_synchronization_stays_in_the_foreground(command_string)
     assert foreground.get("permissionDecision") != "deny"
 
 
-@pytest.mark.parametrize("surface", ["codex", "opencode", "hermes", "pi"])
+@pytest.mark.parametrize("surface", ["codex", "opencode", "pi"])
 def test_a_harness_without_background_execution_keeps_its_foreground_waits(surface):
     foreground = pre_tool_use_output(
         "herdr agent wait w1K:p4 --until done", False, surface

@@ -81,7 +81,7 @@ PRE_TOOL_USE_HANDLERS = [
     ),
     HookHandler(
         handler_module_name="question_tool_guard_handler",
-        tool_matcher="AskUserQuestion|clarify|question|request_user_input",
+        tool_matcher="AskUserQuestion|question|request_user_input",
     ),
     HookHandler(
         handler_module_name="url_to_skill_router_handler",

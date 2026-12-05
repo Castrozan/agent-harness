@@ -20,7 +20,7 @@ function frozenManifest(context) {
     platform: "linux",
     exclusions: [],
   };
-  const targets = ["claude", "codex", "opencode", "pi", "hermes"];
+  const targets = ["claude", "codex", "opencode", "pi"];
   return {
     schemaVersion: 1,
     name: "Owned frozen inventory",

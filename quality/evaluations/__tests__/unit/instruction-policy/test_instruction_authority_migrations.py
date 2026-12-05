@@ -55,7 +55,6 @@ CORE_COMPLEMENT_REQUIREMENTS = {
     / "subagent-briefs.md": ("#delegation)",),
 }
 INTERACTIVE_CONTRACT_PATH = INSTRUCTION_DIRECTORY / "interactive-communication.md"
-HERMES_DIRECTORY = REPO_ROOT / "agent-harness" / "harnesses" / "hermes"
 
 
 def normalized_text(path):
@@ -113,28 +112,3 @@ def test_interactive_contract_does_not_restate_general_core_decision_thresholds(
         "Return only when the task is done",
     ):
         assert retired_duplicate not in interactive_policy
-
-
-def test_hermes_carries_only_managed_core_and_plugin_skills():
-    soul_source = (HERMES_DIRECTORY / "soul.nix").read_text(encoding="utf-8")
-    launcher_source = (HERMES_DIRECTORY / "scripts" / "hermes-launch").read_text(
-        encoding="utf-8"
-    )
-    configuration_source = (HERMES_DIRECTORY / "config.nix").read_text(encoding="utf-8")
-    deployment_source = (HERMES_DIRECTORY / "hermes.nix").read_text(encoding="utf-8")
-
-    assert "agent-instructions/rulesync" in soul_source
-    assert "hermesagent/.hermes.md" in soul_source
-    assert "HERMES_AGENT_SOUL" in launcher_source
-    assert "system_prompt" not in configuration_source
-    assert (
-        '".hermes/plugins/dotfiles".source = "${config.agentPlugins.bundle}/plugin"'
-        in deployment_source
-    )
-    for retired_surface in (
-        "HERMES_AGENT_HUMANIZE_SKILL",
-        "HERMES_AGENT_DOCS_SKILL",
-        "HERMES_AGENT_MEMORY_SYNCHRONIZER",
-    ):
-        assert retired_surface not in launcher_source
-        assert retired_surface not in deployment_source

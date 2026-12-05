@@ -56,12 +56,8 @@ def environment_harness_session(environment):
     for variable, harness in SESSION_ENVIRONMENT_VARIABLES:
         if session := single_line(environment.get(variable)):
             return harness, session
-    for variable, harness in (
-        ("PI_UNWRAPPED_BINARY", "pi"),
-        ("HERMES_AGENT_BINARY", "hermes"),
-    ):
-        if environment.get(variable):
-            return harness, ""
+    if environment.get("PI_UNWRAPPED_BINARY"):
+        return "pi", ""
     return "", ""
 
 

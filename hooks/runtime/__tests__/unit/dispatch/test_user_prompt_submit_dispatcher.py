@@ -14,7 +14,7 @@ from flat_deploy_test_support import flatten_into_single_runtime_directory
 from hook_dispatch import HandlerResult
 
 
-@pytest.mark.parametrize("surface", ["codex", "claude", "opencode", "pi", "hermes"])
+@pytest.mark.parametrize("surface", ["codex", "claude", "opencode", "pi"])
 def test_prompt_title_handler_runs_only_on_codex(monkeypatch, surface):
     dispatcher = import_hyphenated_hook_module("user-prompt-submit-dispatcher")
     payload = {

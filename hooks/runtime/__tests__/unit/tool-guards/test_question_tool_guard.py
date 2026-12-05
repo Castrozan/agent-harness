@@ -15,7 +15,6 @@ QUESTION_TOOL_NAME_BY_SURFACE = {
     "claude": "AskUserQuestion",
     "opencode": "question",
     "codex": "request_user_input",
-    "hermes": "clarify",
 }
 
 

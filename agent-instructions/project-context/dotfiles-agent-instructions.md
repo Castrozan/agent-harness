@@ -45,8 +45,8 @@ Every configuration change lives in this repo and applies declaratively through 
 home-manager, agenix, overlays, packaged scripts - never by mutating a machine by hand outside the repo. Fold new config
 into the existing module structure rather than adding one-off files. Make it work on every system type this repo targets
 (NixOS and darwin) when the feature allows, guarding platform-specific pieces behind `isNixOS`/`isDarwin`. The same
-holds across the harnesses this repo drives: reach Claude Code, Codex and OpenCode together, then Pi and Hermes where
-each one supports the capability.
+holds across the harnesses this repo drives: reach Claude Code, Codex and OpenCode together, then Pi where it
+supports the capability.
 
 Clear state left behind by removed configuration with a one-off command or script on each affected machine, then verify
 it is gone. Never commit cleanup code that runs once and then stays as dead code. This cleanup is the one exception to
