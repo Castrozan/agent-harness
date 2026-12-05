@@ -38,7 +38,8 @@ def transport():
         return importlib.import_module(f"{package_name}.{name}")
 
     return SimpleNamespace(
-        resolution=module("backends.herdr_pane_resolution"),
+        resolution=module("terminal_multiplexers.herdr"),
+        port=module("terminal_multiplexers.port"),
         registry=module("fleet.registry"),
         metadata=module("fleet.agent_metadata"),
         discovery=module("fleet.discovery"),
@@ -79,16 +80,18 @@ def remote_fleet(transport, fake_webhook, tmp_path, monkeypatch):
     monkeypatch.setattr(
         transport.resolution, "run_herdr_command", answer_herdr_as_an_idle_pane
     )
-    pane = transport.discovery.DiscoveredAgentPane(
-        "herdr-pane", "herdr-tab", "codex", "idle", "/work"
-    )
-    monkeypatch.setattr(
-        transport.discovery, "read_agent_panes_from_the_live_fleet", lambda: [pane]
+    pane = transport.port.AgentPane(
+        transport.resolution.HerdrMultiplexer(),
+        "herdr-pane",
+        "Gawain",
+        "codex",
+        "idle",
+        "/work",
     )
     monkeypatch.setattr(
         transport.discovery,
-        "read_tab_labels_by_tab_id",
-        lambda: {"herdr-tab": "Gawain"},
+        "read_agent_panes_from_the_live_fleet",
+        lambda multiplexers: [pane],
     )
     url_file = tmp_path / "secrets" / "gardas-a2a-webhook-url"
     secret_file = tmp_path / "secrets" / "gardas-a2a-webhook-secret"
@@ -143,7 +146,7 @@ def remote_fleet(transport, fake_webhook, tmp_path, monkeypatch):
     )
     fleet.registry = registry
     fleet.observe = transport.observation_loop.FleetObservationLoop(
-        registry
+        registry, []
     ).run_one_pass
     fleet.gardas_entry = gardas_entry
     fleet.declare = declare

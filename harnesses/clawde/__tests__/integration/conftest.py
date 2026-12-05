@@ -32,13 +32,25 @@ def transport_package():
     package = importlib.util.module_from_spec(specification)
     sys.modules[package_name] = package
     specification.loader.exec_module(package)
+    herdr = importlib.import_module(f"{package_name}.terminal_multiplexers.herdr")
+    agent_pane = importlib.import_module(
+        f"{package_name}.terminal_multiplexers.port"
+    ).AgentPane
+    herdr_multiplexer = herdr.HerdrMultiplexer()
     return SimpleNamespace(
-        resolution=importlib.import_module(
-            f"{package_name}.backends.herdr_pane_resolution"
+        resolution=herdr,
+        herdr=herdr,
+        rex=importlib.import_module(
+            f"{package_name}.terminal_multiplexers.rex.multiplexer"
+        ),
+        rex_command=importlib.import_module(
+            f"{package_name}.terminal_multiplexers.rex.command"
         ),
         coordinator=importlib.import_module(f"{package_name}.active_task_coordinator"),
-        backend=importlib.import_module(f"{package_name}.backends.herdr_backend"),
-        prompt_adapter=importlib.import_module(f"{package_name}.herdr_prompt_adapter"),
+        backend=importlib.import_module(
+            f"{package_name}.backends.attached_agent_backend"
+        ),
+        prompt_adapter=importlib.import_module(f"{package_name}.prompt_adapter"),
         observation=importlib.import_module(
             f"{package_name}.backends.base"
         ).BackendObservation,
@@ -49,9 +61,7 @@ def transport_package():
         metadata=importlib.import_module(
             f"{package_name}.fleet.agent_metadata"
         ).FleetAgentMetadata,
-        pane=importlib.import_module(
-            f"{package_name}.fleet.discovery"
-        ).DiscoveredAgentPane,
+        pane=lambda *pane_fields: agent_pane(herdr_multiplexer, *pane_fields),
         router=importlib.import_module(
             f"{package_name}.fleet.request_router"
         ).FleetRequestRouter,
@@ -155,8 +165,8 @@ def owned_fleet(transport_package, monkeypatch):
     )
     endpoint = f"http://127.0.0.1:{server.server_address[1]}"
     registry._daemon_base_url = endpoint
-    pane = transport_package.pane("owned-pane", "owned-tab", "codex", "idle", "/owned")
-    registry.reconcile_against_the_live_fleet([pane], {"owned-tab": "owned-peer"})
+    pane = transport_package.pane("owned-pane", "owned-peer", "codex", "idle", "/owned")
+    registry.reconcile_against_the_live_fleet([pane])
     target.commands.clear()
     worker = threading.Thread(target=server.serve_forever, daemon=True)
     worker.start()
@@ -179,11 +189,10 @@ def owned_fleet(transport_package, monkeypatch):
 def observe_fleet(owned_fleet, transport_package, monkeypatch):
     discovery = transport_package.observation_loop.discovery
     monkeypatch.setattr(
-        discovery, "read_agent_panes_from_the_live_fleet", lambda: [owned_fleet.pane]
-    )
-    monkeypatch.setattr(
-        discovery, "read_tab_labels_by_tab_id", lambda: {"owned-tab": "owned-peer"}
+        discovery,
+        "read_agent_panes_from_the_live_fleet",
+        lambda multiplexers: [owned_fleet.pane],
     )
     return transport_package.observation_loop.FleetObservationLoop(
-        owned_fleet.registry
+        owned_fleet.registry, []
     ).run_one_pass

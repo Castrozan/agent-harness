@@ -1,12 +1,11 @@
 import re
 
-from .backends import herdr_pane_resolution
 from .backends.base import AgentBusyError, PromptNotSubmitted
+from .terminal_multiplexers.port import TerminalMultiplexer
 
 ANSI_STYLE_PATTERN = re.compile(r"\x1b\[([0-9;]*)m")
 CLAUDE_NAMED_BORDER_PATTERN = re.compile(r"─{3,} [^─\r\n]+ ─+")
 PROMPT_PREFIXES = {"codex": "›", "claude": "❯", "opencode": ">"}
-DELIVERY_OBSERVATION_TIMEOUT_MILLISECONDS = 2000
 STATUS_DURING_A_TURN = "working"
 STATUSES_BETWEEN_TURNS = frozenset({"idle", "done"})
 STATUSES_THAT_TAKE_INPUT = STATUSES_BETWEEN_TURNS | {STATUS_DURING_A_TURN}
@@ -128,8 +127,9 @@ def _prompt_has_claude_borders(rows, prompt_index):
     return before == after or CLAUDE_NAMED_BORDER_PATTERN.fullmatch(before) is not None
 
 
-class HerdrPromptAdapter:
-    def __init__(self, pane_id: str) -> None:
+class PromptAdapter:
+    def __init__(self, multiplexer: TerminalMultiplexer, pane_id: str) -> None:
+        self._multiplexer = multiplexer
         self._pane_id = pane_id
 
     def submit(self, content: str) -> None:
@@ -147,27 +147,14 @@ class HerdrPromptAdapter:
             raise
         except Exception as error:
             raise PromptNotSubmitted(str(error)) from error
-        self._run(
-            [
-                "agent",
-                "prompt",
-                self._pane_id,
-                content,
-                "--wait",
-                "--until",
-                "working",
-                "--until",
-                "blocked",
-                "--timeout",
-                str(DELIVERY_OBSERVATION_TIMEOUT_MILLISECONDS),
-            ]
-        )
+        self._multiplexer.submit_prompt(self._pane_id, content)
 
     def _check_composer_before_input(
         self, statuses_that_take_this_input: frozenset[str]
     ) -> None:
         harness = self._ready_harness(statuses_that_take_this_input)
-        if not composer_is_observably_empty(self._capture_composer(), harness):
+        capture = self._multiplexer.capture_visible_styled_screen(self._pane_id)
+        if not composer_is_observably_empty(capture, harness):
             raise RuntimeError(
                 "composer_occupied_or_unrecognized; use notify for coordination"
             )
@@ -177,24 +164,11 @@ class HerdrPromptAdapter:
     def _ready_harness(
         self, statuses_that_take_this_input: frozenset[str]
     ) -> str | None:
-        pane = herdr_pane_resolution.read_pane_information(self._pane_id)
-        status = pane.get("agent_status")
-        if status in statuses_that_take_this_input:
-            return pane.get("agent")
-        if status == STATUS_DURING_A_TURN:
+        agent_state = self._multiplexer.read_agent_state(self._pane_id)
+        if agent_state is None:
+            raise RuntimeError("agent_pane_vanished")
+        if agent_state.agent_status in statuses_that_take_this_input:
+            return agent_state.harness
+        if agent_state.agent_status == STATUS_DURING_A_TURN:
             raise AgentBusyError("target_busy")
         raise RuntimeError("agent_blocked_or_not_ready")
-
-    def _capture_composer(self) -> str:
-        return self._run(
-            ["pane", "read", self._pane_id, "--source", "visible", "--format", "ansi"]
-        ).stdout
-
-    @staticmethod
-    def _run(arguments: list[str]):
-        result = herdr_pane_resolution.run_herdr_command(arguments)
-        if result.returncode != 0:
-            raise RuntimeError(
-                result.stderr or result.stdout or "Herdr prompt delivery failed"
-            )
-        return result

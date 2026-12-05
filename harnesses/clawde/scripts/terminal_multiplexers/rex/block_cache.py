@@ -1,0 +1,156 @@
+import threading
+
+from . import command
+from .terminal_block import RexTerminalBlock, root_program_record
+
+REX_TERMINAL_BLOCK_CREATOR = "com.superlogical.terminal"
+CLIENT_LIFECYCLE_EVENT_TYPES = frozenset(
+    {"client_joined", "client_left", "client_connected", "client_disconnected"}
+)
+
+
+class RexTerminalBlockCache:
+    def __init__(self) -> None:
+        self._state_changed = threading.Condition()
+        self._blocks_by_block_id: dict[str, RexTerminalBlock] = {}
+        self._structure_is_stale = True
+        self._every_block_is_stale = True
+        self._stale_resume_block_ids: set[str] = set()
+
+    def every_block(self) -> list[RexTerminalBlock]:
+        with self._state_changed:
+            return list(self._blocks_by_block_id.values())
+
+    def block(self, block_id: str) -> RexTerminalBlock | None:
+        with self._state_changed:
+            return self._blocks_by_block_id.get(block_id)
+
+    def mark_everything_stale(self) -> None:
+        with self._state_changed:
+            self._structure_is_stale = True
+            self._every_block_is_stale = True
+
+    def apply_event(self, event: dict) -> None:
+        session_event = (event.get("payload") or {}).get("event") or {}
+        event_types = {event.get("type"), session_event.get("type")}
+        if event_types & CLIENT_LIFECYCLE_EVENT_TYPES:
+            return
+        if session_event.get("type") == "block_event":
+            self._apply_block_event(session_event.get("payload") or {})
+            return
+        with self._state_changed:
+            self._structure_is_stale = True
+
+    def wait_for_program_state(
+        self, block_id: str, accepted_states: frozenset[str], timeout_seconds: float
+    ) -> bool:
+        with self._state_changed:
+            if self._state_changed.wait_for(
+                lambda: self._program_state(block_id) in accepted_states,
+                timeout=timeout_seconds,
+            ):
+                return True
+        block = self.block(block_id)
+        if block is None:
+            return False
+        program_record = self._read_program_record(block)
+        with self._state_changed:
+            block.program_record = program_record
+            return self._program_state(block_id) in accepted_states
+
+    def bring_up_to_date(self) -> None:
+        with self._state_changed:
+            structure_is_stale = self._structure_is_stale
+            every_block_is_stale = self._every_block_is_stale
+            stale_resume_block_ids = self._stale_resume_block_ids
+            self._structure_is_stale = False
+            self._every_block_is_stale = False
+            self._stale_resume_block_ids = set()
+        if structure_is_stale:
+            self._reload_the_structure(every_block_is_stale)
+        for block_id in stale_resume_block_ids:
+            block = self.block(block_id)
+            if block is not None:
+                resume_records = self._read_resume_records(block)
+                with self._state_changed:
+                    block.resume_records = resume_records
+
+    def _program_state(self, block_id: str) -> str | None:
+        block = self._blocks_by_block_id.get(block_id)
+        return None if block is None else block.program_state()
+
+    def _apply_block_event(self, block_event: dict) -> None:
+        name = block_event.get("name")
+        payload = block_event.get("payload") or {}
+        with self._state_changed:
+            block = self._blocks_by_block_id.get(block_event.get("block_id"))
+            if block is None:
+                return
+            if name == "program_status_changed" and not payload.get("id"):
+                block.program_record = payload.get("record")
+            elif name == "program_status_removed" and not payload.get("id"):
+                block.program_record = None
+            elif name == "process_changed":
+                block.foreground_process = payload.get("foreground")
+            elif name == "program_resume_changed":
+                self._stale_resume_block_ids.add(block.block_id)
+            else:
+                return
+            self._state_changed.notify_all()
+
+    def _reload_the_structure(self, every_block_is_stale: bool) -> None:
+        window_label_by_terminal_block = self._read_terminal_blocks_of_every_session()
+        with self._state_changed:
+            known_blocks = dict(self._blocks_by_block_id)
+        current_blocks = {}
+        for (
+            session_id,
+            block_id,
+        ), window_label in window_label_by_terminal_block.items():
+            block = known_blocks.get(block_id)
+            if block is None or every_block_is_stale:
+                block = RexTerminalBlock(session_id, block_id, window_label)
+                self._read_the_whole_block_state(block)
+            block.window_label = window_label
+            current_blocks[block_id] = block
+        with self._state_changed:
+            self._blocks_by_block_id = current_blocks
+            self._state_changed.notify_all()
+
+    @staticmethod
+    def _read_terminal_blocks_of_every_session() -> dict[tuple[str, str], str | None]:
+        window_label_by_terminal_block = {}
+        for session_id in command.list_rex_session_ids():
+            view = command.call_rex_api(
+                "session.view", session_id, {"session_id": session_id}
+            )
+            for window in (view or {}).get("windows") or []:
+                for layer in window.get("layers") or []:
+                    for block in layer.get("blocks") or []:
+                        if block.get("creator_name") == REX_TERMINAL_BLOCK_CREATOR:
+                            window_label_by_terminal_block[
+                                (session_id, block["block_id"])
+                            ] = window.get("label")
+        return window_label_by_terminal_block
+
+    def _read_the_whole_block_state(self, block: RexTerminalBlock) -> None:
+        block.program_record = self._read_program_record(block)
+        block.foreground_process = (
+            command.call_block_method(block.session_id, block.block_id, "process") or {}
+        ).get("foreground")
+        block.resume_records = self._read_resume_records(block)
+
+    @staticmethod
+    def _read_program_record(block: RexTerminalBlock) -> dict | None:
+        return root_program_record(
+            command.call_block_method(
+                block.session_id, block.block_id, "program_status"
+            )
+        )
+
+    @staticmethod
+    def _read_resume_records(block: RexTerminalBlock) -> list[dict]:
+        resume = command.call_block_method(
+            block.session_id, block.block_id, "program_resume_records"
+        )
+        return (resume or {}).get("records") or []
