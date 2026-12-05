@@ -174,7 +174,7 @@ dominates by 50k.
 
 ### Token analysis decision
 
-The trigger was set to 200k with `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=20` on the 1M window, keeping the 1M window as
+The trigger is set to 220k with `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=22` on the 1M window, keeping the 1M window as
 headroom as `agent-harness/harnesses/claude-code/docs/context-management.md` records.
 
 ### Token reduction levers
