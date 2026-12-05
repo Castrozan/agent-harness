@@ -6,6 +6,7 @@
     ./settings
     ../../../agent-harness/measurement-and-reporting/claude-telemetry/claude-telemetry-home-manager.nix
     ./launch/interactive-claude-command.nix
+    ./launch/temporary-directory-retention-home-manager.nix
     ./skills/runtime-packages-home-manager.nix
     ../../../agent-harness/hooks/integrations/claude/claude-hooks-home-manager.nix
     ./mcps
