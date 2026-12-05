@@ -4,16 +4,22 @@ import subprocess
 from .port import AgentPane, PaneAgentState, TerminalMultiplexer
 
 PROMPT_DELIVERY_OBSERVATION_TIMEOUT_MILLISECONDS = 2000
+HERDR_COMMAND_TIMEOUT_SECONDS = 10.0
 HARNESSES_REPORTING_SESSION_IDENTIFIERS = frozenset({"claude", "codex", "opencode"})
 
 
 def run_herdr_command(arguments: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["herdr", *arguments],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    full_arguments = ["herdr", *arguments]
+    try:
+        return subprocess.run(
+            full_arguments,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=HERDR_COMMAND_TIMEOUT_SECONDS,
+        )
+    except (OSError, subprocess.TimeoutExpired) as failure:
+        return subprocess.CompletedProcess(full_arguments, 1, "", str(failure))
 
 
 def read_herdr_result(arguments: list[str]) -> dict:

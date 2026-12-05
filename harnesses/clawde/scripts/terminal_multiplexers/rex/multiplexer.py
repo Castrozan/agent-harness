@@ -110,8 +110,14 @@ class RexMultiplexer(TerminalMultiplexer):
             "format",
             {**format_arguments, "max_bytes": CAPTURE_TAIL_BYTE_BUDGET},
         )
-        if first_part is None or first_part.get("id") is None:
-            return None if first_part is None else first_part.get("content", "")
+        if first_part is None:
+            return None
+        if first_part.get("id") is None:
+            return first_part.get("content", "")
+        return RexMultiplexer._read_blob_tail(block, first_part)
+
+    @staticmethod
+    def _read_blob_tail(block: RexTerminalBlock, first_part: dict) -> str | None:
         tail = command.call_block_method(
             block.session_id,
             block.block_id,

@@ -17,6 +17,31 @@ TRACKED_BLOCK_EVENT_NAMES = frozenset(
 )
 
 
+def session_event_of(event: dict) -> dict:
+    payload = event.get("payload") or {}
+    return payload.get("event") or {}
+
+
+def is_a_subprogram_status_event(name: str, payload: dict) -> bool:
+    return name.startswith("program_status_") and bool(payload.get("id"))
+
+
+def windows_of_session_view(view: dict | None) -> list[dict]:
+    return (view or {}).get("windows") or []
+
+
+def blocks_in_window(window: dict):
+    for layer in window.get("layers") or []:
+        yield from layer.get("blocks") or []
+
+
+def terminal_blocks_in_session_view(view: dict | None):
+    for window in windows_of_session_view(view):
+        for block in blocks_in_window(window):
+            if block.get("creator_name") == REX_TERMINAL_BLOCK_CREATOR:
+                yield block["block_id"], window.get("label")
+
+
 class RexTerminalBlockCache:
     def __init__(self) -> None:
         self._state_changed = threading.Condition()
@@ -40,7 +65,7 @@ class RexTerminalBlockCache:
             self._every_block_is_stale = True
 
     def apply_event(self, event: dict) -> None:
-        session_event = (event.get("payload") or {}).get("event") or {}
+        session_event = session_event_of(event)
         event_types = {event.get("type"), session_event.get("type")}
         if event_types & CLIENT_LIFECYCLE_EVENT_TYPES:
             return
@@ -100,22 +125,28 @@ class RexTerminalBlockCache:
         with self._state_changed:
             block = self._blocks_by_block_id.get(block_event.get("block_id"))
             if block is None:
-                self._block_ids_changed_before_being_known.add(
+                self._remember_a_block_changed_before_being_known(
                     block_event.get("block_id")
                 )
-                self._structure_is_stale = True
                 return
-            if name.startswith("program_status_") and payload.get("id"):
+            if is_a_subprogram_status_event(name, payload):
                 return
-            if name == "program_status_changed":
-                block.program_record = payload.get("record")
-            elif name == "program_status_removed":
-                block.program_record = None
-            elif name == "process_changed":
-                block.foreground_process = payload.get("foreground")
-            else:
-                self._stale_resume_block_ids.add(block.block_id)
+            self._update_block(block, name, payload)
             self._state_changed.notify_all()
+
+    def _remember_a_block_changed_before_being_known(self, block_id: str) -> None:
+        self._block_ids_changed_before_being_known.add(block_id)
+        self._structure_is_stale = True
+
+    def _update_block(self, block: RexTerminalBlock, name: str, payload: dict) -> None:
+        if name == "program_status_changed":
+            block.program_record = payload.get("record")
+        elif name == "program_status_removed":
+            block.program_record = None
+        elif name == "process_changed":
+            block.foreground_process = payload.get("foreground")
+        else:
+            self._stale_resume_block_ids.add(block.block_id)
 
     def _reload_the_structure(
         self, every_block_is_stale: bool, block_ids_needing_a_whole_read: set[str]
@@ -144,19 +175,15 @@ class RexTerminalBlockCache:
 
     @staticmethod
     def _read_terminal_blocks_of_every_session() -> dict[tuple[str, str], str | None]:
-        window_label_by_terminal_block = {}
-        for session_id in command.list_rex_session_ids():
-            view = command.call_rex_api(
-                "session.view", session_id, {"session_id": session_id}
+        return {
+            (session_id, block_id): window_label
+            for session_id in command.list_rex_session_ids()
+            for block_id, window_label in terminal_blocks_in_session_view(
+                command.call_rex_api(
+                    "session.view", session_id, {"session_id": session_id}
+                )
             )
-            for window in (view or {}).get("windows") or []:
-                for layer in window.get("layers") or []:
-                    for block in layer.get("blocks") or []:
-                        if block.get("creator_name") == REX_TERMINAL_BLOCK_CREATOR:
-                            window_label_by_terminal_block[
-                                (session_id, block["block_id"])
-                            ] = window.get("label")
-        return window_label_by_terminal_block
+        }
 
     def _read_the_whole_block_state(self, block: RexTerminalBlock) -> None:
         block.program_record = self._read_program_record(block)
