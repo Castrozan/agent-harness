@@ -117,6 +117,51 @@ def test_darwin_settings_need_no_runtime_directory(tmp_path):
     assert not configuration.operator_idle_required
 
 
+def linux_settings_with_entrypoint(tmp_path: Path, entrypoint: Path) -> Path:
+    settings = tmp_path / "settings.json"
+    settings.write_text(
+        json.dumps(
+            {
+                "repository": "/home/user/.dotfiles",
+                "entrypoint": str(entrypoint),
+                "configuration_attribute": "nixosConfigurations.host.config.system.build.toplevel",
+                "state_directory": "/home/user/state",
+                "idle_marker_name": "operator-idle",
+                "operator_idle_required": True,
+                "job_isolation": "systemd-scope",
+                "inbox_directory": "/home/user/inbox",
+                "peers_file": "/home/user/peers.json",
+                "nix_binary": "/run/current-system/sw/bin/nix",
+                "rebuild_command": "/nix/store/aaa-rebuild/bin/rebuild",
+            }
+        )
+    )
+    return settings
+
+
+def test_a_detached_entrypoint_leaves_the_host_on_bare_dotfiles(tmp_path):
+    settings = linux_settings_with_entrypoint(tmp_path, tmp_path / "absent-entrypoint")
+
+    configuration = CycleConfiguration.from_settings(
+        settings, {"XDG_RUNTIME_DIR": "/run/user/1000"}, dry_run=False
+    )
+
+    assert configuration.entrypoint is None
+
+
+def test_an_entrypoint_carrying_a_flake_is_layered_on(tmp_path):
+    entrypoint = tmp_path / "entrypoint"
+    entrypoint.mkdir()
+    (entrypoint / "flake.nix").write_text("{ }")
+    settings = linux_settings_with_entrypoint(tmp_path, entrypoint)
+
+    configuration = CycleConfiguration.from_settings(
+        settings, {"XDG_RUNTIME_DIR": "/run/user/1000"}, dry_run=False
+    )
+
+    assert configuration.entrypoint == entrypoint
+
+
 def test_darwin_idle_comes_from_the_human_interface_idle_time(tmp_path):
     configuration = darwin_configuration_in(tmp_path)
     away = ProcessListRunner('    | |   "HIDIdleTime" = 960000000000\n')

@@ -77,19 +77,20 @@ use `/plugin marketplace add` or `remove`, or hand-edit managed records under `~
 
 ### Machine local wrapper
 
-On chise only, the live system is not built straight from this repo. A machine-local entrypoint flake at
-`~/zanoni-system` (outside this tree) imports the public chise config from here and layers a private overlay on top.
-`rebuild` builds that entrypoint, not this repo directly. So a service, unit, secret, or option that is live on chise
-but absent from this repo is most likely owned by that overlay, not missing: check `~/zanoni-system` before declaring it
+On chise only, `~/zanoni-system` (outside this tree) is a detachable configuration extension: a private flake that
+takes the public chise configuration from this repo and layers chise-specific private configuration and secrets on top.
+When `~/zanoni-system/flake.nix` exists, `rebuild` and the chise steward build that flake; without it they build chise
+from this repo alone, and chise must build and run correctly either way. So a service, unit, secret, or option that is
+live on chise but absent from this repo may be owned by that extension: check `~/zanoni-system` before declaring it
 undeclared or re-adding it here.
 
-That entrypoint is its own standalone private git repo with its own origin, no CI and no peer stewards. It is not this
-repo and not a submodule of it. The chise steward keeps it reconciled with its origin fast-forward-only, so commit a
-wrapper change into that repo rather than assuming a rebuild alone captures it.
+That extension is its own standalone private git repo with its own origin, no CI and no peer stewards. It is not this
+repo and not a submodule of it. The chise steward keeps it reconciled with its origin fast-forward-only, so commit an
+extension change into that repo rather than assuming a rebuild alone captures it.
 
-Keep `~/zanoni-system` limited to private OpenClaw integration and secrets. Generic host, provider, and harness
-configuration belongs in this repo; do not make public configuration depend on the private wrapper. Chise-specific;
-other hosts build directly from this repo.
+Keep `~/zanoni-system` limited to chise-specific private configuration and secrets. Generic host, provider, and harness
+configuration belongs in this repo; never make public configuration depend on the extension. Other hosts build directly
+from this repo.
 
 ### Scripts
 
