@@ -12,7 +12,7 @@ async () => {
     if (!response.ok) return {error: `grok.com answered HTTP ${response.status}`, detail: text.slice(0, 500)};
     const results = text.trim().split("\n").filter(Boolean).map(line => JSON.parse(line).result || {});
     const conversation = results.map(result => result.conversation).find(Boolean);
-    const modelResponse = results.map(result => result.response && result.response.modelResponse).filter(Boolean).pop();
+    const modelResponse = results.map(result => result.response?.modelResponse).filter(Boolean).pop();
     if (!modelResponse) return {error: "grok.com returned no model response", detail: text.slice(-500)};
     const metadata = modelResponse.requestMetadata || {};
     return {

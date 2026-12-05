@@ -20,8 +20,8 @@ the smallest useful assumptions and proceed.
 
 Prefer primary sources for factual claims: official documentation, vendor pages, maintainers, repositories, standards
 bodies, papers, changelogs, and first-party announcements. Use secondary sources to validate adoption, pricing,
-practitioner experience, or criticism. For community sentiment on X, use `grok-search` from the twitter skill. For unstable topics, favor recent sources and capture the exact publication or
-effective date for every decisive source.
+practitioner experience, or criticism. For community sentiment on X, use `grok-search` from the twitter skill. For
+unstable topics, favor recent sources and capture the exact publication or effective date for every decisive source.
 
 ### Research workflow
 

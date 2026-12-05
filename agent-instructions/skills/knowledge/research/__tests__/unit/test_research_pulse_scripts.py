@@ -60,11 +60,6 @@ def test_pool_tags_items_and_skips_failed_children():
     assert pooled["sourcesHit"] == 2
 
 
-def test_pool_cli_reads_empty_stdin_as_no_results():
-    pooled = run_script("research_pulse_pool.py", stdin="")
-    assert pooled == {"items": [], "itemCount": 0, "sourcesHit": 0}
-
-
 @pytest.mark.parametrize("maximum_items", [0, 1, 2, 5])
 def test_top_ranked_sorts_descending_and_truncates(maximum_items):
     ranked = {"items": [{"score": 3}, {"score": 9}, {"score": 5}]}
@@ -73,19 +68,51 @@ def test_top_ranked_sorts_descending_and_truncates(maximum_items):
     assert scores == sorted([9, 5, 3], reverse=True)[:maximum_items]
 
 
-def test_select_accepts_skipped_rank_output():
-    selected = run_script(
-        "research_pulse_finalize.py", "select", "--max-items", "3", stdin=""
-    )
-    assert selected == {"items": [], "itemCount": 0}
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (
+            ("research_pulse_pool.py",),
+            {"items": [], "itemCount": 0, "sourcesHit": 0},
+        ),
+        (
+            ("research_pulse_finalize.py", "select", "--max-items", "3"),
+            {"items": [], "itemCount": 0},
+        ),
+    ],
+)
+def test_clis_read_empty_stdin_as_no_items(arguments, expected):
+    assert run_script(*arguments, stdin="") == expected
 
 
-def test_result_without_items_reports_no_items_found():
-    payload = {
-        "pool": {"itemCount": 0, "sourcesHit": 4},
-        "select": {"itemCount": 0},
-        "digest": None,
-    }
+@pytest.mark.parametrize(
+    ("payload", "item_count", "sources_hit", "digest_prefix"),
+    [
+        (
+            {
+                "pool": {"itemCount": 0, "sourcesHit": 4},
+                "select": {"itemCount": 0},
+                "digest": None,
+            },
+            0,
+            4,
+            'No items found for "x".',
+        ),
+        (
+            {
+                "pool": {"itemCount": 9, "sourcesHit": 6},
+                "select": {"itemCount": 5},
+                "digest": {"digest": "# hi"},
+            },
+            5,
+            6,
+            "# hi",
+        ),
+    ],
+)
+def test_result_reports_selected_items_and_digest(
+    payload, item_count, sources_hit, digest_prefix
+):
     result = run_script(
         "research_pulse_finalize.py",
         "result",
@@ -93,22 +120,9 @@ def test_result_without_items_reports_no_items_found():
         "x",
         stdin=json.dumps(payload),
     )
-    assert result["itemCount"] == 0
-    assert result["sourcesHit"] == 4
-    assert result["digest"].startswith('No items found for "x".')
-
-
-def test_result_with_items_carries_digest():
-    payload = {
-        "pool": {"itemCount": 9, "sourcesHit": 6},
-        "select": {"itemCount": 5},
-        "digest": {"digest": "# hi"},
-    }
-    result = run_script(
-        "research_pulse_finalize.py",
-        "result",
-        "--topic",
+    assert (result["topic"], result["itemCount"], result["sourcesHit"]) == (
         "x",
-        stdin=json.dumps(payload),
+        item_count,
+        sources_hit,
     )
-    assert result == {"topic": "x", "digest": "# hi", "itemCount": 5, "sourcesHit": 6}
+    assert result["digest"].startswith(digest_prefix)
