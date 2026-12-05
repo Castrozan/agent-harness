@@ -77,12 +77,11 @@ use `/plugin marketplace add` or `remove`, or hand-edit managed records under `~
 
 ### Machine local wrapper
 
-On chise only, `~/zanoni-system` (outside this tree) is a detachable configuration extension: a private flake that
-takes the public chise configuration from this repo and layers chise-specific private configuration and secrets on top.
-When `~/zanoni-system/flake.nix` exists, `rebuild` and the chise steward build that flake; without it they build chise
-from this repo alone, and chise must build and run correctly either way. So a service, unit, secret, or option that is
-live on chise but absent from this repo may be owned by that extension: check `~/zanoni-system` before declaring it
-undeclared or re-adding it here.
+On chise only, `~/zanoni-system` (outside this tree) is a detachable configuration extension: a private flake layering
+chise-specific private configuration and secrets onto the public chise configuration from this repo. When its
+`flake.nix` exists, `rebuild` and the chise steward build that flake; otherwise they build chise from this repo alone,
+and chise must build and run correctly either way. So a service, unit, secret, or option live on chise but absent here
+may be owned by that extension: check `~/zanoni-system` before declaring it undeclared or re-adding it here.
 
 That extension is its own standalone private git repo with its own origin, no CI and no peer stewards. It is not this
 repo and not a submodule of it. The chise steward keeps it reconciled with its origin fast-forward-only, so commit an
