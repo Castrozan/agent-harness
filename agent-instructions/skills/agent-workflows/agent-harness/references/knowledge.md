@@ -78,18 +78,18 @@ system-level managed-settings file, because a managed file seats sec-default (ne
 
 ### sec-default seating
 
-Claude Code 2.1.332 bundles `cc-plugin-sec-default@builtin`. When seated it runs outermost on classic events and prompt
-composition and skips every user-tier mod, such as cache-tax and crayon; the debug log states the reason either way.
-Binary strings show four seating triggers: a managed settings or MCP server file, a Team or Enterprise organization
-through org remote settings, the HIPAA mod unless managed `prependPlugins` is set, and an earlier seat in the session.
-Kira has no managed file, but its `claude_team` organization seats it.
+Claude Code 2.1.332's `cc-plugin-sec-default@builtin` seats on four triggers. Two are a managed settings or MCP server
+file and a Team or Enterprise organization through org remote settings. The others are the HIPAA mod unless managed
+`prependPlugins` is set, and an earlier seat in the session. Kira has no managed file, so the logged-in account decides:
+the work Team login seats it, the personal Max login does not. `oauthAccount.organizationType` in `~/.claude.json` names
+the account; a `claude --debug` log states the seat decision and reason.
 
-The only working lever on kira is a non-Team, non-Enterprise account with no managed files; deleting a local managed
-file leaves the org seat. Managed `prependPlugins` omitting it needs an org admin, and user settings count only without
-managed settings. User or `--settings` mods cannot rise above the user tier; only organization settings can. No
-`enabledPlugins` entry or environment variable switching the builtin off was found, though that absence is unverified.
-Codex, OpenCode, Pi and Hermes have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's
-hooks.
+When seated it runs outermost and withholds `classic.*`, prompt composition and `session.compact` from user-tier mods.
+Crayon's guide, compaction-brief and cache-tax's resume handling go silent; command, turn and render hooks such as
+keepwarm still run. The personal login is the only lever on kira. Deleting a local managed file leaves the org seat;
+user-settings `prependPlugins` counts only without managed settings, so an org admin must omit it. `--settings` mods
+stay user tier, and no `enabledPlugins` entry or environment variable turns it off (unverified). Codex, OpenCode, Pi and
+Hermes have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
 
 ### Codex hooks and launch
 
