@@ -40,7 +40,7 @@ let
 
   claude-code = pkgs.writeShellScriptBin "claude" ''
     ${exportLinesForClaudeEnvironment}
-    if [ -n "''${HERDR_PANE_ID:-}" ] && [ -z "''${CLAUDE_CODE_FORCE_TERMINAL_IMAGES:-}" ]; then
+    if { [ -n "''${HERDR_PANE_ID:-}" ] || [ "''${TERM_PROGRAM:-}" = "rex" ]; } && [ -z "''${CLAUDE_CODE_FORCE_TERMINAL_IMAGES:-}" ]; then
       export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
     fi
     if [ "''${TERM_PROGRAM:-}" = "WezTerm" ] && [ -z "''${FORCE_HYPERLINK+set}" ]; then
