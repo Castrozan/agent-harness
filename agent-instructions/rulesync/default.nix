@@ -5,7 +5,7 @@ let
   coreSource = pkgs.writeText "rulesync-core.md" ''
     ---
     root: true
-    targets: [claudecode, codexcli, opencode, hermesagent]
+    targets: [claudecode, codexcli, opencode]
     description: Shared agent instructions
     ---
     ${builtins.readFile coreInstructions}

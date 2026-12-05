@@ -81,8 +81,7 @@ Core sits at 4,661 bytes against a 5,000-byte guard with no line over 120 charac
 universality passes. The focused unit suites pass across instruction structure, authoring prose, evaluation path
 resolution, context budget, single-home wording, the keyword-bag guard, negative-regex policy, and baseline freshness.
 The evaluation baseline gate passes. A rebuild is green. The deployed core is byte-identical across Claude, Codex, and
-OpenCode, and the generated core skills differ only by one appended newline from the generator. Hermes receives
-canonical core through its managed soul file.
+OpenCode, and the generated core skills differ only by one appended newline from the generator.
 
 The post-migration audit that closed the authority half found nothing left to migrate. Every surviving related source
 is a generated copy, scoped repository policy, harness mechanics, or a bounded complement that names the core section

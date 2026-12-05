@@ -27,7 +27,7 @@ def test_unsupported_targets_fail_before_building(source, targets):
         read_portable_plugin(source, targets)
 
 
-@pytest.mark.parametrize("targets", [("pi",), ("hermes",), ()])
+@pytest.mark.parametrize("targets", [("pi",), ()])
 def test_whole_package_loaders_accept_mcp(source, targets):
     assert read_portable_plugin(source, targets) == "distribution-probe"
 

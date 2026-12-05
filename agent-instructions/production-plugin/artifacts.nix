@@ -108,22 +108,6 @@ let
         path = "${chromeDevtoolsCli}/bin/chrome-devtools";
       }
       {
-        name = "native/hermes/hook-bridge";
-        path =
-          (import ../../hooks/integrations/hermes/hermes-hooks.nix {
-            inherit
-              pkgs
-              lib
-              hostname
-              isDarwin
-              ;
-          }).hermesHookCommand;
-      }
-      {
-        name = "native/hermes/translate_hermes_hook_call.py";
-        path = ../../hooks/integrations/hermes/translate_hermes_hook_call.py;
-      }
-      {
         name = "native/pi/human-facing-reply-guard.js";
         path = import ../../harnesses/pi/extensions { inherit pkgs lib; };
       }

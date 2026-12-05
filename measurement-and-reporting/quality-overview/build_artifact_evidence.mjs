@@ -14,7 +14,7 @@ const load = (path) =>
 const { digest, snapshotArtifact } = await load("artifact.js");
 const { runSuite } = await load("runner.js");
 const { suiteSchema } = await load("suite/schema.js");
-const targets = ["claude", "codex", "opencode", "pi", "hermes"];
+const targets = ["claude", "codex", "opencode", "pi"];
 const limits = {
   timeoutMs: 120000,
   maxOutputBytes: 4194304,

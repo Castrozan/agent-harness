@@ -9,7 +9,7 @@ from build_plugin import build_plugin, deliver_package
 FIXTURE = Path(__file__).parents[1] / "fixtures/portable-plugin"
 
 
-@pytest.mark.parametrize("targets", [(), ("pi", "hermes")])
+@pytest.mark.parametrize("targets", [(), ("pi",)])
 def test_complete_package_needs_no_renderer(tmp_path, monkeypatch, targets):
     monkeypatch.delenv("DOTAGENTS_PLUGIN_BUILDER", raising=False)
     source = Path(shutil.copytree(FIXTURE, tmp_path / "source"))

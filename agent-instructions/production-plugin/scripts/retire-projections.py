@@ -113,9 +113,6 @@ def retire(target: str, home: Path, bundle: Path) -> None:
         retire_codex(home, archive)
     elif target == "opencode":
         retire_opencode(home, archive)
-    elif target == "hermes":
-        for name in ("humanize", "docs"):
-            archive_projection(home / ".hermes/skills" / name, archive)
     elif target == "repository":
         retire_repository_backups(home, bundle, archive)
     archive.mkdir(parents=True, exist_ok=True)
@@ -124,7 +121,7 @@ def retire(target: str, home: Path, bundle: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("target", choices=["codex", "opencode", "hermes", "repository"])
+    parser.add_argument("target", choices=["codex", "opencode", "repository"])
     parser.add_argument("home", type=Path)
     parser.add_argument("bundle", type=Path)
     arguments = parser.parse_args()

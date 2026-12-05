@@ -62,7 +62,7 @@ def test_pre_tool_use_dispatcher_enforces_prohibited_words_through_the_fold(tmp_
     )
 
 
-@pytest.mark.parametrize("surface", ["claude", "codex", "opencode", "pi", "hermes"])
+@pytest.mark.parametrize("surface", ["claude", "codex", "opencode", "pi"])
 @pytest.mark.parametrize(
     "command, denied",
     [("pytest -q tests/test_example.py", False), ("pytest -q", True)],

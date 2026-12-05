@@ -71,13 +71,12 @@ def deliver_package(source: Path, output: Path, name: str, targets: tuple) -> Pa
     plugin = output / ".agents/plugins" / name
     copy_package(source, plugin)
     (output / "plugin").symlink_to(plugin.relative_to(output), target_is_directory=True)
-    for target, directory in (("pi", ".pi/plugins"), ("hermes", ".hermes/plugins")):
-        if target in targets:
-            destination = output / directory / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            destination.symlink_to(
-                os.path.relpath(plugin, destination.parent), target_is_directory=True
-            )
+    if "pi" in targets:
+        destination = output / ".pi/plugins" / name
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.symlink_to(
+            os.path.relpath(plugin, destination.parent), target_is_directory=True
+        )
     return plugin
 
 
@@ -92,7 +91,7 @@ def _write_opencode_configuration(output, name, targets, opencode_data_root):
 
 
 def _build_adapted_plugin(source, output, name, targets, opencode_data_root):
-    adapters = tuple(target for target in targets if target not in {"pi", "hermes"})
+    adapters = tuple(target for target in targets if target != "pi")
     if not adapters:
         deliver_package(source, output, name, targets)
         return False

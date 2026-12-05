@@ -42,10 +42,6 @@ in
     path = "${configuration}/opencode/AGENTS.md";
   }
   {
-    name = "native/hermes/.hermes.md";
-    path = "${configuration}/hermesagent/.hermes.md";
-  }
-  {
     name = "native/opencode/hooks";
     path = "${hooks}/opencode/.opencode/plugins/rulesync-hooks.js";
   }

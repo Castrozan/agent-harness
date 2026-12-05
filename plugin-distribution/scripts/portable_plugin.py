@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
-SUPPORTED_TARGETS = frozenset({"claude", "codex", "opencode", "pi", "hermes"})
+SUPPORTED_TARGETS = frozenset({"claude", "codex", "opencode", "pi"})
 
 
 def _validate_plugin_name(name):

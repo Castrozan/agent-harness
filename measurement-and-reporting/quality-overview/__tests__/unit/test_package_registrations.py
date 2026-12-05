@@ -6,7 +6,7 @@ import pytest
 
 
 SCRIPTS = Path(__file__).resolve().parents[2]
-TARGETS = ("claude", "codex", "opencode", "pi", "hermes")
+TARGETS = ("claude", "codex", "opencode", "pi")
 
 
 def fixture_bundle(root):
@@ -30,10 +30,9 @@ def fixture_bundle(root):
     (root / ".opencode/opencode.jsonc").write_text(
         json.dumps({"skills": {"paths": [str(package / "skills")]}})
     )
-    for target in ("pi", "hermes"):
-        destination = root / f".{target}/plugins/owned"
-        destination.parent.mkdir(parents=True)
-        destination.symlink_to(package, target_is_directory=True)
+    destination = root / ".pi/plugins/owned"
+    destination.parent.mkdir(parents=True)
+    destination.symlink_to(package, target_is_directory=True)
     return package
 
 
@@ -61,8 +60,8 @@ def test_registration_requires_the_complete_package_origin(tmp_path, target):
     assert json.loads(result.stdout)["packageRoot"] == str(package.resolve())
     shadow = tmp_path / "shadow"
     shadow.mkdir()
-    if target in ("pi", "hermes"):
-        destination = tmp_path / f".{target}/plugins/owned"
+    if target == "pi":
+        destination = tmp_path / ".pi/plugins/owned"
         destination.unlink()
         destination.symlink_to(shadow, target_is_directory=True)
     elif target == "opencode":

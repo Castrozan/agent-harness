@@ -89,7 +89,7 @@ Crayon's guide, compaction-brief and cache-tax's compact and resume hooks go sil
 keepwarm still run. Running sessions stay seated after a login switch until restarted. Deleting a local managed file
 leaves the org seat; user-settings `prependPlugins` counts only without managed settings, so an org admin must omit it.
 `--settings` mods stay user tier; no `enabledPlugins` entry or environment variable turns it off (unverified). Codex,
-OpenCode, Pi and Hermes have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
+OpenCode and Pi have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
 
 ### Codex hooks and launch
 

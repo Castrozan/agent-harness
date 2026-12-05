@@ -24,12 +24,11 @@ Optional repeated `--target` arguments add harness discovery artifacts. Claude a
 OpenCode gets native configuration through the pinned public [dotagents CLI](https://github.com/getsentry/dotagents).
 Selecting OpenCode requires `--opencode-data-root ABSOLUTE_DIRECTORY` outside the bundle. Deployment must create
 `ABSOLUTE_DIRECTORY/NAME` before starting a plugin process that uses it.
-Pi gets `.pi/plugins/NAME`, and Hermes gets `.hermes/plugins/NAME`, both pointing to the complete package. There is no
+Pi gets `.pi/plugins/NAME`, pointing to the complete package. There is no
 skills-only Pi projection. Authored files are restored after rendering, and authored Claude manifests remain authoritative.
 
 [Pi's Agent Plugins loader](https://github.com/BlockedPath/pi-agent-plugins) and its `pi-mcp-adapter` dependency must be
-installed for Pi to load these directories. [Hermes](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins)
-requires a version with Agent Plugins support and normal plugin enablement. Distribution does not install loaders or
+installed for Pi to load these directories. Distribution does not install loaders or
 change their trust decisions. Native discovery catalogs are local installation artifacts, not a private marketplace.
 
 Agent Plugins v1 standardizes skills and MCP. It carries other artifacts in client extensions, whose semantics belong to

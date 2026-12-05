@@ -16,7 +16,6 @@ TARGET_RULE_FILES = {
     "claudecode": "CLAUDE.md",
     "codexcli": "AGENTS.md",
     "opencode": "AGENTS.md",
-    "hermesagent": ".hermes.md",
 }
 TARGET_AGENT_LOCATIONS = {
     "claudecode": NativeAgentLocation(".claude/agents", ".md"),
@@ -70,7 +69,6 @@ def build_configuration(
                 home.mkdir()
                 environment = os.environ | {
                     "HOME": str(home),
-                    "HERMES_HOME": str(home / "hermes"),
                     "XDG_CONFIG_HOME": str(home / ".config"),
                     "XDG_CACHE_HOME": str(home / ".cache"),
                     "XDG_STATE_HOME": str(home / ".local/state"),

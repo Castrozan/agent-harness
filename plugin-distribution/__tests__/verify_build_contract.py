@@ -89,11 +89,11 @@ def verify_contract(fixture):
         (extension / "hooks.json").write_text('{"hooks":{}}')
         (source / "unknown-artifact.bin").write_bytes(bytes(range(256)))
         original = snapshot(source)
-        for selected in ((), ("pi", "hermes"), targets):
+        for selected in ((), ("pi",), targets):
             build(source, output, selected, data_root=data_root)
             delivered = snapshot(output / "plugin")
             assert all(delivered[path] == content for path, content in original.items())
-            for target in {"pi", "hermes"} & set(selected):
+            for target in {"pi"} & set(selected):
                 assert (output / f".{target}/plugins/distribution-probe").resolve() == (
                     output / "plugin"
                 ).resolve()

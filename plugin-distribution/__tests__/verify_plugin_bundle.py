@@ -57,8 +57,7 @@ def verify_bundle(bundle, source):
     for path in source.rglob("*"):
         if path.is_file():
             assert (plugin / path.relative_to(source)).read_bytes() == path.read_bytes()
-    for target in ("pi", "hermes"):
-        assert (bundle / f".{target}/plugins/distribution-probe").resolve() == plugin
+    assert (bundle / ".pi/plugins/distribution-probe").resolve() == plugin
     for target in ("claude", "codex"):
         manifest = read_json(plugin / f".{target}-plugin/plugin.json")
         assert manifest["name"] == "distribution-probe"

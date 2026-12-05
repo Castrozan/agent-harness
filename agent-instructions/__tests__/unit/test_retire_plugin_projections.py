@@ -22,27 +22,27 @@ def replacement(home):
     return bundle
 
 
-def test_hermes_preserves_modified_assets_and_retires_only_once(tmp_path):
+def test_retirement_preserves_modified_assets_and_retires_only_once(tmp_path):
     bundle = replacement(tmp_path)
-    skill = tmp_path / ".hermes/skills/humanize"
+    skill = tmp_path / ".config/opencode/claude-plugin-ports/humanize"
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("modified instructions")
     (skill / "custom.bin").write_bytes(b"opaque")
-    RETIREMENT.retire("hermes", tmp_path, bundle)
+    RETIREMENT.retire("opencode", tmp_path, bundle)
     assert not skill.exists()
     archived = list(tmp_path.glob(".local/state/agent-plugins/**/custom.bin"))
     assert len(archived) == 1
     assert archived[0].read_bytes() == b"opaque"
     assert (archived[0].parent / "SKILL.md").read_text() == "modified instructions"
-    skill.mkdir()
+    skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("deliberate new override")
-    RETIREMENT.retire("hermes", tmp_path, bundle)
+    RETIREMENT.retire("opencode", tmp_path, bundle)
     assert (skill / "SKILL.md").read_text() == "deliberate new override"
 
 
 def test_missing_replacement_does_not_retire_anything(tmp_path):
     with pytest.raises(ValueError, match="replacement"):
-        RETIREMENT.retire("hermes", tmp_path, tmp_path / "missing")
+        RETIREMENT.retire("opencode", tmp_path, tmp_path / "missing")
     assert not (tmp_path / ".local/state").exists()
 
 

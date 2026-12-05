@@ -65,7 +65,7 @@
     "coverage": [
       {
         "kind": "cli",
-        "total": 236,
+        "total": 234,
         "covered": 1
       },
       {
@@ -7283,18 +7283,6 @@
       "kind": "cli",
       "path": "agent-harness/harnesses/codex/scripts/register-managed-plugin.py",
       "name": "register-managed-plugin",
-      "onlyPending": false
-    },
-    {
-      "kind": "cli",
-      "path": "agent-harness/harnesses/hermes/scripts/hermes",
-      "name": "hermes",
-      "onlyPending": false
-    },
-    {
-      "kind": "cli",
-      "path": "agent-harness/harnesses/hermes/scripts/write-discord-bot-environment.py",
-      "name": "write-discord-bot-environment",
       "onlyPending": false
     },
     {

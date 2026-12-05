@@ -43,10 +43,6 @@ export function unmeasuredCapabilities(targets, scope) {
       "claude",
       "Native reload can initialize emitted MCP servers; this CI profile does not permit server startup.",
     ],
-    [
-      "hermes",
-      "A pinned Hermes interpreter is not provisioned in this CI workflow.",
-    ],
   ])
     inputs.push({
       id: `${target}-discovery`,

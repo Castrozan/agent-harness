@@ -35,9 +35,9 @@ async function openCodeRegistration(root, packageRoot, manifest) {
   return join(root, ".agents/plugins", manifest.name);
 }
 
-async function directNativeRegistration(root, target, manifest) {
-  assert.ok(["pi", "hermes"].includes(target), "Unknown native target");
-  return join(root, `.${target}/plugins`, manifest.name);
+async function piRegistration(root, target, manifest) {
+  assert.equal(target, "pi", "Unknown native target");
+  return join(root, ".pi/plugins", manifest.name);
 }
 
 export async function checkRegistration(root, target) {
@@ -49,7 +49,7 @@ export async function checkRegistration(root, target) {
   } else if (target === "opencode") {
     registered = await openCodeRegistration(root, packageRoot, manifest);
   } else {
-    registered = await directNativeRegistration(root, target, manifest);
+    registered = await piRegistration(root, target, manifest);
   }
   assert.equal(
     await realpath(registered),

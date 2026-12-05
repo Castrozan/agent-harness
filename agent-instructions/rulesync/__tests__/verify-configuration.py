@@ -30,7 +30,6 @@ def verify_generated_configuration(
         "claudecode/CLAUDE.md",
         "codexcli/AGENTS.md",
         "opencode/AGENTS.md",
-        "hermesagent/.hermes.md",
     ):
         assert (configuration / relative_path).read_bytes() == expected_core, (
             f"Shared instructions changed: {relative_path}"
@@ -109,7 +108,6 @@ def verify_malformed_agent_rejection(
         expected_marker = marker.read_bytes()
         environment = os.environ | {
             "HOME": str(ambient),
-            "HERMES_HOME": str(ambient / "hermes"),
             "XDG_CONFIG_HOME": str(ambient / ".config"),
             "XDG_CACHE_HOME": str(ambient / ".cache"),
             "XDG_STATE_HOME": str(ambient / ".local/state"),

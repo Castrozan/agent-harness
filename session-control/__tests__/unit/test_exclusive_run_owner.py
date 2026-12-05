@@ -55,16 +55,12 @@ def test_process_ancestry_identifies_an_agent_without_session_environment(monkey
     assert owner["agent_session"] == "fixture-session"
 
 
-@pytest.mark.parametrize(
-    "variable,harness",
-    [("PI_UNWRAPPED_BINARY", "pi"), ("HERMES_AGENT_BINARY", "hermes")],
-)
-def test_other_deployed_harnesses_are_identified_without_inventing_a_session(
-    variable, harness
-):
-    owner = exclusive_run_owner.resolve_run_owner({variable: "/fixture/agent"}, 123)
+def test_pi_is_identified_without_inventing_a_session():
+    owner = exclusive_run_owner.resolve_run_owner(
+        {"PI_UNWRAPPED_BINARY": "/fixture/agent"}, 123
+    )
     assert owner["owner_type"] == "agent"
-    assert owner["agent_harness"] == harness
+    assert owner["agent_harness"] == "pi"
     assert not owner["agent_session"]
 
 

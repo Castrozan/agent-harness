@@ -16,10 +16,8 @@ explicit allow. Executable contracts cover these boundaries independently of reg
 | 2   | Codex       | Rulesync native command hooks                   | Session context, tool decisions and rewrites, tool feedback, reply continuation     |
 | 3   | OpenCode    | Rulesync V2 plugin and schema transport         | Session context, tool decisions and rewrites, post-tool context, reply continuation |
 | 4   | Pi          | Agent Plugins loader and native reply extension | Shared skills and MCP; bounded reply continuation through the native extension      |
-| 5   | Hermes      | Native shell hooks and schema transport         | Tool denial and argument modification; post-tool observation                        |
 
-The generated OpenCode V2 plugin does not consume pre-tool `additionalContext`. Hermes post-tool hooks are observers:
-their returned values cannot change completed execution or add model context. Pi's portable plugin loader does not
+The generated OpenCode V2 plugin does not consume pre-tool `additionalContext`. Pi's portable plugin loader does not
 execute command hooks. These limits belong to the installed native integrations; copying a hook file into a complete
 plugin does not extend a loader's capabilities.
 
@@ -44,5 +42,4 @@ launcher owns that descriptor and teardown; hook policy cannot repair a backend 
 
 Authoritative native protocols: https://learn.chatgpt.com/docs/hooks,
 https://code.claude.com/docs/en/hooks, https://github.com/anomalyco/opencode/tree/dev/packages/plugin,
-https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md,
-https://github.com/NousResearch/hermes-agent/blob/main/agent/shell_hooks.py.
+https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/extensions.md.
