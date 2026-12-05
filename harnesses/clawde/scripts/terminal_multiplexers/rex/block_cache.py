@@ -1,9 +1,9 @@
 import threading
 
 from . import command
+from .session_view import terminal_blocks_in_session_view
 from .terminal_block import RexTerminalBlock, root_program_record
 
-REX_TERMINAL_BLOCK_CREATOR = "com.superlogical.terminal"
 CLIENT_LIFECYCLE_EVENT_TYPES = frozenset(
     {"client_joined", "client_left", "client_connected", "client_disconnected"}
 )
@@ -24,22 +24,6 @@ def session_event_of(event: dict) -> dict:
 
 def is_a_subprogram_status_event(name: str, payload: dict) -> bool:
     return name.startswith("program_status_") and bool(payload.get("id"))
-
-
-def windows_of_session_view(view: dict | None) -> list[dict]:
-    return (view or {}).get("windows") or []
-
-
-def blocks_in_window(window: dict):
-    for layer in window.get("layers") or []:
-        yield from layer.get("blocks") or []
-
-
-def terminal_blocks_in_session_view(view: dict | None):
-    for window in windows_of_session_view(view):
-        for block in blocks_in_window(window):
-            if block.get("creator_name") == REX_TERMINAL_BLOCK_CREATOR:
-                yield block["block_id"], window.get("label")
 
 
 class RexTerminalBlockCache:
