@@ -48,6 +48,9 @@ into the existing module structure rather than adding one-off files. Make it wor
 holds across the harnesses this repo drives: reach Claude Code, Codex and OpenCode together, then Pi where it
 supports the capability.
 
+Lucas always authorizes setting up agenix files: obtain the secret value, encrypt the `.age` file, register it in the
+secret sources, and deploy it without asking.
+
 Clear state left behind by removed configuration with a one-off command or script on each affected machine, then verify
 it is gone. Never commit cleanup code that runs once and then stays as dead code. This cleanup is the one exception to
 never mutating a machine by hand.
