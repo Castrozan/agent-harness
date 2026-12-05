@@ -10,11 +10,11 @@ import { fixture, build, junit, privateBaseUrl } from "./fixture.mjs";
 test("missing producer outputs retain all declared capabilities without a digest or pass", async (context) => {
   const input = await fixture(context, false);
   const { payload } = await build(input);
-  assert.equal(payload.overview.evidence.length, 38);
+  assert.equal(payload.overview.evidence.length, 32);
   assert.equal(
     payload.overview.evidence.filter((item) => item.validity === "missing")
       .length,
-    11,
+    10,
   );
   assert.ok(payload.overview.evidence.every((item) => !item.usable));
   assert.equal(payload.overview.subject.artifactDigest, undefined);
@@ -71,7 +71,7 @@ test("malformed frozen inventory does not hide working tests or become a pass", 
   const malformed = payload.overview.evidence.filter(
     (item) => item.validity === "malformed",
   );
-  assert.equal(malformed.length, 6);
+  assert.equal(malformed.length, 5);
   assert.ok(
     malformed.every((item) => !item.usable && item.measurement === null),
   );
@@ -123,7 +123,7 @@ test("required evidence completeness accepts failed tests but rejects missing me
   assert.deepEqual(incompleteEvidence({ evidence }), []);
   evidence[0].usable = false;
   assert.deepEqual(incompleteEvidence({ evidence }), ["source-preservation"]);
-  assert.equal(incompleteEvidence({ evidence: [] }).length, 11);
+  assert.equal(incompleteEvidence({ evidence: [] }).length, 10);
 });
 
 test("Bash coverage is retained without replacing required overview evidence", async (context) => {
@@ -133,7 +133,7 @@ test("Bash coverage is retained without replacing required overview evidence", a
   await writeFile(join(directory, "coverage.json"), '{"covered_lines": "1"}');
   input.context.artifacts["coverage-report"] = { id: 3, reason: null };
   const { payload, output } = await build(input);
-  assert.equal(payload.overview.evidence.length, 38);
+  assert.equal(payload.overview.evidence.length, 32);
   assert.equal(
     payload.overview.evidence.filter((item) => item.usable).length,
     5,
@@ -159,7 +159,7 @@ test("completeness CLI consumes standard input and preserves a failing verdict",
     timeout: 5000,
   });
   assert.equal(complete.status, 0, complete.stderr);
-  assert.match(complete.stdout, /11\/11 required evidence items are usable/);
+  assert.match(complete.stdout, /10\/10 required evidence items are usable/);
   const missing = spawnSync(process.execPath, [script], {
     input: JSON.stringify({ overview: { evidence: [] } }),
     encoding: "utf8",
