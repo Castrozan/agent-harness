@@ -6,6 +6,14 @@ from pathlib import Path
 from grok_conversation import GrokSearchError
 
 CONNECTION_EXIT_CODE = 2
+REPORTED_ERROR_PREFIXES = ("Error:", '[{"type":"text","text":"Error:')
+
+
+def reports_error(output):
+    return any(
+        line.lstrip().startswith(REPORTED_ERROR_PREFIXES)
+        for line in output.splitlines()
+    )
 
 
 class ChromeDevtools:
@@ -28,7 +36,7 @@ class ChromeDevtools:
             raise GrokSearchError(
                 f"chrome-devtools {arguments[0]} timed out"
             ) from error
-        if completed.returncode != 0 or "Error:" in completed.stdout:
+        if completed.returncode != 0 or reports_error(completed.stdout):
             output = (completed.stdout + completed.stderr).strip()
             raise GrokSearchError(
                 f"chrome-devtools {arguments[0]} failed: {output[-500:]}"

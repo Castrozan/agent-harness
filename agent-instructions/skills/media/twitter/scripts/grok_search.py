@@ -16,6 +16,13 @@ GROK_HOME_URL = "https://grok.com/"
 COMMAND_TIMEOUT_MARGIN_SECONDS = 30
 
 
+def close_page_keeping_answer(devtools, page_identifier):
+    try:
+        devtools.close_page(page_identifier)
+    except GrokSearchError as error:
+        print(f"grok-search: left tab {page_identifier} open: {error}", file=sys.stderr)
+
+
 def ask_grok(prompt, mode, timeout_seconds, devtools=None):
     devtools = devtools or ChromeDevtools(
         timeout_seconds + COMMAND_TIMEOUT_MARGIN_SECONDS
@@ -30,7 +37,7 @@ def ask_grok(prompt, mode, timeout_seconds, devtools=None):
             ),
         )
     finally:
-        devtools.close_page(page_identifier)
+        close_page_keeping_answer(devtools, page_identifier)
     return checked_answer(answer)
 
 
