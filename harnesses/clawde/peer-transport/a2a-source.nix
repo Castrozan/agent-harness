@@ -5,12 +5,15 @@ pkgs.applyPatches {
   patches = [
     ./patches/a2a-peer-delivery.patch
     ./patches/a2a-remote-webhook-peers.patch
+    ./patches/a2a-terminal-multiplexer-port.patch
   ];
   postPatch = ''
     cp ${../scripts/peer_notification_mailbox.py} a2a_server/peer_notification_mailbox.py
     cp ${../scripts/peer_notification_delivery.py} a2a_server/peer_notification_delivery.py
-    cp ${../scripts/herdr_prompt_adapter.py} a2a_server/herdr_prompt_adapter.py
+    cp ${../scripts/prompt_adapter.py} a2a_server/prompt_adapter.py
+    cp ${../scripts/attached_agent_backend.py} a2a_server/backends/attached_agent_backend.py
     cp -r ${../scripts/remote_peers} a2a_server/remote_peers
-    chmod -R u+w a2a_server/remote_peers
+    cp -r ${../scripts/terminal_multiplexers} a2a_server/terminal_multiplexers
+    chmod -R u+w a2a_server/remote_peers a2a_server/terminal_multiplexers
   '';
 }

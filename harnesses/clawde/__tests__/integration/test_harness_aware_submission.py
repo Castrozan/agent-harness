@@ -120,9 +120,9 @@ def test_unrecognized_composer_fails_before_any_terminal_input(
     target = owned_fleet.target
     target.status = status
     monkeypatch.setattr(
-        transport_package.prompt_adapter.HerdrPromptAdapter,
-        "_capture_composer",
-        lambda self: "unrecognized terminal contents",
+        transport_package.herdr.HerdrMultiplexer,
+        "capture_visible_styled_screen",
+        lambda self, pane_id: "unrecognized terminal contents",
     )
     response_status, task = request_json(
         owned_fleet, "POST", "/agents/owned-peer/tasks/send", {"input": "peer work"}

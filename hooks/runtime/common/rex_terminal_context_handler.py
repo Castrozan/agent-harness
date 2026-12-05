@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -31,6 +32,7 @@ def handle(hook_input: dict):
     try:
         completed = subprocess.run(
             rex_session_start_command(rex_executable, requested_hook_surface()),
+            input=json.dumps(hook_input),
             capture_output=True,
             text=True,
             timeout=REX_CONTEXT_TIMEOUT_SECONDS,

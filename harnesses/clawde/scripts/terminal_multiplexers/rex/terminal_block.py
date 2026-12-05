@@ -1,0 +1,87 @@
+import dataclasses
+import re
+
+HARNESS_BY_REX_APPLICATION = {
+    "claude-code": "claude",
+    "codex": "codex",
+    "opencode": "opencode",
+}
+AGENT_STATUS_BY_REX_PROGRAM_STATE = {
+    "idle": "idle",
+    "working": "working",
+    "done": "done",
+    "blocked": "blocked",
+}
+RESUME_COMMAND_SESSION_ARGUMENTS = ("--resume", "resume", "--session")
+UNNAMED_WINDOW_LABEL_PATTERN = re.compile(r"Window [0-9a-f]{8}")
+
+
+def root_program_record(program_status: dict | None) -> dict | None:
+    records = (program_status or {}).get("records") or []
+    return next((record for record in records if not record.get("id")), None)
+
+
+def session_identifier_from_resume_command(command: list[str]) -> str | None:
+    for position, argument in enumerate(command[1:-1], start=1):
+        if argument in RESUME_COMMAND_SESSION_ARGUMENTS:
+            return command[position + 1]
+    return None
+
+
+@dataclasses.dataclass
+class RexTerminalBlock:
+    session_id: str
+    block_id: str
+    window_label: str | None
+    program_record: dict | None = None
+    foreground_process: dict | None = None
+    resume_records: list[dict] = dataclasses.field(default_factory=list)
+
+    def program_owner_process_identifier(self) -> int | None:
+        return ((self.program_record or {}).get("owner") or {}).get("pid")
+
+    def harness(self) -> str | None:
+        owner_process_identifier = self.program_owner_process_identifier()
+        if owner_process_identifier is None:
+            return None
+        if (self.foreground_process or {}).get("pid") != owner_process_identifier:
+            return None
+        return HARNESS_BY_REX_APPLICATION.get(
+            self.program_record.get("effective_app") or self.program_record.get("app")
+        )
+
+    def agent_status(self) -> str | None:
+        if self.program_record is None:
+            return None
+        return AGENT_STATUS_BY_REX_PROGRAM_STATE.get(
+            self.program_record.get("state"), "idle"
+        )
+
+    def program_state(self) -> str | None:
+        return (self.program_record or {}).get("state")
+
+    def working_directory(self) -> str | None:
+        return (self.foreground_process or {}).get("cwd")
+
+    def session_identifier(self) -> str | None:
+        owner_process_identifier = self.program_owner_process_identifier()
+        owned_records = [
+            record
+            for record in self.resume_records
+            if (record.get("owner") or {}).get("pid") == owner_process_identifier
+        ]
+        chosen_records = [record for record in owned_records if record.get("chosen")]
+        for record in chosen_records or owned_records:
+            session_identifier = session_identifier_from_resume_command(
+                record.get("command") or []
+            )
+            if session_identifier:
+                return session_identifier
+        return None
+
+    def peer_label(self) -> str | None:
+        if not self.window_label:
+            return None
+        if UNNAMED_WINDOW_LABEL_PATTERN.fullmatch(self.window_label):
+            return None
+        return self.window_label

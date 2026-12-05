@@ -90,11 +90,9 @@ def test_notifications_follow_pane_identity_across_name_and_harness_changes(
         {"claimedSender": "peer", "content": "before rename"},
     )
     renamed = transport_package.pane(
-        "owned-pane", "owned-tab", "claude", "idle", "/different"
+        "owned-pane", "renamed-peer", "claude", "idle", "/different"
     )
-    owned_fleet.registry.reconcile_against_the_live_fleet(
-        [renamed], {"owned-tab": "renamed-peer"}
-    )
+    owned_fleet.registry.reconcile_against_the_live_fleet([renamed])
     assert request_json(owned_fleet, "GET", "/agents/owned-peer/messages")[0] == 404
     assert request_json(owned_fleet, "GET", "/agents/renamed-peer/messages")[1][
         "messages"
@@ -112,11 +110,9 @@ def test_notifications_follow_pane_identity_across_name_and_harness_changes(
         == []
     )
     replacement = transport_package.pane(
-        "different-pane", "owned-tab", "codex", "idle", "/owned"
+        "different-pane", "renamed-peer", "codex", "idle", "/owned"
     )
-    owned_fleet.registry.reconcile_against_the_live_fleet(
-        [replacement], {"owned-tab": "renamed-peer"}
-    )
+    owned_fleet.registry.reconcile_against_the_live_fleet([replacement])
     assert (
         request_json(owned_fleet, "GET", "/agents/renamed-peer/messages")[1][
             "recipientPaneId"

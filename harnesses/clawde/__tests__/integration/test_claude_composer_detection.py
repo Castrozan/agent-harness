@@ -4,76 +4,56 @@ from hypothesis import given, strategies as st
 from a2a_test_client import request_json
 
 
-@pytest.mark.parametrize(
-    "inside",
-    ["❯ unfinished", "❯ \ncontinued", "[Image #1]\n❯ ", "❯ \n[Image #1]"],
-)
-def test_claude_borders_do_not_hide_drafts_or_attachments(transport_package, inside):
-    capture = "─" * 80 + "\n" + inside + "\n" + "─" * 80
-    assert not transport_package.prompt_adapter.composer_is_observably_empty(
-        capture, "claude"
-    )
-
-
-def test_claude_ansi_borders_enclose_an_empty_composer(transport_package):
-    border = "\x1b[38;2;136;136;136m" + "─" * 80 + "\x1b[0m"
-    capture = border + "\n❯\u00a0\n" + border + "\nfooter"
-    assert transport_package.prompt_adapter.composer_is_observably_empty(
-        capture, "claude"
-    )
-
-
-def test_claude_dim_prompt_suggestion_is_an_empty_composer(transport_package):
-    border = "\x1b[0m\x1b[38;2;136;136;136m" + "─" * 80 + "\x1b[0m"
-    suggestion = "\x1b[0m\x1b[2mrebuild once the toplevel finishes\x1b[0m"
-    capture = border + "\n❯\u00a0" + suggestion + "\n" + border + "\nfooter"
-    assert transport_package.prompt_adapter.composer_is_observably_empty(
-        capture, "claude"
-    )
+PLAIN_BORDER = "─" * 80
+GREY_BORDER = "\x1b[0m\x1b[38;2;136;136;136m" + "─" * 80 + "\x1b[0m"
+NAMED_BORDER = "─" * 121 + " silver-voice-adapter-probe ─"
+WIDE_BORDER = "─" * 150
 
 
 @pytest.mark.parametrize(
-    "prompt",
+    "before,inside,after,empty",
     [
-        "❯ \x1b[2mcon\x1b[0mtinue",
-        "❯ typed\x1b[2m suggestion\x1b[0m",
-        "❯ \x1b[2mcontinue\x1b[22m now",
-        "❯ \x1b[38;2;153;153;153mcontinue\x1b[0m",
+        (GREY_BORDER, "❯\u00a0", GREY_BORDER + "\nfooter", True),
+        (
+            GREY_BORDER,
+            "❯\u00a0\x1b[0m\x1b[2mrebuild once the toplevel finishes\x1b[0m",
+            GREY_BORDER + "\nfooter",
+            True,
+        ),
+        (
+            NAMED_BORDER,
+            '❯\u00a0\x1b[2mTry "create a util logging.py that..."\x1b[0m',
+            WIDE_BORDER,
+            True,
+        ),
+        *(
+            (border, inside, closing, False)
+            for border, closing in (
+                (PLAIN_BORDER, PLAIN_BORDER),
+                (NAMED_BORDER, WIDE_BORDER),
+            )
+            for inside in (
+                "❯ unfinished",
+                "❯ \ncontinued",
+                "[Image #1]\n❯ ",
+                "❯ \n[Image #1]",
+            )
+        ),
+        *(
+            (PLAIN_BORDER, prompt, PLAIN_BORDER, False)
+            for prompt in (
+                "❯ \x1b[2mcon\x1b[0mtinue",
+                "❯ typed\x1b[2m suggestion\x1b[0m",
+                "❯ \x1b[2mcontinue\x1b[22m now",
+                "❯ \x1b[38;2;153;153;153mcontinue\x1b[0m",
+            )
+        ),
     ],
 )
-def test_claude_text_that_is_not_wholly_dim_is_a_draft(transport_package, prompt):
-    capture = "─" * 80 + "\n" + prompt + "\n" + "─" * 80
-    assert not transport_package.prompt_adapter.composer_is_observably_empty(
-        capture, "claude"
-    )
-
-
-def test_claude_prompt_suggestion_does_not_block_peer_work(owned_fleet):
-    target = owned_fleet.target
-    target.harness = "claude"
-    target.suggestion = "rebuild once the toplevel finishes"
-    response_status, task = request_json(
-        owned_fleet, "POST", "/agents/owned-peer/tasks/send", {"input": "peer work"}
-    )
-    assert response_status == 201
-    assert task["state"] == "working"
-    assert target.submitted == ["peer work"]
-
-
-@pytest.mark.parametrize(
-    "inside,empty",
-    [
-        ('❯\u00a0\x1b[2mTry "create a util logging.py that..."\x1b[0m', True),
-        ("❯ unfinished", False),
-        ("❯ \ncontinued", False),
-        ("[Image #1]\n❯ ", False),
-        ("❯ \n[Image #1]", False),
-    ],
-)
-def test_claude_session_name_border_preserves_the_composer_guard(
-    transport_package, inside, empty
+def test_claude_composer_is_empty_only_when_bordered_and_blank_or_wholly_dim(
+    transport_package, before, inside, after, empty
 ):
-    capture = "─" * 121 + " silver-voice-adapter-probe ─\n" + inside + "\n" + "─" * 150
+    capture = f"{before}\n{inside}\n{after}"
     assert (
         bool(
             transport_package.prompt_adapter.composer_is_observably_empty(
@@ -82,6 +62,27 @@ def test_claude_session_name_border_preserves_the_composer_guard(
         )
         is empty
     )
+
+
+@pytest.mark.parametrize("draft,expected_status", [("", 201), ("half typed", 502)])
+def test_a_claude_prompt_suggestion_never_blocks_peer_work_but_a_human_draft_does(
+    owned_fleet, draft, expected_status
+):
+    target = owned_fleet.target
+    target.harness = "claude"
+    target.suggestion = "rebuild once the toplevel finishes"
+    target.draft = draft
+    response_status, task = request_json(
+        owned_fleet, "POST", "/agents/owned-peer/tasks/send", {"input": "peer work"}
+    )
+    assert response_status == expected_status
+    if draft:
+        assert "composer_occupied" in task["errorMessage"]
+        assert target.draft == draft
+        assert not target.submitted
+    else:
+        assert task["state"] == "working"
+        assert target.submitted == ["peer work"]
 
 
 @given(
@@ -105,17 +106,3 @@ def test_named_claude_borders_keep_arbitrary_session_labels_outside_the_composer
             )
             is empty
         )
-
-
-def test_claude_human_draft_still_blocks_peer_work(owned_fleet):
-    target = owned_fleet.target
-    target.harness = "claude"
-    target.suggestion = "rebuild once the toplevel finishes"
-    target.draft = "half typed"
-    response_status, task = request_json(
-        owned_fleet, "POST", "/agents/owned-peer/tasks/send", {"input": "peer work"}
-    )
-    assert response_status == 502
-    assert "composer_occupied" in task["errorMessage"]
-    assert target.draft == "half typed"
-    assert not target.submitted

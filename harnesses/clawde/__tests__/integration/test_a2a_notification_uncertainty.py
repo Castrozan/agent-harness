@@ -55,7 +55,11 @@ def test_delivery_restart_and_rename_keep_uncertainty(
     )
     restarted.flush_once()
     owned_fleet.registry.reconcile_against_the_live_fleet(
-        [owned_fleet.pane], {"owned-tab": "renamed-peer"}
+        [
+            transport_package.pane(
+                "owned-pane", "renamed-peer", "codex", "idle", "/owned"
+            )
+        ]
     )
     renamed = owned_fleet.registry.session_named("renamed-peer")
     renamed.notification_delivery.flush_once()
@@ -121,9 +125,7 @@ def test_fresh_daemon_state_does_not_reconstruct_or_replay_notifications(
     observe_fleet()
     owned_fleet.target.status = "idle"
     restarted = transport_package.registry(transport_package.metadata({}), "")
-    restarted.reconcile_against_the_live_fleet(
-        [owned_fleet.pane], {"owned-tab": "owned-peer"}
-    )
+    restarted.reconcile_against_the_live_fleet([owned_fleet.pane])
     session = restarted.session_named("owned-peer")
     assert session.notification_mailbox.read() == []
     session.notification_delivery.flush_once()
