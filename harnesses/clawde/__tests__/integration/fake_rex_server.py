@@ -8,6 +8,7 @@ class FakeRexServer:
         self.invocations: list[list[str]] = []
         self.terminal_input: list[tuple[str, str]] = []
         self.on_enter = None
+        self.on_block_method = None
         self.publish_event = None
 
     def with_block(
@@ -42,6 +43,14 @@ class FakeRexServer:
     def install_into(self, transport_package, monkeypatch):
         monkeypatch.setattr(transport_package.rex_command, "run_rex_command", self.run)
         return transport_package.rex.RexMultiplexer(self._event_stream)
+
+    def emit_window_event(self):
+        self.publish_event(
+            {
+                "type": "session_event",
+                "payload": {"event": {"type": "window_created", "payload": {}}},
+            }
+        )
 
     def emit_block_event(self, block_id, name, payload):
         self.publish_event(
@@ -80,7 +89,10 @@ class FakeRexServer:
         if method == "block.event":
             self.terminal_input.append(("paste", request["event"]["payload"]["text"]))
             return self._answer({})
-        return self._answer(self._block_method(request["block_id"], request["method"]))
+        answer = self._block_method(request["block_id"], request["method"])
+        if self.on_block_method:
+            self.on_block_method(request["block_id"], request["method"])
+        return self._answer(answer)
 
     def _session_view(self):
         return {

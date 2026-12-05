@@ -7,6 +7,14 @@ REX_TERMINAL_BLOCK_CREATOR = "com.superlogical.terminal"
 CLIENT_LIFECYCLE_EVENT_TYPES = frozenset(
     {"client_joined", "client_left", "client_connected", "client_disconnected"}
 )
+TRACKED_BLOCK_EVENT_NAMES = frozenset(
+    {
+        "program_status_changed",
+        "program_status_removed",
+        "process_changed",
+        "program_resume_changed",
+    }
+)
 
 
 class RexTerminalBlockCache:
@@ -16,6 +24,7 @@ class RexTerminalBlockCache:
         self._structure_is_stale = True
         self._every_block_is_stale = True
         self._stale_resume_block_ids: set[str] = set()
+        self._block_ids_changed_before_being_known: set[str] = set()
 
     def every_block(self) -> list[RexTerminalBlock]:
         with self._state_changed:
@@ -63,11 +72,15 @@ class RexTerminalBlockCache:
             structure_is_stale = self._structure_is_stale
             every_block_is_stale = self._every_block_is_stale
             stale_resume_block_ids = self._stale_resume_block_ids
+            block_ids_needing_a_whole_read = self._block_ids_changed_before_being_known
             self._structure_is_stale = False
             self._every_block_is_stale = False
             self._stale_resume_block_ids = set()
+            self._block_ids_changed_before_being_known = set()
         if structure_is_stale:
-            self._reload_the_structure(every_block_is_stale)
+            self._reload_the_structure(
+                every_block_is_stale, block_ids_needing_a_whole_read
+            )
         for block_id in stale_resume_block_ids:
             block = self.block(block_id)
             if block is not None:
@@ -81,24 +94,32 @@ class RexTerminalBlockCache:
 
     def _apply_block_event(self, block_event: dict) -> None:
         name = block_event.get("name")
+        if name not in TRACKED_BLOCK_EVENT_NAMES:
+            return
         payload = block_event.get("payload") or {}
         with self._state_changed:
             block = self._blocks_by_block_id.get(block_event.get("block_id"))
             if block is None:
+                self._block_ids_changed_before_being_known.add(
+                    block_event.get("block_id")
+                )
+                self._structure_is_stale = True
                 return
-            if name == "program_status_changed" and not payload.get("id"):
+            if name.startswith("program_status_") and payload.get("id"):
+                return
+            if name == "program_status_changed":
                 block.program_record = payload.get("record")
-            elif name == "program_status_removed" and not payload.get("id"):
+            elif name == "program_status_removed":
                 block.program_record = None
             elif name == "process_changed":
                 block.foreground_process = payload.get("foreground")
-            elif name == "program_resume_changed":
-                self._stale_resume_block_ids.add(block.block_id)
             else:
-                return
+                self._stale_resume_block_ids.add(block.block_id)
             self._state_changed.notify_all()
 
-    def _reload_the_structure(self, every_block_is_stale: bool) -> None:
+    def _reload_the_structure(
+        self, every_block_is_stale: bool, block_ids_needing_a_whole_read: set[str]
+    ) -> None:
         window_label_by_terminal_block = self._read_terminal_blocks_of_every_session()
         with self._state_changed:
             known_blocks = dict(self._blocks_by_block_id)
@@ -108,7 +129,11 @@ class RexTerminalBlockCache:
             block_id,
         ), window_label in window_label_by_terminal_block.items():
             block = known_blocks.get(block_id)
-            if block is None or every_block_is_stale:
+            if (
+                block is None
+                or every_block_is_stale
+                or block_id in block_ids_needing_a_whole_read
+            ):
                 block = RexTerminalBlock(session_id, block_id, window_label)
                 self._read_the_whole_block_state(block)
             block.window_label = window_label

@@ -75,6 +75,33 @@ def test_rex_events_keep_agent_state_current_without_asking_rex_again(
     assert len(rex.invocations) == calls_after_the_first_discovery
 
 
+def test_a_turn_starting_while_rex_reads_a_new_block_is_not_lost(
+    transport_package, monkeypatch
+):
+    rex = rex_fleet()
+    multiplexer = rex.install_into(transport_package, monkeypatch)
+    multiplexer.discover_agent_panes()
+    rex.with_block(
+        "block:late", "Late", "codex", owner_pid=20, foreground_pid=20, cwd="/late"
+    )
+
+    def start_a_turn_right_after_the_first_read(block_id, method):
+        if (block_id, method) != ("block:late", "program_status"):
+            return
+        rex.on_block_method = None
+        working = {**rex.blocks["block:late"]["record"], "state": "working"}
+        rex.blocks["block:late"]["record"] = working
+        rex.emit_block_event(
+            "block:late", "program_status_changed", {"id": "", "record": working}
+        )
+
+    rex.on_block_method = start_a_turn_right_after_the_first_read
+    rex.emit_window_event()
+    multiplexer.discover_agent_panes()
+
+    assert multiplexer.read_agent_state("block:late").agent_status == "working"
+
+
 @pytest.mark.parametrize("agent_takes_the_prompt", [True, False])
 def test_rex_prompt_delivery_is_confirmed_only_by_the_turn_it_starts(
     transport_package, monkeypatch, agent_takes_the_prompt

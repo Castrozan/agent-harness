@@ -1,14 +1,21 @@
 import json
 import subprocess
 
+REX_COMMAND_TIMEOUT_SECONDS = 10.0
+
 
 def run_rex_command(arguments: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        ["rex", "--autostart=false", *arguments],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    full_arguments = ["rex", "--autostart=false", *arguments]
+    try:
+        return subprocess.run(
+            full_arguments,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=REX_COMMAND_TIMEOUT_SECONDS,
+        )
+    except (OSError, subprocess.TimeoutExpired) as failure:
+        return subprocess.CompletedProcess(full_arguments, 1, "", str(failure))
 
 
 def call_rex_api(method: str, session_id: str, arguments: dict) -> dict | None:
