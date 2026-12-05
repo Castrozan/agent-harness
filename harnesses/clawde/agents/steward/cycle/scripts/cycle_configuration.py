@@ -11,6 +11,12 @@ SYSTEMD_SCOPE_ISOLATION = "systemd-scope"
 DARWIN_BACKGROUND_ISOLATION = "darwin-background"
 
 
+def present_entrypoint(entrypoint: str | None) -> Path | None:
+    if not entrypoint or not (Path(entrypoint) / "flake.nix").is_file():
+        return None
+    return Path(entrypoint)
+
+
 @dataclass(frozen=True)
 class CycleConfiguration:
     repository: Path
@@ -82,11 +88,10 @@ class CycleConfiguration:
         cls, settings_path: Path, environment: dict, dry_run: bool
     ) -> "CycleConfiguration":
         settings = json.loads(settings_path.read_text())
-        entrypoint = settings["entrypoint"]
         idle_marker_name = settings["idle_marker_name"]
         return cls(
             repository=Path(settings["repository"]),
-            entrypoint=Path(entrypoint) if entrypoint else None,
+            entrypoint=present_entrypoint(settings["entrypoint"]),
             configuration_attribute=settings["configuration_attribute"],
             state_directory=Path(settings["state_directory"]),
             idle_marker=Path(environment["XDG_RUNTIME_DIR"]) / idle_marker_name
