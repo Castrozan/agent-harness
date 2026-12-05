@@ -112,8 +112,8 @@ in
                 replyTimeoutSeconds = 900;
                 delivery = {
                   type = "webhook";
-                  urlFile = "/home/test/.config/clawde/secrets/gardas-a2a-webhook-url";
-                  secretFile = "/home/test/.config/clawde/secrets/gardas-a2a-webhook-secret";
+                  urlFile = "/home/test/.secrets/gardas-a2a-webhook-url";
+                  secretFile = "/home/test/.secrets/gardas-a2a-webhook-secret";
                   secretHeader = "X-A2A-Webhook-Secret";
                   secretPrefix = "";
                 };
@@ -147,7 +147,7 @@ in
         in
         delivery.secretHeader == "Authorization"
         && delivery.secretPrefix == "Bearer "
-        && delivery.secretFile == "/home/test/.config/clawde/secrets/gardas-a2a-webhook-secret"
+        && delivery.secretFile == "/home/test/.secrets/gardas-a2a-webhook-secret"
       )
       "a Bearer-token webhook renders its header and prefix while the secret stays in its runtime file";
 

@@ -74,13 +74,15 @@ Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads 
 ```json
 {"remotePeers": [{"name": "Gardas", "servant": "Gardas", "harness": "grok", "description": "Grok bot",
   "replyTimeoutSeconds": 900, "delivery": {"type": "webhook",
-  "urlFile": "~/.config/clawde/secrets/gardas-a2a-webhook-url",
-  "secretFile": "~/.config/clawde/secrets/gardas-a2a-webhook-secret", "secretHeader": "Authorization",
+  "urlFile": "~/.secrets/gardas-a2a-webhook-url",
+  "secretFile": "~/.secrets/gardas-a2a-webhook-secret", "secretHeader": "Authorization",
   "secretPrefix": "Bearer "}}]}
 ```
 
-`urlFile` and `secretFile` default to those paths and must be absolute and outside the Nix store; `secretFile = null`
-sends no secret header. The secret file holds only the raw secret; the daemon sends
+`urlFile` and `secretFile` default to those paths, where agenix decrypts
+`secrets/credentials/<peer>/<peer>-a2a-webhook-url.age` and `-secret.age` once
+`machine-configuration/security/secrets/public-secret-sources.nix` lists them. Both must be absolute and outside the Nix
+store; `secretFile = null` sends no secret header. The secret file holds only the raw secret; the daemon sends
 `<secretHeader>: <secretPrefix><secret>`, so a Bearer-token webhook sets `secretHeader = "Authorization"` and
 `secretPrefix = "Bearer "`. `secretHeader` defaults to `X-A2A-Webhook-Secret` and `secretPrefix` to empty; a prefix must
 be printable ASCII without line breaks and needs a `secretFile`. Neither the prefix nor the secret appears in errors,
