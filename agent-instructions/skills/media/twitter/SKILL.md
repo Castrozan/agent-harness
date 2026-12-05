@@ -5,25 +5,24 @@ description: Scrape X/Twitter posts, profiles, search results, followers, and tr
 
 ### Tool selection
 
-Two backends. Default to `opencli grok ask` for search, community sentiment, and analysis: it drives grok.com on
-Lucas's Grok Premium session, which searches X in real time and answers with post links at no per-call cost. Use
-`twikit-cli` for raw JSON, exact post or profile data, write operations, and personal account access such as timeline,
-bookmarks, and followers. Run each tool with `--help` for commands and flags.
+Two backends. Default to `grok-search` for search, community sentiment, and analysis: it asks Grok on grok.com through
+Lucas's Grok Premium session in Chrome Global, so Grok searches X live at no per-call cost. Use `twikit-cli` for raw
+JSON, exact post or profile data, write operations, and personal account access such as timeline, bookmarks, and
+followers. Run each tool with `--help` for commands and flags.
 
 ### Grok research prompts
 
-Pass `--new true` so earlier conversations never leak into the answer, and raise `--timeout` for broad sweeps. Ask
-Grok to search X explicitly, name the time window, and return each post's URL, author handle, and date; without those
-it summarizes from memory. Treat its synthesis as a lead and confirm decisive posts with `twikit-cli` or the URL.
+Ask Grok to search X explicitly, name the time window, and request each post's URL, author handle, and date; otherwise
+it may answer from memory. `--json` adds every post Grok searched with its text and view count, which is the evidence to
+rank and quote. Treat Grok's synthesis as a lead and confirm decisive claims against those posts.
 
-### Auth traps
+### Grok traps
 
-Both backends read the OpenCLI `default` profile. Grok answers `AUTH_REQUIRED` when its grok.com session is missing;
-run `opencli-run --headed -- opencli grok login` and let Lucas sign in. `twikit-cli` uses cookies; run
-`twikit-cli extract-cookies` to copy them from that profile when they expire. One OpenCLI job owns a profile at a
-time, so run Grok queries sequentially and retry after a concurrent job finishes.
+`grok-search` attaches through `chrome-devtools`; exit code 2 means the attach failed, so connect through the browser
+skill and retry. One DevTools worker rejects overlapping commands, so run queries sequentially. Expert mode is the
+default; on rate limits retry with `--mode auto`.
 
-### Troubleshooting
+### Twikit auth
 
-Twikit broken by an X change: fall back to Grok. Grok answer without links: re-ask for post URLs. Grok timeouts:
-raise `--timeout` or split the question.
+`twikit-cli` uses cookies from the OpenCLI `default` profile; run `twikit-cli extract-cookies` when they expire. When
+an X change breaks twikit, fall back to `grok-search`.

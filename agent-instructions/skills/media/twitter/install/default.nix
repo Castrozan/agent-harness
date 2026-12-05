@@ -25,7 +25,14 @@ let
     export TWIKIT_SCRIPTS_DIRECTORY="${twitterScriptsDirectory}"
     exec ${pkgs.bash}/bin/bash "${twitterScriptsDirectory}/twikit-cli-entrypoint.sh" "$@"
   '';
+
+  grokSearch = pkgs.writeShellScriptBin "grok-search" ''
+    exec ${python}/bin/python3 "${twitterScriptsDirectory}/grok_search.py" "$@"
+  '';
 in
 {
-  packages = [ twikitCli ];
+  packages = [
+    twikitCli
+    grokSearch
+  ];
 }
