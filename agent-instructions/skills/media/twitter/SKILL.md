@@ -5,18 +5,25 @@ description: Scrape X/Twitter posts, profiles, search results, followers, and tr
 
 ### Tool selection
 
-Two backends. Default to grok-search for search and analysis tasks, which returns synthesized answers with citations
-(~$0.05-0.20 per search). Use twikit-cli for raw JSON data, write operations (post, reply, like, retweet, DM), and
-personal account access (timeline, bookmarks, followers). When twikit breaks or cookies expire, fall back to
-grok-search. Run each tool with --help for available commands and flags.
+Two backends. Default to `opencli grok ask` for search, community sentiment, and analysis: it drives grok.com on
+Lucas's Grok Premium session, which searches X in real time and answers with post links at no per-call cost. Use
+`twikit-cli` for raw JSON, exact post or profile data, write operations, and personal account access such as timeline,
+bookmarks, and followers. Run each tool with `--help` for commands and flags.
+
+### Grok research prompts
+
+Pass `--new true` so earlier conversations never leak into the answer, and raise `--timeout` for broad sweeps. Ask
+Grok to search X explicitly, name the time window, and return each post's URL, author handle, and date; without those
+it summarizes from memory. Treat its synthesis as a lead and confirm decisive posts with `twikit-cli` or the URL.
 
 ### Auth traps
 
-grok-search requires grok-4 family models only for server-side search. API key is configured via 'XAI_API_KEY' env var
-or 'auth-profiles.json'. twikit-cli uses cookie-based auth. Run 'twikit-cli extract-cookies' to pull from OpenCLI's
-isolated Chrome profile and re-run when cookies expire. Credentials are managed by agenix.
+Both backends read the OpenCLI `default` profile. Grok answers `AUTH_REQUIRED` when its grok.com session is missing;
+run `opencli-run --headed -- opencli grok login` and let Lucas sign in. `twikit-cli` uses cookies; run
+`twikit-cli extract-cookies` to copy them from that profile when they expire. One OpenCLI job owns a profile at a
+time, so run Grok queries sequentially and retry after a concurrent job finishes.
 
 ### Troubleshooting
 
-Cookies expired: twikit-cli extract-cookies. Twikit broken (X API change): use grok-search fallback. Grok returns no
-results: check API key, ensure grok-4 model. "model not supported": Grok search requires grok-4 family only.
+Twikit broken by an X change: fall back to Grok. Grok answer without links: re-ask for post URLs. Grok timeouts:
+raise `--timeout` or split the question.
