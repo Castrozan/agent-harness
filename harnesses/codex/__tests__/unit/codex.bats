@@ -55,6 +55,10 @@ load '../support/codex_launcher_fixture'
 	[ "$status" -eq 0 ]
 	[[ ${lines[0]} == *"hooks.SessionStart="*"/fixture/rex-resume --session-start"* ]]
 	[[ $(cat "$HOOK_TRUST_ARGUMENTS_FILE") == *"hooks.SessionStart="*"/fixture/rex-resume --session-start"* ]]
+	run_codex resume 01234567-89ab-7cde-8012-3456789abcde
+	[ "$status" -eq 0 ]
+	[[ ${lines[0]} != *' <--cd> '* ]]
+	[[ $(cat "$HOOK_TRUST_ARGUMENTS_FILE") == *$'\n<--cd>\n'"<$PWD>"* ]]
 	run_codex --sandbox read-only resume --last
 	[ "$status" -eq 0 ]
 	[ "${lines[4]}" = 'CODEX_REX_AUTORESTORE=<unset>' ]
