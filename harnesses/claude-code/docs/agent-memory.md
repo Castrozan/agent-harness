@@ -145,8 +145,8 @@ recreates both the cwd-keyed stores and the always-on index.
 An always-on memory daemon, measured in December 2026 on Google's ADK always-on memory agent, which routes every ingest,
 consolidation and query through LLM agents over one SQLite table. Fed 239 of this repo's knowledge sections and commit
 bodies, it answered 34% of 59 answerable questions where the same model searching owner files with grep and read tools
-answered 92%. Each query reads only the newest 50 summaries: 83% when the source sat in that window, 10% outside it, and
-it answered confidently instead of abstaining. Reading all its stored rows raw scored 95%, level with the whole corpus in
+answered 92%. Each query reads only the newest 50 summaries: 78% when the source sat in that window, 13% outside it,
+where it answered wrongly 18 times and abstained 10 times out of 34. Reading all its stored rows raw scored 95%, level with the whole corpus in
 context, so the ingest copy adds nothing the files lack. Its consolidation asserted 9% unsupported claims, an edited file
 is never re-read, and a failed ingest is marked processed and never retried.
 
