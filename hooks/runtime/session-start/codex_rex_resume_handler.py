@@ -18,32 +18,40 @@ from herdr_agent_session_report_handler import (
 from herdr_pane_client import belongs_to_a_subagent
 
 
-def handle(hook_input: dict) -> None:
+def resume_environment() -> tuple[str, str] | None:
     block = os.environ.get("REX_BLOCK")
     token = os.environ.get("OSC7577_TOKEN")
-    if (
-        os.environ.get("CODEX_REX_AUTORESTORE") != "1"
-        or not block
-        or not token
-        or belongs_to_a_subagent(hook_input)
-    ):
-        return
+    if block and token:
+        return block, token
+    return None
+
+
+def hook_session_identifier(hook_input: dict) -> str | None:
+    if belongs_to_a_subagent(hook_input):
+        return None
     identifier = reportable_agent_session_identifier(
         hook_input, "codex", non_empty_string_or_none(hook_input.get("transcript_path"))
     )
-    if identifier is None:
+    if identifier is not None and str(uuid.UUID(identifier)) == identifier:
+        return identifier
+    return None
+
+
+def handle(hook_input: dict) -> None:
+    if os.environ.get("CODEX_REX_AUTORESTORE") != "1":
+        return
+    environment = resume_environment()
+    if environment is None:
         return
     try:
-        if str(uuid.UUID(identifier)) != identifier:
-            return
-        report_resume(block, token, identifier)
+        identifier = hook_session_identifier(hook_input)
+        if identifier is not None:
+            report_resume(*environment, identifier)
     except (OSError, ValueError, subprocess.SubprocessError):
         return
 
 
-def report_resume(
-    block: str, token: str, identifier: str, expected_pid: int | None = None
-) -> bool:
+def foreground_codex_pid(block: str) -> int | None:
     state = subprocess.check_output(
         [
             "rex",
@@ -59,48 +67,71 @@ def report_resume(
         timeout=1.5,
     )
     foreground = json.loads(state).get("foreground") or {}
+    if foreground.get("name") != "codex":
+        return None
     pid = foreground.get("pid")
-    if foreground.get("name") != "codex" or not isinstance(pid, int) or pid < 1:
-        return False
-    if expected_pid is not None and pid != expected_pid:
-        return False
+    if isinstance(pid, int) and pid > 0:
+        return pid
+    return None
+
+
+def process_terminal(pid: int) -> str | None:
     terminal = subprocess.check_output(
         ["ps", "-p", str(pid), "-o", "tty="],
         stderr=subprocess.DEVNULL,
         text=True,
         timeout=0.5,
     ).strip()
-    if not re.fullmatch(r"ttys[0-9a-z]+|pts/[0-9]+", terminal):
-        return False
+    if re.fullmatch(r"ttys[0-9a-z]+|pts/[0-9]+", terminal):
+        return f"/dev/{terminal}"
+    return None
+
+
+def resume_message(pid: int, token: str, identifier: str) -> bytes:
     arguments = ",".join(
         base64.b64encode(argument.encode()).decode()
         for argument in ("codex", "resume", identifier)
     )
     body = f"pid={pid}:time={int(time.time())}:argv={arguments}"
     digest = hashlib.sha256(f"{body}:{token}".encode()).hexdigest()
+    return f"\x1b]7577;{body}:mac={digest}\x1b\\".encode()
+
+
+def write_to_owned_terminal(terminal: str, message: bytes) -> bool:
     descriptor = os.open(
-        f"/dev/{terminal}", os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK | os.O_NOFOLLOW
+        terminal, os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK | os.O_NOFOLLOW
     )
     try:
         device = os.fstat(descriptor)
         if stat.S_ISCHR(device.st_mode) and device.st_uid == os.geteuid():
-            message = f"\x1b]7577;{body}:mac={digest}\x1b\\".encode()
             return os.write(descriptor, message) == len(message)
         return False
     finally:
         os.close(descriptor)
 
 
+def report_resume(
+    block: str, token: str, identifier: str, expected_pid: int | None = None
+) -> bool:
+    pid = foreground_codex_pid(block)
+    if pid is None:
+        return False
+    if expected_pid is not None and pid != expected_pid:
+        return False
+    terminal = process_terminal(pid)
+    if terminal is None:
+        return False
+    return write_to_owned_terminal(terminal, resume_message(pid, token, identifier))
+
+
 def report_on_launch(process_id: int, identifier: str) -> None:
-    block = os.environ.get("REX_BLOCK")
-    token = os.environ.get("OSC7577_TOKEN")
-    if not block or not token or str(uuid.UUID(identifier)) != identifier:
+    environment = resume_environment()
+    if environment is None or str(uuid.UUID(identifier)) != identifier:
         return
     for delay in (0, 0.05, 0.15, 0.4):
-        if delay:
-            time.sleep(delay)
+        time.sleep(delay)
         os.kill(process_id, 0)
-        if report_resume(block, token, identifier, expected_pid=process_id):
+        if report_resume(*environment, identifier, expected_pid=process_id):
             return
 
 

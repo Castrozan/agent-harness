@@ -67,9 +67,11 @@ in
 
   config.home = {
     packages = [ pi ];
-    file.".local/bin/pi".source = "${pi}/bin/pi";
-    file.${interactivePreferencesPath}.source = interactivePreferencesFile;
-    file.${interactiveGuardPath}.source =
-      "${config.agentPlugins.bundle}/plugin/native/pi/human-facing-reply-guard.js";
+    file = {
+      ".local/bin/pi".source = "${pi}/bin/pi";
+      ${interactivePreferencesPath}.source = interactivePreferencesFile;
+      ${interactiveGuardPath}.source =
+        "${config.agentPlugins.bundle}/plugin/native/pi/human-facing-reply-guard.js";
+    };
   };
 }
