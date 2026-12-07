@@ -43,6 +43,11 @@ let
     exec ${sessionPython}/bin/python3 ${sessionScripts}/launch_private_session.py "$@"
   '';
 
+  hookScripts = import ../../../hooks/flat-hook-scripts-directory.nix { inherit pkgs lib; };
+  rexResumeExecutable = pkgs.writeShellScript "codex-rex-resume" ''
+    exec ${pkgs.python312}/bin/python3 ${hookScripts}/codex_rex_resume_handler.py "$@"
+  '';
+
   codex = pkgs.writeShellApplication {
     name = "codex";
     bashOptions = [ ];
@@ -52,6 +57,7 @@ let
       CODEX_LAUNCHER_BINARY = "${codex-unwrapped}/bin/codex";
       CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE = "${hookTrustExecutable}";
       CODEX_LAUNCHER_SESSION_EXECUTABLE = "${sessionExecutable}";
+      CODEX_LAUNCHER_REX_RESUME_EXECUTABLE = "${rexResumeExecutable}";
     };
     text = builtins.readFile ../scripts/codex;
   };

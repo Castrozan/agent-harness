@@ -60,6 +60,10 @@ esac
 if [[ "$codexLaunchExecutable" == "$CODEX_LAUNCHER_BINARY" ]]; then
 	"$CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE" "${nativeTerminalArguments[@]}" "$@" || exit "$?"
 fi
+if [[ "${CODEX_REX_AUTORESTORE:-}" == 1 && "${1:-}" == resume && "$#" == 2 &&
+	-n "${CODEX_LAUNCHER_REX_RESUME_EXECUTABLE:-}" ]]; then
+	"$CODEX_LAUNCHER_REX_RESUME_EXECUTABLE" "$$" "$2" </dev/null >/dev/null 2>&1 &
+fi
 exec "$codexLaunchExecutable" \
 	--config 'default_permissions=":danger-full-access"' \
 	--ask-for-approval "never" \
