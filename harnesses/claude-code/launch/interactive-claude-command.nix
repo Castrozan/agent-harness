@@ -5,14 +5,20 @@
   ...
 }:
 let
-  interactiveSessionOnlySystemPromptSurfaces = import ./interactive-session-instructions.nix {
-    inherit pkgs;
-    inherit (config.home) homeDirectory;
-  };
+  claudeMods = import ../plugins/mods { inherit pkgs; };
+
+  interactiveSessionOnlySystemPromptSurfaces =
+    pkgs.concatText "claude-interactive-session-system-prompt.md"
+      [
+        (import ./interactive-session-instructions.nix {
+          inherit pkgs;
+          inherit (config.home) homeDirectory;
+        })
+        (pkgs.writeText "blank-line" "\n")
+        claudeMods.crayonGuideWithheldBySecDefault
+      ];
 
   claudeExecutable = lib.getExe config.claude.unwrappedPackage;
-
-  claudeMods = import ../plugins/mods { inherit pkgs; };
 
   interactiveSessionSettings = {
     pluginConfigs = claudeMods.interactiveSessionPluginConfigs;

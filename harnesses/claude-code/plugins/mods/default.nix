@@ -40,6 +40,17 @@ in
 {
   interactiveSessionModsDirectory = pkgs.linkFarm "claude-interactive-session-mods" interactiveSessionModSources;
 
+  crayonGuideWithheldBySecDefault =
+    pkgs.runCommand "crayon-guide-withheld-by-sec-default" { nativeBuildInputs = [ pkgs.python312 ]; }
+      ''
+        python3 - ${interactiveSessionModSources.crayon}/hooks/text.ts > $out <<'EOF'
+        import re, sys
+        guide = re.search(r"export const GUIDE = `((?:\\.|[^`\\])*)`", open(sys.argv[1]).read()).group(1)
+        assert guide.startswith("# Rich terminal styling (crayon)")
+        sys.stdout.write(guide.replace("\\`", "`") + "\n")
+        EOF
+      '';
+
   interactiveSessionPluginConfigs."airquote@inline".options.dictionary = lib.concatStringsSep ", " [
     "Claude Code"
     "Codex"
