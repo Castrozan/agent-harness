@@ -9,17 +9,17 @@ let
     inherit pkgs;
   };
 
-  version = "1.6.1";
+  version = "1.7.0";
 
   piUpstreamReleaseDescriptorBySystem = {
     "x86_64-linux" = {
       releaseAssetName = "pi-linux-x64.tar.gz";
-      sha256 = "sha256-PH8AcV61EuFlwNqMrTFNc8g7VNW/d0i+Stxhj8g1e2g=";
+      sha256 = "sha256-QvftZ+g/cn/lHdJ0bVDcRcfReEFZqVGClqKCQCrGj0o=";
       buildInputs = [ pkgs.xorg.libxcb ];
     };
     "aarch64-darwin" = {
       releaseAssetName = "pi-darwin-arm64.tar.gz";
-      sha256 = "sha256-2P2OJMKlBUrjg9g7Jvbrb5UO32E5F+Q0pSOU9EzU2TM=";
+      sha256 = "sha256-/5WprhYKVbsEF7NQMahsP6UrOSFpmfulQLU1aPLvxus=";
       buildInputs = [ ];
     };
   };
@@ -44,14 +44,16 @@ let
     inherit pkgs;
     inherit (config.home) homeDirectory;
   };
+  interactivePreferencesPath = ".pi/dotfiles/interactive-reply-rules.md";
+  interactiveGuardPath = ".pi/dotfiles/human-facing-reply-guard.js";
 
   pi = pkgs.writeShellScriptBin "pi" ''
     export PATH="${searchToolsThePiFileToolsShellOutTo}:$PATH"
     export PI_SKIP_VERSION_CHECK="''${PI_SKIP_VERSION_CHECK:-1}"
     export PI_TELEMETRY="''${PI_TELEMETRY:-0}"
     export PI_UNWRAPPED_BINARY="${pi-unwrapped}/pi"
-    export PI_INTERACTIVE_REPLY_RULES_FILE="${interactivePreferencesFile}"
-    export PI_HUMAN_REPLY_GUARD_EXTENSION="${config.agentPlugins.bundle}/plugin/native/pi/human-facing-reply-guard.js"
+    export PI_INTERACTIVE_REPLY_RULES_FILE=${lib.escapeShellArg "${config.home.homeDirectory}/${interactivePreferencesPath}"}
+    export PI_HUMAN_REPLY_GUARD_EXTENSION=${lib.escapeShellArg "${config.home.homeDirectory}/${interactiveGuardPath}"}
     exec ${pkgs.bash}/bin/bash ${./scripts/launch-pi-with-the-interactive-reply-rules.sh} "$@"
   '';
 in
@@ -66,5 +68,8 @@ in
   config.home = {
     packages = [ pi ];
     file.".local/bin/pi".source = "${pi}/bin/pi";
+    file.${interactivePreferencesPath}.source = interactivePreferencesFile;
+    file.${interactiveGuardPath}.source =
+      "${config.agentPlugins.bundle}/plugin/native/pi/human-facing-reply-guard.js";
   };
 }

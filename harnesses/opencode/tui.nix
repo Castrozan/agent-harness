@@ -1,8 +1,12 @@
 _: {
+  home.file.".config/opencode/rex-session/tui.js".source = ./scripts/rex-session.js;
   home.file.".config/opencode/cli.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/v2/cli.json";
     theme.name = "kanagawa";
-    plugins = [ "./herdr-session" ];
+    plugins = [
+      "./herdr-session"
+      "./rex-session"
+    ];
     mouse = true;
     diffs.view = "auto";
     session.sidebar = "hide";

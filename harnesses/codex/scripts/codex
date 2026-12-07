@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 
 interactivePreferencesArguments=()
+nativeTerminalArguments=()
 codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
 unset CODEX_SESSION_SOCKET_PATH
+unset CODEX_REX_AUTORESTORE
 case "$#:${1:-}" in
 1:--help | 1:-h | 1:--version | 1:-V) exec "$CODEX_LAUNCHER_BINARY" "$@" ;;
 esac
@@ -31,22 +33,36 @@ agents | exec | e | review | login | logout | mcp | plugin | app-server | remote
 	export AGENT_INTERACTIVE_PREFERENCES_PATH="$CODEX_LAUNCHER_DEVELOPER_INSTRUCTIONS_FILE"
 	interactivePreferencesArguments=(--profile dotfiles-interactive)
 	codexLaunchExecutable="$CODEX_LAUNCHER_SESSION_EXECUTABLE"
+	replayManagedDefaults=true
 	for argument in "$@"; do
 		case "$argument" in
 		--) break ;;
+		--last | --all) ;;
 		--no-daemon | --remote | --remote=* | --help | -h | --version | -V)
 			codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
+			replayManagedDefaults=false
 			;;
-		-p | -p?* | --profile | --profile=*) interactivePreferencesArguments=() ;;
+		-p | -p?* | --profile | --profile=*)
+			interactivePreferencesArguments=()
+			replayManagedDefaults=false
+			;;
+		-*) replayManagedDefaults=false ;;
 		esac
 	done
+	if [[ "$replayManagedDefaults" == true &&
+		-n "${REX_BLOCK:-}" && -n "${OSC7577_TOKEN:-}" ]]; then
+		codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
+		nativeTerminalArguments=(--no-daemon)
+		export CODEX_REX_AUTORESTORE=1
+	fi
 	;;
 esac
 if [[ "$codexLaunchExecutable" == "$CODEX_LAUNCHER_BINARY" ]]; then
-	"$CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE" "$@" || exit "$?"
+	"$CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE" "${nativeTerminalArguments[@]}" "$@" || exit "$?"
 fi
 exec "$codexLaunchExecutable" \
 	--config 'default_permissions=":danger-full-access"' \
 	--ask-for-approval "never" \
 	"${interactivePreferencesArguments[@]}" \
+	"${nativeTerminalArguments[@]}" \
 	"$@"

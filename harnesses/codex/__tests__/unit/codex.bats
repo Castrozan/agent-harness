@@ -44,6 +44,15 @@ load '../support/codex_launcher_fixture'
 @test "passes caller arguments through after every injected argument" {
 	run_codex resume --last
 	[ "${lines[0]}" = "argv: $(launcher_arguments) <--profile> <dotfiles-interactive> <resume> <--last>" ]
+	REX_BLOCK=block:fixture
+	OSC7577_TOKEN=fixture
+	run_codex resume --last
+	[ "$status" -eq 0 ]
+	[ "${lines[0]}" = "argv: $(launcher_arguments) <--profile> <dotfiles-interactive> <--no-daemon> <resume> <--last>" ]
+	[ "${lines[4]}" = 'CODEX_REX_AUTORESTORE=<1>' ]
+	run_codex --sandbox read-only resume --last
+	[ "$status" -eq 0 ]
+	[ "${lines[4]}" = 'CODEX_REX_AUTORESTORE=<unset>' ]
 }
 
 @test "treats a leading flag as an interactive launch" {

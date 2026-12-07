@@ -27,6 +27,13 @@ piIsAnsweringAHumanAtTheKeyboard() {
 
 if piIsAnsweringAHumanAtTheKeyboard "$@"; then
 	export AGENT_INTERACTIVE_PREFERENCES_PATH="$PI_INTERACTIVE_REPLY_RULES_FILE"
+	arguments=("$@")
+	if (($# >= 6)) && [[ ${arguments[$# - 4]} == --append-system-prompt &&
+		${arguments[$# - 3]} == "$PI_INTERACTIVE_REPLY_RULES_FILE" &&
+		${arguments[$# - 2]} == --extension &&
+		${arguments[$# - 1]} == "$PI_HUMAN_REPLY_GUARD_EXTENSION" ]]; then
+		exec "$PI_UNWRAPPED_BINARY" "$@"
+	fi
 	exec "$PI_UNWRAPPED_BINARY" \
 		--append-system-prompt "$PI_INTERACTIVE_REPLY_RULES_FILE" \
 		--extension "$PI_HUMAN_REPLY_GUARD_EXTENSION" \
