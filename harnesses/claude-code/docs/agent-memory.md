@@ -150,6 +150,13 @@ where it answered wrongly 18 times and abstained 10 times out of 34. Reading all
 context, so the ingest copy adds nothing the files lack. Its consolidation asserted 9% unsupported claims, an edited file
 is never re-read, and a failed ingest is marked processed and never retried.
 
+A graph or hybrid-search memory store, measured on the same corpus, questions and answering model. Cognee's knowledge
+graph answered 94% against owner files' 92%, a tie within noise, at the price of an LLM extraction call per item, a
+second store to re-feed whenever an owner file changes, and a bundled graph engine whose macOS wheel links Homebrew's
+OpenSSL. QMD's local hybrid search in place of grep answered 77%: ranking by similarity returned the original value for
+5 of 6 corrected facts, and each query loaded its local models at a 5 GB peak. Either earns a place only once owner files
+outgrow grep, which nothing here approaches.
+
 ## What was built
 
 The two missing domains now exist: the fleet, supervisor, heartbeat and steward domain, and `agent-harness` for Claude
