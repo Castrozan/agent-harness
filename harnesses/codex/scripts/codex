@@ -54,6 +54,9 @@ agents | exec | e | review | login | logout | mcp | plugin | app-server | remote
 		codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
 		nativeTerminalArguments=(--no-daemon)
 		export CODEX_REX_AUTORESTORE=1
+		if [[ -n "${CODEX_LAUNCHER_REX_RESUME_EXECUTABLE:-}" ]]; then
+			nativeTerminalArguments+=(--config "hooks.SessionStart=[{hooks=[{type='command',command='${CODEX_LAUNCHER_REX_RESUME_EXECUTABLE} --session-start',timeout=5}]}]")
+		fi
 	fi
 	;;
 esac

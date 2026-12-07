@@ -41,9 +41,6 @@ SESSION_START_HANDLERS = [
     HookHandler(handler_module_name="compaction_context_recovery_handler"),
     HookHandler(handler_module_name="herdr_agent_session_report_handler"),
     HookHandler(
-        handler_module_name="codex_rex_resume_handler", surfaces=(CODEX_SURFACE,)
-    ),
-    HookHandler(
         handler_module_name="rex_terminal_context_handler",
         surfaces=(OPENCODE_SURFACE, PI_SURFACE),
     ),

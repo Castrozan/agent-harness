@@ -50,6 +50,11 @@ load '../support/codex_launcher_fixture'
 	[ "$status" -eq 0 ]
 	[ "${lines[0]}" = "argv: $(launcher_arguments) <--profile> <dotfiles-interactive> <--no-daemon> <resume> <--last>" ]
 	[ "${lines[4]}" = 'CODEX_REX_AUTORESTORE=<1>' ]
+	CODEX_LAUNCHER_REX_RESUME_EXECUTABLE=/fixture/rex-resume
+	run_codex
+	[ "$status" -eq 0 ]
+	[[ ${lines[0]} == *"hooks.SessionStart="*"/fixture/rex-resume --session-start"* ]]
+	[[ $(cat "$HOOK_TRUST_ARGUMENTS_FILE") == *"hooks.SessionStart="*"/fixture/rex-resume --session-start"* ]]
 	run_codex --sandbox read-only resume --last
 	[ "$status" -eq 0 ]
 	[ "${lines[4]}" = 'CODEX_REX_AUTORESTORE=<unset>' ]

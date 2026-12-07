@@ -106,6 +106,9 @@ def report_on_launch(process_id: int, identifier: str) -> None:
 
 if __name__ == "__main__":
     try:
-        report_on_launch(int(sys.argv[1]), sys.argv[2])
+        if sys.argv[1:] == ["--session-start"]:
+            handle(json.load(sys.stdin))
+        else:
+            report_on_launch(int(sys.argv[1]), sys.argv[2])
     except (IndexError, OSError, ValueError, subprocess.SubprocessError):
         pass
