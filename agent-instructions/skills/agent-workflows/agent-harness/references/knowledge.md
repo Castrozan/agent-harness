@@ -91,6 +91,9 @@ leaves the org seat; user-settings `prependPlugins` counts only without managed 
 `--settings` mods stay user tier; no `enabledPlugins` entry or environment variable turns it off (unverified). Codex,
 OpenCode and Pi have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
 
+The `claude` launcher appends crayon's pinned guide to its system prompt so seated sessions still write crayon tags, at
+the cost of a duplicate guide in unseated ones.
+
 ### Codex hooks and launch
 
 Codex hooks mirror the Claude event vocabulary. Both configure command hook timeouts in seconds. Codex accepts a JSON
