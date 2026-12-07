@@ -7,6 +7,7 @@ import os
 import re
 import stat
 import subprocess
+import sys
 import time
 import uuid
 
@@ -40,7 +41,9 @@ def handle(hook_input: dict) -> None:
         return
 
 
-def report_resume(block: str, token: str, identifier: str) -> None:
+def report_resume(
+    block: str, token: str, identifier: str, expected_pid: int | None = None
+) -> bool:
     state = subprocess.check_output(
         [
             "rex",
@@ -58,7 +61,9 @@ def report_resume(block: str, token: str, identifier: str) -> None:
     foreground = json.loads(state).get("foreground") or {}
     pid = foreground.get("pid")
     if foreground.get("name") != "codex" or not isinstance(pid, int) or pid < 1:
-        return
+        return False
+    if expected_pid is not None and pid != expected_pid:
+        return False
     terminal = subprocess.check_output(
         ["ps", "-p", str(pid), "-o", "tty="],
         stderr=subprocess.DEVNULL,
@@ -66,7 +71,7 @@ def report_resume(block: str, token: str, identifier: str) -> None:
         timeout=0.5,
     ).strip()
     if not re.fullmatch(r"ttys[0-9a-z]+|pts/[0-9]+", terminal):
-        return
+        return False
     arguments = ",".join(
         base64.b64encode(argument.encode()).decode()
         for argument in ("codex", "resume", identifier)
@@ -79,6 +84,28 @@ def report_resume(block: str, token: str, identifier: str) -> None:
     try:
         device = os.fstat(descriptor)
         if stat.S_ISCHR(device.st_mode) and device.st_uid == os.geteuid():
-            os.write(descriptor, f"\x1b]7577;{body}:mac={digest}\x1b\\".encode())
+            message = f"\x1b]7577;{body}:mac={digest}\x1b\\".encode()
+            return os.write(descriptor, message) == len(message)
+        return False
     finally:
         os.close(descriptor)
+
+
+def report_on_launch(process_id: int, identifier: str) -> None:
+    block = os.environ.get("REX_BLOCK")
+    token = os.environ.get("OSC7577_TOKEN")
+    if not block or not token or str(uuid.UUID(identifier)) != identifier:
+        return
+    for delay in (0, 0.05, 0.15, 0.4):
+        if delay:
+            time.sleep(delay)
+        os.kill(process_id, 0)
+        if report_resume(block, token, identifier, expected_pid=process_id):
+            return
+
+
+if __name__ == "__main__":
+    try:
+        report_on_launch(int(sys.argv[1]), sys.argv[2])
+    except (IndexError, OSError, ValueError, subprocess.SubprocessError):
+        pass
