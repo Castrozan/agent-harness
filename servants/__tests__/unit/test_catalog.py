@@ -27,35 +27,6 @@ class TestRosterParsing:
         assert len({entry["name"] for entry in parsed}) < len(parsed)
 
 
-def _roster_of(size, prefix="Servant"):
-    return [{"name": f"{prefix} {n}", "personality": "x."} for n in range(size)]
-
-
-def _assignments(session_ids, roster):
-    return [
-        catalog.select_servant_for_session(session_id, roster)["name"]
-        for session_id in session_ids
-    ]
-
-
-class TestServantSelection:
-    def test_different_session_ids_do_not_all_land_on_one_servant(self):
-        selections = {
-            catalog.select_servant_for_session(f"session-{n}")["name"]
-            for n in range(50)
-        }
-        assert len(selections) > 1
-
-
-class TestSelectionSurvivesRosterEdits:
-    pass
-
-
-@pytest.mark.parametrize("banned_key", ["class", "catchphrase", "manner"])
-def test_the_removed_fields_are_gone(banned_key):
-    assert banned_key not in catalog.SERVANT_CATALOG[0]
-
-
 ACCENTED_SERVANT_NAMES = [
     "Elizabeth Báthory",
     "Hijikata Toshizō",

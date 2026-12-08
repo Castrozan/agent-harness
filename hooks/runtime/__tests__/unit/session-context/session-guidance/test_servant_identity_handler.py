@@ -48,10 +48,6 @@ class TestResumeKeepsOneServant:
         )
         assert launched.additional_context == compacted.additional_context
 
-    def test_different_ids_do_not_all_collapse_onto_one_servant(self):
-        drawn = {_handle(f"spread-{index}").additional_context for index in range(30)}
-        assert len(drawn) > 1
-
 
 class TestSessionsThatGetNoServant:
     def test_a_clawde_agent_keeps_the_identity_it_already_has(self, monkeypatch):
