@@ -147,20 +147,21 @@ consolidation and query through LLM agents over one SQLite table. Fed 239 of thi
 bodies, then asked 210 frozen questions paraphrased by a different model family so wording could not favour grep, it
 answered 11% of the 178 answerable ones where the same answering model searching owner files with grep and read tools
 answered 74%, and answering with no memory at all scored 3%. Each query reads only the newest 50 consolidated summaries,
-which drop exact detail and older corrections: it answered none of 29 superseded facts. Reading all its stored rows raw
-matched the whole corpus in context, so the ingest copy adds nothing the files lack. Its consolidation asserted 9%
-unsupported claims, an edited file is never re-read, and a failed ingest is marked processed and never retried.
+which drop exact detail and older corrections: it answered none of 29 superseded facts. In the first run, reading all
+its stored rows raw matched the whole corpus in context, so the ingest copy adds nothing the files lack, and its
+consolidation asserted 9% unsupported claims. An edited file is never re-read, and a failed ingest is marked processed
+and never retried.
 
 A graph or hybrid-search memory store, measured on the same questions over the corpus at its current size and at four
 and twelve times it. At current size owner files, QMD hybrid search, owner files with QMD as a second search tool, and
-Cognee's knowledge graph tie within noise between 71% and 82%; only the whole corpus in context does better, at 83%.
+Cognee's knowledge graph score between 71% and 82% with no significant difference; only the whole corpus in context does better, at 83%.
 Grep is what degrades with size, 74% then 63% then 58%, while Cognee held 79% then 73% and the owner-plus-QMD hybrid 74%
 then 66%, both significantly ahead of grep at four times. Cognee pays with a hosted extraction call per item, about $5.50
 per thousand items with every item leaving the machine, a second store to re-feed on every owner edit, and confident
 invention: at scale it answered only 50% to 59% of near-miss negatives correctly, where the hybrid held 78% to 88%. QMD
-ranks by similarity rather than date, so a correction ingested before its original came back right 43% of the time
-against 82% otherwise, and each query loads local models at a 5 GB peak. The hybrid is the shape to adopt once owner
-files grow several times past grep's reach; nothing at today's size needs it. Injecting QMD-retrieved memories into a
+ranks by similarity rather than date, so a correction ingested before its original scored 43% against 82%
+otherwise, and its local models need about 5 GB of memory. The hybrid is the shape to adopt once owner
+files grow to several times today's size; nothing at today's size needs it. Injecting QMD-retrieved memories into a
 plan-mode session raised trap avoidance from 19 to 24 of 30 tasks, which is not significant, while cutting tool calls by a
 third, and agents already consulted owner files unprompted in 24 of 30 baseline runs.
 
