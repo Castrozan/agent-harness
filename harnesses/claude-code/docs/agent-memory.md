@@ -165,6 +165,15 @@ files grow to several times today's size; nothing at today's size needs it. Inje
 plan-mode session raised trap avoidance from 19 to 24 of 30 tasks, which is not significant, while cutting tool calls by a
 third, and agents already consulted owner files unprompted in 24 of 30 baseline runs.
 
+That 5 GB, and a wait of 11 to 15 seconds per plain `qmd query`, belong to QMD's own expansion and reranking models, not
+to search. When the calling agent writes the typed `lex`, `vec` and `hyde` lines itself, as QMD's bundled skill
+recommends, and passes `--no-rerank`, each search is a fresh process loading only the embedding model: a median 0.8 to
+1.5 seconds and 0.77 GB at peak, with nothing running between calls. As the second search tool that way, the hybrid
+scored 78%, 70% and 65% at one, four and twelve times the corpus against 75%, 74% and 66% reranked, no paired difference
+significant, and answered in a median 4.8 to 5.2 seconds where grep alone took 4.8 to 5.7 and the reranked hybrid 6.7 to
+7.9. Reranking still buys something at scale: without it the lead over grep at four times is 70% against 63% (p=0.10),
+and at twelve times it held 22 of 32 near-miss negatives against 28.
+
 ## What was built
 
 The two missing domains now exist: the fleet, supervisor, heartbeat and steward domain, and `agent-harness` for Claude
