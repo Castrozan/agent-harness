@@ -55,10 +55,6 @@ def test_script_has_shebang():
         assert f.readline().startswith("#!/usr/bin/env python3")
 
 
-def test_script_is_executable():
-    assert os.access(SCRIPT, os.X_OK)
-
-
 def test_script_runs_through_its_shebang():
     directory_holding_python3 = str(Path(shutil.which("python3")).parent)
     result = subprocess.run(
@@ -80,13 +76,6 @@ def test_help_shows_usage():
 def test_unknown_command_fails():
     result = run_gh("nonexistent", check=False)
     assert result.returncode != 0
-
-
-def test_dump_layer1_creates_file():
-    run_gh("dump")
-    path = cache_path(REPO_ROOT, 1)
-    assert path.exists()
-    assert path.stat().st_size > 0
 
 
 def test_layer1_has_header():

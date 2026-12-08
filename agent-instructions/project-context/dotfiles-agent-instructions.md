@@ -162,6 +162,12 @@ instead of pushing once per error.
 This checkout keeps many sibling worktrees live at once. Search them before declaring an expected edit missing, because
 an edit you cannot find here is usually sitting in another checkout rather than lost.
 
+### Knowledge search
+
+`knowledge-search` searches this checkout's markdown by keywords and meaning together, where grep needs the exact
+wording. Use it beside grep when looking for documented knowledge, a decision or a trap, and read its `--help` for the
+typed lines it takes. It indexes edits before answering and never replaces reading the file it points at.
+
 ### Applying clawde agent changes
 
 Every fleet trap that leaves no trace in the source - wrapper respawn, resume identity, supervisor reconciliation,
