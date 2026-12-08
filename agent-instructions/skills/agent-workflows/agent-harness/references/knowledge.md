@@ -85,14 +85,11 @@ the only lever. The work Team login seats it and the personal Max login does not
 `~/.claude.json` names the current account; a `claude --debug` log states the seat decision and reason.
 
 When seated it runs outermost and withholds `classic.*`, prompt composition and `session.compact` from user-tier mods.
-Crayon's guide, compaction-brief and cache-tax's compact and resume hooks go silent; command, turn and render hooks like
-keepwarm still run. Running sessions stay seated after a login switch until restarted. Deleting a local managed file
-leaves the org seat; user-settings `prependPlugins` counts only without managed settings, so an org admin must omit it.
-`--settings` mods stay user tier; no `enabledPlugins` entry or environment variable turns it off (unverified). Codex,
-OpenCode and Pi have no equivalent guard; Codex's managed `requirements.toml` only registers this repo's hooks.
-
-The `claude` launcher appends crayon's pinned guide to its system prompt so seated sessions still write crayon tags, at
-the cost of a duplicate guide in unseated ones.
+Compaction-brief and cache-tax's compact and resume hooks go silent; the `claude` launcher re-adds crayon's guide.
+Command, turn and render hooks like keepwarm run. A seat survives login switches until restart. Deleting a local
+managed file leaves the org seat; user `prependPlugins` counts only without managed settings, so an org admin must omit
+it. `--settings` mods stay user tier; no `enabledPlugins` entry or environment variable disables it (unverified).
+Codex, OpenCode and Pi lack the guard; Codex's managed `requirements.toml` only registers this repo's hooks.
 
 ### Codex hooks and launch
 
