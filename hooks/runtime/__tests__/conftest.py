@@ -157,3 +157,8 @@ def pinned_wellput_hook():
 @pytest.fixture(autouse=True)
 def configured_wellput_hook(pinned_wellput_hook, monkeypatch):
     monkeypatch.setenv("DOTFILES_WELLPUT_HOOK", str(pinned_wellput_hook))
+
+
+@pytest.fixture(autouse=True)
+def servant_claims_recorded_outside_the_real_state_directory(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
