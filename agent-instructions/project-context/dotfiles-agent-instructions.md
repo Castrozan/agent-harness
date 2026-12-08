@@ -10,6 +10,7 @@ services, host and user settings, dotfiles, secrets, packaged scripts and agent 
 
 Hand changes on the running machine are drift that rebuilds erase. Edit the owning module. Before guessing where
 something lives, load the `nix` skill for the repo map, host split, secrets, script packaging and placement rules.
+`knowledge-search` finds documented knowledge in this checkout's markdown by meaning, where grep needs exact wording.
 
 ### Repo local skills
 
@@ -138,8 +139,7 @@ and skipping review does not waive verification required by [testing](#testing).
 Keep every dotfiles workflow inside the call budget of the `agent-harness` workflows reference. Author further dotfiles
 workflows as Archon YAML definitions under `agent-harness/workflows/definitions/`, or under the owning skill's
 `workflow/` directory, rather than ad-hoc subagent fan-out. Register each one and its matching `dotfiles-*` command in
-`agent-harness/workflows/workflows-home-manager.nix`; that command runs the workflow through Archon on the calling
-harness.
+`agent-harness/workflows/workflows-home-manager.nix`; that command runs it through Archon on the calling harness.
 
 ### Workflow
 
@@ -161,12 +161,6 @@ instead of pushing once per error.
 
 This checkout keeps many sibling worktrees live at once. Search them before declaring an expected edit missing, because
 an edit you cannot find here is usually sitting in another checkout rather than lost.
-
-### Knowledge search
-
-`knowledge-search` searches this checkout's markdown by keywords and meaning together, where grep needs the exact
-wording. Use it beside grep when looking for documented knowledge, a decision or a trap, and read its `--help` for the
-typed lines it takes. It indexes edits before answering and never replaces reading the file it points at.
 
 ### Applying clawde agent changes
 
