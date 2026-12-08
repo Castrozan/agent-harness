@@ -40,6 +40,7 @@ in
     ./skills/services/url-shortener/url-shortener-cli-home-manager.nix
     inputs.read-it-later.homeManagerModules.default
     ./skills/knowledge/todo/install/todo-home-manager.nix
+    ../knowledge-search/knowledge-search-home-manager.nix
     ../model-sheet/model-sheet-home-manager.nix
   ];
 

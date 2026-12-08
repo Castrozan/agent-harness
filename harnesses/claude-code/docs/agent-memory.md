@@ -160,10 +160,10 @@ then 66%, both significantly ahead of grep at four times. Cognee pays with a hos
 per thousand items with every item leaving the machine, a second store to re-feed on every owner edit, and confident
 invention: at scale it answered only 50% to 59% of near-miss negatives correctly, where the hybrid held 78% to 88%. QMD
 ranks by similarity rather than date, so a correction ingested before its original scored 43% against 82%
-otherwise, and its local models need about 5 GB of memory. The hybrid is the shape to adopt once owner
-files grow to several times today's size; nothing at today's size needs it. Injecting QMD-retrieved memories into a
-plan-mode session raised trap avoidance from 19 to 24 of 30 tasks, which is not significant, while cutting tool calls by a
-third, and agents already consulted owner files unprompted in 24 of 30 baseline runs.
+otherwise, and its local models need about 5 GB of memory, too much to load beside working agents. Injecting
+QMD-retrieved memories into a plan-mode session raised trap avoidance from 19 to 24 of 30 tasks, which is not
+significant, while cutting tool calls by a third, and agents already consulted owner files unprompted in 24 of 30
+baseline runs.
 
 That 5 GB, and a wait of 11 to 15 seconds per plain `qmd query`, belong to QMD's own expansion and reranking models, not
 to search. When the calling agent writes the typed `lex`, `vec` and `hyde` lines itself, as QMD's bundled skill
@@ -183,6 +183,10 @@ was later deleted as repo-only work and whose knowledge moved beside its module 
 graduated into `agent-harness/agent-instructions/core-rules/core.md`, where the Git block now carries explicit-pathspec committing, absolute-path
 anchoring, and the rule that landing a change on a repo the user owns is part of the task, and `<session-resilience>`
 carries the knowledge-versus-work-state split and the capture path.
+
+`knowledge-search`, built from `agent-harness/knowledge-search/`, is that adopted search: a second tool beside grep over
+this checkout's markdown. It refuses an untyped query, so QMD's expansion and reranking models never load, indexes an
+edited file before answering, and runs at most two searches at once. A fact still lives only in its owner file.
 
 ## Migration
 
