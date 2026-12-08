@@ -11,6 +11,7 @@ PREFLIGHT_COMMAND = (
 COMPACT_WHEN_IDLE_COMMAND = (
     Path(__file__).resolve().parents[1] / "agent-session-compact-when-idle"
 )
+REX_PANE_COMMAND = Path(__file__).resolve().parents[1] / "agent-session-rex-pane.py"
 DETACHED_LAUNCHER_COMMAND = (
     Path(__file__).resolve().parents[2]
     / "harnesses"
@@ -22,6 +23,30 @@ CONTINUATION_PROMPT = "This session was restarted. Continue from where you left 
 SESSION_IDENTIFIER = "01a08137-f15e-7680-8ff1-5b4fe898b515"
 TURN_END_WAIT_CALL = "agent wait w1:p2 --until idle --until done --timeout 3600000"
 DEFERRED_CALLS_DEADLINE_SECONDS = 10
+HERDR_STUB = """#!/bin/sh
+printf '%s\\n' "$*" >> "$HERDR_CALLS"
+if [ "${1:-} ${2:-}" = 'agent get' ]; then
+  printf '%s\\n' "$HERDR_AGENT_RESPONSE"
+  exit 0
+fi
+if [ "${1:-} ${2:-}" = 'agent wait' ]; then
+  exit "${HERDR_WAIT_EXIT_STATUS:-0}"
+fi
+printf '%s\\n' "$@"
+"""
+REX_STUB = """#!/bin/sh
+shift
+printf '%s\\n' "$*" >> "$REX_CALLS"
+case "$1 $2 ${5:-}" in
+"block call process") printf '%s\\n' "$REX_PROCESS_RESPONSE" ;;
+"block call program_status") printf '%s\\n' "$REX_PROGRAM_STATUS_RESPONSE" ;;
+"block call program_resume_records") printf '%s\\n' "$REX_RESUME_RECORDS_RESPONSE" ;;
+esac
+case "$1" in
+events) printf '%s\\n' "$REX_EVENTS" ;;
+split) printf '%s\\n' '{"block_ids":["block:replacement"]}' ;;
+esac
+"""
 
 
 def saved_rollout(codex_home, session_identifier=SESSION_IDENTIFIER):
@@ -60,45 +85,31 @@ def agent_response(agent_name="codex", session_identifier=SESSION_IDENTIFIER):
     )
 
 
+def _install_command(tmp_path, name, script):
+    command = tmp_path / name
+    command.write_text(script, encoding="utf-8")
+    command.chmod(0o755)
+
+
 def run_command(tmp_path, arguments, environment=None, persist_session=True):
-    herdr = tmp_path / "herdr"
-    herdr.write_text(
-        "#!/bin/sh\n"
-        'printf \'%s\\n\' "$*" >> "$HERDR_CALLS"\n'
-        "if [ \"${1:-} ${2:-}\" = 'agent get' ]; then\n"
-        "  printf '%s\\n' \"$HERDR_AGENT_RESPONSE\"\n"
-        "  exit 0\n"
-        "fi\n"
-        "if [ \"${1:-} ${2:-}\" = 'agent wait' ]; then\n"
-        '  exit "${HERDR_WAIT_EXIT_STATUS:-0}"\n'
-        "fi\n"
-        "printf '%s\\n' \"$@\"\n",
-        encoding="utf-8",
-    )
-    herdr.chmod(0o755)
-    preflight = tmp_path / "agent-session-restart-preflight"
-    preflight.write_text(
-        f'#!/bin/sh\nexec python3 {PREFLIGHT_COMMAND} "$@"\n',
-        encoding="utf-8",
-    )
-    preflight.chmod(0o755)
-    compact_when_idle = tmp_path / "agent-session-compact-when-idle"
-    compact_when_idle.write_text(
-        f'#!/bin/sh\nexec bash {COMPACT_WHEN_IDLE_COMMAND} "$@"\n',
-        encoding="utf-8",
-    )
-    compact_when_idle.chmod(0o755)
-    detached_launcher = tmp_path / "launch-command-detached-into-new-session"
-    detached_launcher.write_text(
-        f'#!/bin/sh\nexec python3 {DETACHED_LAUNCHER_COMMAND} "$@"\n',
-        encoding="utf-8",
-    )
-    detached_launcher.chmod(0o755)
+    _install_command(tmp_path, "herdr", HERDR_STUB)
+    _install_command(tmp_path, "rex", REX_STUB)
+    for name, launcher in (
+        ("agent-session-restart-preflight", f"python3 {PREFLIGHT_COMMAND}"),
+        ("agent-session-compact-when-idle", f"bash {COMPACT_WHEN_IDLE_COMMAND}"),
+        (
+            "launch-command-detached-into-new-session",
+            f"python3 {DETACHED_LAUNCHER_COMMAND}",
+        ),
+        ("agent-session-rex-pane", f"python3 {REX_PANE_COMMAND}"),
+    ):
+        _install_command(tmp_path, name, f'#!/bin/sh\nexec {launcher} "$@"\n')
     codex_home = tmp_path / "codex-home"
     if persist_session:
         saved_rollout(codex_home)
     command_environment = os.environ.copy()
     command_environment.pop("CLAWDE_AGENT_NAME", None)
+    command_environment.pop("REX_BLOCK", None)
     command_environment.update(
         {
             "CODEX_HOME": str(codex_home),
@@ -106,6 +117,7 @@ def run_command(tmp_path, arguments, environment=None, persist_session=True):
             "HERDR_AGENT_RESPONSE": agent_response(),
             "HERDR_CALLS": str(tmp_path / "herdr-calls"),
             "HERDR_PANE_ID": "w1:p2",
+            "REX_CALLS": str(tmp_path / "rex-calls"),
             "PATH": f"{tmp_path}:{command_environment['PATH']}",
         }
     )
@@ -119,14 +131,18 @@ def run_command(tmp_path, arguments, environment=None, persist_session=True):
     )
 
 
-def deferred_herdr_calls(tmp_path, expected_call_count):
-    calls_path = tmp_path / "herdr-calls"
-    deadline = time.monotonic() + DEFERRED_CALLS_DEADLINE_SECONDS
+def pane_manager_calls(tmp_path):
     calls = []
-    while time.monotonic() < deadline:
+    for calls_path in (tmp_path / "herdr-calls", tmp_path / "rex-calls"):
         if calls_path.exists():
-            calls = calls_path.read_text(encoding="utf-8").splitlines()
-        if len(calls) >= expected_call_count:
-            break
+            calls += calls_path.read_text(encoding="utf-8").splitlines()
+    return calls
+
+
+def deferred_pane_manager_calls(tmp_path, expected_call_count):
+    deadline = time.monotonic() + DEFERRED_CALLS_DEADLINE_SECONDS
+    calls = pane_manager_calls(tmp_path)
+    while len(calls) < expected_call_count and time.monotonic() < deadline:
         time.sleep(0.05)
+        calls = pane_manager_calls(tmp_path)
     return calls

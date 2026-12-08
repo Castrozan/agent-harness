@@ -10,6 +10,9 @@ from pathlib import Path
 CODEX_AGENT_NAME = "codex"
 CODEX_REPORT_SOURCE = "herdr:codex"
 SESSION_META_RECORD_TYPE = "session_meta"
+HERDR_PANE_MANAGER_NAME = "Herdr"
+REX_PANE_MANAGER_NAME = "Rex"
+REX_CODEX_SESSION_OPTION = "--rex-codex-session"
 
 
 def agent_information_from_response(agent_get_response: dict) -> dict | None:
@@ -81,15 +84,15 @@ def _agent_information_from_stdin():
     return agent_information_from_response(agent_get_response)
 
 
-def _validate_inherited_session(session_identifier):
+def _validate_inherited_session(session_identifier, pane_manager_name):
     inherited_session_identifier = os.environ.get("CODEX_THREAD_ID", "").strip()
     if (
         inherited_session_identifier
         and inherited_session_identifier != session_identifier
     ):
         return fail(
-            f"Herdr targets {session_identifier}, but the running Codex session is "
-            f"{inherited_session_identifier}."
+            f"{pane_manager_name} targets {session_identifier}, but the running "
+            f"Codex session is {inherited_session_identifier}."
         )
     return None
 
@@ -104,19 +107,25 @@ def _validate_saved_rollout(session_identifier):
     return 0
 
 
+def _preflight_session_identifier(session_identifier, pane_manager_name):
+    failure = _validate_inherited_session(session_identifier, pane_manager_name)
+    if failure is not None:
+        return failure
+    return _validate_saved_rollout(session_identifier)
+
+
 def _preflight_codex_session(agent_information):
     if agent_information.get("agent") != CODEX_AGENT_NAME:
         return 0
     session_identifier = codex_session_identifier(agent_information)
     if not session_identifier:
         return fail("Herdr has no resumable Codex session for this pane.")
-    failure = _validate_inherited_session(session_identifier)
-    if failure is not None:
-        return failure
-    return _validate_saved_rollout(session_identifier)
+    return _preflight_session_identifier(session_identifier, HERDR_PANE_MANAGER_NAME)
 
 
 def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[1] == REX_CODEX_SESSION_OPTION:
+        return _preflight_session_identifier(sys.argv[2], REX_PANE_MANAGER_NAME)
     agent_information = _agent_information_from_stdin()
     if agent_information is None:
         return fail("Herdr returned an unreadable session target.")
