@@ -39,7 +39,7 @@ let
   agentSessionRexPaneScripts = pkgs.runCommandLocal "agent-session-rex-pane-scripts" { } ''
     mkdir -p "$out/agent_session"
     cp ${./agent-session-rex-pane.py} "$out/agent-session-rex-pane.py"
-    cp ${./agent_session/harness.py} ${./agent_session/processes.py} ${./agent_session}/rex_*.py "$out/agent_session/"
+    cp ${./agent_session}/harness.py ${./agent_session}/processes.py ${./agent_session}/rex_*.py "$out/agent_session/"
     ${pkgs.python312}/bin/python3 -E -s -B "$out/agent-session-rex-pane.py" >/dev/null 2>&1 || [ "$?" -eq 2 ]
   '';
   agentSessionRexPane = pkgs.writeShellApplication {
