@@ -12,9 +12,11 @@ from pathlib import Path
 CLAIM_REFRESH_SECONDS = 15 * 60
 CLAIM_RETENTION_SECONDS = 60 * 60
 
-FREE_OWN_NAME, LAPSED_OWN_NAME, FREE_BORROWED_NAME, LAPSED_BORROWED_NAME, HELD_NAME = (
-    range(5)
-)
+FREE_OWN_NAME = 0
+LAPSED_OWN_NAME = 1
+FREE_BORROWED_NAME = 2
+LAPSED_BORROWED_NAME = 3
+HELD_NAME = 4
 
 
 def claims_path() -> Path:
@@ -36,12 +38,12 @@ def name_to_take(
 
     def reluctance(preference_and_name: tuple[int, str]) -> tuple[int, float]:
         preference, servant_name = preference_and_name
-        borrowed = FREE_BORROWED_NAME if servant_name not in own_names else 0
+        owned = servant_name in own_names
         claim = claim_holding.get(servant_name)
         if claim is None:
-            return FREE_OWN_NAME + borrowed, preference
+            return FREE_OWN_NAME if owned else FREE_BORROWED_NAME, preference
         if now - claim["seen"] > CLAIM_RETENTION_SECONDS:
-            return LAPSED_OWN_NAME + borrowed, claim["seen"]
+            return LAPSED_OWN_NAME if owned else LAPSED_BORROWED_NAME, claim["seen"]
         return HELD_NAME, claim["seen"]
 
     return min(enumerate(preferred_names), key=reluctance)[1]
