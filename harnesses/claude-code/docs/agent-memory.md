@@ -144,18 +144,25 @@ recreates both the cwd-keyed stores and the always-on index.
 
 An always-on memory daemon, measured in December 2026 on Google's ADK always-on memory agent, which routes every ingest,
 consolidation and query through LLM agents over one SQLite table. Fed 239 of this repo's knowledge sections and commit
-bodies, it answered 34% of 59 answerable questions where the same model searching owner files with grep and read tools
-answered 92%. Each query reads only the newest 50 summaries: 78% when the source sat in that window, 13% outside it,
-where it answered wrongly 18 times and abstained 10 times out of 34. Reading all its stored rows raw scored 95%, level with the whole corpus in
-context, so the ingest copy adds nothing the files lack. Its consolidation asserted 9% unsupported claims, an edited file
-is never re-read, and a failed ingest is marked processed and never retried.
+bodies, then asked 210 frozen questions paraphrased by a different model family so wording could not favour grep, it
+answered 11% of the 178 answerable ones where the same answering model searching owner files with grep and read tools
+answered 74%, and answering with no memory at all scored 3%. Each query reads only the newest 50 consolidated summaries,
+which drop exact detail and older corrections: it answered none of 29 superseded facts. Reading all its stored rows raw
+matched the whole corpus in context, so the ingest copy adds nothing the files lack. Its consolidation asserted 9%
+unsupported claims, an edited file is never re-read, and a failed ingest is marked processed and never retried.
 
-A graph or hybrid-search memory store, measured on the same corpus, questions and answering model. Cognee's knowledge
-graph answered 94% against owner files' 92%, a tie within noise, at the price of an LLM extraction call per item, a
-second store to re-feed whenever an owner file changes, and a bundled graph engine whose macOS wheel links Homebrew's
-OpenSSL. QMD's local hybrid search in place of grep answered 77%: ranking by similarity returned the original value for
-5 of 6 corrected facts, and each query loaded its local models at a 5 GB peak. Either earns a place only once owner files
-outgrow grep, which nothing here approaches.
+A graph or hybrid-search memory store, measured on the same questions over the corpus at its current size and at four
+and twelve times it. At current size owner files, QMD hybrid search, owner files with QMD as a second search tool, and
+Cognee's knowledge graph tie within noise between 71% and 82%; only the whole corpus in context does better, at 83%.
+Grep is what degrades with size, 74% then 63% then 58%, while Cognee held 79% then 73% and the owner-plus-QMD hybrid 74%
+then 66%, both significantly ahead of grep at four times. Cognee pays with a hosted extraction call per item, about $5.50
+per thousand items with every item leaving the machine, a second store to re-feed on every owner edit, and confident
+invention: at scale it answered only 50% to 59% of near-miss negatives correctly, where the hybrid held 78% to 88%. QMD
+ranks by similarity rather than date, so a correction ingested before its original came back right 43% of the time
+against 82% otherwise, and each query loads local models at a 5 GB peak. The hybrid is the shape to adopt once owner
+files grow several times past grep's reach; nothing at today's size needs it. Injecting QMD-retrieved memories into a
+plan-mode session raised trap avoidance from 19 to 24 of 30 tasks, which is not significant, while cutting tool calls by a
+third, and agents already consulted owner files unprompted in 24 of 30 baseline runs.
 
 ## What was built
 
