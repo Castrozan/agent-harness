@@ -63,6 +63,18 @@ def program_resume_records(block_identifier: str) -> list[dict]:
     return _records(_block_call(block_identifier, "program_resume_records"))
 
 
+def session_view(block_identifier: str) -> dict:
+    return _rex_json_output(["session", "inspect", block_identifier, "--json"])
+
+
+def focus_block(block_identifier: str) -> None:
+    _rex_output(["block", "focus", "-s", block_identifier, block_identifier])
+
+
+def zoom_block(block_identifier: str) -> None:
+    _rex_output(["zoom", "-s", block_identifier, "-b", block_identifier, "--on"])
+
+
 def close_block(block_identifier: str) -> None:
     _rex_output(["block", "close", block_identifier])
 

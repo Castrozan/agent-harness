@@ -44,6 +44,7 @@ case "$1 $2 ${5:-}" in
 esac
 case "$1" in
 events) printf '%s\\n' "$REX_EVENTS" ;;
+session) printf '%s\\n' "$REX_SESSION_VIEW_RESPONSE" ;;
 split) printf '%s\\n' '{"block_ids":["block:replacement"]}' ;;
 esac
 """

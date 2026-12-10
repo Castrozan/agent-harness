@@ -7,6 +7,7 @@ import time
 from . import rex_block
 from .harness import codex_session_identifier_from_command_words
 from .processes import process_lineage
+from .rex_pane_presentation import present_as, presentation_in_active_window
 from .rex_program_rest import root_program_state, wait_until_program_rests
 
 CODEX_PROGRAM_NAME = "codex"
@@ -132,6 +133,7 @@ def restart(block_identifier: str) -> None:
     _enclosing_block_process(block_identifier, caller_lineage)
     resume_record = _resume_record(block_identifier, caller_lineage)
     _preflight_codex_session(resume_record)
+    presentation = presentation_in_active_window(block_identifier)
     environment_entries = resume_record.get("env")
     replacement_block_identifier = rex_block.split_block_running(
         block_identifier,
@@ -152,6 +154,7 @@ def restart(block_identifier: str) -> None:
                 CONTINUATION_PROMPT,
             )
         )
+        present_as(presentation, replacement_block_identifier)
         rex_block.close_block(block_identifier)
     except (rex_block.RexCommandFailed, OSError, subprocess.SubprocessError):
         rex_block.close_block(replacement_block_identifier)

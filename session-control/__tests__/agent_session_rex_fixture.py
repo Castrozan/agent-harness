@@ -7,6 +7,9 @@ REX_BLOCK_IDENTIFIER = "block:enclosing"
 REX_REPLACEMENT_BLOCK_IDENTIFIER = "block:replacement"
 REX_WORKING_DIRECTORY = "/work/tree"
 UNRELATED_PROCESS_IDENTIFIER = 2**31 - 1
+REX_WINDOW_IDENTIFIER = "window:enclosing"
+REX_OTHER_WINDOW_IDENTIFIER = "window:other"
+REX_NEIGHBOUR_BLOCK_IDENTIFIER = "block:neighbour"
 
 
 def rex_resume_record(program="claude", command=None, trusted=True):
@@ -43,10 +46,25 @@ def rex_program_status_event(block_identifier, state, record_identifier=""):
     }
 
 
+def rex_session_view(
+    focused_block_identifier=REX_NEIGHBOUR_BLOCK_IDENTIFIER,
+    zoomed_block_identifier=None,
+    active_window_identifier=REX_WINDOW_IDENTIFIER,
+):
+    window = {
+        "window_id": REX_WINDOW_IDENTIFIER,
+        "focused_block_id": focused_block_identifier,
+    }
+    if zoomed_block_identifier:
+        window["zoomed_block_id"] = zoomed_block_identifier
+    return {"active_window_id": active_window_identifier, "windows": [window]}
+
+
 def rex_environment(
     block_child_process_identifier=None,
     resume_records=None,
     events=None,
+    session_view=None,
 ):
     if block_child_process_identifier is None:
         block_child_process_identifier = os.getpid()
@@ -65,4 +83,5 @@ def rex_environment(
         ),
         "REX_RESUME_RECORDS_RESPONSE": json.dumps({"records": resume_records}),
         "REX_EVENTS": "\n".join(json.dumps(event) for event in events),
+        "REX_SESSION_VIEW_RESPONSE": json.dumps(session_view or rex_session_view()),
     }

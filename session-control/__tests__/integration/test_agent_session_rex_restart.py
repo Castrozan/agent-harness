@@ -2,6 +2,7 @@ import os
 import subprocess
 import sys
 
+import pytest
 from agent_session_command_runner import (
     CONTINUATION_PROMPT,
     REX_PANE_COMMAND,
@@ -11,27 +12,74 @@ from agent_session_command_runner import (
 )
 from agent_session_rex_fixture import (
     REX_BLOCK_IDENTIFIER,
+    REX_OTHER_WINDOW_IDENTIFIER,
     REX_REPLACEMENT_BLOCK_IDENTIFIER,
     REX_WORKING_DIRECTORY,
     rex_environment,
     rex_program_status_event,
+    rex_session_view,
 )
 
-REX_RESTART_CALL_COUNT = 8
+REX_RESTART_CALL_COUNT = 9
+REX_PRESENTATION_CALL_PREFIXES = ("block focus ", "zoom ")
+FOCUS_REPLACEMENT_CALL = (
+    f"block focus -s {REX_REPLACEMENT_BLOCK_IDENTIFIER} "
+    f"{REX_REPLACEMENT_BLOCK_IDENTIFIER}"
+)
+ZOOM_REPLACEMENT_CALL = (
+    f"zoom -s {REX_REPLACEMENT_BLOCK_IDENTIFIER} "
+    f"-b {REX_REPLACEMENT_BLOCK_IDENTIFIER} --on"
+)
 
 
-def test_rex_restart_replaces_the_pane_and_prompts_the_resumed_agent(tmp_path):
+@pytest.mark.parametrize(
+    ("session_view", "presentation_calls"),
+    [
+        pytest.param(rex_session_view(), [], id="unfocused pane"),
+        pytest.param(
+            rex_session_view(REX_BLOCK_IDENTIFIER),
+            [FOCUS_REPLACEMENT_CALL],
+            id="focused pane",
+        ),
+        pytest.param(
+            rex_session_view(REX_BLOCK_IDENTIFIER, REX_BLOCK_IDENTIFIER),
+            [ZOOM_REPLACEMENT_CALL],
+            id="zoomed pane",
+        ),
+        pytest.param(
+            rex_session_view(
+                REX_BLOCK_IDENTIFIER,
+                REX_BLOCK_IDENTIFIER,
+                REX_OTHER_WINDOW_IDENTIFIER,
+            ),
+            [],
+            id="zoomed pane in a background window",
+        ),
+    ],
+)
+def test_rex_restart_replaces_the_pane_and_prompts_the_resumed_agent(
+    tmp_path, session_view, presentation_calls
+):
     result = run_command(
         tmp_path,
         ["restart"],
         rex_environment(
-            events=[rex_program_status_event(REX_REPLACEMENT_BLOCK_IDENTIFIER, "idle")]
+            events=[rex_program_status_event(REX_REPLACEMENT_BLOCK_IDENTIFIER, "idle")],
+            session_view=session_view,
         ),
     )
 
     assert result.returncode == 0
-    calls = deferred_pane_manager_calls(tmp_path, REX_RESTART_CALL_COUNT)
-    assert len(calls) == REX_RESTART_CALL_COUNT
+    expected_call_count = REX_RESTART_CALL_COUNT + len(presentation_calls)
+    calls = deferred_pane_manager_calls(tmp_path, expected_call_count)
+    assert len(calls) == expected_call_count
+    assert [
+        call for call in calls if call.startswith(REX_PRESENTATION_CALL_PREFIXES)
+    ] == presentation_calls
+    for presentation_call in presentation_calls:
+        assert calls.index(presentation_call) < calls.index(
+            f"block close {REX_BLOCK_IDENTIFIER}"
+        )
     replacement_call = next(call for call in calls if call.startswith("split "))
     assert replacement_call.startswith(
         f"split -b {REX_BLOCK_IDENTIFIER} --focus=false --json "
