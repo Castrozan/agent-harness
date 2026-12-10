@@ -50,11 +50,6 @@ def clean_cache():
         path.unlink(missing_ok=True)
 
 
-def test_script_has_shebang():
-    with open(SCRIPT) as f:
-        assert f.readline().startswith("#!/usr/bin/env python3")
-
-
 def test_script_runs_through_its_shebang():
     directory_holding_python3 = str(Path(shutil.which("python3")).parent)
     result = subprocess.run(
