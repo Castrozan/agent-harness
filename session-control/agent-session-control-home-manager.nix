@@ -21,7 +21,7 @@ let
     name = "agent-session-restart-preflight";
     runtimeInputs = [ pkgs.python3 ];
     text = ''
-      exec python3 ${./agent-session-restart-preflight.py}
+      exec python3 ${./agent-session-restart-preflight.py} "$@"
     '';
   };
   launchCommandDetachedIntoNewSession = pkgs.writeShellApplication {
