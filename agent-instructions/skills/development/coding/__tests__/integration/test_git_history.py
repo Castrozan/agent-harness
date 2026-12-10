@@ -130,14 +130,13 @@ def test_clean_removes_files():
     assert not cache_path(REPO_ROOT, 2).exists()
 
 
-def test_path_returns_l1_by_default():
-    result = run_gh("path")
-    assert result.stdout.strip().endswith("-L1.txt")
-
-
-def test_path_returns_l2():
-    result = run_gh("path", "--layer", "2")
-    assert result.stdout.strip().endswith("-L2.txt")
+@pytest.mark.parametrize(
+    ("layer_arguments", "suffix"),
+    [((), "-L1.txt"), (("--layer", "2"), "-L2.txt")],
+)
+def test_path_names_the_requested_layer(layer_arguments, suffix):
+    result = run_gh("path", *layer_arguments)
+    assert result.stdout.strip().endswith(suffix)
 
 
 def test_non_git_dir_fails():
