@@ -73,6 +73,12 @@ def test_restart_delegates_self_lifecycle_to_herdr(
             id="rex-untrusted-resume-record",
         ),
         pytest.param(
+            rex_environment(resume_records=[rex_resume_record("vim", ["vim", "-S"])]),
+            True,
+            "cannot open vim with the continuation prompt",
+            id="rex-program-without-opening-prompt",
+        ),
+        pytest.param(
             rex_environment(resume_records=[rex_codex_resume_record()]),
             False,
             "has no saved rollout",
