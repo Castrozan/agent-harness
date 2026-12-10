@@ -1,4 +1,3 @@
-import argparse
 import contextlib
 import fcntl
 import json
@@ -8,35 +7,18 @@ import subprocess
 import sys
 from pathlib import Path
 
+from command_line import PROGRAM, parsed_arguments
 from index_configuration import index_configuration
 from index_freshness import fingerprint
 from query_document import InvalidQuery, query_document
+from search_slot import acquire_search_slot
 
-PROGRAM = "knowledge-search"
-DEFAULT_RESULTS = 5
 REFRESH_TIMEOUT_SECONDS = 900
 SEARCH_TIMEOUT_SECONDS = 60
 ERROR_CHARACTERS = 300
 ERROR_LINE = re.compile(r"\w*error: ", re.IGNORECASE)
 INVALID_QUERY_EXIT = 2
 SEARCH_FAILED_EXIT = 1
-DESCRIPTION = """\
-Search this machine's knowledge files by keywords and meaning at once.
-
-Write the searches yourself, one typed line per argument:
-  lex:    words the text would contain; "quoted phrase" is exact, -word excludes
-  vec:    the question in plain language
-  hyde:   a sentence the answer itself would plausibly contain
-  intent: what you are trying to achieve; optional and never searched alone
-
-Give two or three lines worded differently. Results are ranked by fused keyword
-and vector rank and are not reranked: judge relevance yourself and read the file
-before relying on a snippet. An edited file is indexed again before the search.
-"""
-EXAMPLE = (
-    f"example:\n  {PROGRAM} 'lex: rebuild sudoers' "
-    "'vec: why does rebuild never ask for a password'"
-)
 
 
 class SearchFailed(Exception):
@@ -51,22 +33,6 @@ def failure_message(standard_error):
 def state_directory():
     cache_home = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
     return Path(cache_home) / "qmd"
-
-
-def acquire_search_slot(directory, index_name, slot_count):
-    slot_paths = [
-        directory / f"{index_name}.slot-{number}.lock" for number in range(slot_count)
-    ]
-    for slot_path in slot_paths:
-        slot = open(slot_path, "w")
-        try:
-            fcntl.flock(slot, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return slot
-        except BlockingIOError:
-            slot.close()
-    slot = open(slot_paths[os.getpid() % slot_count], "w")
-    fcntl.flock(slot, fcntl.LOCK_EX)
-    return slot
 
 
 @contextlib.contextmanager
@@ -145,27 +111,6 @@ class KnowledgeIndex:
             ],
             SEARCH_TIMEOUT_SECONDS,
         )
-
-
-def indexed_directories(settings):
-    paths = sorted(
-        collection["path"] for collection in settings["collections"].values()
-    )
-    return "indexed markdown, hidden directories excluded:\n" + "\n".join(
-        f"  {path}" for path in paths
-    )
-
-
-def parsed_arguments(settings, arguments):
-    parser = argparse.ArgumentParser(
-        prog=PROGRAM,
-        description=DESCRIPTION,
-        epilog=f"{indexed_directories(settings)}\n\n{EXAMPLE}",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    parser.add_argument("-n", "--results", type=int, default=DEFAULT_RESULTS)
-    parser.add_argument("lines", nargs="+", metavar="LINE")
-    return parser.parse_args(arguments)
 
 
 def main(settings_path, *arguments):
