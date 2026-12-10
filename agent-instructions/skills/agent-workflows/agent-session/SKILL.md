@@ -15,9 +15,9 @@ Run `agent-session restart` to make newly built configuration live or to carry o
 pending changes first, because restart creates a new process and only durable on-disk state survives it.
 
 Herdr resumes the exact recorded session in the same pane. Rex resumes it in a replacement pane split from the old one,
-which it then closes. Both submit the continuation prompt after the replacement agent is idle and refuse before shutdown
-when they hold no exact resume record. Expect no reply from the old process: the turn resumes after restart with the
-continuation prompt.
+which it then closes. Herdr submits the continuation prompt after the replacement agent is idle; Rex opens the resumed
+agent with it. Both refuse before shutdown when they hold no exact resume record. Expect no reply from the old process:
+the turn resumes after restart with the continuation prompt.
 
 ### Compact
 

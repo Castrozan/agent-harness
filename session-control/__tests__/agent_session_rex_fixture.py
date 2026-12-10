@@ -27,6 +27,10 @@ def rex_codex_resume_record():
     return rex_resume_record("codex", ["codex", "resume", SESSION_IDENTIFIER])
 
 
+def rex_opencode_resume_record():
+    return rex_resume_record("opencode", ["opencode", "--session", SESSION_IDENTIFIER])
+
+
 def rex_program_status_event(block_identifier, state, record_identifier=""):
     return {
         "type": "session_event",

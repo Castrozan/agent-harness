@@ -9,6 +9,10 @@ from .harness import codex_session_identifier_from_command_words
 from .processes import process_lineage
 from .rex_pane_presentation import present_as, presentation_in_active_window
 from .rex_program_rest import root_program_state, wait_until_program_rests
+from .rex_resume_command import (
+    restorable_resume_record,
+    resume_command_opening_with,
+)
 
 CODEX_PROGRAM_NAME = "codex"
 COMPACT_COMMAND = "/compact"
@@ -58,28 +62,26 @@ def _enclosing_block_process(block_identifier: str, caller_lineage: set[int]) ->
     return block_process
 
 
-def _is_owned_by(resume_record: dict, caller_lineage: set[int]) -> bool:
-    owner = resume_record.get("owner")
-    return isinstance(owner, dict) and owner.get("pid") in caller_lineage
-
-
-def _is_restorable(resume_record: dict) -> bool:
-    if not resume_record.get("chosen") or not resume_record.get("trusted"):
-        return False
-    command = resume_record.get("command")
-    return isinstance(command, list) and bool(command)
-
-
 def _resume_record(block_identifier: str, caller_lineage: set[int]) -> dict:
-    for resume_record in rex_block.program_resume_records(block_identifier):
-        if _is_owned_by(resume_record, caller_lineage) and _is_restorable(
-            resume_record
-        ):
-            return resume_record
-    raise PaneOperationRefused(
-        "Rex holds no trusted resume command for the agent in this pane; the "
-        "running process was left untouched."
+    resume_record = restorable_resume_record(
+        rex_block.program_resume_records(block_identifier), caller_lineage
     )
+    if resume_record is None:
+        raise PaneOperationRefused(
+            "Rex holds no trusted resume command for the agent in this pane; the "
+            "running process was left untouched."
+        )
+    return resume_record
+
+
+def _continuing_resume_command(resume_record: dict) -> list[str]:
+    resume_command = resume_command_opening_with(resume_record, CONTINUATION_PROMPT)
+    if resume_command is None:
+        raise PaneOperationRefused(
+            f"agent-session cannot open {resume_record.get('program')} with the "
+            "continuation prompt; the running process was left untouched."
+        )
+    return resume_command
 
 
 def _preflight_codex_session(resume_record: dict) -> None:
@@ -132,6 +134,7 @@ def restart(block_identifier: str) -> None:
     caller_lineage = process_lineage(os.getpid())
     _enclosing_block_process(block_identifier, caller_lineage)
     resume_record = _resume_record(block_identifier, caller_lineage)
+    resume_command = _continuing_resume_command(resume_record)
     _preflight_codex_session(resume_record)
     presentation = presentation_in_active_window(block_identifier)
     environment_entries = resume_record.get("env")
@@ -143,17 +146,10 @@ def restart(block_identifier: str) -> None:
             "run-after-exit",
             str(resume_record["owner"]["pid"]),
             "--",
-            *[str(word) for word in resume_record["command"]],
+            *resume_command,
         ),
     )
     try:
-        _launch_orphaned(
-            _own_command_line(
-                "submit-when-resting",
-                replacement_block_identifier,
-                CONTINUATION_PROMPT,
-            )
-        )
         present_as(presentation, replacement_block_identifier)
         rex_block.close_block(block_identifier)
     except (rex_block.RexCommandFailed, OSError, subprocess.SubprocessError):
