@@ -22,6 +22,7 @@ def twitter_modules(monkeypatch):
             "list_operations",
             "trend_operations",
             "inbox_operations",
+            "space_operations",
         )
     }
     specification = importlib.util.spec_from_file_location(
@@ -69,6 +70,7 @@ def twitter_modules(monkeypatch):
         "list_operations",
         "trend_operations",
         "inbox_operations",
+        "space_operations",
     ):
         monkeypatch.setattr(modules[name], "get_client", AsyncMock(return_value=client))
     return SimpleNamespace(**modules, cli=cli, client=client)
