@@ -82,7 +82,6 @@ in
     "workspace"
     "herdr"
     "agent-session"
-    "notify"
     "review"
   ];
 

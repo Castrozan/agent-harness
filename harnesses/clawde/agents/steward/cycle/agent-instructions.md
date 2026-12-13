@@ -24,7 +24,7 @@ own remote fast-forward-only. For `inbox`, act on each named message within the 
 ### When you cannot fix it
 
 When the failure has no cause in the tree, as with `validation-unavailable` from Nix infrastructure or a `cycle-error`
-inside the cycle itself, report the kind, revision and detail to the operator through notify and end the turn. For
+inside the cycle itself, report the kind, revision and detail to the operator and end the turn. For
 `synchronization-blocked`, uncommitted edits someone else owns have kept the checkout from syncing for hours: report
-the dirty paths through notify and never stage, stash, commit or discard them. An unchanged failure wakes you once
+the dirty paths and never stage, stash, commit or discard them. An unchanged failure wakes you once
 more, then stays silent until it changes.
