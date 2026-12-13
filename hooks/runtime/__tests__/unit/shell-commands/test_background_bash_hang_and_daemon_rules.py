@@ -135,6 +135,8 @@ class TestCommandStartsALingeringDaemonOrService:
             "make rebuild-docs",
             'until ! pgrep -qf "darwin-rebuild switch"; do sleep 10; done',
             "pgrep -f nixos-rebuild",
+            "rebuild wait",
+            "cd ~/.dotfiles && rebuild log --follow",
             'echo "remember to rebuild later"',
         ],
     )
