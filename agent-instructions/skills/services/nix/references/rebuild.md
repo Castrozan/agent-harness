@@ -13,11 +13,15 @@ Commit every write before rebuilding, staging each file by path. Never use `git 
 Run `rebuild`; it auto-detects platform (NixOS vs standalone home-manager) and user. Sources nix-daemon.sh if needed. If
 `nix: command not found`, source `. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh` first.
 
+`rebuild` starts the rebuild in the background and returns at once; its exit status says only that it started. Run
+`rebuild wait` in the background for the verdict: it exits with the rebuild's status and prints the end of the log.
+`rebuild status` shows state and elapsed time, `rebuild log` the latest output, and `rebuild cancel` stops it.
+`rebuild --foreground` runs in the calling process, for a caller that supervises the process itself.
+
 ### Timeout trap
 
-Rebuilds from source (forks, custom packages) can take 10+ minutes. Launch a long one detached with
-`launch-command-detached-into-new-session <log> rebuild`, block on `wait-for-event process <printed pid>`, and read the
-log once it exits rather than re-reading it while it runs. Never pipe through `tail` in the
+Rebuilds from source (forks, custom packages) can take 10+ minutes. Read `rebuild log` once `rebuild wait` returns
+rather than re-reading it while the rebuild runs. Never pipe through `tail` in the
 background; it buffers everything and produces empty output. Never poll with timeout `>` 60000ms: a single long poll
 eats the entire agent timeout budget and bricks the session.
 
