@@ -18,11 +18,13 @@ for _shared_module_candidate_directory in _SHARED_MODULE_CANDIDATE_DIRECTORIES:
     ):
         sys.path.insert(0, _shared_module_candidate_directory)
 
-from dotfiles_write_ledger import (  # noqa: E402
-    append_dotfiles_write,
-    read_and_clear_dotfiles_writes,
-)
 from hook_dispatch import HandlerResult  # noqa: E402
+from record_dotfiles_write_handler import DOTFILES_WRITE_LEDGER_NAME  # noqa: E402
+from session_scoped_path_ledger import (  # noqa: E402
+    append_path_to_session_ledger,
+    read_and_clear_session_ledger,
+)
+from uncommitted_write_status import uncommitted_entries_among  # noqa: E402
 
 SUBAGENT_STOP_EVENT_NAME = "SubagentStop"
 
@@ -32,18 +34,20 @@ def handle(hook_input: dict):
         return None
 
     session_id = hook_input.get("session_id", "")
-    written_paths = read_and_clear_dotfiles_writes(session_id)
+    written_paths = read_and_clear_session_ledger(
+        DOTFILES_WRITE_LEDGER_NAME, session_id
+    )
     if not written_paths:
         return None
-
-    from uncommitted_write_status import uncommitted_entries_among
 
     uncommitted_entries = uncommitted_entries_among(written_paths)
     if not uncommitted_entries:
         return None
 
     for written_path in written_paths:
-        append_dotfiles_write(session_id, written_path)
+        append_path_to_session_ledger(
+            DOTFILES_WRITE_LEDGER_NAME, session_id, written_path
+        )
     return HandlerResult(
         decision="block",
         reason=(
