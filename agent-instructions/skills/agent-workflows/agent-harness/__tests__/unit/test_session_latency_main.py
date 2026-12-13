@@ -1,0 +1,32 @@
+import json
+import shutil
+
+from main import main
+
+
+def test_main_reports_both_harnesses_and_writes_parsed_output(
+    tmp_path,
+    monkeypatch,
+    capsys,
+    latency_claude_session_path,
+    latency_codex_rollout_path,
+):
+    home = tmp_path / "home"
+    shutil.copytree(tmp_path / ".claude", home / ".claude")
+    shutil.copytree(tmp_path / ".codex", home / ".codex")
+    monkeypatch.setenv("HOME", str(home))
+    parsed_output = tmp_path / "parsed.json"
+
+    exit_code = main(["--days", "36500", "--parsed-output", str(parsed_output)])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "files: 2 modified in last 36500 days" in captured.err
+    assert "## claude: 1 sessions, 0 subagent transcripts" in captured.out
+    assert "## codex: 1 sessions, 0 subagent transcripts" in captured.out
+    assert "| Bash | 1 | 0.0h | 100.0% | 2.00 | 2.0 | 2 | 2 |" in captured.out
+    assert "| shell | 1 | 0.0h | 100.0% | 2.00 | 2.0 | 2 | 2 |" in captured.out
+    assert "| git status | 1 | 2.00 | 2.00 | 0m |" in captured.out
+    assert "| ls | 1 | 2.00 | 2.00 | 0m |" in captured.out
+    parsed = json.loads(parsed_output.read_text())
+    assert sorted(timeline["harness"] for timeline in parsed) == ["claude", "codex"]

@@ -165,6 +165,16 @@ relative cost.
 Validate a replay before trusting it: at the live threshold it must reproduce the observed `compact_boundary` count. On
 2026-11-27 it gave 32 replayed against 33 observed.
 
+### Session latency question and tool
+
+Use this to find where Claude Code and Codex session wall time goes. Run `scripts/session_latency/main.py` from this
+skill with `--days N`; it reads `~/.claude/projects` transcripts and `~/.codex/sessions` rollouts and prints one report.
+
+The report splits active time into model, tool-blocked, harness gap and idle, then lists model request phases, tool
+latency buckets and the shell commands that cost the most total time. Active time is model plus tool plus harness gap;
+a gap that follows a prompt or exceeds 30 seconds counts as idle instead. On 2026-12-13, over 14 days, tools blocked 58%
+of active Claude time.
+
 ### Transcript duplication traps
 
 An assistant message is written once per content block, so its usage repeats; keep the last usage per message id. About
