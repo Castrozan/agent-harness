@@ -53,6 +53,11 @@ Before judging where tokens go or tuning compaction, read
 [token analysis](references/knowledge.md#token-analysis-question-and-tool). Run its script through a read-only `explore`
 subagent so transcript volume stays out of this context, and compare against the recorded baseline.
 
+### Session latency analysis
+
+Before judging where session time goes or claiming a speed change, read
+[session latency](references/knowledge.md#session-latency-question-and-tool) and run its script the same way.
+
 ### Knowledge
 
 Read [knowledge](references/knowledge.md) for harness-specific traps, including transcript locations, configuration
