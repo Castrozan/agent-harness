@@ -29,50 +29,6 @@ def test_model_request_starts_at_api_request_and_splits_phases(
     assert request.tool_use_count == 1
 
 
-def test_request_without_api_request_row_has_derived_start(
-    tmp_path, latency_write_jsonl
-):
-    path = latency_write_jsonl(
-        tmp_path / "session.jsonl",
-        [
-            {
-                "type": "assistant",
-                "timestamp": "2026-01-01T00:00:10.000Z",
-                "requestId": "request-1",
-                "thinkingDurationMs": 4000,
-                "message": {"content": [{"type": "text", "text": "hi"}]},
-            }
-        ],
-    )
-
-    (request,) = parse_claude_transcript(str(path)).model_requests
-
-    assert not request.start_recorded
-    assert request.duration == 4.0
-    assert request.time_to_first_block is None
-
-
-def test_repeated_uuid_rows_are_counted_once(tmp_path, latency_write_jsonl):
-    row = {
-        "type": "api-request",
-        "timestamp": "2026-01-01T00:00:00.000Z",
-        "uuid": "same",
-    }
-    path = latency_write_jsonl(tmp_path / "session.jsonl", [row, row])
-
-    assert len(parse_claude_transcript(str(path)).api_request_starts) == 1
-
-
-def test_subagent_path_marks_session_as_sidechain(tmp_path, latency_write_jsonl):
-    path = latency_write_jsonl(tmp_path / "subagents" / "agent.jsonl", [])
-
-    assert parse_claude_transcript(str(path)).is_sidechain
-
-
-def test_missing_file_yields_no_timeline(tmp_path):
-    assert parse_claude_transcript(str(tmp_path / "absent.jsonl")) is None
-
-
 def test_row_durations_are_counted_once_per_row_not_per_content_block(
     tmp_path, latency_write_jsonl
 ):

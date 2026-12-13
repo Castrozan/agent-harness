@@ -1,12 +1,8 @@
 import json
-from dataclasses import dataclass, field
 
-from parsing.claude_model_requests import (
-    AssistantBlock,
-    RequestBlocks,
-    RequestStartMatcher,
-    build_model_requests,
-)
+from parsing.claude_assistant_rows import record_assistant_row
+from parsing.claude_model_requests import RequestStartMatcher, build_model_requests
+from parsing.claude_transcript_state import TranscriptState
 from parsing.iso_timestamp import epoch_seconds
 from parsing.jsonl_rows import JsonRow, read_json_rows
 from parsing.session_timeline import (
@@ -21,30 +17,7 @@ COST_STATE_ROW_TYPE = "cost-state"
 API_REQUEST_ROW_TYPE = "api-request"
 ASSISTANT_ROW_TYPE = "assistant"
 USER_ROW_TYPE = "user"
-TOOL_USE_BLOCK_KIND = "tool_use"
 TOOL_RESULT_BLOCK_KIND = "tool_result"
-BASH_TOOL_NAME = "Bash"
-
-
-@dataclass(frozen=True)
-class PendingToolCall:
-    start: float
-    name: str | None
-    command: str | None
-    run_in_background: bool
-    input_size: int
-
-
-@dataclass
-class TranscriptState:
-    is_sidechain: bool
-    pending_tool_calls: dict[str, PendingToolCall] = field(default_factory=dict)
-    finished_tool_calls: list[ToolCall] = field(default_factory=list)
-    requests: dict[str | None, RequestBlocks] = field(default_factory=dict)
-    api_request_starts: list[float] = field(default_factory=list)
-    prompt_times: list[float] = field(default_factory=list)
-    seen_uuids: set[str] = field(default_factory=set)
-    cost_row: JsonRow | None = None
 
 
 def parse_claude_transcript(path: str) -> SessionTimeline | None:
@@ -66,18 +39,24 @@ def read_row(state: TranscriptState, row: JsonRow) -> None:
     if row_type == COST_STATE_ROW_TYPE:
         state.cost_row = row
         return
+    when = admitted_row_time(state, row)
+    recorder = ROW_RECORDERS.get(row_type)
+    if when is not None and recorder:
+        recorder(state, row, when)
+
+
+def admitted_row_time(state: TranscriptState, row: JsonRow) -> float | None:
     timestamp = row.get("timestamp")
     if not timestamp or is_repeated_row(state, row):
-        return
+        return None
     when = epoch_seconds(timestamp)
     if row.get("isSidechain"):
         state.is_sidechain = True
-    if row_type == API_REQUEST_ROW_TYPE:
-        state.api_request_starts.append(when)
-    elif row_type == ASSISTANT_ROW_TYPE:
-        record_assistant_row(state, row, when)
-    elif row_type == USER_ROW_TYPE:
-        record_user_row(state, row, when)
+    return when
+
+
+def record_api_request_row(state: TranscriptState, row: JsonRow, when: float) -> None:
+    state.api_request_starts.append(when)
 
 
 def is_repeated_row(state: TranscriptState, row: JsonRow) -> bool:
@@ -90,58 +69,25 @@ def is_repeated_row(state: TranscriptState, row: JsonRow) -> bool:
     return False
 
 
-def record_assistant_row(state: TranscriptState, row: JsonRow, when: float) -> None:
-    message = row.get("message") or {}
-    request_identifier = row.get("requestId") or message.get("id")
-    request = state.requests.setdefault(
-        request_identifier, RequestBlocks(model=message.get("model"))
-    )
-    request.output_tokens = (message.get("usage") or {}).get(
-        "output_tokens"
-    ) or request.output_tokens
-    for block_index, block in enumerate(message.get("content") or []):
-        kind = block.get("type")
-        carries_row_durations = block_index == 0
-        request.blocks.append(
-            AssistantBlock(
-                timestamp=when,
-                kind=kind,
-                thinking_milliseconds=(
-                    row.get("thinkingDurationMs") or 0 if carries_row_durations else 0
-                ),
-                tool_input_stream_milliseconds=(
-                    row.get("toolInputStreamMs") or 0 if carries_row_durations else 0
-                ),
-            )
-        )
-        if kind == TOOL_USE_BLOCK_KIND:
-            state.pending_tool_calls[block["id"]] = pending_tool_call(block, when)
-
-
-def pending_tool_call(block: JsonRow, when: float) -> PendingToolCall:
-    tool_input = block.get("input") or {}
-    name = block.get("name")
-    return PendingToolCall(
-        start=when,
-        name=name,
-        command=tool_input.get("command") if name == BASH_TOOL_NAME else None,
-        run_in_background=bool(tool_input.get("run_in_background")),
-        input_size=len(json.dumps(tool_input)),
-    )
-
-
 def record_user_row(state: TranscriptState, row: JsonRow, when: float) -> None:
-    content = (row.get("message") or {}).get("content")
-    resolved_any_tool_call = False
-    if isinstance(content, list):
-        for block in content:
-            if resolve_tool_result(state, row, block, when):
-                resolved_any_tool_call = True
-    if resolved_any_tool_call:
-        return
-    if row.get("isMeta") or not row.get("promptId") or row.get("sourceToolUseID"):
+    resolutions = [
+        resolve_tool_result(state, row, block, when)
+        for block in message_content_blocks(row)
+    ]
+    if any(resolutions) or is_not_a_prompt(row):
         return
     state.prompt_times.append(when)
+
+
+def message_content_blocks(row: JsonRow) -> list[JsonRow]:
+    content = (row.get("message") or {}).get("content")
+    return content if isinstance(content, list) else []
+
+
+def is_not_a_prompt(row: JsonRow) -> bool:
+    return bool(
+        row.get("isMeta") or not row.get("promptId") or row.get("sourceToolUseID")
+    )
 
 
 def resolve_tool_result(
@@ -166,6 +112,13 @@ def resolve_tool_result(
         )
     )
     return True
+
+
+ROW_RECORDERS = {
+    API_REQUEST_ROW_TYPE: record_api_request_row,
+    ASSISTANT_ROW_TYPE: record_assistant_row,
+    USER_ROW_TYPE: record_user_row,
+}
 
 
 def to_timeline(path: str, state: TranscriptState) -> SessionTimeline:
