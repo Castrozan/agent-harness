@@ -63,7 +63,6 @@ PRE_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="foreground_event_wait_guard_handler",
         tool_matcher="Bash",
-        surfaces=(CLAUDE_SURFACE,),
     ),
     HookHandler(
         handler_module_name="codex_sandbox_downgrade_guard_handler",
