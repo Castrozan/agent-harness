@@ -1,54 +1,19 @@
 {
   lib,
   hostname,
-  inputs,
-  pkgs,
+  config,
   ...
 }:
 let
-  stewardPayloadRoot = inputs.clawde.stewardPayloadPath;
-  statusTools = import ./steward/status-tools.nix { inherit inputs pkgs lib; };
-
   machinesRegistryPath = ../../../../private-configuration/machines.nix;
   machinesRegistry =
     if builtins.pathExists machinesRegistryPath then import machinesRegistryPath else { };
-
-  peerAliases = builtins.filter (alias: alias != hostname) (builtins.attrNames machinesRegistry);
-
-  peerEndpoints = builtins.listToAttrs (
-    map (alias: {
-      name = alias;
-      value = {
-        host = machinesRegistry.${alias}.tailscaleIp;
-        user = machinesRegistry.${alias}.username;
-        identity_file = "~/.ssh/id_ed25519";
-      };
-    }) peerAliases
-  );
-
-  peersConfiguration = {
-    self = hostname;
-    remote_inbox = "clawde/steward/inbox";
-    peers = peerEndpoints;
-  };
-
-  personalityWithMachineIdentity = inputs.clawde.injectAgentIdentity {
-    inherit lib;
-    self = hostname;
-    peers = peerAliases;
-    personality = builtins.readFile (stewardPayloadRoot + "/personality.md");
-  };
 
   localWrapperRepoPath = machinesRegistry.${hostname}.localWrapperRepoPath or null;
 
   localInstructions = import ./steward/instructions.nix {
     inherit lib hostname localWrapperRepoPath;
   };
-
-  effectivePersonality =
-    personalityWithMachineIdentity
-    + localInstructions.machineLocalWrapperDirective
-    + localInstructions.repoCiToolingDirective;
 
   modelByHarness = {
     claude = "sonnet";
@@ -71,9 +36,6 @@ in
     otherHarnessModels = removeAttrs modelByHarness [ "claude" ];
   };
 
-  home.packages = statusTools.profilePackages;
-  clawde.agentTypes.steward.packages = lib.mkForce statusTools.packages;
-
   clawdeAgentSkillSets.steward = [
     "coding"
     "ci-watcher"
@@ -85,17 +47,33 @@ in
     "review"
   ];
 
-  home.file."clawde/steward/peers.json".text = builtins.toJSON peersConfiguration;
-
   clawde.agents.steward = {
-    type = "steward";
+    type = "generic";
     harness = "claude";
     harnessFallbackChain = [
       "codex"
       "opencode"
     ];
     inherit modelByHarness reasoningEffort;
-    personality = effectivePersonality;
+    permissionMode = "bypassPermissions";
+    dailySessionRotation = true;
+    skillDirectories = [ config.clawdeAgentSkillSetDirectories.steward ];
+    denyToolPatterns = [
+      "mcp__chrome-devtools__*"
+      "mcp__browser-use__*"
+      "mcp__codex__*"
+      "mcp__a2a__*"
+      "mcp__claude_ai_Gmail__*"
+      "mcp__claude_ai_Google_Calendar__*"
+      "mcp__claude_ai_Google_Drive__*"
+      "mcp__plugin_discord_discord__*"
+      "Skill(discord:configure)"
+      "Skill(discord:access)"
+    ];
+    personality =
+      localInstructions.identityDirective
+      + localInstructions.machineLocalWrapperDirective
+      + localInstructions.repoCiToolingDirective;
     mcpServers = { };
     expose.a2a.agentDescriptionForCard = "keeps every machine's checkout synced, green and pushed";
   };

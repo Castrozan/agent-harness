@@ -102,11 +102,9 @@ def test_a_concurrent_cycle_is_skipped(tmp_path):
     assert report["action"] == "skipped"
 
 
-def test_only_messages_from_local_senders_wake_the_agent(tmp_path):
+def test_only_unread_messages_wake_the_agent(tmp_path):
     inbox = tmp_path / "inbox"
     inbox.mkdir()
-    (tmp_path / "peers.json").write_text(json.dumps({"peers": {"rin": {}, "kira": {}}}))
-    (inbox / "1-from-rin.json").write_text(json.dumps({"from": "rin", "text": "fyi"}))
     (inbox / "2-from-nightly.json").write_text(
         json.dumps({"from": "nightly-deep-tiers", "text": "FAILED"})
     )
@@ -115,9 +113,7 @@ def test_only_messages_from_local_senders_wake_the_agent(tmp_path):
         json.dumps({"from": "operator"})
     )
 
-    assert unread_local_messages(inbox, tmp_path / "peers.json") == (
-        str(inbox / "2-from-nightly.json"),
-    )
+    assert unread_local_messages(inbox) == (str(inbox / "2-from-nightly.json"),)
 
 
 def test_a_local_message_raises_attention_without_stopping_maintenance():

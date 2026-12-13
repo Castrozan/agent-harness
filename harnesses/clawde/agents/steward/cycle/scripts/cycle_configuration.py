@@ -27,7 +27,6 @@ class CycleConfiguration:
     operator_idle_required: bool
     job_isolation: str
     inbox_directory: Path
-    peers_file: Path
     nix_binary: str
     rebuild_command: str
     dry_run: bool
@@ -100,7 +99,6 @@ class CycleConfiguration:
             operator_idle_required=settings["operator_idle_required"],
             job_isolation=settings["job_isolation"],
             inbox_directory=Path(settings["inbox_directory"]),
-            peers_file=Path(settings["peers_file"]),
             nix_binary=settings["nix_binary"],
             rebuild_command=settings["rebuild_command"],
             dry_run=dry_run,
