@@ -23,15 +23,20 @@ while [[ $# -gt 0 ]]; do
 done
 
 XDG_RUNTIME_DIR="/run/user/$(id -u)"
-export XDG_RUNTIME_DIR
+DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus"
+export XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS
+
+CLICK_WAIT_SECONDS=43200
 
 deliver_desktop_notification_and_open_target_when_clicked() {
-	local invoked_action
-	invoked_action="$(DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus" \
-		notify-send -h int:suppress-sound:1 -a "Claude Code" -A "default=Open" "Claude Code" "$MESSAGE" 2>/dev/null)" || true
+	local invoked_action=""
+	read -r -t "$CLICK_WAIT_SECONDS" invoked_action < <(
+		exec notify-send -h int:suppress-sound:1 -a "Claude Code" -A "default=Open" "Claude Code" "$MESSAGE" 2>/dev/null
+	) || true
 	if [[ "$invoked_action" == "default" ]]; then
 		python3 "${SCRIPT_DIRECTORY}/open_notification_target.py" "$TARGET_URL" || true
 	fi
+	kill -INT "${!:-}" 2>/dev/null || true
 }
 
 deliver_desktop_notification_and_open_target_when_clicked </dev/null &>/dev/null &
