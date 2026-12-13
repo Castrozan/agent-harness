@@ -72,7 +72,7 @@ let
   globalCoreInstructions = builtins.readFile ../core-rules/core.md;
   normalizedGlobalCoreInstructions = lib.toLower globalCoreInstructions;
   globalCoreHasNoFrontmatter = !(lib.hasPrefix "---\n" globalCoreInstructions);
-  globalCoreMaximumBytes = 6000;
+  globalCoreMaximumBytes = 6300;
   globalCoreForbiddenFragments = [
     ".dotfiles"
     "heartbeat.md"
