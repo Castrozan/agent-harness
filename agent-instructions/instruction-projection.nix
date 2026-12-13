@@ -51,7 +51,7 @@ let
         else
           builtins.any (document: pkgs.lib.hasInfix "{{reply_format}}" document.text) manifest.documents;
     in
-    pkgs.runCommand name
+    pkgs.runCommandLocal name
       {
         nativeBuildInputs = [ python ];
         PYTHONPATH = evaluationDirectory;

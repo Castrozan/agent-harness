@@ -9,7 +9,7 @@ let
   defaultOpencodeModel = "opencode/big-pickle";
   titleGenerationModel = "opencode/deepseek-v4.1-flash-free";
 
-  opencodePluginSettings = pkgs.runCommand "opencode-plugin-settings.json" { } ''
+  opencodePluginSettings = pkgs.runCommandLocal "opencode-plugin-settings.json" { } ''
     ${pkgs.jq}/bin/jq -r --arg avatarSkills "${config.agentPlugins.avatarPlugin}/skills" '
       .skills.paths += [$avatarSkills] |
       tojson |
