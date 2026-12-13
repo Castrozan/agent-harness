@@ -27,19 +27,22 @@ WAITS_THAT_PARK_THE_FOREGROUND = [
     "timeout 300 pytest -q hooks",
     "cd /tmp && timeout 2m nix build .#package 2>&1 | tail -5",
     "env CI=1 timeout --signal=KILL 120 npm test",
+    "herdr pane wait-output w4E:p6 --match READY --timeout 5000",
+    "hypruse wait_for window_open --match Steam",
+    "timeout 5 curl -s https://example.com",
 ]
 
 BOUNDED_SYNCHRONIZATIONS_AND_MENTIONS = [
-    "herdr pane wait-output w4E:p6 --match READY --timeout 5000",
-    "herdr agent wait w4E:p6 --until working --timeout=30000",
-    "timeout 20 wait-for-event process 4030397; cat /tmp/summon.log",
-    "wait-for-event file /tmp/server.log --match listening --timeout-seconds 15",
-    "hypruse wait_for window_open --match Steam",
-    "timeout 10 docker wait build-container",
+    "herdr pane wait-output w4E:p6 --match READY --timeout 1000",
+    "herdr agent wait w4E:p6 --until working --timeout=500",
+    "timeout 1 wait-for-event process 4030397; cat /tmp/summon.log",
+    "wait-for-event file /tmp/server.log --match listening --timeout-seconds 1",
+    "hypruse wait_for window_open --match Steam --timeout 1",
+    "timeout 0.5 docker wait build-container",
     "ci-watcher --help",
     "dotfiles-workflow-wait --help",
-    "timeout 30 pytest -q hooks",
-    "timeout 5 curl -s https://example.com",
+    "timeout 1 curl -s https://example.com",
+    "launch-command-detached-into-new-session /tmp/wait.log herdr agent wait w1:p2",
     "echo 'wrap it in timeout 300 pytest'",
     "echo 'run herdr agent wait in the background'",
     "cat > /tmp/note.txt <<'EOF'\nwait-for-event process 1\nEOF",
@@ -94,9 +97,15 @@ def test_a_short_bounded_synchronization_stays_in_the_foreground(command_string)
 
 
 @pytest.mark.parametrize("surface", ["codex", "opencode", "pi"])
-def test_a_harness_without_background_execution_keeps_its_foreground_waits(surface):
+def test_every_harness_is_sent_to_a_detached_launch_instead_of_a_foreground_wait(
+    surface,
+):
     foreground = pre_tool_use_output(
         "herdr agent wait w1K:p4 --until done", False, surface
     )
 
-    assert foreground.get("permissionDecision") != "deny"
+    assert foreground.get("permissionDecision") == "deny"
+    assert (
+        "launch-command-detached-into-new-session"
+        in foreground["permissionDecisionReason"]
+    )

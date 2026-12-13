@@ -123,21 +123,21 @@ with tokens. Reading about a run stays allowed: `gh run list`, `gh run view`,
 
 ## foreground-event-wait
 
-Claude Code only, where Bash can run in the background.
+Every harness. Background means `run_in_background: true` where the harness has
+it, otherwise `launch-command-detached-into-new-session <log> <command>`.
 
 - Wrong: `herdr agent wait <pane> --until done`, `herdr pane wait-output <pane>
   --match X --timeout 600000`, `wait-for-event process <pid>`, `docker wait
   <name>`, `hypruse wait_for ... --timeout 60`, `ci-watcher <run>`,
-  `dotfiles-workflow-wait <run>`, or any command under a `timeout` above 30
-  seconds, in the foreground
-- Right: the same command with `run_in_background: true`; keep working and act
-  on the completion notification.
+  `dotfiles-workflow-wait <run>`, or any command under a `timeout` above 1
+  second, in the foreground
+- Right: the same command in the background; keep working and act on its
+  completion.
 
 A blocking wait is the right primitive and the wrong place: in the foreground
-it parks the session for the whole wait. Only a wait bounded to 30 seconds or
+it parks the session for the whole wait. Only a wait bounded to 1 second or
 less, by a `timeout` wrapper or the tool's own timeout flag, stays in the
-foreground, as a short synchronization such as waiting for a window before a
-screenshot. A CI wait never qualifies.
+foreground. A CI wait never qualifies.
 
 ## Still allowed
 

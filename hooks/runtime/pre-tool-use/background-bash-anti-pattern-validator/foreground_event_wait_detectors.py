@@ -7,7 +7,7 @@ from shell_data_heredoc_bodies import shell_text_outside_data_heredoc_bodies
 from shell_delay_durations import duration_word_seconds
 from shell_simple_commands import simple_commands_in
 
-FOREGROUND_WAIT_CEILING_SECONDS = 30.0
+FOREGROUND_WAIT_CEILING_SECONDS = 1.0
 SECONDS_PER_MILLISECOND = 0.001
 HYPRUSE_DEFAULT_TIMEOUT_WORD = "10"
 HELP_WORDS = frozenset({"--help", "-h"})
@@ -143,12 +143,12 @@ def build_foreground_event_wait_deny_reason(foreground_event_wait, reference_pat
     limit_sentence = (
         "A CI wait always runs in the background, whatever its bound."
         if foreground_event_wait.waits_on_ci
-        else "Only a wait bounded to 30 s or less, by timeout or its own timeout "
-        "flag, may stay in the foreground."
+        else "Only a wait bounded to 1 s or less may stay in the foreground."
     )
     return (
-        f"This Bash command parks the session on {foreground_event_wait.waiter_name} "
-        "(foreground-event-wait). Rerun it with run_in_background: true and keep "
-        f"working; the harness notifies you when it ends. {limit_sentence} "
-        f"See {reference_path}."
+        f"This command parks the session on {foreground_event_wait.waiter_name} "
+        "(foreground-event-wait). Run it in the background and keep working: "
+        "run_in_background where the harness has it, otherwise "
+        "launch-command-detached-into-new-session <log> <command>. "
+        f"{limit_sentence} See {reference_path}."
     )
