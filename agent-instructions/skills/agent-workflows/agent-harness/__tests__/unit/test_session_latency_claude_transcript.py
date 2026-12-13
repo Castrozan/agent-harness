@@ -1,8 +1,8 @@
 from parsing.claude_transcript import parse_claude_transcript
 
 
-def test_tool_call_duration_is_result_time_minus_tool_use_time(
-    latency_claude_session_path,
+def test_timeline_spans_tool_calls_and_counts_request_durations_once_per_row(
+    latency_claude_session_path, tmp_path, latency_write_jsonl
 ):
     timeline = parse_claude_transcript(str(latency_claude_session_path))
 
@@ -11,13 +11,6 @@ def test_tool_call_duration_is_result_time_minus_tool_use_time(
     assert tool_call.command == "cd /repo && git status"
     assert tool_call.duration == 2.0
     assert not tool_call.is_error
-
-
-def test_model_request_starts_at_api_request_and_splits_phases(
-    latency_claude_session_path,
-):
-    timeline = parse_claude_transcript(str(latency_claude_session_path))
-
     (request,) = timeline.model_requests
     assert request.start_recorded
     assert request.duration == 5.0
@@ -28,10 +21,6 @@ def test_model_request_starts_at_api_request_and_splits_phases(
     assert request.model == "claude-test"
     assert request.tool_use_count == 1
 
-
-def test_row_durations_are_counted_once_per_row_not_per_content_block(
-    tmp_path, latency_write_jsonl
-):
     path = latency_write_jsonl(
         tmp_path / "session.jsonl",
         [
