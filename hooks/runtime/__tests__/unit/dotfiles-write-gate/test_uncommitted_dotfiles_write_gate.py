@@ -5,7 +5,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 
-from hook_module_loader import import_hyphenated_hook_module  # noqa: E402
+from hook_module_loader import (  # noqa: E402
+    HOOK_SUBPROCESS_TIMEOUT_SECONDS,
+    import_hyphenated_hook_module,
+)
 
 nix_file_location = import_hyphenated_hook_module("nix_file_location")
 dotfiles_write_ledger = import_hyphenated_hook_module("dotfiles_write_ledger")
@@ -26,7 +29,7 @@ def git(repository, *arguments):
         + ["-C", str(repository), *arguments],
         check=True,
         capture_output=True,
-        timeout=30,
+        timeout=HOOK_SUBPROCESS_TIMEOUT_SECONDS,
     )
 
 
