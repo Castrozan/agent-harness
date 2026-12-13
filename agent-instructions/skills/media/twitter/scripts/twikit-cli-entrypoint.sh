@@ -3,20 +3,11 @@ set -euo pipefail
 
 VENV="$TWIKIT_VIRTUALENV_PATH"
 
-INSTALLED_TWIKIT_VERSION=$("$VENV/bin/pip" show twikit 2>/dev/null | grep -oP 'Version: \K.*' || echo "none")
+INSTALLED_TWIKIT_VERSION=$("$VENV/bin/pip" show twifork 2>/dev/null | grep -oP 'Version: \K.*' || echo "none")
 if [ ! -f "$VENV/bin/python" ] || [ "$INSTALLED_TWIKIT_VERSION" != "$TWIKIT_VERSION" ]; then
-	echo "[nix] Installing twikit $TWIKIT_VERSION..." >&2
+	echo "[nix] Installing twifork $TWIKIT_VERSION..." >&2
 	python -m venv "$VENV" 2>/dev/null || true
-	"$VENV/bin/pip" install --quiet --upgrade "twikit==$TWIKIT_VERSION" pycryptodome secretstorage >&2
-	TWIKIT_CLIENT="$VENV/lib/python3.12/site-packages/twikit/client/client.py"
-	if [ -f "$TWIKIT_CLIENT" ]; then
-		sed -i "s/\['itemContent'\]\['value'\]/['value']/g" "$TWIKIT_CLIENT"
-	fi
-	TWIKIT_USER="$VENV/lib/python3.12/site-packages/twikit/user.py"
-	if [ -f "$TWIKIT_USER" ]; then
-		sed -i "s/\['description'\]\['urls'\]/['description'].get('urls', [])/g; s/legacy\['pinned_tweet_ids_str'\]/legacy.get('pinned_tweet_ids_str', [])/g; s/legacy\['withheld_in_countries'\]/legacy.get('withheld_in_countries', [])/g" "$TWIKIT_USER"
-	fi
-	python "$TWIKIT_SCRIPTS_DIRECTORY/patch-twikit-transaction.py" "$VENV"
+	"$VENV/bin/pip" install --quiet --upgrade "twifork==$TWIKIT_VERSION" pycryptodome secretstorage >&2
 fi
 
 if [ ! -f "$TWIKIT_COOKIES_PATH" ] && [ -f "$TWIKIT_SECRETS_DIRECTORY/x-cookies" ]; then

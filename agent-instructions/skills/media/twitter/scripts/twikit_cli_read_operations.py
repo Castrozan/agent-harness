@@ -107,10 +107,18 @@ async def command_thread(args):
         )
 
 
+def serialize_trend(trend):
+    return {
+        "name": getattr(trend, "name", None),
+        "tweets_count": getattr(trend, "tweets_count", None),
+        "domain_context": getattr(trend, "domain_context", None),
+    }
+
+
 async def command_trends(args):
     client = await get_client()
-    trends = await client.get_trends("trending")
-    output_json(trends)
+    trends = await client.get_trends(args.category, count=args.limit)
+    output_json([serialize_trend(trend) for trend in trends])
 
 
 async def command_followers(args):

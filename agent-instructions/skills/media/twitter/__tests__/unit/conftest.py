@@ -18,6 +18,10 @@ def twitter_modules(monkeypatch):
             "serializers",
             "read_operations",
             "write_operations",
+            "community_operations",
+            "list_operations",
+            "trend_operations",
+            "inbox_operations",
         )
     }
     specification = importlib.util.spec_from_file_location(
@@ -42,9 +46,30 @@ def twitter_modules(monkeypatch):
         "retweet",
         "create_bookmark",
         "send_dm",
+        "search_community",
+        "get_community",
+        "get_community_tweets",
+        "search_community_tweet",
+        "get_community_members",
+        "get_communities_timeline",
+        "join_community",
+        "get_lists",
+        "search_list",
+        "get_list_tweets",
+        "get_list_members",
+        "create_list",
+        "add_list_member",
+        "remove_list_member",
     ):
         setattr(client, name, AsyncMock())
-    for name in ("read_operations", "write_operations"):
+    for name in (
+        "read_operations",
+        "write_operations",
+        "community_operations",
+        "list_operations",
+        "trend_operations",
+        "inbox_operations",
+    ):
         monkeypatch.setattr(modules[name], "get_client", AsyncMock(return_value=client))
     return SimpleNamespace(**modules, cli=cli, client=client)
 
@@ -78,3 +103,58 @@ def twitter_tweet(twitter_user):
         replies=[],
         thread=[],
     )
+
+
+@pytest.fixture
+def twitter_community():
+    return SimpleNamespace(
+        id="community-1",
+        name="Nix Users",
+        description="About Nix",
+        member_count=42,
+        is_member=True,
+        role="Member",
+        join_policy="Open",
+        is_nsfw=False,
+    )
+
+
+@pytest.fixture
+def twitter_community_member():
+    return SimpleNamespace(id="member-1", name="Member", screen_name="member")
+
+
+@pytest.fixture
+def twitter_list():
+    return SimpleNamespace(
+        id="list-1",
+        name="Nix people",
+        description="People",
+        member_count=7,
+        subscriber_count=9,
+        mode="Public",
+    )
+
+
+@pytest.fixture
+def twitter_records(
+    twitter_user,
+    twitter_tweet,
+    twitter_community,
+    twitter_community_member,
+    twitter_list,
+):
+    return {
+        "tweets": [twitter_tweet],
+        "tweet": twitter_tweet,
+        "users": [twitter_user],
+        "user": twitter_user,
+        "communities": [twitter_community],
+        "community": twitter_community,
+        "members": [twitter_community_member],
+        "lists": [twitter_list],
+        "list": twitter_list,
+        "trends": [
+            SimpleNamespace(name="Nix", tweets_count="1K posts", domain_context="Tech")
+        ],
+    }

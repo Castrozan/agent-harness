@@ -53,5 +53,31 @@ def serialize_user(user):
     }
 
 
+def serialize_community(community):
+    return {
+        "id": community.id,
+        "name": community.name,
+        "description": community.description,
+        "member_count": community.member_count,
+        "is_member": community.is_member,
+        "role": community.role,
+        "join_policy": community.join_policy,
+        "is_nsfw": community.is_nsfw,
+        "url": f"https://x.com/i/communities/{community.id}",
+    }
+
+
+def serialize_list(user_list):
+    return {
+        "id": user_list.id,
+        "name": user_list.name,
+        "description": user_list.description,
+        "member_count": user_list.member_count,
+        "subscriber_count": user_list.subscriber_count,
+        "mode": user_list.mode,
+        "url": f"https://x.com/i/lists/{user_list.id}",
+    }
+
+
 def output_json(data):
     print(json.dumps(data, ensure_ascii=False, default=str))

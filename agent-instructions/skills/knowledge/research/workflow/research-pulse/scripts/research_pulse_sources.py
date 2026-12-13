@@ -119,7 +119,7 @@ Find notable X/Twitter posts relevant to
 
 First ask Grok, which searches X in real time, via Bash: `grok-search --json \\"<request>\\"`, where the request
 asks it to search X for the most discussed and most insightful posts on the topic from the last 7 days and to list each
-post's URL, author handle, date, and one-line gist; its `xposts` field holds every post it searched. Then run
+post's URL, author handle, date, and one-line gist; its `xposts` field holds every post it cited. Then run
 `twikit-cli search \\"<keywords>\\" -n 25` (it outputs JSON) and peek at these high-signal SEED accounts as a soft
 signal boost - `twikit-cli user-tweets <handle> -n 10` for each of:
 {instruction_data(", ".join(seed_accounts))}.

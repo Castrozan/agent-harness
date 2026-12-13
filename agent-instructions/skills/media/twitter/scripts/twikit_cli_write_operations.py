@@ -5,7 +5,12 @@ from twikit_cli_serializers import output_json, serialize_tweet
 async def command_post(args):
     client = await get_client()
     try:
-        tweet = await client.create_tweet(text=args.text, reply_to=args.reply_to)
+        tweet = await client.create_tweet(
+            text=args.text,
+            reply_to=args.reply_to,
+            is_note_tweet=args.long,
+            community_id=args.community,
+        )
         output_json(serialize_tweet(tweet))
     except Exception as error:
         output_json({"error": f"Failed to post tweet: {error}"})

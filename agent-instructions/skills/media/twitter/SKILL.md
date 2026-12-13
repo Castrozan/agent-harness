@@ -5,24 +5,36 @@ description: Scrape X/Twitter posts, profiles, search results, followers, and tr
 
 ### Tool selection
 
-Two backends. Default to `grok-search` for search, community sentiment, and analysis: it asks Grok on grok.com through
-Lucas's Grok Premium session in Chrome Global, so Grok searches X live at no per-call cost. Use `twikit-cli` for raw
-JSON, exact post or profile data, write operations, and personal account access such as timeline, bookmarks, and
-followers. Run each tool with `--help` for commands and flags.
+Three commands, none touching a browser. `grok-search` asks Grok through the Grok client signed in to Lucas's
+subscription: default to it for search, community sentiment and analysis, and add `--deep` for multi-search research.
+`twikit-cli` reads and writes Lucas's own X account as JSON: posts, profiles, timeline, bookmarks, Communities, Lists,
+trends and keyword volume. `x-digest` writes a one-day digest note per topic. Run each with `--help` for its commands.
 
 ### Grok research prompts
 
 Ask Grok to search X explicitly, name the time window, and request each post's URL, author handle, and date; otherwise
-it may answer from memory. `--json` adds every post Grok searched with its text and view count, which is the evidence to
-rank and quote. Treat Grok's synthesis as a lead and confirm decisive claims against those posts.
+it may answer from memory. `--json` returns the answer, every X post it cited under `xposts`, and the tokens the call
+spent. Treat Grok's synthesis as a lead and confirm decisive claims by fetching those posts with `twikit-cli tweet`.
 
 ### Grok traps
 
-`grok-search` attaches through `chrome-devtools`; exit code 2 means the attach failed, so connect through the browser
-skill and retry. One DevTools worker rejects overlapping commands, so run queries sequentially. Expert mode is the
-default; on rate limits retry with `--mode auto`.
+Exit code 2 means the Grok client is signed out: tell Lucas to run `grok login --device-auth` and confirm the printed
+code, never open a browser for him. Every call spends the subscription allowance, `--deep` several times more, so keep
+deep research for questions that need it. On a rate limit retry with `--mode auto`.
+
+### Communities and Lists
+
+Find a Community with `community-search`, then read it with `community-posts` or `community-search-posts`; find a List
+with `list-search`, then read `list-posts`. `keyword-trend` counts a term's posts per day, and a day marked `capped`
+holds at least that many. `bookmarks-to-inbox` copies new bookmarks into the reading inbox once each.
+
+### Writes need Lucas
+
+`post`, `community-join`, `list-create`, `list-add-member`, `list-remove-member`, `like`, `retweet`, `bookmark` and
+`dm` act as Lucas in public. Show him the exact text or target and get his confirmation in this conversation before
+each one. `post --long` publishes a long post; X Articles have no route here.
 
 ### Twikit auth
 
-`twikit-cli` uses cookies from the OpenCLI `default` profile; run `twikit-cli extract-cookies` when they expire. When
-an X change breaks twikit, fall back to `grok-search`.
+`twikit-cli` uses the cookies in its own cookie file, seeded from the agenix secret. When X rejects them, tell Lucas
+they expired; when an X change breaks the library, fall back to `grok-search`.
