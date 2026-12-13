@@ -40,13 +40,11 @@ HANDLERS_REQUIRED_ON_THE_CODEX_SURFACE = {
         "record_codex_skill_read_handler",
         "auto_format_handler",
         "record_changed_nix_file_handler",
-        "record_dotfiles_write_handler",
         "line_count_limit_guard_handler",
     },
     "STOP_HANDLERS": {
         "wellput_hook_handler",
         "herdr_agent_session_report_handler",
-        "uncommitted_dotfiles_write_handler",
     },
     "SESSION_START_HANDLERS": {
         "compaction_context_recovery_handler",
@@ -81,7 +79,6 @@ HANDLERS_REQUIRED_ON_THE_OPENCODE_SURFACE = {
     "POST_TOOL_USE_HANDLERS": {
         "auto_format_handler",
         "record_changed_nix_file_handler",
-        "record_dotfiles_write_handler",
         "record_skill_invocation_handler",
         "line_count_limit_guard_handler",
     },
