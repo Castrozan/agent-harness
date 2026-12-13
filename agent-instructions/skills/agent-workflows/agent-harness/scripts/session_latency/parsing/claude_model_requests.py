@@ -62,30 +62,57 @@ def to_model_request(
 ) -> ModelRequest:
     blocks = request.blocks
     first_block = min(blocks, key=lambda block: block.timestamp)
-    lead_seconds = (
-        first_block.thinking_milliseconds + first_block.tool_input_stream_milliseconds
-    ) / MILLISECONDS_PER_SECOND
-    start_recorded = recorded_start is not None
-    start = recorded_start if start_recorded else first_block_time - lead_seconds
-    has_lead = bool(
-        first_block.thinking_milliseconds or first_block.tool_input_stream_milliseconds
-    )
-    time_to_first_block = None
-    if start_recorded and has_lead:
-        time_to_first_block = max(0, first_block_time - lead_seconds - start)
+    lead_seconds = first_block_lead_seconds(first_block)
     return ModelRequest(
-        start=start,
+        start=request_start(recorded_start, first_block_time, lead_seconds),
         end=max(block.timestamp for block in blocks),
-        thinking_seconds=sum(block.thinking_milliseconds for block in blocks)
-        / MILLISECONDS_PER_SECOND,
-        tool_input_streaming_seconds=sum(
-            block.tool_input_stream_milliseconds for block in blocks
-        )
-        / MILLISECONDS_PER_SECOND,
-        time_to_first_block=time_to_first_block,
-        start_recorded=start_recorded,
+        thinking_seconds=thinking_seconds(blocks),
+        tool_input_streaming_seconds=tool_input_streaming_seconds(blocks),
+        time_to_first_block=time_to_first_block(
+            first_block, first_block_time, recorded_start
+        ),
+        start_recorded=recorded_start is not None,
         output_tokens=request.output_tokens,
         model=request.model,
         tool_use_count=sum(1 for block in blocks if block.kind == TOOL_USE_BLOCK_KIND),
         first_block_time=first_block_time,
+    )
+
+
+def first_block_lead_seconds(first_block: AssistantBlock) -> float:
+    return (
+        first_block.thinking_milliseconds + first_block.tool_input_stream_milliseconds
+    ) / MILLISECONDS_PER_SECOND
+
+
+def request_start(
+    recorded_start: float | None, first_block_time: float, lead_seconds: float
+) -> float:
+    if recorded_start is None:
+        return first_block_time - lead_seconds
+    return recorded_start
+
+
+def time_to_first_block(
+    first_block: AssistantBlock, first_block_time: float, recorded_start: float | None
+) -> float | None:
+    has_lead = bool(
+        first_block.thinking_milliseconds or first_block.tool_input_stream_milliseconds
+    )
+    if recorded_start is None or not has_lead:
+        return None
+    lead_seconds = first_block_lead_seconds(first_block)
+    return max(0, first_block_time - lead_seconds - recorded_start)
+
+
+def thinking_seconds(blocks: list[AssistantBlock]) -> float:
+    return (
+        sum(block.thinking_milliseconds for block in blocks) / MILLISECONDS_PER_SECOND
+    )
+
+
+def tool_input_streaming_seconds(blocks: list[AssistantBlock]) -> float:
+    return (
+        sum(block.tool_input_stream_milliseconds for block in blocks)
+        / MILLISECONDS_PER_SECOND
     )

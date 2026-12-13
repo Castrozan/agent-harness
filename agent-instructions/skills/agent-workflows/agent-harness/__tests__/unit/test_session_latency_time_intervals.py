@@ -1,44 +1,27 @@
-import random
+from itertools import pairwise
 
-import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as strategies
 from parsing.time_intervals import Interval, subtract, total_length, union_of
 
 
-def intervals_from(pairs):
-    return [Interval(start, end) for start, end in pairs]
-
-
-def test_union_merges_overlapping_and_touching_intervals():
-    merged = union_of(intervals_from([(5, 8), (0, 2), (2, 4), (3, 3.5), (10, 11)]))
-
-    assert merged == intervals_from([(0, 4), (5, 8), (10, 11)])
-
-
-def test_subtract_removes_covered_parts():
-    remainder = subtract(
-        intervals_from([(0, 10)]), intervals_from([(2, 3), (5, 6), (9, 12)])
+@strategies.composite
+def interval_lists(draw):
+    pairs = draw(
+        strategies.lists(
+            strategies.tuples(strategies.integers(0, 40), strategies.integers(1, 10)),
+            max_size=8,
+        )
     )
-
-    assert remainder == intervals_from([(0, 2), (3, 5), (6, 9)])
-
-
-def test_subtract_drops_fully_covered_interval():
-    assert subtract(intervals_from([(2, 3)]), intervals_from([(0, 10)])) == []
+    return [Interval(start, start + length) for start, length in pairs]
 
 
-def random_intervals(generator: random.Random):
-    pairs = []
-    for _ in range(generator.randint(0, 8)):
-        start = generator.randint(0, 40)
-        pairs.append((start, start + generator.randint(1, 10)))
-    return intervals_from(pairs)
-
-
-@pytest.mark.parametrize("seed", range(200))
-def test_interval_algebra_invariants(seed):
-    generator = random.Random(seed)
-    minuend = union_of(random_intervals(generator))
-    subtrahend = union_of(random_intervals(generator))
+@settings(max_examples=300, database=None, deadline=None)
+@given(interval_lists(), interval_lists())
+def test_subtract_keeps_exactly_the_uncovered_time(minuend_parts, subtrahend_parts):
+    minuend = union_of(minuend_parts)
+    subtrahend = union_of(subtrahend_parts)
+    assert all(earlier.end < later.start for earlier, later in pairwise(minuend))
 
     remainder = subtract(minuend, subtrahend)
 

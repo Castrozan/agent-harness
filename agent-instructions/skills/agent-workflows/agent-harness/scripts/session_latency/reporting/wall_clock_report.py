@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from itertools import pairwise
 
 from reporting.report_formatting import (
     NO_SESSIONS_LINE,
@@ -47,18 +48,8 @@ EMPTY_BUCKETS = WallClockBuckets(0, 0, 0, 0, 0)
 
 def session_buckets(timeline: SessionTimeline) -> WallClockBuckets:
     model = union_of(model_intervals(timeline))
-    foreground_tools = [
-        Interval(call.start, call.end)
-        for call in timeline.tool_calls
-        if call.end > call.start
-    ]
-    tool = subtract(union_of(foreground_tools), model)
-    delegating_tools = [
-        Interval(call.start, call.end)
-        for call in timeline.tool_calls
-        if call.name in DELEGATING_TOOL_NAMES and call.end > call.start
-    ]
-    delegation = subtract(union_of(delegating_tools), model)
+    tool = subtract(union_of(foreground_tool_intervals(timeline)), model)
+    delegation = subtract(union_of(delegating_tool_intervals(timeline)), model)
     gaps = split_gaps(union_of(model + tool), timeline)
     return WallClockBuckets(
         model=total_length(model),
@@ -67,6 +58,22 @@ def session_buckets(timeline: SessionTimeline) -> WallClockBuckets:
         delegation=total_length(delegation),
         human_or_idle=gaps.human_or_idle,
     )
+
+
+def foreground_tool_intervals(timeline: SessionTimeline) -> list[Interval]:
+    return [
+        Interval(call.start, call.end)
+        for call in timeline.tool_calls
+        if call.end > call.start
+    ]
+
+
+def delegating_tool_intervals(timeline: SessionTimeline) -> list[Interval]:
+    return [
+        Interval(call.start, call.end)
+        for call in timeline.tool_calls
+        if call.name in DELEGATING_TOOL_NAMES and call.end > call.start
+    ]
 
 
 def model_intervals(timeline: SessionTimeline) -> list[Interval]:
@@ -81,7 +88,7 @@ def model_intervals(timeline: SessionTimeline) -> list[Interval]:
 def split_gaps(busy: list[Interval], timeline: SessionTimeline) -> GapTotals:
     harness_gap = 0
     human_or_idle = 0
-    for earlier, later in zip(busy, busy[1:]):
+    for earlier, later in pairwise(busy):
         gap = later.start - earlier.end
         prompted = any(
             earlier.end < prompt_time <= later.start + PROMPT_GRACE_SECONDS

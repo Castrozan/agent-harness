@@ -70,50 +70,77 @@ def longest_first(
 def latency_bucket_table(tool_calls: list[ToolCall]) -> str:
     durations = [call.duration for call in tool_calls]
     total = sum(durations) or 1
-    rows = []
-    for bucket in LATENCY_BUCKETS:
-        members = [duration for duration in durations if bucket.contains(duration)]
-        rows.append(
-            [
-                bucket.label,
-                f"{100 * len(members) / max(1, len(durations)):.1f}%",
-                f"{100 * sum(members) / total:.1f}%",
-            ]
-        )
+    rows = [latency_bucket_row(bucket, durations, total) for bucket in LATENCY_BUCKETS]
     return markdown_table(
         ["tool latency bucket", "share of calls", "share of tool time"], rows
     )
 
 
+def latency_bucket_row(
+    bucket: LatencyBucket, durations: list[float], total: float
+) -> list[str]:
+    members = [duration for duration in durations if bucket.contains(duration)]
+    return [
+        bucket.label,
+        f"{100 * len(members) / max(1, len(durations)):.1f}%",
+        f"{100 * sum(members) / total:.1f}%",
+    ]
+
+
 def shell_report(shell_calls: list[ToolCall]) -> list[str]:
     total = sum(call.duration for call in shell_calls) or 1
-    durations_by_signature: dict[str | None, list[float]] = defaultdict(list)
-    for call in shell_calls:
-        durations_by_signature[command_signature(call.command)].append(call.duration)
-    background_count = sum(1 for call in shell_calls if call.run_in_background)
-    longest = longest_first(durations_by_signature)[:SHELL_SIGNATURE_TABLE_LIMIT]
-    most_frequent = sorted(
-        durations_by_signature.items(), key=lambda item: -len(item[1])
-    )[:FREQUENT_SIGNATURE_TABLE_LIMIT]
+    by_signature = durations_by_signature(shell_calls)
     return [
-        f"\nshell commands: {len(shell_calls)}, {hours_text(total)}; "
-        f"background-launched: {background_count}\n",
-        markdown_table(
-            ["shell command (first program)", *DURATION_STATISTICS_HEADER],
-            [statistics_row(name, durations, total) for name, durations in longest],
-        ),
+        shell_heading(shell_calls, total),
+        longest_signature_table(by_signature, total),
         "\nmost frequent shell commands and their floor:\n",
-        markdown_table(
-            ["shell command", "calls", "p10 s", "p50 s", "total"],
-            [
-                [
-                    name,
-                    len(durations),
-                    f"{percentile(durations, 0.1):.2f}",
-                    f"{percentile(durations, 0.5):.2f}",
-                    f"{sum(durations) / SECONDS_PER_MINUTE:.0f}m",
-                ]
-                for name, durations in most_frequent
-            ],
-        ),
+        frequent_signature_table(by_signature),
+    ]
+
+
+def shell_heading(shell_calls: list[ToolCall], total: float) -> str:
+    background_count = sum(1 for call in shell_calls if call.run_in_background)
+    return (
+        f"\nshell commands: {len(shell_calls)}, {hours_text(total)}; "
+        f"background-launched: {background_count}\n"
+    )
+
+
+def durations_by_signature(
+    shell_calls: list[ToolCall],
+) -> dict[str | None, list[float]]:
+    durations: dict[str | None, list[float]] = defaultdict(list)
+    for call in shell_calls:
+        durations[command_signature(call.command)].append(call.duration)
+    return durations
+
+
+def longest_signature_table(
+    by_signature: dict[str | None, list[float]], total: float
+) -> str:
+    longest = longest_first(by_signature)[:SHELL_SIGNATURE_TABLE_LIMIT]
+    return markdown_table(
+        ["shell command (first program)", *DURATION_STATISTICS_HEADER],
+        [statistics_row(name, durations, total) for name, durations in longest],
+    )
+
+
+def frequent_signature_table(by_signature: dict[str | None, list[float]]) -> str:
+    most_frequent = sorted(by_signature.items(), key=lambda item: -len(item[1]))
+    return markdown_table(
+        ["shell command", "calls", "p10 s", "p50 s", "total"],
+        [
+            frequent_signature_row(name, durations)
+            for name, durations in most_frequent[:FREQUENT_SIGNATURE_TABLE_LIMIT]
+        ],
+    )
+
+
+def frequent_signature_row(name: str | None, durations: list[float]) -> list[object]:
+    return [
+        name,
+        len(durations),
+        f"{percentile(durations, 0.1):.2f}",
+        f"{percentile(durations, 0.5):.2f}",
+        f"{sum(durations) / SECONDS_PER_MINUTE:.0f}m",
     ]

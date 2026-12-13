@@ -79,16 +79,17 @@ def record_event(state: RolloutState, payload: JsonRow, when: float) -> None:
 
 
 def record_response_item(state: RolloutState, payload: JsonRow, when: float) -> None:
-    payload_type = payload.get("type")
-    if payload_type in CALL_PAYLOAD_TYPES:
-        record_call(state, payload, when)
-    elif payload_type in OUTPUT_PAYLOAD_TYPES:
-        record_output(state, payload, when)
-    elif payload_type in MODEL_ITEM_PAYLOAD_TYPES and (
-        payload.get("role") not in NON_MODEL_ROLES
-    ):
-        record_model_item(state, payload_type, when)
-    elif payload_type == "message":
+    recorder = RESPONSE_ITEM_RECORDERS.get(payload.get("type"))
+    if recorder:
+        recorder(state, payload, when)
+
+
+def record_conversation_item(
+    state: RolloutState, payload: JsonRow, when: float
+) -> None:
+    if payload.get("role") not in NON_MODEL_ROLES:
+        record_model_item(state, payload.get("type"), when)
+    elif payload.get("type") == "message":
         state.previous_event_time = when
 
 
@@ -146,6 +147,13 @@ def output_text(output: Any) -> str:
     if isinstance(output, str):
         return output
     return json.dumps(output)[:OUTPUT_EXCERPT_LENGTH]
+
+
+RESPONSE_ITEM_RECORDERS = {
+    **dict.fromkeys(CALL_PAYLOAD_TYPES, record_call),
+    **dict.fromkeys(OUTPUT_PAYLOAD_TYPES, record_output),
+    **dict.fromkeys(MODEL_ITEM_PAYLOAD_TYPES, record_conversation_item),
+}
 
 
 def to_timeline(path: str, state: RolloutState) -> SessionTimeline:

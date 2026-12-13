@@ -16,17 +16,11 @@ def build_report(timelines: list[SessionTimeline]) -> str:
 
 
 def harness_report(harness: str, timelines: list[SessionTimeline]) -> list[str]:
-    harness_timelines = [
-        timeline for timeline in timelines if timeline.harness == harness
-    ]
+    harness_timelines = timelines_for_harness(harness, timelines)
     main_timelines = [
         timeline for timeline in harness_timelines if not timeline.is_sidechain
     ]
-    subagent_count = len(harness_timelines) - len(main_timelines)
-    heading = (
-        f"\n## {harness}: {len(main_timelines)} sessions, "
-        f"{subagent_count} subagent transcripts\n"
-    )
+    heading = harness_heading(harness, len(main_timelines), len(harness_timelines))
     if not harness_timelines:
         return [heading, NO_SESSIONS_LINE]
     return [
@@ -35,6 +29,19 @@ def harness_report(harness: str, timelines: list[SessionTimeline]) -> list[str]:
         *model_report(harness, harness_timelines, main_timelines),
         *tool_report(harness_timelines),
     ]
+
+
+def timelines_for_harness(
+    harness: str, timelines: list[SessionTimeline]
+) -> list[SessionTimeline]:
+    return [timeline for timeline in timelines if timeline.harness == harness]
+
+
+def harness_heading(harness: str, main_count: int, transcript_count: int) -> str:
+    return (
+        f"\n## {harness}: {main_count} sessions, "
+        f"{transcript_count - main_count} subagent transcripts\n"
+    )
 
 
 def model_report(

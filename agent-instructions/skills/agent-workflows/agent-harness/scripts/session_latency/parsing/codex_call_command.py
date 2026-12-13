@@ -44,20 +44,28 @@ def decode_quoted_command(quoted_literal: str) -> str:
 
 
 def command_from_json_arguments(raw_arguments: str) -> str | None:
+    arguments = parse_json_object(raw_arguments)
+    return command_from_candidate(arguments.get("cmd") or arguments.get("command"))
+
+
+def parse_json_object(raw_arguments: str) -> dict[str, Any]:
     try:
         arguments = json.loads(raw_arguments)
     except json.JSONDecodeError:
-        return None
-    if not isinstance(arguments, dict):
-        return None
-    candidate = arguments.get("cmd") or arguments.get("command")
-    if not candidate:
-        return None
+        return {}
+    return arguments if isinstance(arguments, dict) else {}
+
+
+def command_from_candidate(candidate: Any) -> str | None:
     if isinstance(candidate, str):
-        return candidate
-    if isinstance(candidate, list) and all(isinstance(part, str) for part in candidate):
+        return candidate or None
+    if isinstance(candidate, list) and is_command_parts(candidate):
         return " ".join(without_shell_launcher(candidate))
     return None
+
+
+def is_command_parts(candidate: list[Any]) -> bool:
+    return bool(candidate) and all(isinstance(part, str) for part in candidate)
 
 
 def without_shell_launcher(command_parts: list[str]) -> list[str]:

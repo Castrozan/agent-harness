@@ -28,5 +28,6 @@ def test_main_reports_both_harnesses_and_writes_parsed_output(
     assert "| shell | 1 | 0.0h | 100.0% | 2.00 | 2.0 | 2 | 2 |" in captured.out
     assert "| git status | 1 | 2.00 | 2.00 | 0m |" in captured.out
     assert "| ls | 1 | 2.00 | 2.00 | 0m |" in captured.out
+    assert "validation vs Codex-reported wall time: 1 calls" in captured.out
     parsed = json.loads(parsed_output.read_text())
     assert sorted(timeline["harness"] for timeline in parsed) == ["claude", "codex"]

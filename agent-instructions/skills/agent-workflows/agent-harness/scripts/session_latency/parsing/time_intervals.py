@@ -29,17 +29,21 @@ def subtract(minuend: list[Interval], subtrahend: list[Interval]) -> list[Interv
     return remainder
 
 
+def overlapping(interval: Interval, covering: list[Interval]) -> list[Interval]:
+    return [
+        cover
+        for cover in covering
+        if cover.end > interval.start and cover.start < interval.end
+    ]
+
+
 def uncovered_parts(interval: Interval, covering: list[Interval]) -> list[Interval]:
     parts: list[Interval] = []
     cursor = interval.start
-    for cover in covering:
-        if cover.end <= cursor or cover.start >= interval.end:
-            continue
+    for cover in overlapping(interval, covering):
         if cover.start > cursor:
             parts.append(Interval(cursor, cover.start))
         cursor = max(cursor, cover.end)
-        if cursor >= interval.end:
-            break
     if cursor < interval.end:
         parts.append(Interval(cursor, interval.end))
     return parts

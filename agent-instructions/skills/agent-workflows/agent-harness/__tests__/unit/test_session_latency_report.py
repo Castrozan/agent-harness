@@ -2,30 +2,14 @@ from parsing.claude_transcript import parse_claude_transcript
 from parsing.codex_rollout import parse_codex_rollout
 from reporting.latency_report import build_report
 
-
-def test_report_without_any_sessions_says_no_sessions_for_each_harness():
-    report = build_report([])
-
-    assert "## claude: 0 sessions, 0 subagent transcripts\n\nno sessions" in report
-    assert "## codex: 0 sessions, 0 subagent transcripts\n\nno sessions" in report
+EMPTY_HARNESS_SECTION = "{} sessions, 0 subagent transcripts\n\nno sessions"
 
 
-def test_report_with_one_harness_keeps_its_tables_and_marks_the_other_empty(
-    latency_claude_session_path,
-):
-    timeline = parse_claude_transcript(str(latency_claude_session_path))
-
-    report = build_report([timeline])
-
-    assert "| model phase | time | share | p50 s | p90 s |" in report
-    assert "## codex: 0 sessions, 0 subagent transcripts\n\nno sessions" in report
-
-
-def test_report_without_recorded_request_starts_says_no_sessions_for_model_section(
+def test_sections_without_data_print_no_sessions_instead_of_dividing_by_zero(
     tmp_path, latency_write_jsonl
 ):
-    path = latency_write_jsonl(
-        tmp_path / "session.jsonl",
+    without_recorded_start = latency_write_jsonl(
+        tmp_path / "claude.jsonl",
         [
             {
                 "type": "assistant",
@@ -36,17 +20,8 @@ def test_report_without_recorded_request_starts_says_no_sessions_for_model_secti
             }
         ],
     )
-
-    report = build_report([parse_claude_transcript(str(path))])
-
-    assert "model requests: 1 (0 with recorded request start)\n\nno sessions" in report
-
-
-def test_report_for_codex_rollout_without_model_items_does_not_divide_by_zero(
-    tmp_path, latency_write_jsonl
-):
-    path = latency_write_jsonl(
-        tmp_path / ".codex" / "rollout.jsonl",
+    prompt_only = latency_write_jsonl(
+        tmp_path / "codex.jsonl",
         [
             {
                 "timestamp": "2026-01-01T00:00:00.000Z",
@@ -56,7 +31,17 @@ def test_report_for_codex_rollout_without_model_items_does_not_divide_by_zero(
         ],
     )
 
-    report = build_report([parse_codex_rollout(str(path))])
+    empty_report = build_report([])
+    unstarted_report = build_report(
+        [parse_claude_transcript(str(without_recorded_start))]
+    )
+    prompt_only_report = build_report([parse_codex_rollout(str(prompt_only))])
 
-    assert "## codex: 1 sessions, 0 subagent transcripts\n\nno sessions" in report
-    assert "model item (gap since previous event)" not in report
+    assert empty_report == (
+        "\n## claude: " + EMPTY_HARNESS_SECTION.format(0) + "\n"
+        "\n## codex: " + EMPTY_HARNESS_SECTION.format(0)
+    )
+    assert "(0 with recorded request start)\n\nno sessions" in unstarted_report
+    assert "1 sessions, 0 subagent transcripts\n\nno sessions\nno sessions\n\n" in (
+        prompt_only_report
+    )

@@ -76,14 +76,16 @@ def command_signature(command: str) -> str:
     tokens = without_launch_prefix(tokenize(first_simple_command(command)))
     if not tokens:
         return "(empty)"
-    program = os.path.basename(tokens[0])
+    return program_signature(os.path.basename(tokens[0]), tokens[1:])
+
+
+def program_signature(program: str, arguments: list[str]) -> str:
     if program in SHELL_CONSTRUCT_PROGRAMS:
         return "(shell-loop)"
+    signature = None
     if program in SUBCOMMAND_PROGRAMS:
-        signature = subcommand_signature(program, tokens[1:])
-        if signature is not None:
-            return signature
-    return program[:MAXIMUM_PROGRAM_LENGTH]
+        signature = subcommand_signature(program, arguments)
+    return signature or program[:MAXIMUM_PROGRAM_LENGTH]
 
 
 def first_simple_command(command: str) -> str:
@@ -125,6 +127,10 @@ def subcommand_signature(program: str, arguments: list[str]) -> str | None:
     subcommand = first_positional_argument(program, arguments)
     if subcommand is None:
         return None
+    return qualified_program(program, subcommand)
+
+
+def qualified_program(program: str, subcommand: str) -> str:
     if "/" in subcommand or len(subcommand) >= MAXIMUM_SUBCOMMAND_LENGTH:
         return program
     return f"{program} {subcommand}"
