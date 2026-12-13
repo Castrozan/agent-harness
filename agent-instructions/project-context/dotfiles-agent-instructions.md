@@ -105,7 +105,7 @@ and escape from nix string interpolation rules destroys quoting. When in doubt, 
 
 Treat responsiveness, memory, CPU, process count, and network activity as behavior in this repository's clients,
 daemons, and terminal interfaces: measure the changed path, set a bound, avoid unbounded render or polling work, and
-prefer incremental updates over whole-state recomputation.
+prefer incremental updates over whole-state recomputation. Fix a problem at its source before adding a timer or daemon.
 
 ### Testing
 
