@@ -104,7 +104,6 @@ def test_darwin_settings_need_no_runtime_directory(tmp_path):
                 "operator_idle_required": False,
                 "job_isolation": DARWIN_BACKGROUND_ISOLATION,
                 "inbox_directory": "/Users/user/inbox",
-                "peers_file": "/Users/user/peers.json",
                 "nix_binary": "/run/current-system/sw/bin/nix",
                 "rebuild_command": "/nix/store/aaa-rebuild/bin/rebuild",
             }
@@ -131,7 +130,6 @@ def linux_settings_with_entrypoint(tmp_path: Path, entrypoint: Path) -> Path:
                 "operator_idle_required": True,
                 "job_isolation": "systemd-scope",
                 "inbox_directory": "/home/user/inbox",
-                "peers_file": "/home/user/peers.json",
                 "nix_binary": "/run/current-system/sw/bin/nix",
                 "rebuild_command": "/nix/store/aaa-rebuild/bin/rebuild",
             }

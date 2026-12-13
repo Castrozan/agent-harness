@@ -21,7 +21,6 @@ def configuration_in(
         operator_idle_required=True,
         job_isolation=SYSTEMD_SCOPE_ISOLATION,
         inbox_directory=state_directory / "inbox",
-        peers_file=state_directory / "peers.json",
         nix_binary="/run/current-system/sw/bin/nix",
         rebuild_command="rebuild",
         dry_run=dry_run,
@@ -145,7 +144,6 @@ def test_settings_place_the_idle_marker_in_the_runtime_directory(tmp_path):
                 "operator_idle_required": True,
                 "job_isolation": "systemd-scope",
                 "inbox_directory": "/home/user/inbox",
-                "peers_file": "/home/user/peers.json",
                 "nix_binary": "/run/current-system/sw/bin/nix",
                 "rebuild_command": "/nix/store/aaa-rebuild/bin/rebuild",
             }

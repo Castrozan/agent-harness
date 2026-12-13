@@ -4,6 +4,9 @@
   localWrapperRepoPath,
 }:
 {
+  identityDirective = lib.replaceStrings [ "@hostname@" ] [ hostname ] (
+    builtins.readFile ./identity-instructions.md
+  );
   machineLocalWrapperDirective = lib.optionalString (localWrapperRepoPath != null) (
     "\n"
     + lib.replaceStrings [ "@hostname@" "@localWrapperRepoPath@" ] [ hostname localWrapperRepoPath ] (

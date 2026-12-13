@@ -166,9 +166,7 @@ def observe(
         operator_idle=operator_idle(configuration, runner),
         rebuild_running=rebuild_running(runner, configuration.state_directory),
         **entrypoint.as_facts(),
-        unread_local_messages=unread_local_messages(
-            configuration.inbox_directory, configuration.peers_file
-        ),
+        unread_local_messages=unread_local_messages(configuration.inbox_directory),
         synchronization_pending_seconds=synchronization_pending_seconds(
             configuration, behind, now
         ),

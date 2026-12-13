@@ -37,7 +37,6 @@ let
     operator_idle_required = !activatesDuringActiveUse;
     job_isolation = if isLinux then "systemd-scope" else "darwin-background";
     inbox_directory = "${agentDirectory}/inbox";
-    peers_file = "${agentDirectory}/peers.json";
     nix_binary = "/run/current-system/sw/bin/nix";
     rebuild_command = "${rebuild}/bin/rebuild";
   };

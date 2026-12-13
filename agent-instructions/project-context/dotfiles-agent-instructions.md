@@ -22,9 +22,9 @@ live at `references/knowledge.md` beneath each skill.
 
 ### Stewardship
 
-This repo is kept synced, green, and pushed by an autonomous per-machine steward, declared in the clawde-agents module
-and built from the clawde flake input where its behavior lives. The steward keeps idle machines current. Its cycle waits
-rather than rebase a checkout under active work, so the session doing that work consolidates its own history.
+This repo is kept synced, green, and pushed by a per-machine steward: a deterministic maintenance cycle in the clawde
+harness module that wakes a model only on a failure it cannot resolve. The steward keeps idle machines current. Its cycle
+waits rather than rebase a checkout under active work, so the session doing that work consolidates its own history.
 
 Committing straight on the shared checkout's `main` is the usual path. When `main` and `origin/main` differ, rebase your
 commits onto `origin/main` and resolve conflicts yourself, submodule gitlinks included. Re-run the checks your change
