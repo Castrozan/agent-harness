@@ -28,6 +28,9 @@ For each CI run whose verdict matters, start a background watcher that returns o
 failure detection matters, reads all available logs at a justified interval; meanwhile do independent in-scope work or
 nothing.
 
+Run every command expected to exceed one second in the background and keep working; a `[took Ns]` suffix on a
+command's output marks one that did.
+
 Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it looks like a
 work-in-progress blip.
 
