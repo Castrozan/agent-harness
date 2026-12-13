@@ -8,15 +8,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from hook_module_loader import import_hyphenated_hook_module  # noqa: E402
 
 nix_file_location = import_hyphenated_hook_module("nix_file_location")
-session_scoped_path_ledger = import_hyphenated_hook_module("session_scoped_path_ledger")
+dotfiles_write_ledger = import_hyphenated_hook_module("dotfiles_write_ledger")
 record_dotfiles_write_handler = import_hyphenated_hook_module(
     "record_dotfiles_write_handler"
 )
 uncommitted_dotfiles_write_handler = import_hyphenated_hook_module(
     "uncommitted_dotfiles_write_handler"
 )
-
-LEDGER_NAME = record_dotfiles_write_handler.DOTFILES_WRITE_LEDGER_NAME
 
 
 def git(repository, *arguments):
@@ -66,7 +64,7 @@ def add_submodule(tmp_path, repository):
 
 
 def fresh_session(session_id):
-    session_scoped_path_ledger.read_and_clear_session_ledger(LEDGER_NAME, session_id)
+    dotfiles_write_ledger.read_and_clear_dotfiles_writes(session_id)
     return session_id
 
 
