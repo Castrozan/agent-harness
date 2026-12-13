@@ -122,7 +122,7 @@ let
 
   baseSettings = pkgs.writeText "claude-base-settings.json" (builtins.toJSON claudeGlobalSettings);
   claudeGlobalSettingsJson =
-    pkgs.runCommand "claude-settings.json"
+    pkgs.runCommandLocal "claude-settings.json"
       {
         nativeBuildInputs = [ pkgs.jq ];
         passthru = { inherit baseSettings; };

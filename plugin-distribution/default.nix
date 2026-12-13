@@ -15,7 +15,7 @@ in
         "pi"
       ],
     }:
-    pkgs.runCommand "agent-plugin-bundle" { nativeBuildInputs = [ package ]; } ''
+    pkgs.runCommandLocal "agent-plugin-bundle" { nativeBuildInputs = [ package ]; } ''
       agent-plugin-build ${pkgs.lib.escapeShellArg "${source}"} --output "$out" \
         ${
           pkgs.lib.escapeShellArgs (

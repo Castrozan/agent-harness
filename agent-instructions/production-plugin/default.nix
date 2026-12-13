@@ -73,7 +73,7 @@ let
     ]
   );
 in
-pkgs.runCommand "dotfiles-agent-plugin" { } ''
+pkgs.runCommandLocal "dotfiles-agent-plugin" { } ''
   mkdir -p "$out"
   cp -rL ${sourceParts}/. "$out"/
 ''
