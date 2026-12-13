@@ -29,6 +29,7 @@ DISPATCHERS_BY_REGISTRY_NAME = {
 HANDLERS_REQUIRED_ON_THE_CODEX_SURFACE = {
     "PRE_TOOL_USE_HANDLERS": {
         "prohibited_command_guard_handler",
+        "uncommitted_dotfiles_write_gate_handler",
         "prohibited_words_guard_handler",
         "agent_instruction_file_authoring_router_handler",
         "documentation_authoring_router_handler",
@@ -40,6 +41,7 @@ HANDLERS_REQUIRED_ON_THE_CODEX_SURFACE = {
         "record_codex_skill_read_handler",
         "auto_format_handler",
         "record_changed_nix_file_handler",
+        "record_dotfiles_write_handler",
         "line_count_limit_guard_handler",
     },
     "STOP_HANDLERS": {
@@ -66,6 +68,7 @@ HANDLERS_THAT_MUST_STAY_OFF_THE_CODEX_SURFACE = {
 HANDLERS_REQUIRED_ON_THE_OPENCODE_SURFACE = {
     "PRE_TOOL_USE_HANDLERS": {
         "prohibited_command_guard_handler",
+        "uncommitted_dotfiles_write_gate_handler",
         "prohibited_words_guard_handler",
         "agent_instruction_file_authoring_router_handler",
         "documentation_authoring_router_handler",
@@ -79,6 +82,7 @@ HANDLERS_REQUIRED_ON_THE_OPENCODE_SURFACE = {
     "POST_TOOL_USE_HANDLERS": {
         "auto_format_handler",
         "record_changed_nix_file_handler",
+        "record_dotfiles_write_handler",
         "record_skill_invocation_handler",
         "line_count_limit_guard_handler",
     },

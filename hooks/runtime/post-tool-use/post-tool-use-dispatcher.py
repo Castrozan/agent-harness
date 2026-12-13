@@ -44,6 +44,9 @@ POST_TOOL_USE_HANDLERS = [
         handler_module_name="record_changed_nix_file_handler", tool_matcher="Edit|Write"
     ),
     HookHandler(
+        handler_module_name="record_dotfiles_write_handler", tool_matcher="Edit|Write"
+    ),
+    HookHandler(
         handler_module_name="line_count_limit_guard_handler", tool_matcher="Edit|Write"
     ),
 ]

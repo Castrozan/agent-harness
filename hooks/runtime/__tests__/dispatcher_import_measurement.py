@@ -5,7 +5,11 @@ import sysconfig
 import tempfile
 from pathlib import Path
 
-from hook_module_loader import HOOK_SUBPROCESS_TIMEOUT_SECONDS, find_hook_module_path
+from hook_module_loader import (
+    HOOK_SUBPROCESS_TIMEOUT_SECONDS,
+    find_hook_module_path,
+    import_hyphenated_hook_module,
+)
 
 HOOKS_ROOT = Path(__file__).resolve().parent.parent
 HOOK_PYTHON_INTERPRETER = str(
@@ -30,6 +34,7 @@ STDLIB_MODULES_TOO_EXPENSIVE_FOR_EVERY_TOOL_CALL = {
 HANDLERS_THAT_RUN_ON_EVERY_PRE_TOOL_USE_CALL = {
     "prohibited_command_guard_handler",
     "prohibited_words_guard_handler",
+    "uncommitted_dotfiles_write_gate_handler",
 }
 
 SESSION_PAYLOAD_FIELDS = {
@@ -53,7 +58,7 @@ INVOCATIONS_UNDER_BUDGET = {
             "tool_name": "Read",
             "tool_input": {"file_path": "/etc/hosts"},
         },
-        62,
+        63,
     ),
     "pre-tool-use/Bash": (
         "pre-tool-use-dispatcher",
@@ -62,7 +67,7 @@ INVOCATIONS_UNDER_BUDGET = {
             "tool_name": "Bash",
             "tool_input": {"command": "ls -la"},
         },
-        76,
+        80,
     ),
     "pre-tool-use/Edit": (
         "pre-tool-use-dispatcher",
@@ -75,7 +80,7 @@ INVOCATIONS_UNDER_BUDGET = {
                 "new_string": "b",
             },
         },
-        65,
+        68,
     ),
     "post-tool-use/Skill": (
         "post-tool-use-dispatcher",
@@ -115,7 +120,15 @@ INVOCATIONS_UNDER_BUDGET = {
 }
 
 
+def forget_dotfiles_writes_recorded_by_earlier_measurements():
+    import_hyphenated_hook_module(
+        "dotfiles_write_ledger"
+    ).read_and_clear_dotfiles_writes(SESSION_PAYLOAD_FIELDS["session_id"])
+
+
 def modules_imported_by(dispatcher_name, payload):
+    forget_dotfiles_writes_recorded_by_earlier_measurements()
+    Path(FILE_NO_FORMATTER_OR_LINTER_COVERS).touch()
     completed = subprocess.run(
         [
             HOOK_PYTHON_INTERPRETER,
