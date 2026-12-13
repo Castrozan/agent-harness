@@ -4,7 +4,8 @@
 
 ### Prerequisite
 
-Nix reads from git index, not working tree. Stage all modified .nix files before rebuilding. Never use `git add -A` or
+`rebuild` refuses a checkout holding any modified, staged or untracked file, submodules included, and lists each one.
+Commit every write before rebuilding, staging each file by path. Never use `git add -A` or
 `git add .` (may stage unrelated parallel work).
 
 ### Execution
