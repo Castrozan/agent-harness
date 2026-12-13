@@ -81,6 +81,7 @@ def notification_commands(tmp_path):
     def wait_for_detached_desktop_delivery(delivery_signal):
         delivered, _, _ = select.select([delivery_signal], [], [], 5)
         assert delivered, "the detached desktop delivery never ran"
+        assert os.read(delivery_signal, 64) == b"delivered"
 
     def run(*arguments, desktop_exit=0, invoked_action=""):
         environment["NOTIFY_TEST_DESKTOP_EXIT"] = str(desktop_exit)
@@ -88,7 +89,7 @@ def notification_commands(tmp_path):
         environment["NOTIFY_TEST_AWAITED_COMMAND"] = (
             "python3" if invoked_action == "default" else "notify-send"
         )
-        delivery_signal = os.open(delivery_signal_path, os.O_RDONLY | os.O_NONBLOCK)
+        delivery_signal = os.open(delivery_signal_path, os.O_RDWR | os.O_NONBLOCK)
         result = subprocess.run(
             [str(executable_directory / "bash"), str(SCRIPT), *arguments],
             env=environment,
