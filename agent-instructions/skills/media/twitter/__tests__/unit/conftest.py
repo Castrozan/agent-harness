@@ -21,7 +21,6 @@ def twitter_modules(monkeypatch):
             "community_operations",
             "list_operations",
             "trend_operations",
-            "inbox_operations",
             "space_operations",
         )
     }
@@ -69,7 +68,6 @@ def twitter_modules(monkeypatch):
         "community_operations",
         "list_operations",
         "trend_operations",
-        "inbox_operations",
         "space_operations",
     ):
         monkeypatch.setattr(modules[name], "get_client", AsyncMock(return_value=client))
