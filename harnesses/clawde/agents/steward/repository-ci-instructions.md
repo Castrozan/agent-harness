@@ -8,4 +8,4 @@ The integration and runtime tiers need the live machine, so a nightly 03:00 job 
 them; a red night is repo breakage you fix like a red CI. It reaches you as an inbox message from `nightly-deep-tiers`
 carrying the verdict and the log path (`~/.local/state/dotfiles-nightly-tests/nightly-deep-test-tiers.log`). Read that
 log, run the failing test files directly, fix and push when the cause is in the tree, and otherwise report the tier and
-the failing test names to the human through notify. A passing night sends nothing.
+the failing test names to the human. A passing night sends nothing.
