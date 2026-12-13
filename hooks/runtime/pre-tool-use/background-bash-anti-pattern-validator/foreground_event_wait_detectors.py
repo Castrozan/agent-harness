@@ -71,6 +71,10 @@ def _docker_wait(arguments):
     return WaiterInvocation("docker wait", None, False)
 
 
+def _workflow_wait(_arguments):
+    return WaiterInvocation("dotfiles-workflow-wait", None, False)
+
+
 def _ci_watcher(_arguments):
     return WaiterInvocation("ci-watcher", None, True)
 
@@ -80,6 +84,7 @@ WAITER_READERS_BY_COMMAND_NAME = {
     "wait-for-event": _wait_for_event,
     "hypruse": _hypruse_wait,
     "docker": _docker_wait,
+    "dotfiles-workflow-wait": _workflow_wait,
     "ci-watcher": _ci_watcher,
 }
 
@@ -92,6 +97,17 @@ def _waiter_invocation(command_words):
     if reader is None or HELP_WORDS.intersection(arguments):
         return None
     return reader(arguments)
+
+
+def _command_bounded_by_timeout(wrapped_command, wrapper_bound_seconds):
+    if wrapper_bound_seconds is None or not wrapped_command.command_words:
+        return None
+    command_name = wrapped_command.command_words[0].rsplit("/", 1)[-1]
+    return WaiterInvocation(
+        f"timeout {wrapped_command.timeout_duration_word} {command_name}",
+        wrapper_bound_seconds,
+        False,
+    )
 
 
 def _tightest_bound_seconds(*bounds_seconds):
@@ -112,10 +128,12 @@ def foreground_event_wait_in(command_string):
     shell_text = shell_text_outside_data_heredoc_bodies(command_string)
     for words in simple_commands_in(shell_text):
         wrapped_command = command_inside_wrappers(words)
-        waiter = _waiter_invocation(wrapped_command.command_words)
+        wrapper_bound_seconds = _seconds_in(wrapped_command.timeout_duration_word)
+        waiter = _waiter_invocation(
+            wrapped_command.command_words
+        ) or _command_bounded_by_timeout(wrapped_command, wrapper_bound_seconds)
         if waiter is None:
             continue
-        wrapper_bound_seconds = _seconds_in(wrapped_command.timeout_duration_word)
         if _parks_the_session(waiter, wrapper_bound_seconds):
             return ForegroundEventWait(waiter.waiter_name, waiter.waits_on_ci)
     return None

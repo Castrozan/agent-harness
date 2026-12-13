@@ -127,8 +127,9 @@ Claude Code only, where Bash can run in the background.
 
 - Wrong: `herdr agent wait <pane> --until done`, `herdr pane wait-output <pane>
   --match X --timeout 600000`, `wait-for-event process <pid>`, `docker wait
-  <name>`, `hypruse wait_for ... --timeout 60`, `ci-watcher <run>` in the
-  foreground
+  <name>`, `hypruse wait_for ... --timeout 60`, `ci-watcher <run>`,
+  `dotfiles-workflow-wait <run>`, or any command under a `timeout` above 30
+  seconds, in the foreground
 - Right: the same command with `run_in_background: true`; keep working and act
   on the completion notification.
 

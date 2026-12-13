@@ -23,6 +23,10 @@ WAITS_THAT_PARK_THE_FOREGROUND = [
     "docker wait build-container",
     'ci-watcher 46077434723; echo "exit=$?"',
     "timeout 20 ci-watcher 46077434723 --repo https://github.com/example/project",
+    "dotfiles-workflow-wait 4f1c2a",
+    "timeout 300 pytest -q hooks",
+    "cd /tmp && timeout 2m nix build .#package 2>&1 | tail -5",
+    "env CI=1 timeout --signal=KILL 120 npm test",
 ]
 
 BOUNDED_SYNCHRONIZATIONS_AND_MENTIONS = [
@@ -33,6 +37,10 @@ BOUNDED_SYNCHRONIZATIONS_AND_MENTIONS = [
     "hypruse wait_for window_open --match Steam",
     "timeout 10 docker wait build-container",
     "ci-watcher --help",
+    "dotfiles-workflow-wait --help",
+    "timeout 30 pytest -q hooks",
+    "timeout 5 curl -s https://example.com",
+    "echo 'wrap it in timeout 300 pytest'",
     "echo 'run herdr agent wait in the background'",
     "cat > /tmp/note.txt <<'EOF'\nwait-for-event process 1\nEOF",
 ]
