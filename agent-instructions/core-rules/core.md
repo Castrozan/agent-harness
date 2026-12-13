@@ -31,6 +31,8 @@ nothing.
 Run every command expected to exceed one second in the background and keep working; a `[took Ns]` suffix on a
 command's output marks one that did.
 
+Before starting a slow command, order the work so everything independent of its result runs while it does.
+
 Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it looks like a
 work-in-progress blip.
 
