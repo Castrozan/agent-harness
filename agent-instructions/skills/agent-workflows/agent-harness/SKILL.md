@@ -56,7 +56,7 @@ subagent so transcript volume stays out of this context, and compare against the
 ### Session latency analysis
 
 Before judging where session time goes or claiming a speed change, read
-[session latency](references/knowledge.md#session-latency-question-and-tool) and run its script the same way.
+[session latency](references/session-latency.md) and run its script the same way.
 
 ### Knowledge
 
