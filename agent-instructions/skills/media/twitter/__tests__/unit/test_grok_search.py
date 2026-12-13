@@ -1,6 +1,5 @@
 import importlib
 import json
-from datetime import date
 from pathlib import Path
 
 import pytest
@@ -17,13 +16,10 @@ CITED_POSTS = [
 
 
 @pytest.fixture(scope="module")
-def grok_modules():
+def grok_search():
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.syspath_prepend(str(SCRIPTS_DIRECTORY))
-        yield (
-            importlib.import_module("grok_search"),
-            importlib.import_module("x_digest"),
-        )
+        yield importlib.import_module("grok_search")
 
 
 @pytest.mark.parametrize(
@@ -40,9 +36,8 @@ def grok_modules():
     ],
 )
 def test_grok_run_becomes_cited_answer_or_the_exit_code_callers_branch_on(
-    grok_modules, monkeypatch, capsys, output, expected_exit_code, expected_posts
+    grok_search, monkeypatch, capsys, output, expected_exit_code, expected_posts
 ):
-    grok_search, _ = grok_modules
     commands = []
 
     def runner(command, timeout_seconds):
@@ -64,29 +59,3 @@ def test_grok_run_becomes_cited_answer_or_the_exit_code_callers_branch_on(
         assert captured.err.startswith("grok-search: ")
         return
     assert json.loads(captured.out)["xposts"] == expected_posts
-
-
-def test_each_digest_topic_is_written_once_a_day_and_failures_are_reported(
-    grok_modules, tmp_path
-):
-    grok_search, x_digest = grok_modules
-    (tmp_path / "X digest done (2026-03-02).md").write_text("earlier")
-
-    def ask(prompt, mode, deep, timeout_seconds):
-        if "broken" in prompt:
-            raise grok_search.GrokSearchError("Not signed in", 2)
-        return {"message": " found ", "xposts": CITED_POSTS[:1]}
-
-    run = x_digest.DigestRun(tmp_path, True, 60, date(2026, 3, 2))
-    report = x_digest.write_digests(["done", "a/b", "broken"], run, ask=ask)
-    assert report == {
-        "written": ["X digest a b (2026-03-02).md"],
-        "skipped": ["X digest done (2026-03-02).md"],
-        "failed": [{"topic": "broken", "error": "Not signed in"}],
-        "directory": str(tmp_path),
-    }
-    assert (tmp_path / "X digest done (2026-03-02).md").read_text() == "earlier"
-    assert (tmp_path / report["written"][0]).read_text() == (
-        "[[ReadItLater]] [[X Digest]]\n\n# X digest: a/b (2026-03-02)\n\nfound\n\n"
-        "## Posts cited\n\n- https://x.com/alice/status/111\n"
-    )

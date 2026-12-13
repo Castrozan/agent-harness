@@ -29,18 +29,10 @@ let
     export GROK_SEARCH_BINARY="${grokBuild}/bin/grok"
     exec ${python}/bin/python3 "${twitterScriptsDirectory}/grok_search.py" "$@"
   '';
-
-  xDigest = pkgs.writeShellScriptBin "x-digest" ''
-    export GROK_SEARCH_BINARY="${grokBuild}/bin/grok"
-    exec ${python}/bin/python3 "${twitterScriptsDirectory}/x_digest.py" "$@"
-  '';
 in
 {
-  inherit twikitCli xDigest;
-
   packages = [
     twikitCli
     grokSearch
-    xDigest
   ];
 }

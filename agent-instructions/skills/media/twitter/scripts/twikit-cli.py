@@ -9,7 +9,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from twikit_cli_authentication import command_login  # noqa: E402
 import twikit_cli_community_operations  # noqa: E402
-import twikit_cli_inbox_operations  # noqa: E402
 import twikit_cli_list_operations  # noqa: E402
 import twikit_cli_space_operations  # noqa: E402
 import twikit_cli_trend_operations  # noqa: E402
@@ -39,7 +38,6 @@ EXTENSION_MODULES = (
     twikit_cli_community_operations,
     twikit_cli_list_operations,
     twikit_cli_trend_operations,
-    twikit_cli_inbox_operations,
     twikit_cli_space_operations,
 )
 
