@@ -1,101 +1,21 @@
 import os
-import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from hook_module_loader import (  # noqa: E402
-    HOOK_SUBPROCESS_TIMEOUT_SECONDS,
-    import_hyphenated_hook_module,
+from dotfiles_write_gate_scenario import (  # noqa: E402
+    UNRELATED_COMMAND,
+    add_submodule,
+    attempt,
+    attempt_shell,
+    commit_paths,
+    fresh_session,
+    git,
+    make_dotfiles_repository,
+    record_write_of,
+    session_with_an_uncommitted_write,
 )
-
-nix_file_location = import_hyphenated_hook_module("nix_file_location")
-dotfiles_write_ledger = import_hyphenated_hook_module("dotfiles_write_ledger")
-record_dotfiles_write_handler = import_hyphenated_hook_module(
-    "record_dotfiles_write_handler"
-)
-uncommitted_dotfiles_write_gate_handler = import_hyphenated_hook_module(
-    "uncommitted_dotfiles_write_gate_handler"
-)
-
-UNRELATED_COMMAND = "make check"
-
-
-def git(repository, *arguments):
-    as_fixture_author = ["-c", "user.email=t@t", "-c", "user.name=t"]
-    subprocess.run(
-        ["git", "-c", "protocol.file.allow=always", *as_fixture_author]
-        + ["-C", str(repository), *arguments],
-        check=True,
-        capture_output=True,
-        timeout=HOOK_SUBPROCESS_TIMEOUT_SECONDS,
-    )
-
-
-def commit_paths(repository, paths):
-    git(repository, "add", "--", *(str(path) for path in paths))
-    git(repository, "commit", "--no-verify", "-qm", "fix(test): fixture")
-
-
-def make_dotfiles_repository(root):
-    root.mkdir(parents=True)
-    git(root, "init", "-q")
-    marker_path = root / nix_file_location.DOTFILES_REPOSITORY_MARKER_RELATIVE_PATH
-    marker_path.parent.mkdir(parents=True)
-    marker_path.write_text("")
-    commit_paths(root, [marker_path])
-    return root
-
-
-def add_submodule(tmp_path, repository):
-    upstream = tmp_path / "upstream"
-    upstream.mkdir()
-    git(upstream, "init", "-q")
-    seed = upstream / "seed.txt"
-    seed.write_text("seed")
-    commit_paths(upstream, [seed])
-    git(repository, "submodule", "add", "-q", str(upstream), "nested")
-    git(repository, "commit", "--no-verify", "-qm", "fix(test): add submodule")
-    return repository / "nested"
-
-
-def fresh_session(session_id):
-    dotfiles_write_ledger.read_and_clear_dotfiles_writes(session_id)
-    return session_id
-
-
-def record_write_of(session_id, written_file):
-    return record_dotfiles_write_handler.handle(
-        {
-            "session_id": session_id,
-            "tool_name": "Write",
-            "tool_input": {"file_path": str(written_file)},
-        }
-    )
-
-
-def attempt(session_id, tool_name, **tool_input):
-    return uncommitted_dotfiles_write_gate_handler.handle(
-        {
-            "session_id": session_id,
-            "hook_event_name": "PreToolUse",
-            "tool_name": tool_name,
-            "tool_input": tool_input,
-        }
-    )
-
-
-def attempt_shell(session_id, command):
-    return attempt(session_id, "Bash", command=command)
-
-
-def session_with_an_uncommitted_write(tmp_path, session_id):
-    repository = make_dotfiles_repository(tmp_path / "repo")
-    written_file = repository / "module.py"
-    written_file.write_text("value = 1")
-    assert record_write_of(fresh_session(session_id), written_file) is None
-    return repository, written_file
 
 
 def test_an_uncommitted_write_denies_unrelated_work_and_names_the_file(tmp_path):
@@ -131,7 +51,7 @@ def test_further_edits_reads_and_git_commands_pass_while_the_write_is_pending(
     assert attempt_shell(session_id, f"rm {written_file}") is None
 
 
-def test_the_gate_opens_once_committed_or_reverted_whatever_peers_left(tmp_path):
+def test_the_gate_holds_only_this_sessions_uncommitted_dotfiles_writes(tmp_path):
     session_id = "pytest-write-gate-opens"
     repository, written_file = session_with_an_uncommitted_write(tmp_path, session_id)
 
@@ -149,19 +69,11 @@ def test_the_gate_opens_once_committed_or_reverted_whatever_peers_left(tmp_path)
     (repository / "peer.txt").write_text("someone else's work in progress")
     assert attempt_shell(session_id, UNRELATED_COMMAND) is None
 
-
-def test_a_session_with_no_write_inside_the_dotfiles_repository_is_never_gated(
-    tmp_path,
-):
-    session_id = fresh_session("pytest-write-gate-foreign")
-    assert attempt_shell(session_id, UNRELATED_COMMAND) is None
-
     foreign_file = tmp_path / "someone-elses-project" / "main.py"
     foreign_file.parent.mkdir()
     foreign_file.write_text("x")
     git(foreign_file.parent, "init", "-q")
-    record_write_of(session_id, foreign_file)
-
+    assert record_write_of(session_id, foreign_file) is None
     assert attempt_shell(session_id, UNRELATED_COMMAND) is None
 
 

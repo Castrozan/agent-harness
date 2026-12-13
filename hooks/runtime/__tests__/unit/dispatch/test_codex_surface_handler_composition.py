@@ -42,6 +42,7 @@ HANDLERS_REQUIRED_ON_THE_CODEX_SURFACE = {
         "auto_format_handler",
         "record_changed_nix_file_handler",
         "record_dotfiles_write_handler",
+        "record_shell_made_dotfiles_writes_handler",
         "line_count_limit_guard_handler",
     },
     "STOP_HANDLERS": {
@@ -83,6 +84,7 @@ HANDLERS_REQUIRED_ON_THE_OPENCODE_SURFACE = {
         "auto_format_handler",
         "record_changed_nix_file_handler",
         "record_dotfiles_write_handler",
+        "record_shell_made_dotfiles_writes_handler",
         "record_skill_invocation_handler",
         "line_count_limit_guard_handler",
     },
