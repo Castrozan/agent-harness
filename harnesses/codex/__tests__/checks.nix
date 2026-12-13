@@ -147,12 +147,10 @@ in
         import tomllib
         configuration = tomllib.loads(Path(sys.argv[1]).read_text())
         canonical_names = {path.stem for path in Path(sys.argv[2]).glob("*.md")}
-        roles = configuration["agents"]
-        assert canonical_names and set(roles) == canonical_names, roles
-        for name, role in roles.items():
+        assert canonical_names and set(configuration["agents"]) == canonical_names
+        for name, role in configuration["agents"].items():
             role_file = Path(role["config_file"])
-            assert role_file.name == f"{name}.toml", role_file
-            assert role_file.resolve(strict=True) == role_file, role_file
+            assert role_file.resolve(strict=True) == role_file.with_name(f"{name}.toml")
         PYTHON
         touch "$out"
       '';
