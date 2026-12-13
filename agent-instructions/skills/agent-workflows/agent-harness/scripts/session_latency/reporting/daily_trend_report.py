@@ -16,7 +16,15 @@ from reporting.wall_clock_report import (
     session_buckets,
 )
 
-TREND_HEADER = ["day", "sessions", "active", "model", "tool-blocked", "harness gap"]
+TREND_HEADER = [
+    "day",
+    "sessions",
+    "active",
+    "model",
+    "tool-blocked",
+    "of which subagent waits",
+    "harness gap",
+]
 
 
 def daily_trend_table(main_timelines: list[SessionTimeline]) -> str:
@@ -59,5 +67,6 @@ def trend_row(day: str, session_buckets_list: list[WallClockBuckets]) -> list[ob
         hours_text(total.active),
         share_text(total.model, total.active),
         share_text(total.tool, total.active),
+        share_text(total.delegation, total.active),
         share_text(total.harness_gap, total.active),
     ]
