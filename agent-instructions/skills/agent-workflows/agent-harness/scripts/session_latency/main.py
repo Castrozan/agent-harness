@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from parsing.session_loading import find_transcript_paths, load_timelines  # noqa: E402
 from parsing.session_timeline import SessionTimeline  # noqa: E402
-from reporting.latency_report import build_report  # noqa: E402
+from reporting.latency_report import build_daily_trend, build_report  # noqa: E402
 
 SECONDS_PER_DAY = 86400
 DEFAULT_DAYS = 14
@@ -32,6 +32,11 @@ def parse_arguments(argument_list: Sequence[str]) -> argparse.Namespace:
         default=None,
         help="write the parsed session timelines as JSON to this path",
     )
+    parser.add_argument(
+        "--trend",
+        action="store_true",
+        help="print only the per-day share of active time, one row per day",
+    )
     return parser.parse_args(argument_list)
 
 
@@ -51,7 +56,8 @@ def main(argument_list: Sequence[str]) -> int:
     timelines = load_timelines(paths)
     if arguments.parsed_output is not None:
         write_parsed_timelines(arguments.parsed_output, timelines)
-    print(build_report(timelines))
+    report = build_daily_trend if arguments.trend else build_report
+    print(report(timelines))
     return 0
 
 
