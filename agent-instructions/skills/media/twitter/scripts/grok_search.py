@@ -84,11 +84,13 @@ def raise_for_failed_run(result):
 
 
 def parse_result(output):
-    lines = [line for line in output.splitlines() if line.strip()]
-    if not lines:
+    lines = output.splitlines()
+    if not output.strip():
         raise GrokSearchError("Grok printed no result")
+    object_starts = [index for index, line in enumerate(lines) if line.startswith("{")]
+    result_text = "\n".join(lines[object_starts[-1] :]) if object_starts else output
     try:
-        result = json.loads(lines[-1])
+        result = json.loads(result_text)
     except json.JSONDecodeError as error:
         raise GrokSearchError(f"Grok printed an unreadable result: {error}") from error
     raise_for_failed_run(result)

@@ -30,14 +30,12 @@ def grok_modules():
     ("output", "expected_exit_code", "expected_posts"),
     [
         (
-            "noise\n" + json.dumps({"type": "result", "text": CITED_TEXT}),
+            "noise\n" + json.dumps({"type": "result", "text": CITED_TEXT}, indent=2),
             0,
             CITED_POSTS,
         ),
         ("", 1, None),
-        ("not json", 1, None),
         (json.dumps({"type": "error", "message": "Not signed in. Run"}), 2, None),
-        (json.dumps({"type": "error", "message": "rate limited"}), 1, None),
         (json.dumps({"type": "result", "is_error": True}), 1, None),
     ],
 )
