@@ -21,7 +21,15 @@ for _shared_module_candidate_directory in _SHARED_MODULE_CANDIDATE_DIRECTORIES:
 from hook_dispatch import HandlerResult  # noqa: E402
 
 BASH_TOOL_NAME = "Bash"
-WAITER_COMMAND_MARKERS = ("herdr", "wait-for-event", "hypruse", "docker", "ci-watcher")
+WAITER_COMMAND_MARKERS = (
+    "herdr",
+    "wait-for-event",
+    "hypruse",
+    "docker",
+    "ci-watcher",
+    "dotfiles-workflow-wait",
+    "timeout",
+)
 BACKGROUND_BASH_PATTERNS_REFERENCE_FILE_PATH = (
     "~/.claude/hooks/background-bash-anti-patterns.md"
 )
