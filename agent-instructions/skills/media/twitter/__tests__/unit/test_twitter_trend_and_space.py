@@ -5,6 +5,15 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 
+class ResultPage(list):
+    def __init__(self, posts, following_page=None):
+        super().__init__(posts)
+        self.following_page = following_page
+
+    async def next(self):
+        return self.following_page
+
+
 def test_keyword_trend_counts_each_whole_day_oldest_first(
     twitter_modules, twitter_tweet, monkeypatch, capsys
 ):
@@ -17,7 +26,10 @@ def test_keyword_trend_counts_each_whole_day_oldest_first(
     loud = SimpleNamespace(
         **{**vars(twitter_tweet), "id": "loud", "favorite_count": 9, "view_count": "40"}
     )
-    twitter_modules.client.search_tweet.side_effect = [[quiet, loud], []]
+    twitter_modules.client.search_tweet.side_effect = [
+        ResultPage([quiet], ResultPage([loud, quiet], ResultPage([]))),
+        ResultPage([]),
+    ]
     monkeypatch.setattr(
         sys,
         "argv",

@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 from twikit_cli_authentication import get_client
 from twikit_cli_serializers import output_json, serialize_tweet
 
+SEARCH_PAGE_SIZE = 20
+
 
 def current_utc_date():
     return datetime.now(timezone.utc).date()
@@ -39,6 +41,15 @@ def summarize_day(window_start, posts, per_day_limit):
     }
 
 
+async def collect_posts(client, query, limit):
+    page = await client.search_tweet(query, "Latest", count=SEARCH_PAGE_SIZE)
+    posts = list(page)
+    while page and len(posts) < limit:
+        page = await page.next()
+        posts.extend(page)
+    return posts[:limit]
+
+
 async def command_keyword_trend(args):
     client = await get_client()
     try:
@@ -47,9 +58,7 @@ async def command_keyword_trend(args):
             current_utc_date(), args.days
         ):
             query = f"{args.term} since:{window_start.isoformat()} until:{window_end.isoformat()}"
-            posts = list(
-                await client.search_tweet(query, "Latest", count=args.per_day_limit)
-            )
+            posts = await collect_posts(client, query, args.per_day_limit)
             daily_summaries.append(
                 summarize_day(window_start, posts, args.per_day_limit)
             )
