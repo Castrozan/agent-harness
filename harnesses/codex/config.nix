@@ -67,6 +67,7 @@ let
       lib.filterAttrs (_: server: server.bearerTokenFile != null) config.codex.mcpServers
     )
   );
+  subagentRoleDirectory = "${config.agentPlugins.bundle}/.agents/plugins/dotfiles/native/codex/agents";
   canonicalSubagentNames = map (lib.removeSuffix ".md") (
     builtins.attrNames (
       lib.filterAttrs (fileName: fileType: fileType == "regular" && lib.hasSuffix ".md" fileName) (
@@ -119,7 +120,7 @@ let
     };
     mcp_servers = configuredMcpServers;
     agents = lib.genAttrs canonicalSubagentNames (subagentName: {
-      config_file = "agents/${subagentName}.toml";
+      config_file = "${subagentRoleDirectory}/${subagentName}.toml";
     });
     plugins."betha-desenvolvimento@betha-agent-marketplace".mcp_servers."chrome-devtools".enabled =
       false;
@@ -148,10 +149,6 @@ in
     home = {
       file = {
         ".codex/config.toml.nix-source".source = codexConfigSource;
-        ".codex/agents" = {
-          source = "${config.agentPlugins.bundle}/plugin/native/codex/agents";
-          recursive = true;
-        };
       };
 
       activation = {

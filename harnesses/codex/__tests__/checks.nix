@@ -148,9 +148,12 @@ in
         configuration = tomllib.loads(Path(sys.argv[1]).read_text())
         canonical_names = {path.stem for path in Path(sys.argv[2]).glob("*.md")}
         assert canonical_names, "no canonical subagents found"
-        assert configuration["agents"] == {
-            name: {"config_file": f"agents/{name}.toml"} for name in canonical_names
-        }, configuration["agents"]
+        assert set(configuration["agents"]) == canonical_names, configuration["agents"]
+        for name, role in configuration["agents"].items():
+            role_file = Path(role["config_file"])
+            assert role_file.name == f"{name}.toml", role_file
+            assert role_file.is_absolute(), role_file
+            assert role_file.resolve(strict=True) == role_file, role_file
         PYTHON
         touch "$out"
       '';
