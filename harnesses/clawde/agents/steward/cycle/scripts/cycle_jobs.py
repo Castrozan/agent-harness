@@ -11,6 +11,7 @@ VALIDATION_SCOPE_PREFIX = "steward-validate-"
 ACTIVATION_SCOPE_PREFIX = "steward-activation-"
 QUERY_TIMEOUT_SECONDS = 15
 REBUILD_EXECUTABLE_SUFFIX = "-rebuild/bin/rebuild"
+REBUILD_FOREGROUND_FLAG = "--foreground"
 DARWIN_BACKGROUND_PRIORITY = ["taskpolicy", "-b"]
 
 
@@ -129,7 +130,7 @@ def validation_command(
 def activation_command(
     configuration: CycleConfiguration, revision: str, cycle_command: list[str]
 ) -> list[str]:
-    rebuild = [configuration.rebuild_command]
+    rebuild = [configuration.rebuild_command, REBUILD_FOREGROUND_FLAG]
     if configuration.entrypoint is not None:
         pinned = configuration.pinned_repository_reference(revision)
         rebuild = [*rebuild, "--override-input", "dotfiles", pinned]

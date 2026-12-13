@@ -49,8 +49,9 @@ def test_linux_jobs_run_in_scopes_named_for_the_memory_bound(tmp_path):
         "--unit=steward-validate-aaaaaaaa",
     ]
     assert "--unit=steward-activation-aaaaaaaa" in activation
-    assert activation[-4:] == [
+    assert activation[-5:] == [
         "rebuild",
+        "--foreground",
         "--override-input",
         "dotfiles",
         configuration.pinned_repository_reference(REVISION),
@@ -66,7 +67,7 @@ def test_darwin_jobs_hold_a_lock_and_validate_at_background_priority(tmp_path):
     lock = str(tmp_path / "jobs" / "steward-validate-aaaaaaaa.lock")
     assert validation[:6] == [*CYCLE, "run-job", "--lock", lock, "--"]
     assert validation[6:8] == ["taskpolicy", "-b"]
-    assert activation[-2:] == ["--", "rebuild"]
+    assert activation[-3:] == ["--", "rebuild", "--foreground"]
 
 
 def test_darwin_validation_builds_the_pinned_repository_directly(tmp_path, monkeypatch):
