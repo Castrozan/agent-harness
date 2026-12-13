@@ -1,5 +1,6 @@
 import json
 import shutil
+import time
 
 from main import main
 
@@ -31,3 +32,12 @@ def test_main_reports_both_harnesses_and_writes_parsed_output(
     assert "validation vs Codex-reported wall time: 1 calls" in captured.out
     parsed = json.loads(parsed_output.read_text())
     assert sorted(timeline["harness"] for timeline in parsed) == ["claude", "codex"]
+
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    main(["--days", "36500", "--trend"])
+
+    trend = capsys.readouterr().out
+    assert trend.count("| day | sessions | active |") == 2
+    assert trend.count("| 2026-01-01 | 1 | 0.0h |") == 2
+    assert "git status" not in trend
