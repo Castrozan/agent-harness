@@ -2,6 +2,7 @@ import json
 import sys
 from datetime import date, datetime
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 
 def build_bookmark(twitter_tweet, identifier, name="Reader"):
@@ -119,3 +120,70 @@ def test_keyword_trend_counts_each_whole_day_oldest_first(
             },
         ],
     }
+
+
+def test_space_transcript_cuts_the_requested_slice_and_reports_tool_failures(
+    twitter_modules, tmp_path, monkeypatch, capsys
+):
+    space_operations = twitter_modules.space_operations
+    model = tmp_path / "model.bin"
+    model.write_text("weights")
+    monkeypatch.setenv(space_operations.WHISPER_MODEL_VARIABLE, str(model))
+    space = SimpleNamespace(
+        id="space-1",
+        title="Agents",
+        state="Ended",
+        is_available_for_replay=True,
+        started_at=5,
+    )
+    spaces = SimpleNamespace(
+        get_space_by_url=AsyncMock(return_value=space),
+        stream_url=AsyncMock(return_value="https://stream/playlist.m3u8"),
+    )
+    twitter_modules.client.spaces = spaces
+    commands = []
+
+    def run(command, **options):
+        commands.append(command)
+        failed = command[0] == "whisper-cli" and len(commands) > 2
+        return SimpleNamespace(
+            returncode=int(failed), stdout=" hello\n  world \n", stderr="bad model"
+        )
+
+    monkeypatch.setattr(space_operations.subprocess, "run", run)
+
+    def transcript():
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "twikit-cli",
+                "space-transcript",
+                "https://x.com/i/spaces/space-1",
+                "--start",
+                "900",
+                "--seconds",
+                "45",
+            ],
+        )
+        twitter_modules.cli.main()
+        return json.loads(capsys.readouterr().out)
+
+    assert transcript() == {
+        "id": "space-1",
+        "title": "Agents",
+        "state": "Ended",
+        "replay_available": True,
+        "started_at": 5,
+        "url": "https://x.com/i/spaces/space-1",
+        "start_seconds": 900,
+        "duration_seconds": 45,
+        "transcript": "hello world",
+    }
+    ffmpeg_command = commands[0]
+    assert ffmpeg_command[ffmpeg_command.index("-ss") + 1] == "900"
+    assert ffmpeg_command[ffmpeg_command.index("-t") + 1] == "45"
+    assert "https://stream/playlist.m3u8" in ffmpeg_command
+    assert "whisper-cli failed: bad model" in transcript()["error"]
+    spaces.stream_url.return_value = None
+    assert "no live stream or replay" in transcript()["error"]

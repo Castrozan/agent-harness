@@ -18,6 +18,8 @@ let
     export TWIKIT_COOKIES_PATH="${twikitCookiesPath}"
     export TWIKIT_SECRETS_DIRECTORY="${secretsDirectory}"
     export TWIKIT_SCRIPTS_DIRECTORY="${twitterScriptsDirectory}"
+    export TWIKIT_FFMPEG_BINARY="${pkgs.ffmpeg}/bin/ffmpeg"
+    export TWIKIT_WHISPER_BINARY="${pkgs.whisper-cpp}/bin/whisper-cli"
     exec ${pkgs.bash}/bin/bash "${twitterScriptsDirectory}/twikit-cli-entrypoint.sh" "$@"
   '';
 
