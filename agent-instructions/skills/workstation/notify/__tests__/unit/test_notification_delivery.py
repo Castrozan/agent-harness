@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -45,11 +46,14 @@ def notification_commands(tmp_path):
         "if command == 'git': print('/nonexistent-notify-test-workspace')\n"
         "if command == 'jq': print('en-US-GuyNeural')\n"
         "if command == 'mktemp': print('/nonexistent-notify-test-audio.mp3')\n"
-        "if command == 'notify-send': sys.exit(int(os.environ.get('NOTIFY_TEST_DESKTOP_EXIT', '0')))\n"
+        "if command == 'notify-send':\n"
+        "    print(os.environ.get('NOTIFY_TEST_INVOKED_ACTION', ''))\n"
+        "    sys.exit(int(os.environ.get('NOTIFY_TEST_DESKTOP_EXIT', '0')))\n"
     )
     mock.chmod(0o755)
     for command in AUDIO_COMMANDS | {
         "notify-send",
+        "python3",
         "curl",
         "id",
         "git",
@@ -64,8 +68,23 @@ def notification_commands(tmp_path):
         "NTFY_TOPIC": "notification-test-topic",
     }
 
-    def run(*arguments, desktop_exit=0):
+    def logged_calls():
+        if not command_log.exists():
+            return []
+        return [json.loads(line) for line in command_log.read_text().splitlines()]
+
+    def wait_for_detached_desktop_delivery(invoked_action):
+        awaited_command = "python3" if invoked_action == "default" else "notify-send"
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            if any(command[0] == awaited_command for command in logged_calls()):
+                return
+            time.sleep(0.01)
+        raise AssertionError(f"{awaited_command} was never called")
+
+    def run(*arguments, desktop_exit=0, invoked_action=""):
         environment["NOTIFY_TEST_DESKTOP_EXIT"] = str(desktop_exit)
+        environment["NOTIFY_TEST_INVOKED_ACTION"] = invoked_action
         result = subprocess.run(
             [str(executable_directory / "bash"), str(SCRIPT), *arguments],
             env=environment,
@@ -74,9 +93,10 @@ def notification_commands(tmp_path):
             text=True,
             timeout=5,
         )
-        calls = [json.loads(line) for line in command_log.read_text().splitlines()]
-        command_log.unlink()
         assert result.returncode == 0, result.stderr
+        wait_for_detached_desktop_delivery(invoked_action)
+        calls = logged_calls()
+        command_log.unlink()
         return calls
 
     return run
@@ -141,3 +161,38 @@ def test_default_message_is_preserved(notification_commands):
     calls = notification_commands()
     assert not any(command[0] in AUDIO_COMMANDS for command in calls)
     assert [command[-1] for command in calls if command[0] == "notify-send"] == ["Done"]
+
+
+def target_openings(calls):
+    return [command[1:] for command in calls if command[0] == "python3"]
+
+
+def test_clicked_notification_opens_the_declared_url(notification_commands):
+    calls = notification_commands(
+        "Sign-in needed",
+        "--open",
+        "https://example.test/device",
+        invoked_action="default",
+    )
+    desktop = [command for command in calls if command[0] == "notify-send"]
+    assert "default=Open" in desktop[0]
+    assert target_openings(calls) == [
+        [
+            str(SCRIPT.parent / "open_notification_target.py"),
+            "https://example.test/device",
+        ]
+    ]
+
+
+def test_clicked_notification_without_url_opens_the_sending_session(
+    notification_commands,
+):
+    calls = notification_commands("Work finished", invoked_action="default")
+    assert target_openings(calls) == [
+        [str(SCRIPT.parent / "open_notification_target.py"), ""]
+    ]
+
+
+def test_unclicked_notification_opens_nothing(notification_commands):
+    calls = notification_commands("Work finished", "--open", "https://example.test")
+    assert target_openings(calls) == []

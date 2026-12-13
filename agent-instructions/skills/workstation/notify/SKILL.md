@@ -8,6 +8,9 @@ description: Notify the user that substantial work finished through a desktop te
 Run this skill's `scripts/notify.sh` with a brief message. Use `--mobile` for an additional push notification. Desktop
 delivery requests silence and preserves the user's audio settings.
 
+Clicking the desktop alert brings the user to the sending session. When the alert asks the user to visit a page, pass
+its full URL with `--open` so the click opens that page instead; a URL left only in the message text is not clickable.
+
 ### Quiet hours
 
 Block spoken notifications every day from 17:00 inclusive until 09:00 exclusive in `America/Sao_Paulo`, including

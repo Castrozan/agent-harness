@@ -3,6 +3,8 @@ set -Eeuo pipefail
 
 MESSAGE="${1:-Done}"
 SEND_MOBILE=false
+TARGET_URL=""
+SCRIPT_DIRECTORY="$(cd "${BASH_SOURCE[0]%/*}" && pwd)"
 
 shift || true
 while [[ $# -gt 0 ]]; do
@@ -11,6 +13,11 @@ while [[ $# -gt 0 ]]; do
 		SEND_MOBILE=true
 		shift
 		;;
+	--open)
+		TARGET_URL="${2:-}"
+		shift
+		shift || true
+		;;
 	*) shift ;;
 	esac
 done
@@ -18,8 +25,17 @@ done
 XDG_RUNTIME_DIR="/run/user/$(id -u)"
 export XDG_RUNTIME_DIR
 
-DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus" \
-	notify-send -h int:suppress-sound:1 -a "Claude Code" "Claude Code" "$MESSAGE" &>/dev/null || true
+deliver_desktop_notification_and_open_target_when_clicked() {
+	local invoked_action
+	invoked_action="$(DBUS_SESSION_BUS_ADDRESS="unix:path=${XDG_RUNTIME_DIR}/bus" \
+		notify-send -h int:suppress-sound:1 -a "Claude Code" -A "default=Open" "Claude Code" "$MESSAGE" 2>/dev/null)" || true
+	if [[ "$invoked_action" == "default" ]]; then
+		python3 "${SCRIPT_DIRECTORY}/open_notification_target.py" "$TARGET_URL" || true
+	fi
+}
+
+deliver_desktop_notification_and_open_target_when_clicked </dev/null &>/dev/null &
+disown
 
 if [[ "$SEND_MOBILE" == true ]]; then
 	NTFY_TOPIC="${NTFY_TOPIC:-@notifyTopic@}"
