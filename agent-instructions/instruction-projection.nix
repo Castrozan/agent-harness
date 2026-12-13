@@ -5,6 +5,43 @@ let
   python = pkgs.python312.withPackages (
     import (evaluationDirectory + "/instructions/python-packages.nix")
   );
+  storePathContaining =
+    location:
+    let
+      storeRelativeLocation = pkgs.lib.removePrefix "${builtins.storeDir}/" location;
+    in
+    if storeRelativeLocation == location then
+      null
+    else
+      "${builtins.storeDir}/${builtins.head (pkgs.lib.splitString "/" storeRelativeLocation)}";
+  checkoutStorePath = storePathContaining (toString ./.);
+  withoutCheckoutRevision =
+    text:
+    if checkoutStorePath == null then
+      text
+    else
+      builtins.replaceStrings [ "${checkoutStorePath}/" ] [ "/checkout/" ] text;
+  checkoutRevisionIndependentManifest =
+    manifest:
+    manifest
+    // {
+      destinations = pkgs.lib.mapAttrs' (
+        source: pkgs.lib.nameValuePair (withoutCheckoutRevision source)
+      ) manifest.destinations;
+    }
+    // pkgs.lib.optionalAttrs (manifest ? canonicalDirectory) {
+      canonicalDirectory = withoutCheckoutRevision manifest.canonicalDirectory;
+    }
+    // pkgs.lib.optionalAttrs (manifest ? documents) {
+      documents = map (
+        document:
+        document
+        // {
+          source = withoutCheckoutRevision document.source;
+          text = withoutCheckoutRevision document.text;
+        }
+      ) manifest.documents;
+    };
   project =
     name: manifest:
     let
@@ -20,7 +57,7 @@ let
         PYTHONPATH = evaluationDirectory;
         manifestFile = pkgs.writeText "${name}-manifest.json" (
           builtins.toJSON (
-            manifest
+            checkoutRevisionIndependentManifest manifest
             // pkgs.lib.optionalAttrs usesReplyFormats {
               replyFormatConfiguration = builtins.fromJSON (builtins.readFile "${wellputSource}/wellput.json");
             }
