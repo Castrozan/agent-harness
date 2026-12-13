@@ -26,6 +26,7 @@ def git(repository, *arguments):
         + ["-C", str(repository), *arguments],
         check=True,
         capture_output=True,
+        timeout=30,
     )
 
 
@@ -94,12 +95,6 @@ def session_with_an_uncommitted_write(tmp_path, session_id):
     return repository, written_file
 
 
-def test_a_session_that_wrote_nothing_is_never_gated():
-    session_id = fresh_session("pytest-write-gate-quiet")
-
-    assert attempt_shell(session_id, UNRELATED_COMMAND) is None
-
-
 def test_an_uncommitted_write_denies_unrelated_work_and_names_the_file(tmp_path):
     session_id = "pytest-write-gate-denies"
     _, written_file = session_with_an_uncommitted_write(tmp_path, session_id)
@@ -133,7 +128,7 @@ def test_further_edits_reads_and_git_commands_pass_while_the_write_is_pending(
     assert attempt_shell(session_id, f"rm {written_file}") is None
 
 
-def test_the_gate_opens_once_the_write_is_committed_or_reverted(tmp_path):
+def test_the_gate_opens_once_committed_or_reverted_whatever_peers_left(tmp_path):
     session_id = "pytest-write-gate-opens"
     repository, written_file = session_with_an_uncommitted_write(tmp_path, session_id)
 
@@ -148,20 +143,16 @@ def test_the_gate_opens_once_the_write_is_committed_or_reverted(tmp_path):
     reverted_file.write_text("x")
     record_write_of(session_id, reverted_file)
     os.remove(reverted_file)
-    assert attempt_shell(session_id, UNRELATED_COMMAND) is None
-
-
-def test_a_peer_leaving_the_checkout_dirty_never_gates_this_session(tmp_path):
-    session_id = "pytest-write-gate-peer"
-    repository, written_file = session_with_an_uncommitted_write(tmp_path, session_id)
-    commit_paths(repository, [written_file])
     (repository / "peer.txt").write_text("someone else's work in progress")
-
     assert attempt_shell(session_id, UNRELATED_COMMAND) is None
 
 
-def test_a_write_outside_the_dotfiles_repository_is_never_recorded(tmp_path):
+def test_a_session_with_no_write_inside_the_dotfiles_repository_is_never_gated(
+    tmp_path,
+):
     session_id = fresh_session("pytest-write-gate-foreign")
+    assert attempt_shell(session_id, UNRELATED_COMMAND) is None
+
     foreign_file = tmp_path / "someone-elses-project" / "main.py"
     foreign_file.parent.mkdir()
     foreign_file.write_text("x")
