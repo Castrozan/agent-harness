@@ -49,7 +49,7 @@ in
     ];
     beforeSubmitPrompt = [ (registration "UserPromptSubmit" 5) ];
     preToolUse = [ ((registration "PreToolUse" 10) // { matcher = ".*"; }) ];
-    postToolUse = [ ((registration "PostToolUse" 15) // { matcher = "Skill|Edit|Write"; }) ];
+    postToolUse = [ ((registration "PostToolUse" 15) // { matcher = "Skill|Edit|Write|Bash"; }) ];
     stop = [ (registration "Stop" 15) ];
     subagentStop = [ (registration "SubagentStop" 5) ];
     permissionRequest = [

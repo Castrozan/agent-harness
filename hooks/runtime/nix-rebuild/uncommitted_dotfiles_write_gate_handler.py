@@ -47,6 +47,10 @@ SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT = frozenset(
 
 def handle(hook_input: dict):
     session_id = hook_input.get("session_id", "")
+    if _is_shell_tool_call(hook_input):
+        from shell_command_start_marker import mark_shell_command_started
+
+        mark_shell_command_started(session_id)
     if not session_has_recorded_dotfiles_writes(session_id):
         return None
 
@@ -62,19 +66,11 @@ def handle(hook_input: dict):
     if _tool_call_serves_the_pending_commit(hook_input):
         return None
 
-    from hook_dispatch import HandlerResult
+    from uncommitted_write_notice import notice_to_commit_now
 
-    return HandlerResult(
-        decision="deny",
-        reason=(
-            "This session wrote into the dotfiles checkout and has not committed: "
-            f"{', '.join(uncommitted_entries)}. Until these are committed only "
-            "further edits, file reads and git commands run. Stage each path by "
-            "name and commit it in the repository that owns it; after a submodule "
-            "commit, commit the superproject's pointer to it as well. Revert a "
-            "write that should not land."
-        ),
-    )
+    notice = notice_to_commit_now(uncommitted_entries)
+    notice.decision = "deny"
+    return notice
 
 
 def _tool_call_serves_the_pending_commit(hook_input: dict) -> bool:
@@ -83,11 +79,17 @@ def _tool_call_serves_the_pending_commit(hook_input: dict) -> bool:
     tool_names = set(matchable_tool_names(hook_input.get("tool_name", "")))
     if tool_names & TOOL_NAMES_THAT_CONTINUE_OR_INSPECT_THE_CHANGE:
         return True
-    if SHELL_TOOL_NAME not in tool_names:
+    if not _is_shell_tool_call(hook_input):
         return False
     tool_input = hook_input.get("tool_input")
     command_text = tool_input.get("command") if isinstance(tool_input, dict) else ""
     return _shell_command_only_commits_or_reverts(str(command_text or ""))
+
+
+def _is_shell_tool_call(hook_input: dict) -> bool:
+    from codex_tool_payload import matchable_tool_names
+
+    return SHELL_TOOL_NAME in matchable_tool_names(hook_input.get("tool_name", ""))
 
 
 def _shell_command_only_commits_or_reverts(command_text: str) -> bool:

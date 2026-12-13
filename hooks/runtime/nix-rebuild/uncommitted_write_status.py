@@ -18,7 +18,7 @@ def uncommitted_entries_among(written_paths: list[str]) -> list[str]:
     uncommitted_entries: list[str] = []
     for working_tree, working_tree_paths in written_paths_by_working_tree.items():
         uncommitted_entries.extend(
-            _uncommitted_paths(working_tree, working_tree_paths, [])
+            uncommitted_paths(working_tree, working_tree_paths, [])
         )
         uncommitted_entries.extend(_unrecorded_submodule_commits(working_tree))
     return sorted(set(uncommitted_entries))
@@ -40,7 +40,7 @@ def _unrecorded_submodule_commits(working_tree: str) -> list[str]:
     superproject = _superproject_of(submodule)
     while superproject:
         unrecorded.extend(
-            _uncommitted_paths(superproject, [submodule], ["--ignore-submodules=dirty"])
+            uncommitted_paths(superproject, [submodule], ["--ignore-submodules=dirty"])
         )
         submodule = superproject
         superproject = _superproject_of(submodule)
@@ -51,7 +51,7 @@ def _superproject_of(working_tree: str) -> str:
     return _git_output(working_tree, ["rev-parse", "--show-superproject-working-tree"])
 
 
-def _uncommitted_paths(
+def uncommitted_paths(
     working_tree: str, paths: list[str], status_options: list[str]
 ) -> list[str]:
     status = _git_output(
