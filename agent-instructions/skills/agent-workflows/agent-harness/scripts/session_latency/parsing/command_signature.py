@@ -60,12 +60,15 @@ INLINE_CODE_FLAGS = ("-c", "-m", "-e", "-")
 VALUE_OPTION_PROGRAMS = ("git", "gh", "glab")
 VALUE_OPTIONS = ("-C", "-c", "--git-dir", "--work-tree", "-R", "-n", "--repo")
 SHELL_CONSTRUCT_PROGRAMS = ("for", "while", "if", "until", "{", "(", "[", "[[", "case")
-MAXIMUM_LEADING_STATEMENTS = 4
+MAXIMUM_LEADING_STATEMENTS = 8
 MAXIMUM_SUBCOMMAND_LENGTH = 30
 MAXIMUM_PROGRAM_LENGTH = 40
 
+ASSIGNED_VALUE = r"""(?:"[^"]*"|'[^']*'|\$\([^()]*\)|[^;&|\s])*"""
 LEADING_STATEMENT_PATTERN = re.compile(
-    r"^\s*(cd|pushd|export|set|source|\.)\s[^;&|]*(&&|;)\s*"
+    r"^\s*(?:(?:cd|pushd|export|set|source|\.)\s[^;&|\n]*|[A-Za-z_][A-Za-z0-9_]*="
+    + ASSIGNED_VALUE
+    + r")\s*(?:&&|;|\n)\s*"
 )
 COMMAND_SEPARATOR_PATTERN = re.compile(r"\s*(?:&&|\|\||;|\||\n)\s*")
 ENVIRONMENT_ASSIGNMENT_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")

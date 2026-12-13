@@ -8,7 +8,7 @@ def test_timeline_spans_tool_calls_and_counts_request_durations_once_per_row(
 
     (tool_call,) = timeline.tool_calls
     assert tool_call.name == "Bash"
-    assert tool_call.command == "cd /repo && git status"
+    assert tool_call.command.endswith("cd /repo && git status")
     assert tool_call.duration == 2.0
     assert not tool_call.is_error
     (request,) = timeline.model_requests

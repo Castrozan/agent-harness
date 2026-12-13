@@ -27,7 +27,9 @@ def latency_claude_session_path(tmp_path: Path) -> Path:
         "type": "tool_use",
         "id": "toolu_1",
         "name": "Bash",
-        "input": {"command": "cd /repo && git status"},
+        "input": {
+            "command": 'S=/tmp/scratch; L=$(ls -t "$S" | head -1)\ncd /repo && git status'
+        },
     }
     return write_latency_rows(
         tmp_path / ".claude" / "projects" / "demo" / "session.jsonl",
