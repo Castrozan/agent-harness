@@ -38,10 +38,9 @@ def handle(hook_input: dict):
 
     from shell_made_dotfiles_writes import paths_left_uncommitted_since
 
-    written_by_other_sessions = dotfiles_writes_recorded_by_other_sessions(session_id)
-    for uncommitted_path in paths_left_uncommitted_since(
-        dotfiles_repository, started_nanoseconds
-    ):
-        if uncommitted_path not in written_by_other_sessions:
-            append_dotfiles_write(session_id, uncommitted_path)
+    shell_made_writes = set(
+        paths_left_uncommitted_since(dotfiles_repository, started_nanoseconds)
+    ) - dotfiles_writes_recorded_by_other_sessions(session_id)
+    for shell_made_write in sorted(shell_made_writes):
+        append_dotfiles_write(session_id, shell_made_write)
     return notice_for_uncommitted_writes_of(session_id)
