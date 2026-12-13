@@ -20,8 +20,13 @@ the smallest useful assumptions and proceed.
 
 Prefer primary sources for factual claims: official documentation, vendor pages, maintainers, repositories, standards
 bodies, papers, changelogs, and first-party announcements. Use secondary sources to validate adoption, pricing,
-practitioner experience, or criticism. For community sentiment on X, use `grok-search` from the twitter skill. For
-unstable topics, favor recent sources and capture the exact publication or effective date for every decisive source.
+practitioner experience, or criticism. For unstable topics, favor recent sources and capture the exact publication
+or effective date for every decisive source.
+
+Make `grok-search --deep` from the twitter skill the first external route for a research question: it runs on
+Lucas's Grok subscription and searches X and the web live. Check its decisive claims against the posts and pages it
+cites, then widen with other search routes. For practitioner sentiment, read the matching X Community or List with
+`twikit-cli`.
 
 ### Research workflow
 

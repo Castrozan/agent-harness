@@ -9,7 +9,7 @@ setup() {
 	TEMPORARY_ROOT="$(mktemp -d)"
 	FAKE_BINARY_DIRECTORY="$TEMPORARY_ROOT/bin"
 	FAKE_HOME_DIRECTORY="$TEMPORARY_ROOT/home"
-	VIRTUALENV_DIRECTORY="$FAKE_HOME_DIRECTORY/.local/share/twikit-venv"
+	VIRTUALENV_DIRECTORY="$FAKE_HOME_DIRECTORY/.local/share/twifork-venv"
 	SECRETS_DIRECTORY="$FAKE_HOME_DIRECTORY/.secrets"
 	COOKIES_PATH="$FAKE_HOME_DIRECTORY/.config/twikit/cookies.json"
 	COMMAND_LOG="$TEMPORARY_ROOT/commands.log"
@@ -25,11 +25,6 @@ setup() {
 		fi
 	FAKE_PYTHON
 
-	cat >"$FAKE_BINARY_DIRECTORY/sed" <<-'FAKE_SED'
-		#!/usr/bin/env bash
-		echo "sed $*" >>"$COMMAND_LOG"
-	FAKE_SED
-
 	cat >"$FAKE_BINARY_DIRECTORY/venv-python" <<-'FAKE_VENV_PYTHON'
 		#!/usr/bin/env bash
 		echo "venv-python $*" >>"$COMMAND_LOG"
@@ -42,7 +37,7 @@ setup() {
 			if [ -z "${FAKE_INSTALLED_TWIKIT_VERSION:-}" ]; then
 				exit 1
 			fi
-			echo "Name: twikit"
+			echo "Name: twifork"
 			echo "Version: $FAKE_INSTALLED_TWIKIT_VERSION"
 		fi
 	FAKE_PIP
@@ -95,7 +90,7 @@ run_twikit_cli() {
 		PATH="$FAKE_BINARY_DIRECTORY:$PATH" \
 		COMMAND_LOG="$COMMAND_LOG" \
 		FAKE_BINARY_DIRECTORY="$FAKE_BINARY_DIRECTORY" \
-		TWIKIT_VERSION="2.3.3" \
+		TWIKIT_VERSION="2.5.0" \
 		TWIKIT_VIRTUALENV_PATH="$VIRTUALENV_DIRECTORY" \
 		TWIKIT_COOKIES_PATH="$COOKIES_PATH" \
 		TWIKIT_SECRETS_DIRECTORY="$SECRETS_DIRECTORY" \
@@ -105,51 +100,35 @@ run_twikit_cli() {
 }
 
 @test "runs the cli without reinstalling when the pinned version is already installed" {
-	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.3.3" timeline
+	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.5.0" timeline
 	[ "$status" -eq 0 ]
-	[[ "$output" != *"Installing twikit"* ]]
+	[[ "$output" != *"Installing twifork"* ]]
 	run grep -F "venv-python $TWITTER_SCRIPTS_DIRECTORY/twikit-cli.py timeline" "$COMMAND_LOG"
 	[ "$status" -eq 0 ]
 	run grep -F "pip install" "$COMMAND_LOG"
 	[ "$status" -ne 0 ]
 }
 
-@test "reinstalls and patches when the installed version differs from the pinned one" {
+@test "reinstalls when the installed version differs from the pinned one" {
 	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.0.0"
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"[nix] Installing twikit 2.3.3..."* ]]
-	run grep -F "pip install --quiet --upgrade twikit==2.3.3 pycryptodome secretstorage" "$COMMAND_LOG"
+	[[ "$output" == *"[nix] Installing twifork 2.5.0..."* ]]
+	run grep -F "pip install --quiet --upgrade twifork==2.5.0 pycryptodome secretstorage" "$COMMAND_LOG"
 	[ "$status" -eq 0 ]
 }
 
 @test "reinstalls when the virtualenv interpreter is missing" {
 	rm -f "$VIRTUALENV_DIRECTORY/bin/python"
-	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.3.3"
+	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.5.0"
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"[nix] Installing twikit 2.3.3..."* ]]
+	[[ "$output" == *"[nix] Installing twifork 2.5.0..."* ]]
 	run grep -F "python -m venv $VIRTUALENV_DIRECTORY" "$COMMAND_LOG"
-	[ "$status" -eq 0 ]
-}
-
-@test "patches the twikit client and user modules and runs the transaction patch on reinstall" {
-	mkdir -p "$VIRTUALENV_DIRECTORY/lib/python3.12/site-packages/twikit/client"
-	: >"$VIRTUALENV_DIRECTORY/lib/python3.12/site-packages/twikit/client/client.py"
-	: >"$VIRTUALENV_DIRECTORY/lib/python3.12/site-packages/twikit/user.py"
-	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.0.0"
-	[ "$status" -eq 0 ]
-	run grep -F "site-packages/twikit/client/client.py" "$COMMAND_LOG"
-	[ "$status" -eq 0 ]
-	run grep -F "site-packages/twikit/user.py" "$COMMAND_LOG"
-	[ "$status" -eq 0 ]
-	run grep -F "venv-python $TWITTER_SCRIPTS_DIRECTORY/patch-twikit-transaction.py $VIRTUALENV_DIRECTORY" "$COMMAND_LOG"
-	[ "$status" -ne 0 ]
-	run grep -F "python $TWITTER_SCRIPTS_DIRECTORY/patch-twikit-transaction.py $VIRTUALENV_DIRECTORY" "$COMMAND_LOG"
 	[ "$status" -eq 0 ]
 }
 
 @test "seeds the cookies file from the secrets directory when it is absent" {
 	printf 'seeded-cookie-payload' >"$SECRETS_DIRECTORY/x-cookies"
-	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.3.3"
+	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.5.0"
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"[nix] Seeded cookies from agenix secret"* ]]
 	[ "$(cat "$COOKIES_PATH")" = "seeded-cookie-payload" ]
@@ -161,14 +140,14 @@ run_twikit_cli() {
 	mkdir -p "$(dirname "$COOKIES_PATH")"
 	printf 'existing-cookie-payload' >"$COOKIES_PATH"
 	printf 'seeded-cookie-payload' >"$SECRETS_DIRECTORY/x-cookies"
-	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.3.3"
+	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.5.0"
 	[ "$status" -eq 0 ]
 	[[ "$output" != *"Seeded cookies"* ]]
 	[ "$(cat "$COOKIES_PATH")" = "existing-cookie-payload" ]
 }
 
 @test "runs the cookie extractor instead of the cli for the extract-cookies subcommand" {
-	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.3.3" extract-cookies
+	run_twikit_cli FAKE_INSTALLED_TWIKIT_VERSION="2.5.0" extract-cookies
 	[ "$status" -eq 0 ]
 	run grep -F "venv-python $TWITTER_SCRIPTS_DIRECTORY/extract-x-cookies.py" "$COMMAND_LOG"
 	[ "$status" -eq 0 ]

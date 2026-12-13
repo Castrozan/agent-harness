@@ -8,6 +8,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from twikit_cli_authentication import command_login  # noqa: E402
+import twikit_cli_community_operations  # noqa: E402
+import twikit_cli_inbox_operations  # noqa: E402
+import twikit_cli_list_operations  # noqa: E402
+import twikit_cli_trend_operations  # noqa: E402
 from twikit_cli_read_operations import (  # noqa: E402
     command_bookmarks,
     command_followers,
@@ -28,6 +32,13 @@ from twikit_cli_write_operations import (  # noqa: E402
     command_like,
     command_post,
     command_retweet,
+)
+
+EXTENSION_MODULES = (
+    twikit_cli_community_operations,
+    twikit_cli_list_operations,
+    twikit_cli_trend_operations,
+    twikit_cli_inbox_operations,
 )
 
 
@@ -77,7 +88,14 @@ def build_argument_parser():
     thread_parser = subparsers.add_parser("thread", help="Get tweet self-thread")
     thread_parser.add_argument("tweet_id", help="Tweet ID (first tweet in thread)")
 
-    subparsers.add_parser("trends", help="Get trending topics")
+    trends_parser = subparsers.add_parser("trends", help="Get trending topics")
+    trends_parser.add_argument(
+        "-c",
+        "--category",
+        choices=["trending", "for-you", "news", "sports", "entertainment"],
+        default="trending",
+    )
+    trends_parser.add_argument("-n", "--limit", type=int, default=20)
 
     timeline_parser = subparsers.add_parser("timeline", help="Home timeline")
     timeline_parser.add_argument("-n", "--limit", type=int, default=20)
@@ -93,6 +111,10 @@ def build_argument_parser():
     post_parser = subparsers.add_parser("post", help="Create a tweet")
     post_parser.add_argument("text", help="Tweet text")
     post_parser.add_argument("--reply-to", help="Tweet ID to reply to")
+    post_parser.add_argument(
+        "--long", action="store_true", help="Post as a long-form note tweet"
+    )
+    post_parser.add_argument("--community", help="Community ID to post in")
 
     like_parser = subparsers.add_parser("like", help="Like a tweet")
     like_parser.add_argument("tweet_id")
@@ -109,6 +131,9 @@ def build_argument_parser():
     dm_parser = subparsers.add_parser("dm", help="Send DM")
     dm_parser.add_argument("user_id", help="User ID to DM")
     dm_parser.add_argument("text", help="Message text")
+
+    for extension_module in EXTENSION_MODULES:
+        extension_module.register_subcommands(subparsers)
 
     return parser
 
@@ -132,6 +157,11 @@ def build_command_dispatch_table():
         "bookmark": command_bookmark,
         "bookmarks": command_bookmarks,
         "dm": command_dm,
+        **{
+            name: handler
+            for extension_module in EXTENSION_MODULES
+            for name, handler in extension_module.COMMAND_HANDLERS.items()
+        },
     }
 
 

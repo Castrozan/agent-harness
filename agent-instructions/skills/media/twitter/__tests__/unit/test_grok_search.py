@@ -1,9 +1,19 @@
 import importlib
+import json
+from datetime import date
 from pathlib import Path
 
 import pytest
 
 SCRIPTS_DIRECTORY = Path(__file__).resolve().parents[2] / "scripts"
+CITED_TEXT = (
+    "See https://x.com/alice/status/111 and https://twitter.com/bob/status/222, "
+    "again https://x.com/alice/status/111?s=20 but not https://x.com/alice."
+)
+CITED_POSTS = [
+    {"url": "https://x.com/alice/status/111", "username": "alice"},
+    {"url": "https://x.com/bob/status/222", "username": "bob"},
+]
 
 
 @pytest.fixture(scope="module")
@@ -11,81 +21,74 @@ def grok_modules():
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.syspath_prepend(str(SCRIPTS_DIRECTORY))
         yield (
-            importlib.import_module("grok_conversation"),
             importlib.import_module("grok_search"),
-            importlib.import_module("grok_chrome_devtools"),
+            importlib.import_module("x_digest"),
         )
 
 
-class RecordingDevtools:
-    def __init__(self, answer, close_failure=None):
-        self.answer = answer
-        self.close_failure = close_failure
-        self.closed = []
-
-    def connect(self):
-        pass
-
-    def open_background_page(self, url):
-        return 42
-
-    def evaluate(self, page_identifier, function):
-        if isinstance(self.answer, Exception):
-            raise self.answer
-        return self.answer
-
-    def close_page(self, page_identifier):
-        self.closed.append(page_identifier)
-        if self.close_failure:
-            raise self.close_failure
-
-
-def post(url):
-    return {"url": url, "username": "u", "createTime": "t"}
-
-
 @pytest.mark.parametrize(
-    ("answer", "close_fails", "expected_urls"),
+    ("output", "expected_exit_code", "expected_posts"),
     [
         (
-            {"message": "m", "xposts": [post("a"), post("b"), post("a")]},
-            False,
-            ["a", "b"],
+            "noise\n" + json.dumps({"type": "result", "text": CITED_TEXT}),
+            0,
+            CITED_POSTS,
         ),
-        ({"message": "m", "xposts": [post("a")]}, True, ["a"]),
-        ({"error": "grok.com answered HTTP 429", "detail": "rate"}, False, None),
-        (RuntimeError("boom"), False, None),
+        ("", 1, None),
+        ("not json", 1, None),
+        (json.dumps({"type": "error", "message": "Not signed in. Run"}), 2, None),
+        (json.dumps({"type": "error", "message": "rate limited"}), 1, None),
+        (json.dumps({"type": "result", "is_error": True}), 1, None),
     ],
 )
-def test_ask_grok_always_closes_its_tab_and_keeps_finished_answers(
-    grok_modules, answer, close_fails, expected_urls
+def test_grok_run_becomes_cited_answer_or_the_exit_code_callers_branch_on(
+    grok_modules, monkeypatch, capsys, output, expected_exit_code, expected_posts
 ):
-    conversation, search, _ = grok_modules
-    close_failure = (
-        conversation.GrokSearchError("close failed") if close_fails else None
+    grok_search, _ = grok_modules
+    commands = []
+
+    def runner(command, timeout_seconds):
+        commands.append(command)
+        return output
+
+    monkeypatch.setenv(grok_search.GROK_BINARY_VARIABLE, "/store/bin/grok")
+    monkeypatch.setattr(grok_search, "run_grok", runner)
+    exit_code = grok_search.main(["why", "--mode", "fast", "--deep", "--json"])
+    captured = capsys.readouterr()
+    assert exit_code == expected_exit_code
+    command = commands[0]
+    assert command[:3] == ["/store/bin/grok", "--single", "why"]
+    assert command[command.index("--reasoning-effort") + 1] == "low"
+    assert "Research in depth" in command[command.index("--rules") + 1]
+    assert "--always-approve" not in command
+    if expected_posts is None:
+        assert captured.out == ""
+        assert captured.err.startswith("grok-search: ")
+        return
+    assert json.loads(captured.out)["xposts"] == expected_posts
+
+
+def test_each_digest_topic_is_written_once_a_day_and_failures_are_reported(
+    grok_modules, tmp_path
+):
+    grok_search, x_digest = grok_modules
+    (tmp_path / "X digest done (2026-03-02).md").write_text("earlier")
+
+    def ask(prompt, mode, deep, timeout_seconds):
+        if "broken" in prompt:
+            raise grok_search.GrokSearchError("Not signed in", 2)
+        return {"message": " found ", "xposts": CITED_POSTS[:1]}
+
+    run = x_digest.DigestRun(tmp_path, True, 60, date(2026, 3, 2))
+    report = x_digest.write_digests(["done", "a/b", "broken"], run, ask=ask)
+    assert report == {
+        "written": ["X digest a b (2026-03-02).md"],
+        "skipped": ["X digest done (2026-03-02).md"],
+        "failed": [{"topic": "broken", "error": "Not signed in"}],
+        "directory": str(tmp_path),
+    }
+    assert (tmp_path / "X digest done (2026-03-02).md").read_text() == "earlier"
+    assert (tmp_path / report["written"][0]).read_text() == (
+        "[[ReadItLater]] [[X Digest]]\n\n# X digest: a/b (2026-03-02)\n\nfound\n\n"
+        "## Posts cited\n\n- https://x.com/alice/status/111\n"
     )
-    devtools = RecordingDevtools(answer, close_failure)
-    if expected_urls is None:
-        with pytest.raises((conversation.GrokSearchError, RuntimeError)):
-            search.ask_grok("q", conversation.GROK_MODES["fast"], 10, devtools)
-    else:
-        result = search.ask_grok("q", conversation.GROK_MODES["fast"], 10, devtools)
-        assert [item["url"] for item in result["xposts"]] == expected_urls
-    assert devtools.closed == [42]
-
-
-@pytest.mark.parametrize(
-    ("output", "is_error"),
-    [
-        ("Error: No page found\n", True),
-        ('[{"type":"text","text":"Error: Navigation timeout"}]', True),
-        ("warning preamble\nError: Could not connect to Chrome\n", True),
-        ('{"pages":[{"id":3,"url":"https://a.test/","title":"Error: 502"}]}', False),
-        ("Script ran on page. Output saved to /tmp/result.json.", False),
-    ],
-)
-def test_only_lines_the_tool_starts_with_error_count_as_failures(
-    grok_modules, output, is_error
-):
-    _, _, devtools = grok_modules
-    assert devtools.reports_error(output) is is_error

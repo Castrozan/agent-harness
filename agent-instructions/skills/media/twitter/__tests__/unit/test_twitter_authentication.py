@@ -86,11 +86,6 @@ def test_login_reuses_valid_session_and_refreshes_expired_session(
     assert "test-password" not in output
 
 
-def test_secret_reader_tolerates_missing_path(twitter_modules, tmp_path):
-    assert twitter_modules.serializers.read_secret_file("") is None
-    assert twitter_modules.serializers.read_secret_file(tmp_path / "missing") is None
-
-
 def test_interactive_prompts_leave_the_event_loop_and_hide_password(
     authentication, monkeypatch
 ):
