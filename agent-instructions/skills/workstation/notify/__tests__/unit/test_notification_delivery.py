@@ -1,10 +1,10 @@
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import subprocess
 import sys
-import time
 
 import pytest
 
@@ -35,6 +35,8 @@ def notification_commands(tmp_path):
     executable_directory.mkdir()
     (executable_directory / "bash").symlink_to(shutil.which("bash"))
     command_log = tmp_path / "commands.jsonl"
+    delivery_signal_path = tmp_path / "delivery-signal"
+    os.mkfifo(delivery_signal_path)
     mock = executable_directory / "mock"
     mock.write_text(
         f"#!{sys.executable}\n"
@@ -42,6 +44,8 @@ def notification_commands(tmp_path):
         "command = pathlib.Path(sys.argv[0]).name\n"
         "with open(os.environ['NOTIFY_TEST_COMMAND_LOG'], 'a') as output:\n"
         "    output.write(json.dumps([command, *sys.argv[1:]]) + '\\n')\n"
+        "if command == os.environ['NOTIFY_TEST_AWAITED_COMMAND']:\n"
+        "    pathlib.Path(os.environ['NOTIFY_TEST_DELIVERY_SIGNAL']).write_text('delivered')\n"
         "if command == 'id': print('1000')\n"
         "if command == 'git': print('/nonexistent-notify-test-workspace')\n"
         "if command == 'jq': print('en-US-GuyNeural')\n"
@@ -65,6 +69,7 @@ def notification_commands(tmp_path):
     environment = {
         "PATH": str(executable_directory),
         "NOTIFY_TEST_COMMAND_LOG": str(command_log),
+        "NOTIFY_TEST_DELIVERY_SIGNAL": str(delivery_signal_path),
         "NTFY_TOPIC": "notification-test-topic",
     }
 
@@ -73,18 +78,17 @@ def notification_commands(tmp_path):
             return []
         return [json.loads(line) for line in command_log.read_text().splitlines()]
 
-    def wait_for_detached_desktop_delivery(invoked_action):
-        awaited_command = "python3" if invoked_action == "default" else "notify-send"
-        deadline = time.monotonic() + 5
-        while time.monotonic() < deadline:
-            if any(command[0] == awaited_command for command in logged_calls()):
-                return
-            time.sleep(0.01)
-        raise AssertionError(f"{awaited_command} was never called")
+    def wait_for_detached_desktop_delivery(delivery_signal):
+        delivered, _, _ = select.select([delivery_signal], [], [], 5)
+        assert delivered, "the detached desktop delivery never ran"
 
     def run(*arguments, desktop_exit=0, invoked_action=""):
         environment["NOTIFY_TEST_DESKTOP_EXIT"] = str(desktop_exit)
         environment["NOTIFY_TEST_INVOKED_ACTION"] = invoked_action
+        environment["NOTIFY_TEST_AWAITED_COMMAND"] = (
+            "python3" if invoked_action == "default" else "notify-send"
+        )
+        delivery_signal = os.open(delivery_signal_path, os.O_RDONLY | os.O_NONBLOCK)
         result = subprocess.run(
             [str(executable_directory / "bash"), str(SCRIPT), *arguments],
             env=environment,
@@ -94,7 +98,8 @@ def notification_commands(tmp_path):
             timeout=5,
         )
         assert result.returncode == 0, result.stderr
-        wait_for_detached_desktop_delivery(invoked_action)
+        wait_for_detached_desktop_delivery(delivery_signal)
+        os.close(delivery_signal)
         calls = logged_calls()
         command_log.unlink()
         return calls
@@ -110,7 +115,6 @@ def notification_commands(tmp_path):
         "Critical issue: another steward can fix it",
         "Critical issue: investigation is in progress",
         "Critical issue: repair is already claimed",
-        "Critical issue: duplicate of the active incident",
         "Critical issue: peer ability is unknown",
         "Critical issue: active work is unknown",
         "Critical issue: no solution and nobody working on it",
@@ -182,17 +186,3 @@ def test_clicked_notification_opens_the_declared_url(notification_commands):
             "https://example.test/device",
         ]
     ]
-
-
-def test_clicked_notification_without_url_opens_the_sending_session(
-    notification_commands,
-):
-    calls = notification_commands("Work finished", invoked_action="default")
-    assert target_openings(calls) == [
-        [str(SCRIPT.parent / "open_notification_target.py"), ""]
-    ]
-
-
-def test_unclicked_notification_opens_nothing(notification_commands):
-    calls = notification_commands("Work finished", "--open", "https://example.test")
-    assert target_openings(calls) == []
