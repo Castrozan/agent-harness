@@ -77,7 +77,7 @@ def test_the_gate_holds_only_this_sessions_uncommitted_dotfiles_writes(tmp_path)
     assert attempt_shell(session_id, UNRELATED_COMMAND) is None
 
 
-def test_a_submodule_write_gates_until_the_superproject_records_its_commit(tmp_path):
+def test_a_submodule_write_gates_only_until_the_submodule_commits_it(tmp_path):
     session_id = fresh_session("pytest-write-gate-submodule")
     repository = make_dotfiles_repository(tmp_path / "repo")
     submodule = add_submodule(tmp_path, repository)
@@ -87,13 +87,9 @@ def test_a_submodule_write_gates_until_the_superproject_records_its_commit(tmp_p
 
     assert str(written_file) in attempt_shell(session_id, UNRELATED_COMMAND).reason
 
-    commit_paths(submodule, [written_file])
-    denied = attempt_shell(session_id, UNRELATED_COMMAND)
-    assert denied.decision == "deny"
-    assert str(submodule) in denied.reason, (
-        "a submodule commit the superproject does not point at leaves it dirty"
-    )
-
     (submodule / "peer.txt").write_text("a peer's uncommitted submodule work")
-    commit_paths(repository, [submodule])
-    assert attempt_shell(session_id, UNRELATED_COMMAND) is None
+    commit_paths(submodule, [written_file])
+    assert attempt_shell(session_id, UNRELATED_COMMAND) is None, (
+        "the superproject pointer is shared by every session committing in the "
+        "submodule, so no single session is held for it"
+    )
