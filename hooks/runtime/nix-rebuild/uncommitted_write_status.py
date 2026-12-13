@@ -61,6 +61,7 @@ def _uncommitted_paths(
             "--porcelain=v1",
             "-z",
             "--untracked-files=all",
+            "--no-renames",
             *status_options,
             "--",
             *paths,
