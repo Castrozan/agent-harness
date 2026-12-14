@@ -168,11 +168,15 @@ def write_model_map(layers: Sequence[ChartLayer], notice: str, as_json: bool) ->
     return 0
 
 
+def opens_chart_window(options: Sequence[str]) -> bool:
+    return "--chart" in options and sys.stdin.isatty() and sys.stdout.isatty()
+
+
 def main(arguments: Sequence[str]) -> int:
     lineup = json.loads(Path(arguments[0]).read_text())
     favorites = read_opencode_favorites(opencode_state_file(os.environ))
     options = arguments[1:]
-    shows_chart = "--chart" in options and sys.stdin.isatty() and sys.stdout.isatty()
+    shows_chart = opens_chart_window(options)
     if not shows_chart and "--map" not in options:
         sys.stdout.write(render_model_sheet(lineup, favorites))
         return 0
