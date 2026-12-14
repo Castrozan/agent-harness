@@ -78,6 +78,7 @@ event that ends the same wait:
 | browser page | `navigate_page` already waits for load; `evaluate_script` a MutationObserver promise |
 | local endpoint | `wait-for-event file <log> --match <ready line>`, or `curl --retry-connrefused` |
 | file content | `wait-for-event file <path> --match <regex>` |
+| file or directory change | one-shot `inotifywait -e <events> <path>` on Linux, backgrounded; never `-m` |
 | merge request | backgrounded `ci-watcher <pipeline-id>`, then one read; auto-merge when waiting to merge |
 | remote API | one read when due, or one backgrounded `curl --retry N --retry-all-errors` |
 
