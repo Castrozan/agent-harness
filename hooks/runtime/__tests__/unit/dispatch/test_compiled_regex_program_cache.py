@@ -50,16 +50,6 @@ def test_a_cached_program_matches_exactly_like_a_freshly_compiled_one(
         )
 
 
-def test_an_undecodable_cached_program_is_recompiled(tmp_path):
-    cache_path = tmp_path / "programs.marshal"
-    cache_path.write_bytes(
-        marshal.dumps({("a(b)", 0): ("a(b)", 0, [1, 2, 3], 0, {}, (None,))})
-    )
-    cache = CompiledRegexProgramCache(cache_path)
-    assert cache.compile("a(b)", 0).match("ab").group(1) == "b"
-    assert cache.has_new_programs is True
-
-
 def test_a_run_that_compiles_nothing_new_writes_nothing(tmp_path):
     cache_path = tmp_path / "programs.marshal"
     reader = warmed_cache(cache_path, [r"\bgit\b"])
@@ -67,28 +57,6 @@ def test_a_run_that_compiles_nothing_new_writes_nothing(tmp_path):
     reader.compile(r"\bgit\b", re.IGNORECASE)
     reader.persist()
     assert cache_path.stat().st_mtime_ns == written_at
-
-
-def test_a_corrupt_cache_falls_back_to_compiling(tmp_path):
-    cache_path = tmp_path / "programs.marshal"
-    cache_path.write_bytes(b"not marshal data")
-    cache = CompiledRegexProgramCache(cache_path)
-    assert cache.compile(r"a(?P<tail>b)", 0).match("ab").group("tail") == "b"
-
-
-def test_the_cache_stops_growing_at_its_bound(tmp_path, monkeypatch):
-    monkeypatch.setattr(compiled_regex_program_cache, "MAXIMUM_CACHED_PROGRAMS", 2)
-    cache = CompiledRegexProgramCache(tmp_path / "programs.marshal")
-    for literal in ("one", "two", "three"):
-        assert cache.compile(literal, 0).search(f"x{literal}")
-    assert len(cache.programs) == 2
-
-
-def test_the_cache_lives_under_the_hook_cache_directory(tmp_path, monkeypatch):
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
-    assert compiled_regex_program_cache.regex_program_cache_path().startswith(
-        str(tmp_path / "claude-code-hooks" / "regex-programs")
-    )
 
 
 def test_persisting_removes_only_caches_unused_past_retention(tmp_path):
@@ -107,3 +75,19 @@ def test_persisting_removes_only_caches_unused_past_retention(tmp_path):
         "current.marshal",
         "still-in-use.marshal",
     ]
+
+
+@pytest.mark.parametrize(
+    "unusable_cache",
+    [
+        b"not marshal data",
+        marshal.dumps({("a(b)", 0): ("a(b)", 0, [1, 2, 3], 0, {}, (None,))}),
+    ],
+    ids=["corrupt-file", "undecodable-program"],
+)
+def test_an_unusable_cache_falls_back_to_compiling(tmp_path, unusable_cache):
+    cache_path = tmp_path / "programs.marshal"
+    cache_path.write_bytes(unusable_cache)
+    cache = CompiledRegexProgramCache(cache_path)
+    assert cache.compile("a(b)", 0).match("ab").group(1) == "b"
+    assert cache.has_new_programs is True

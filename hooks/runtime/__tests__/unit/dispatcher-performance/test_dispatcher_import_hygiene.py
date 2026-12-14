@@ -15,62 +15,41 @@ def modules_a_read_tool_call_imports():
     return modules_imported_by_invocation("pre-tool-use/Read")
 
 
-@pytest.fixture(scope="module")
-def modules_a_bash_tool_call_imports():
-    return modules_imported_by_invocation("pre-tool-use/Bash")
-
-
-@pytest.fixture(scope="module")
-def modules_an_unformattable_edit_imports():
-    return modules_imported_by_invocation("post-tool-use/Edit")
-
-
-def test_a_read_tool_call_skips_the_expensive_stdlib_modules(
-    modules_a_read_tool_call_imports,
-):
-    offenders = sorted(
-        modules_a_read_tool_call_imports
-        & STDLIB_MODULES_TOO_EXPENSIVE_FOR_EVERY_TOOL_CALL
-    )
-    assert not offenders, (
-        "PreToolUse is registered for every tool, so a plain Read spawns this "
-        "interpreter and pays for whatever it imports; pathlib alone drags in "
-        "urllib.parse, ipaddress and fnmatch and cost 7ms of a 29ms invocation. "
-        f"Bootstrap sys.path with os.path instead: {offenders}"
-    )
-
-
-def test_a_bash_tool_call_skips_the_expensive_stdlib_modules(
-    modules_a_bash_tool_call_imports,
-):
-    offenders = sorted(
-        modules_a_bash_tool_call_imports
-        & STDLIB_MODULES_TOO_EXPENSIVE_FOR_EVERY_TOOL_CALL
-    )
-    assert not offenders, (
-        "a Bash call selects four more guards than a Read does, so one pathlib "
-        "bootstrap among them charges urllib.parse, ipaddress and math to every "
-        "shell command the agent runs; that cost 9ms of every Bash call until the "
-        f"three Bash-matched handlers moved to os.path: {offenders}"
-    )
-
-
-def test_an_edit_that_nothing_formats_skips_the_expensive_stdlib_modules(
-    modules_an_unformattable_edit_imports,
-):
-    offenders = sorted(
-        modules_an_unformattable_edit_imports
-        & (
+@pytest.mark.parametrize(
+    ("invocation_name", "avoided_modules", "why_it_is_too_expensive"),
+    [
+        (
+            "pre-tool-use/Read",
+            STDLIB_MODULES_TOO_EXPENSIVE_FOR_EVERY_TOOL_CALL,
+            "PreToolUse is registered for every tool, so a plain Read pays for "
+            "whatever it imports; pathlib alone drags in urllib.parse, ipaddress "
+            "and fnmatch and cost 7ms of a 29ms invocation",
+        ),
+        (
+            "pre-tool-use/Bash",
+            STDLIB_MODULES_TOO_EXPENSIVE_FOR_EVERY_TOOL_CALL,
+            "a Bash call selects four more guards than a Read does, and one "
+            "pathlib bootstrap among them cost 9ms of every shell command",
+        ),
+        (
+            "post-tool-use/Edit",
             STDLIB_MODULES_TOO_EXPENSIVE_FOR_EVERY_TOOL_CALL
-            | {"subprocess", "tempfile"}
-        )
+            | {"subprocess", "tempfile"},
+            "an Edit that no formatter or linter covers runs no subprocess, so it "
+            "should not pay for subprocess, its selectors and signal, nor for "
+            "tempfile and the shutil behind it",
+        ),
+    ],
+)
+def test_a_tool_call_skips_the_modules_too_expensive_for_it(
+    invocation_name, avoided_modules, why_it_is_too_expensive
+):
+    offenders = sorted(
+        modules_imported_by_invocation(invocation_name) & avoided_modules
     )
     assert not offenders, (
-        "an Edit spawns PostToolUse on top of PreToolUse, so it is the most "
-        "expensive tool call an agent makes; a Markdown edit outside a Git "
-        "repository runs no formatter or linter, so it should not pay for subprocess and its "
-        "selectors, threading and signal, nor for tempfile and the shutil behind "
-        f"it. Import them where the work happens instead: {offenders}"
+        f"{why_it_is_too_expensive}. Import them where the work happens or "
+        f"bootstrap sys.path with os.path instead: {offenders}"
     )
 
 

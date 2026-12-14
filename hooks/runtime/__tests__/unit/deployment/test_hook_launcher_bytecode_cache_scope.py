@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
+from hook_module_loader import HOOK_SUBPROCESS_TIMEOUT_SECONDS
 
 HOOK_LAUNCHER_TEMPLATE = Path(__file__).resolve().parents[3] / "run-hook.sh"
 
@@ -21,8 +21,7 @@ print(json.dumps({
 """
 
 
-@pytest.fixture
-def bytecode_cache_scope(tmp_path):
+def test_only_the_hook_interpreter_caches_bytecode_under_the_hook_cache(tmp_path):
     launcher = tmp_path / "run-hook.sh"
     launcher.write_text(
         HOOK_LAUNCHER_TEMPLATE.read_text(encoding="utf-8")
@@ -38,25 +37,15 @@ def bytecode_cache_scope(tmp_path):
         capture_output=True,
         text=True,
         check=True,
-        timeout=10,
+        timeout=HOOK_SUBPROCESS_TIMEOUT_SECONDS,
         env={
             "PATH": os.environ["PATH"],
             "HOME": str(tmp_path),
             "XDG_CACHE_HOME": str(cache_home),
         },
     )
-    return cache_home, json.loads(completed.stdout)
-
-
-def test_the_hook_interpreter_caches_bytecode_under_the_hook_cache(
-    bytecode_cache_scope,
-):
-    cache_home, scope = bytecode_cache_scope
-    assert scope["hook_interpreter_cache"] == str(
-        cache_home / "claude-code-hooks/pycache"
-    )
-
-
-def test_commands_a_hook_launches_keep_their_own_bytecode_cache(bytecode_cache_scope):
-    _, scope = bytecode_cache_scope
-    assert scope["launched_command_cache_variable"] == ""
+    scope = json.loads(completed.stdout)
+    assert scope == {
+        "hook_interpreter_cache": str(cache_home / "claude-code-hooks/pycache"),
+        "launched_command_cache_variable": "",
+    }
