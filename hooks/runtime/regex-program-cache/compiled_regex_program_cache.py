@@ -6,11 +6,13 @@ import os
 import pickle
 import sys
 import tempfile
+import time
 from re import _compiler, _parser
 
 import _sre
 
 MAXIMUM_CACHED_PROGRAMS = 4096
+SUPERSEDED_CACHE_RETENTION_SECONDS = 7 * 24 * 60 * 60
 
 compile_from_source = _compiler.compile
 
@@ -38,12 +40,15 @@ def regex_program_cache_path():
 
 
 def remove_superseded_caches(cache_directory, current_cache_path):
+    oldest_kept_modification = time.time() - SUPERSEDED_CACHE_RETENTION_SECONDS
     for entry in os.scandir(cache_directory):
-        if entry.path != str(current_cache_path) and entry.name.endswith(".pickle"):
-            try:
+        if entry.path == str(current_cache_path) or not entry.name.endswith(".pickle"):
+            continue
+        try:
+            if entry.stat().st_mtime < oldest_kept_modification:
                 os.unlink(entry.path)
-            except OSError:
-                pass
+        except OSError:
+            pass
 
 
 def load_cached_programs(cache_path):
