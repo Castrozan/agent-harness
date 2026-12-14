@@ -9,6 +9,16 @@ let
 
   skillsDirectory = ../agent-instructions/skills;
 
+  compileBytecode = directory: ''
+    ${pkgs.python312}/bin/python3 -m compileall -q ${directory}
+  '';
+
+  workflowScripts = pkgs.runCommandLocal "dotfiles-workflow-scripts" { } ''
+    cp -r ${./scripts} "$out"
+    chmod -R u+w "$out"
+    ${compileBytecode "$out"}
+  '';
+
   workflowDefinitionDirectories = {
     dotfiles-fix-loop = ./definitions/dotfiles-fix-loop;
     dotfiles-housekeeping = ./definitions/dotfiles-housekeeping;
@@ -29,14 +39,15 @@ let
     find "$out/${workflowName}" -name '*.yaml' -exec sed -i \
       -e "s|@python@|${pkgs.python312}/bin/python3|g" \
       -e "s|@jq@|${pkgs.jq}/bin/jq|g" \
-      -e "s|@instructionData@|${pkgs.python312}/bin/python3 ${./scripts}/instruction_data.py|g" \
-      -e "s|@decide@|${pkgs.python312}/bin/python3 ${./scripts}/workflow_decision.py|g" \
+      -e "s|@instructionData@|${pkgs.python312}/bin/python3 ${workflowScripts}/instruction_data.py|g" \
+      -e "s|@decide@|${pkgs.python312}/bin/python3 ${workflowScripts}/workflow_decision.py|g" \
       -e "s|@workflowDirectory@|$out/${workflowName}|g" {} +
   '';
 
   dotfilesWorkflowPack = pkgs.runCommand "dotfiles-archon-workflows" { } ''
     mkdir -p "$out"
     ${lib.concatStrings (lib.mapAttrsToList installWorkflowDefinition workflowDefinitionDirectories)}
+    ${compileBytecode "$out"}
   '';
 
   inherit (import ./archon-configuration.nix { inherit pkgs lib config; })
@@ -63,24 +74,24 @@ let
       export DOTFILES_WORKFLOW_NAME="${workflowName}"
       export DOTFILES_WORKFLOW_ARGUMENTS="${lib.concatStringsSep " " argumentNames}"
       export DOTFILES_WORKFLOW_PROVIDER_CONFIGURATIONS=${lib.escapeShellArg (builtins.toJSON providerRunConfigurations)}
-      exec ${pkgs.python312}/bin/python3 ${./scripts}/dotfiles_workflow.py "$@"
+      exec ${pkgs.python312}/bin/python3 ${workflowScripts}/dotfiles_workflow.py "$@"
     '';
 
   sessionCommand = pkgs.writeShellScriptBin "dotfiles-session" ''
     export PATH="${workflowRuntimePath}:$PATH"
-    export PYTHONPATH="${./scripts}"
+    export PYTHONPATH="${workflowScripts}"
     export DOTFILES_WORKFLOW_PROVIDER_CONFIGURATIONS=${lib.escapeShellArg (builtins.toJSON providerRunConfigurations)}
     exec ${pkgs.python312}/bin/python3 ${dotfilesWorkflowPack}/supervised-session/scripts/dotfiles_session.py "$@"
   '';
 
   workflowWaitCommand = pkgs.writeShellScriptBin "dotfiles-workflow-wait" ''
     export PATH="${workflowRuntimePath}:$PATH"
-    exec ${pkgs.python312}/bin/python3 ${./scripts}/wait_for_dotfiles_workflow.py "$@"
+    exec ${pkgs.python312}/bin/python3 ${workflowScripts}/wait_for_dotfiles_workflow.py "$@"
   '';
 
   workflowAnswerCommand = pkgs.writeShellScriptBin "dotfiles-workflow-answer" ''
     export PATH="${workflowRuntimePath}:$PATH"
-    exec ${pkgs.python312}/bin/python3 ${./scripts}/answer_dotfiles_workflow.py "$@"
+    exec ${pkgs.python312}/bin/python3 ${workflowScripts}/answer_dotfiles_workflow.py "$@"
   '';
   workflowCommands = [
     {
