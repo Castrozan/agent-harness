@@ -69,3 +69,10 @@ def test_the_cache_lives_under_the_hook_cache_directory(tmp_path, monkeypatch):
     assert compiled_regex_program_cache.regex_program_cache_path().startswith(
         str(tmp_path / "claude-code-hooks" / "regex-programs")
     )
+
+
+def test_persisting_removes_caches_from_superseded_deployments(tmp_path):
+    superseded = tmp_path / "superseded.pickle"
+    superseded.write_bytes(b"")
+    warmed_cache(tmp_path / "current.pickle", [r"\bgit\b"])
+    assert sorted(entry.name for entry in tmp_path.iterdir()) == ["current.pickle"]
