@@ -56,7 +56,6 @@ def remove_expired_cache(entry, oldest_kept_modification):
 def load_cached_programs(cache_path):
     try:
         with open(cache_path, "rb") as cache_file:
-            # The user-controlled hook cache is trusted, like the hook's own code.
             programs = marshal.load(cache_file)  # noqa: S302
     except (OSError, EOFError, ValueError, TypeError):
         return {}
