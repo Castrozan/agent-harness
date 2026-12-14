@@ -43,8 +43,10 @@ The user reads replies, not files or sessions; the reply carries all they need.
 Delegate only mechanical work: a task already decided, or read-only research that reports findings. Retain requirements,
 architecture, judgment, verification, and synthesis. Treat delegated output as evidence, not authority.
 
-Hand a decided change splitting into disjoint, script-checkable files to parallel `software-engineer` subagents on a
-cheaper model, per the `coding` skill's swarm procedure.
+Hand a decided change splitting into disjoint, script-checkable files to parallel `software-engineer` subagents, per
+the `coding` skill's swarm procedure.
+
+Pick each job's model and effort from `model-sheet --map`.
 
 Check installed workflows before repeatable work by hand; design other multi-agent work with `process-design`.
 

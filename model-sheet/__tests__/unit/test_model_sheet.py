@@ -3,7 +3,14 @@ import json
 from hypothesis import given
 from hypothesis import strategies as st
 
-from model_sheet import FavoriteModel, read_opencode_favorites, render_model_sheet
+from chart_data import ChartLayer
+from effort_curves import EffortCurve, EffortPoint
+from model_sheet import (
+    FavoriteModel,
+    read_opencode_favorites,
+    render_model_map,
+    render_model_sheet,
+)
 
 TIER_NAMES = ["fable", "opus", "sonnet", "haiku"]
 
@@ -122,3 +129,22 @@ def test_absent_or_corrupt_opencode_state_yields_no_favorites(tmp_path):
 
     assert read_opencode_favorites(tmp_path / "missing.json") == []
     assert read_opencode_favorites(corrupt_state_file) == []
+    assert render_model_map((), "no key") == "no key\n"
+
+    intelligence = EffortCurve(
+        "Fable", "2026-01-01", (EffortPoint("low", 3.0, 54), EffortPoint("max", 25, 65))
+    )
+    speed = EffortCurve("Fable", "2026-01-01", (EffortPoint("low", 3.0, 80),))
+    model_map = render_model_map(
+        (ChartLayer("Intelligence", (intelligence,)), ChartLayer("Speed", (speed,))),
+        "",
+    ).splitlines()
+    assert model_map[2].split() == [
+        "MODEL",
+        "EFFORT",
+        "INTELLIGENCE",
+        "SPEED",
+        "COST/TASK",
+    ]
+    assert model_map[3].split() == ["Fable", "low", "54", "80", "$3.00"]
+    assert model_map[4].split() == ["Fable", "max", "65", "-", "$25.00"]
