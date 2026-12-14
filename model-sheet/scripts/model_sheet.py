@@ -5,7 +5,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from chart_data import load_layers
+from chart_data import ChartLayer, load_layers
+from chart_readout import format_cost
 from chart_window import show_chart_window
 
 SELECTION_RULE = (
@@ -13,6 +14,11 @@ SELECTION_RULE = (
     "Lower the effort before lowering the tier."
 )
 UNSET = "-"
+NO_MEASURED_MODELS = "no declared model has benchmark measurements"
+MAP_RULE = (
+    "One row per model and effort. Take the cheapest row whose intelligence the "
+    "job needs, or the faster row when latency matters more than depth."
+)
 
 
 @dataclass(frozen=True)
@@ -132,6 +138,39 @@ def render_model_sheet(lineup: Mapping, favorites: Sequence[FavoriteModel]) -> s
     return "\n\n".join("\n".join(section) for section in sections) + "\n"
 
 
+def model_map_rows(layers: Sequence[ChartLayer]) -> list[list[str]]:
+    first_layer, *later_layers = layers
+    rows = []
+    for position, curve in enumerate(first_layer.curves):
+        later_scores = [
+            {
+                point.effort: f"{point.score:.0f}"
+                for point in layer.curves[position].points
+            }
+            for layer in later_layers
+        ]
+        rows.extend(
+            [
+                curve.model,
+                point.effort or UNSET,
+                f"{point.score:.0f}",
+                *(scores.get(point.effort, UNSET) for scores in later_scores),
+                format_cost(point.cost_per_task),
+            ]
+            for point in curve.points
+        )
+    return rows
+
+
+def render_model_map(layers: Sequence[ChartLayer], notice: str) -> str:
+    if not layers:
+        return f"{notice or NO_MEASURED_MODELS}\n"
+    benchmark_names = [layer.name.upper() for layer in layers]
+    headers = ["MODEL", "EFFORT", *benchmark_names, "COST/TASK"]
+    table = format_table(headers, model_map_rows(layers))
+    return "\n".join([MAP_RULE, "", *table]) + "\n"
+
+
 def opencode_state_file(environment: Mapping[str, str]) -> Path:
     state_home = environment.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")
     return Path(state_home) / "opencode" / "model.json"
@@ -140,14 +179,17 @@ def opencode_state_file(environment: Mapping[str, str]) -> Path:
 def main(arguments: Sequence[str]) -> int:
     lineup = json.loads(Path(arguments[0]).read_text())
     favorites = read_opencode_favorites(opencode_state_file(os.environ))
-    sheet = render_model_sheet(lineup, favorites)
-    if "--chart" in arguments[1:] and sys.stdin.isatty() and sys.stdout.isatty():
-        layers, notice = load_layers(
-            lineup, [favorite.identifier for favorite in favorites], os.environ
-        )
+    options = arguments[1:]
+    if "--map" not in options and "--chart" not in options:
+        sys.stdout.write(render_model_sheet(lineup, favorites))
+        return 0
+    layers, notice = load_layers(
+        lineup, [favorite.identifier for favorite in favorites], os.environ
+    )
+    if "--chart" in options and sys.stdin.isatty() and sys.stdout.isatty():
         show_chart_window(layers, notice)
         return 0
-    sys.stdout.write(sheet)
+    sys.stdout.write(render_model_map(layers, notice))
     return 0
 
 
