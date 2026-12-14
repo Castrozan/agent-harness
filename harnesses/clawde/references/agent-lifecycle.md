@@ -126,7 +126,8 @@ reads as no conversation at all.
 A `launchOnTrigger` agent runs one non-interactive turn per gate edge and exits, holding no process and no tab while
 dormant; the tab appears when the gate fires and disappears when the cycle ends. The load-bearing rule is that exactly
 one component may consume the edge fingerprint, since the gate fires only on change and a second reader swallows the
-edge.
+edge. The supervisor spends the pending launch the moment it starts the wrapper, so a turn that dies inside one poll is
+not relaunched; the change gate's retry budget is its only retry.
 
 Any agent opts into a token-cheap heartbeat the same way, by pointing `heartbeatGateCommand` at the change gate with its
 own probe. What that probe prints decides whether the gate is cheap at all. Fold in a field the agent does not act on,
