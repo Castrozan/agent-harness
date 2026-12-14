@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from parsing.session_loading import find_transcript_paths, load_timelines  # noqa: E402
 from parsing.session_timeline import SessionTimeline  # noqa: E402
+from reporting.daily_trend_report import day_of  # noqa: E402
 from reporting.latency_report import (  # noqa: E402
     build_daily_trend,
     build_daily_trend_harnesses,
@@ -49,11 +50,13 @@ def parse_arguments(argument_list: Sequence[str]) -> argparse.Namespace:
     return parser.parse_args(argument_list)
 
 
-def trend_snapshot(window_days: float, timelines: list[SessionTimeline]) -> str:
+def trend_snapshot(
+    window_days: float, timelines: list[SessionTimeline], earliest_day: str
+) -> str:
     return json.dumps(
         {
             "windowDays": window_days,
-            "harnesses": build_daily_trend_harnesses(timelines),
+            "harnesses": build_daily_trend_harnesses(timelines, earliest_day),
         }
     )
 
@@ -72,13 +75,16 @@ def main(argument_list: Sequence[str]) -> int:
         file=sys.stderr,
     )
     timelines = load_timelines(paths)
+    earliest_day = day_of(modified_after)
     if arguments.parsed_output is not None:
         write_parsed_timelines(arguments.parsed_output, timelines)
     if arguments.snapshot:
-        print(trend_snapshot(arguments.days, timelines))
+        print(trend_snapshot(arguments.days, timelines, earliest_day))
         return 0
-    report = build_daily_trend if arguments.trend else build_report
-    print(report(timelines))
+    if arguments.trend:
+        print(build_daily_trend(timelines, earliest_day))
+        return 0
+    print(build_report(timelines))
     return 0
 
 

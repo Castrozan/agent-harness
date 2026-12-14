@@ -38,25 +38,30 @@ class WallClockBuckets:
 
 
 @dataclass(frozen=True)
-class GapTotals:
-    harness_gap: float
-    human_or_idle: float
+class SessionActivity:
+    model: list[Interval]
+    tool: list[Interval]
+    harness_gap: list[Interval]
+    delegation: list[Interval]
+    human_or_idle: list[Interval]
 
 
+BUCKET_NAMES = ("model", "tool", "harness_gap", "delegation", "human_or_idle")
 EMPTY_BUCKETS = WallClockBuckets(0, 0, 0, 0, 0)
 
 
-def session_buckets(timeline: SessionTimeline) -> WallClockBuckets:
+def session_activity(timeline: SessionTimeline) -> SessionActivity:
     model = union_of(model_intervals(timeline))
     tool = subtract(union_of(foreground_tool_intervals(timeline)), model)
     delegation = subtract(union_of(delegating_tool_intervals(timeline)), model)
-    gaps = split_gaps(union_of(model + tool), timeline)
+    harness_gap, human_or_idle = classified_gaps(union_of(model + tool), timeline)
+    return SessionActivity(model, tool, harness_gap, delegation, human_or_idle)
+
+
+def session_buckets(timeline: SessionTimeline) -> WallClockBuckets:
+    activity = session_activity(timeline)
     return WallClockBuckets(
-        model=total_length(model),
-        tool=total_length(tool),
-        harness_gap=gaps.harness_gap,
-        delegation=total_length(delegation),
-        human_or_idle=gaps.human_or_idle,
+        **{name: total_length(getattr(activity, name)) for name in BUCKET_NAMES}
     )
 
 
@@ -85,20 +90,22 @@ def model_intervals(timeline: SessionTimeline) -> list[Interval]:
     ]
 
 
-def split_gaps(busy: list[Interval], timeline: SessionTimeline) -> GapTotals:
-    harness_gap = 0
-    human_or_idle = 0
+def classified_gaps(
+    busy: list[Interval], timeline: SessionTimeline
+) -> tuple[list[Interval], list[Interval]]:
+    harness_gap: list[Interval] = []
+    human_or_idle: list[Interval] = []
     for earlier, later in pairwise(busy):
-        gap = later.start - earlier.end
+        gap = Interval(earlier.end, later.start)
         prompted = any(
-            earlier.end < prompt_time <= later.start + PROMPT_GRACE_SECONDS
+            gap.start < prompt_time <= gap.end + PROMPT_GRACE_SECONDS
             for prompt_time in timeline.prompt_times
         )
-        if prompted or gap > MAXIMUM_HARNESS_GAP_SECONDS:
-            human_or_idle += gap
+        if prompted or gap.end - gap.start > MAXIMUM_HARNESS_GAP_SECONDS:
+            human_or_idle.append(gap)
         else:
-            harness_gap += gap
-    return GapTotals(harness_gap, human_or_idle)
+            harness_gap.append(gap)
+    return harness_gap, human_or_idle
 
 
 def wall_clock_table(main_timelines: list[SessionTimeline]) -> str:

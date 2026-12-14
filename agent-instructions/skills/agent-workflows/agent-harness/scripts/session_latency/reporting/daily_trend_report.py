@@ -1,7 +1,9 @@
 from collections import defaultdict
-from datetime import datetime
+from collections.abc import Iterator
+from datetime import datetime, timedelta
 
 from parsing.session_timeline import SessionTimeline
+from parsing.time_intervals import Interval
 from reporting.report_formatting import (
     NO_SESSIONS_LINE,
     hours_text,
@@ -9,13 +11,13 @@ from reporting.report_formatting import (
     share_text,
 )
 from reporting.wall_clock_report import (
+    BUCKET_NAMES,
     EMPTY_BUCKETS,
     WallClockBuckets,
-    foreground_tool_intervals,
-    model_intervals,
-    session_buckets,
+    session_activity,
 )
 
+DAY_FORMAT = "%Y-%m-%d"
 TREND_HEADER = [
     "day",
     "sessions",
@@ -27,8 +29,8 @@ TREND_HEADER = [
 ]
 
 
-def daily_trend_table(main_timelines: list[SessionTimeline]) -> str:
-    buckets_by_day = buckets_grouped_by_start_day(main_timelines)
+def daily_trend_table(main_timelines: list[SessionTimeline], earliest_day: str) -> str:
+    buckets_by_day = buckets_grouped_by_day(main_timelines, earliest_day)
     if not buckets_by_day:
         return NO_SESSIONS_LINE
     return markdown_table(
@@ -37,8 +39,10 @@ def daily_trend_table(main_timelines: list[SessionTimeline]) -> str:
     )
 
 
-def daily_trend_days(main_timelines: list[SessionTimeline]) -> list[dict[str, object]]:
-    buckets_by_day = buckets_grouped_by_start_day(main_timelines)
+def daily_trend_days(
+    main_timelines: list[SessionTimeline], earliest_day: str
+) -> list[dict[str, object]]:
+    buckets_by_day = buckets_grouped_by_day(main_timelines, earliest_day)
     return [day_totals(day, buckets_by_day[day]) for day in sorted(buckets_by_day)]
 
 
@@ -57,26 +61,43 @@ def day_totals(
     }
 
 
-def buckets_grouped_by_start_day(
-    main_timelines: list[SessionTimeline],
+def buckets_grouped_by_day(
+    main_timelines: list[SessionTimeline], earliest_day: str
 ) -> dict[str, list[WallClockBuckets]]:
     buckets_by_day: dict[str, list[WallClockBuckets]] = defaultdict(list)
     for timeline in main_timelines:
-        buckets = session_buckets(timeline)
-        if buckets.active:
-            buckets_by_day[start_day(timeline)].append(buckets)
+        for day, buckets in session_buckets_by_day(timeline).items():
+            if buckets.active and day >= earliest_day:
+                buckets_by_day[day].append(buckets)
     return buckets_by_day
 
 
-def start_day(timeline: SessionTimeline) -> str:
-    first_activity = min(
-        interval.start
-        for interval in (
-            *model_intervals(timeline),
-            *foreground_tool_intervals(timeline),
-        )
+def session_buckets_by_day(timeline: SessionTimeline) -> dict[str, WallClockBuckets]:
+    activity = session_activity(timeline)
+    seconds_by_day: dict[str, dict[str, float]] = defaultdict(
+        lambda: dict.fromkeys(BUCKET_NAMES, 0.0)
     )
-    return datetime.fromtimestamp(first_activity).strftime("%Y-%m-%d")
+    for bucket_name in BUCKET_NAMES:
+        for interval in getattr(activity, bucket_name):
+            for day, seconds in day_slices(interval):
+                seconds_by_day[day][bucket_name] += seconds
+    return {day: WallClockBuckets(**seconds) for day, seconds in seconds_by_day.items()}
+
+
+def day_slices(interval: Interval) -> Iterator[tuple[str, float]]:
+    cursor = interval.start
+    while cursor < interval.end:
+        moment = datetime.fromtimestamp(cursor)
+        next_midnight = datetime.combine(
+            moment.date() + timedelta(days=1), datetime.min.time()
+        ).timestamp()
+        slice_end = min(interval.end, next_midnight)
+        yield moment.strftime(DAY_FORMAT), slice_end - cursor
+        cursor = slice_end
+
+
+def day_of(timestamp: float) -> str:
+    return datetime.fromtimestamp(timestamp).strftime(DAY_FORMAT)
 
 
 def trend_row(day: str, session_buckets_list: list[WallClockBuckets]) -> list[object]:

@@ -16,21 +16,25 @@ def build_report(timelines: list[SessionTimeline]) -> str:
     return "\n".join(sections)
 
 
-def build_daily_trend(timelines: list[SessionTimeline]) -> str:
+def build_daily_trend(timelines: list[SessionTimeline], earliest_day: str) -> str:
     sections: list[str] = []
     for harness in REPORTED_HARNESSES:
-        sections.append(f"\n## {harness}: share of active time by session start day\n")
-        sections.append(daily_trend_table(main_timelines_for(harness, timelines)))
+        sections.append(f"\n## {harness}: share of active time by day\n")
+        sections.append(
+            daily_trend_table(main_timelines_for(harness, timelines), earliest_day)
+        )
     return "\n".join(sections)
 
 
 def build_daily_trend_harnesses(
-    timelines: list[SessionTimeline],
+    timelines: list[SessionTimeline], earliest_day: str
 ) -> list[dict[str, object]]:
     return [
         {
             "harness": harness,
-            "days": daily_trend_days(main_timelines_for(harness, timelines)),
+            "days": daily_trend_days(
+                main_timelines_for(harness, timelines), earliest_day
+            ),
         }
         for harness in REPORTED_HARNESSES
     ]
