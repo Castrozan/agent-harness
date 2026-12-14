@@ -1,4 +1,6 @@
+import os
 import re
+import time
 
 import pytest
 
@@ -71,8 +73,19 @@ def test_the_cache_lives_under_the_hook_cache_directory(tmp_path, monkeypatch):
     )
 
 
-def test_persisting_removes_caches_from_superseded_deployments(tmp_path):
-    superseded = tmp_path / "superseded.pickle"
-    superseded.write_bytes(b"")
+def test_persisting_removes_only_caches_unused_past_retention(tmp_path):
+    abandoned = tmp_path / "abandoned.pickle"
+    abandoned.write_bytes(b"")
+    expired = (
+        time.time()
+        - compiled_regex_program_cache.SUPERSEDED_CACHE_RETENTION_SECONDS
+        - 60
+    )
+    os.utime(abandoned, (expired, expired))
+    still_in_use = tmp_path / "still-in-use.pickle"
+    still_in_use.write_bytes(b"")
     warmed_cache(tmp_path / "current.pickle", [r"\bgit\b"])
-    assert sorted(entry.name for entry in tmp_path.iterdir()) == ["current.pickle"]
+    assert sorted(entry.name for entry in tmp_path.iterdir()) == [
+        "current.pickle",
+        "still-in-use.pickle",
+    ]
