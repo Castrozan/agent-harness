@@ -8,6 +8,8 @@ from effort_curves import EffortCurve, curves_for_models, effort_curves
 CACHE_DIRECTORY_NAME = "model-sheet"
 BENCHMARK_CACHE_NAME = "benchmark-models.json"
 API_KEY_RELATIVE_PATH = Path(".secrets/artificial-analysis-api-key")
+COST_KEY = "cost per task"
+UNSET_EFFORT = "-"
 
 
 @dataclass(frozen=True)
@@ -97,3 +99,29 @@ def load_layers(
     except CurveDataUnavailable as unavailable:
         return (), str(unavailable)
     return chart_layers(models, entries), ""
+
+
+def model_map_records(layers: Sequence[ChartLayer]) -> list[dict[str, object]]:
+    first_layer, *later_layers = layers
+    records = []
+    for position, curve in enumerate(first_layer.curves):
+        later_scores = {
+            layer.name: {
+                point.effort: point.score for point in layer.curves[position].points
+            }
+            for layer in later_layers
+        }
+        records.extend(
+            {
+                "model": curve.model,
+                "effort": point.effort or UNSET_EFFORT,
+                first_layer.name: point.score,
+                **{
+                    name: scores.get(point.effort)
+                    for name, scores in later_scores.items()
+                },
+                COST_KEY: point.cost_per_task,
+            }
+            for point in curve.points
+        )
+    return records

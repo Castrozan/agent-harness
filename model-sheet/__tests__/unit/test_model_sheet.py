@@ -3,7 +3,7 @@ import json
 from hypothesis import given
 from hypothesis import strategies as st
 
-from chart_data import ChartLayer
+from chart_data import ChartLayer, model_map_records
 from effort_curves import EffortCurve, EffortPoint
 from model_sheet import (
     FavoriteModel,
@@ -129,22 +129,32 @@ def test_absent_or_corrupt_opencode_state_yields_no_favorites(tmp_path):
 
     assert read_opencode_favorites(tmp_path / "missing.json") == []
     assert read_opencode_favorites(corrupt_state_file) == []
-    assert render_model_map((), "no key") == "no key\n"
 
     intelligence = EffortCurve(
-        "Fable", "2026-01-01", (EffortPoint("low", 3.0, 54), EffortPoint("max", 25, 65))
+        "Fable",
+        "2026-01-01",
+        (EffortPoint("low", 3.0, 54.0), EffortPoint("max", 25.0, 65.0)),
     )
-    speed = EffortCurve("Fable", "2026-01-01", (EffortPoint("low", 3.0, 80),))
-    model_map = render_model_map(
-        (ChartLayer("Intelligence", (intelligence,)), ChartLayer("Speed", (speed,))),
-        "",
-    ).splitlines()
+    speed = EffortCurve("Fable", "2026-01-01", (EffortPoint("low", 3.0, 80.0),))
+    records = model_map_records(
+        (ChartLayer("Intelligence", (intelligence,)), ChartLayer("Speed", (speed,)))
+    )
+    assert records[1] == {
+        "model": "Fable",
+        "effort": "max",
+        "Intelligence": 65.0,
+        "Speed": None,
+        "cost per task": 25.0,
+    }
+    model_map = render_model_map(records).splitlines()
     assert model_map[2].split() == [
         "MODEL",
         "EFFORT",
         "INTELLIGENCE",
         "SPEED",
-        "COST/TASK",
+        "COST",
+        "PER",
+        "TASK",
     ]
     assert model_map[3].split() == ["Fable", "low", "54", "80", "$3.00"]
     assert model_map[4].split() == ["Fable", "max", "65", "-", "$25.00"]
