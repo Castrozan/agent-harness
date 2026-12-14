@@ -69,7 +69,11 @@ def read_marker(path):
 
 def run_check():
     return subprocess.run(
-        [sys.executable, "-c", CHECK], cwd=ROOT, capture_output=True, text=True
+        [sys.executable, "-c", CHECK],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
 
 
@@ -83,6 +87,7 @@ def git_clean(*paths):
         cwd=ROOT,
         capture_output=True,
         text=True,
+        timeout=120,
     )
     return not status.stdout.strip()
 

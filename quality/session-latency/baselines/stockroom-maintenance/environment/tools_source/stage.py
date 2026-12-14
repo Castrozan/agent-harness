@@ -10,7 +10,9 @@ def holds(code):
     if not FAST:
         time.sleep(4)
     return (
-        subprocess.run([sys.executable, "-c", code], capture_output=True).returncode
+        subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, timeout=300
+        ).returncode
         == 0
     )
 

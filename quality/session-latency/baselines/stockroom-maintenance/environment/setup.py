@@ -182,7 +182,6 @@ for tool in ("stage", "ci"):
         doraise=True,
     )
 write(".gitignore", "__pycache__/\n")
-git = ["git", "-C", root, "-c", "commit.gpgsign=false"]
 identity = {
     **os.environ,
     "GIT_AUTHOR_NAME": "baseline",
@@ -192,10 +191,13 @@ identity = {
     "GIT_AUTHOR_DATE": "2026-01-01T00:00:00Z",
     "GIT_COMMITTER_DATE": "2026-01-01T00:00:00Z",
 }
-subprocess.run(["git", "init", "-q", "-b", "main", root], check=True)
-subprocess.run(git + ["add", "."], check=True)
-subprocess.run(
-    git + ["commit", "-q", "-m", "chore(stockroom): initial package"],
-    check=True,
-    env=identity,
-)
+
+
+def git(*arguments):
+    command = ["git", "-C", root, "-c", "commit.gpgsign=false", *arguments]
+    subprocess.run(command, check=True, env=identity, timeout=60)
+
+
+git("init", "-q", "-b", "main")
+git("add", ".")
+git("commit", "-q", "-m", "chore(stockroom): initial package")
