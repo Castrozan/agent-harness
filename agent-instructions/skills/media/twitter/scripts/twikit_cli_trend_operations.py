@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from twikit_cli_authentication import get_client
 from twikit_cli_serializers import output_json, serialize_tweet
@@ -17,6 +17,10 @@ def build_daily_windows(today, days):
         (today - timedelta(days=offset), today - timedelta(days=offset - 1))
         for offset in range(days, 0, -1)
     ]
+
+
+def utc_midnight_timestamp(day):
+    return int(datetime.combine(day, time.min, tzinfo=timezone.utc).timestamp())
 
 
 def count_or_zero(value):
@@ -67,7 +71,10 @@ async def command_keyword_trend(args):
         for window_start, window_end in build_daily_windows(
             current_utc_date(), args.days
         ):
-            query = f"{args.term} since:{window_start.isoformat()} until:{window_end.isoformat()}"
+            query = (
+                f"{args.term} since_time:{utc_midnight_timestamp(window_start)}"
+                f" until_time:{utc_midnight_timestamp(window_end)}"
+            )
             posts = await collect_posts(client, query, args.per_day_limit)
             daily_summaries.append(
                 summarize_day(window_start, posts, args.per_day_limit)
