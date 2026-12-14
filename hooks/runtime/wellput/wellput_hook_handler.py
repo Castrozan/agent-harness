@@ -10,9 +10,24 @@ from interactive_session_detection import is_keyboard_driven_interactive_session
 PUBLIC_HOOK_TIMEOUT_SECONDS_BY_EVENT = {"SessionStart": 5, "Stop": 8}
 
 
+def hook_bytecode_cache_arguments():
+    if not sys.pycache_prefix:
+        return []
+    return ["-X", f"pycache_prefix={sys.pycache_prefix}"]
+
+
+def public_hook_command():
+    return [
+        sys.executable,
+        "-S",
+        *hook_bytecode_cache_arguments(),
+        os.environ["DOTFILES_WELLPUT_HOOK"],
+    ]
+
+
 def run_public_hook(hook_input):
     completed = subprocess.run(
-        [sys.executable, "-S", os.environ["DOTFILES_WELLPUT_HOOK"]],
+        public_hook_command(),
         input=json.dumps(hook_input),
         capture_output=True,
         text=True,

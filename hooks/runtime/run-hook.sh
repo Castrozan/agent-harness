@@ -16,6 +16,6 @@ fi
 
 export DOTFILES_WELLPUT_HOOK="@wellputReplyHook@"
 
-export PYTHONPYCACHEPREFIX="${XDG_CACHE_HOME:-$HOME/.cache}/claude-code-hooks/pycache"
+readonly HOOK_BYTECODE_CACHE_DIRECTORY="${XDG_CACHE_HOME:-$HOME/.cache}/claude-code-hooks/pycache"
 
-exec "@hookPythonInterpreter@" "$HOOK_SCRIPT" "$@"
+exec "@hookPythonInterpreter@" -X "pycache_prefix=$HOOK_BYTECODE_CACHE_DIRECTORY" "$HOOK_SCRIPT" "$@"

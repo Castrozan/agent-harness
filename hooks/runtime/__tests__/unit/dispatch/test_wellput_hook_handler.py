@@ -12,6 +12,7 @@ def public_hook(monkeypatch):
     monkeypatch.setenv("AGENT_INTERACTIVE_PREFERENCES_PATH", "/session-policy.md")
     monkeypatch.delenv("CLAWDE_AGENT_NAME", raising=False)
     monkeypatch.setenv("DOTFILES_WELLPUT_HOOK", "/wellput/hooks/reply_hook.py")
+    monkeypatch.setattr(wellput_hook_handler.sys, "pycache_prefix", None)
     calls = []
 
     def respond(document):
@@ -35,6 +36,21 @@ def test_stop_delegates_the_original_payload_to_the_public_hook(public_hook):
     assert arguments["timeout"] == 8
     assert result.decision == "block"
     assert result.reason == "repair from Wellput"
+
+
+def test_the_public_hook_shares_the_hook_interpreter_bytecode_cache(
+    public_hook, monkeypatch
+):
+    calls, respond = public_hook
+    respond({})
+    monkeypatch.setattr(wellput_hook_handler.sys, "pycache_prefix", "/hook-cache")
+    wellput_hook_handler.handle({"hook_event_name": "Stop"})
+    assert calls[0][0][1:] == [
+        "-S",
+        "-X",
+        "pycache_prefix=/hook-cache",
+        "/wellput/hooks/reply_hook.py",
+    ]
 
 
 def test_session_start_uses_the_public_configuration_context(public_hook):
