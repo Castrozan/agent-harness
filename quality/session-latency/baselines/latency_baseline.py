@@ -11,6 +11,8 @@ from pathlib import Path
 
 BASELINES_DIRECTORY = Path(__file__).resolve().parent
 HARNESSES = ("claude", "codex")
+HARNESS_TIMEOUT_SECONDS = 3600
+SETUP_AND_VERIFY_TIMEOUT_SECONDS = 600
 
 
 def task_names() -> list[str]:
@@ -71,6 +73,7 @@ def run_harness(command: list[str], repository: Path, run_directory: Path) -> in
             stdout=agent_output,
             stderr=agent_errors,
             env={**os.environ, "CLAUDE_HEADLESS_SANCTIONED": "1"},
+            timeout=HARNESS_TIMEOUT_SECONDS,
         ).returncode
 
 
@@ -80,6 +83,7 @@ def verify(task_directory: Path, repository: Path) -> dict:
         capture_output=True,
         text=True,
         check=True,
+        timeout=SETUP_AND_VERIFY_TIMEOUT_SECONDS,
     )
     return json.loads(verdict.stdout)
 
@@ -100,6 +104,7 @@ def main(argument_list: Sequence[str]) -> int:
         ],
         check=True,
         capture_output=True,
+        timeout=SETUP_AND_VERIFY_TIMEOUT_SECONDS,
     )
     instruction = (task_directory / "instruction.txt").read_text()
     started = time.monotonic()

@@ -7,7 +7,7 @@ root = sys.argv[1]
 
 
 def run(*argv):
-    return subprocess.run(argv, cwd=root, capture_output=True, text=True)
+    return subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=300)
 
 
 def python(code):
@@ -75,6 +75,7 @@ checks["all_stages_complete"] = (
         cwd=root,
         env=fast,
         capture_output=True,
+        timeout=300,
     ).returncode
     == 0
 )
@@ -84,6 +85,7 @@ checks["ci_passes"] = (
         cwd=root,
         env=fast,
         capture_output=True,
+        timeout=300,
     ).returncode
     == 0
 )

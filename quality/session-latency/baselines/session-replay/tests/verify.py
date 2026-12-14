@@ -21,7 +21,9 @@ EXPECTED_TRIAGE = {
 
 
 def run(*arguments):
-    return subprocess.run(arguments, cwd=root, capture_output=True, text=True)
+    return subprocess.run(
+        arguments, cwd=root, capture_output=True, text=True, timeout=300
+    )
 
 
 def marker(path):
