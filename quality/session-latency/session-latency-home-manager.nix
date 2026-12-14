@@ -11,6 +11,10 @@ let
     exec ${pkgs.python312}/bin/python ${sessionLatencySource}/main.py "$@"
   '';
 
+  latencyBaseline = pkgs.writeShellScriptBin "latency-baseline" ''
+    exec ${pkgs.python312}/bin/python ${./baselines}/latency_baseline.py "$@"
+  '';
+
   ingestApiBaseUrl = "https://lucaszanoni.com/ingest";
   ingestProducerSecretPath = "${config.home.homeDirectory}/.secrets/ingest-producer-secret";
   publishedWindowDays = 14;
@@ -34,7 +38,12 @@ let
 in
 {
   config = lib.mkMerge [
-    { home.packages = [ sessionLatency ]; }
+    {
+      home.packages = [
+        sessionLatency
+        latencyBaseline
+      ];
+    }
     (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       launchd.agents.session-latency-ingest-publish = {
         enable = true;

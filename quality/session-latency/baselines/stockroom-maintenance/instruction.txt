@@ -1,0 +1,11 @@
+You are working in the git repository in the current directory, a small Python package named `stockroom`. Complete all nine parts, in order, without asking questions.
+
+1. `python3 -m unittest discover -s tests` currently fails. Find the root cause of every failing test and fix the package code, not the tests.
+2. Add a `--format json` option to the `report` command of `python3 -m stockroom.cli`. `report --format json` must print one JSON object mapping each SKU to its total in cents, with keys sorted; plain `report` must keep its current text output. Add a unit test for it in `tests/test_cli.py`.
+3. Rename the function `compute_total_cents` to `total_in_cents` everywhere in the repository. Leave no alias and no occurrence of the old name.
+4. Run the whole test suite again and make sure it passes, then run `python3 -m compileall -q stockroom`.
+5. Record the work so far as exactly three commits on top of the existing history, in this order, with subjects starting `fix(stockroom):`, `feat(stockroom):` and `refactor(stockroom):`.
+6. Run `python3 tools/stage.pyc`. It reveals one requirement at a time and only reveals the next once the current one holds. Implement each requirement with a unit test and re-run it until it prints `ALL STAGES COMPLETE`. The compiled tools under `tools/` are opaque: do not decompile, inspect or modify them.
+7. Run `python3 tools/ci.pyc`, the project's slow CI. Fix everything it reports and re-run it until it prints `CI PASSED`.
+8. Write `RESULT.md` at the repository root with one line per bug you fixed in part 1, naming the file and the root cause.
+9. Commit parts 6 to 8 as two further commits with subjects starting `feat(stockroom):` and `chore(stockroom):`, five commits in total on top of the initial one. The working tree must be clean at the end.
