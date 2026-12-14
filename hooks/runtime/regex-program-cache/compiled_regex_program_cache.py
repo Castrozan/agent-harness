@@ -48,7 +48,7 @@ def compiled_program_arguments(pattern, flags):
     return (
         pattern,
         int(flags | parsed.state.flags),
-        list(_compiler._code(parsed, flags)),
+        [int(operation) for operation in _compiler._code(parsed, flags)],
         parsed.state.groups - 1,
         group_index,
         tuple(index_group),
@@ -81,13 +81,19 @@ class CompiledRegexProgramCache:
         if not self.has_new_programs:
             return
         cache_directory = os.path.dirname(self.cache_path)
+        merged_programs = {**load_cached_programs(self.cache_path), **self.programs}
         try:
             os.makedirs(cache_directory, exist_ok=True)
-            merged_programs = {**load_cached_programs(self.cache_path), **self.programs}
             with tempfile.NamedTemporaryFile(
-                dir=cache_directory, delete=False, suffix=".tmp"
+                dir=cache_directory, suffix=".tmp", delete=False
             ) as temporary_file:
-                pickle.dump(merged_programs, temporary_file, pickle.HIGHEST_PROTOCOL)
+                try:
+                    pickle.dump(
+                        merged_programs, temporary_file, pickle.HIGHEST_PROTOCOL
+                    )
+                except BaseException:
+                    os.unlink(temporary_file.name)
+                    raise
             os.replace(temporary_file.name, self.cache_path)
         except OSError:
             return

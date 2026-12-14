@@ -23,7 +23,8 @@ for importable_directory in importable_directories:
 
 import compiled_regex_program_cache  # noqa: E402
 
-compiled_regex_program_cache.install()
+if __name__ == "__main__":
+    compiled_regex_program_cache.install()
 
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
