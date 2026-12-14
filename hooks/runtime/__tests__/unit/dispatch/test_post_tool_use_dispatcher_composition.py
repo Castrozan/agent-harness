@@ -31,10 +31,8 @@ def test_post_tool_use_dispatcher_composes_only_active_handlers():
         "record_changed_nix_file_handler",
         "record_dotfiles_write_handler",
         "line_count_limit_guard_handler",
-        "record_shell_made_dotfiles_writes_handler",
     }
     assert handlers["record_skill_invocation_handler"].tool_matcher == "Skill"
-    assert handlers["record_shell_made_dotfiles_writes_handler"].tool_matcher == "Bash"
     assert handlers["record_codex_skill_read_handler"].tool_matcher == "Bash"
     for edit_or_write_handler_module_name in (
         "auto_format_handler",
@@ -56,7 +54,7 @@ def test_no_handler_loads_unless_a_matching_tool_call_selects_it():
     for handler in post_tool_use_dispatcher.POST_TOOL_USE_HANDLERS:
         assert handler.tool_matcher, (
             "every PostToolUse handler carries a matcher, which is what lets the "
-            "registration narrow to Skill|Edit|Write|Bash and skip the interpreter "
+            "registration narrow to Skill|Edit|Write and skip the interpreter "
             "entirely on a Read; a matcher-less handler here would force "
             f"the registration back to .*: {handler.handler_module_name}"
         )

@@ -14,9 +14,6 @@ dotfiles_write_ledger = import_hyphenated_hook_module("dotfiles_write_ledger")
 record_dotfiles_write_handler = import_hyphenated_hook_module(
     "record_dotfiles_write_handler"
 )
-record_shell_made_dotfiles_writes_handler = import_hyphenated_hook_module(
-    "record_shell_made_dotfiles_writes_handler"
-)
 uncommitted_dotfiles_write_gate_handler = import_hyphenated_hook_module(
     "uncommitted_dotfiles_write_gate_handler"
 )
@@ -101,9 +98,3 @@ def session_with_an_uncommitted_write(tmp_path, session_id):
         "the edit itself answers with the order to commit"
     )
     return repository, written_file
-
-
-def after_shell_command(session_id, repository):
-    return record_shell_made_dotfiles_writes_handler.handle(
-        {"session_id": session_id, "tool_name": "Bash", "cwd": str(repository)}
-    )
