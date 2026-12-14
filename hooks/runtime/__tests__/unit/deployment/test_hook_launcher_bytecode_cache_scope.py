@@ -38,6 +38,7 @@ def bytecode_cache_scope(tmp_path):
         capture_output=True,
         text=True,
         check=True,
+        timeout=10,
         env={
             "PATH": os.environ["PATH"],
             "HOME": str(tmp_path),

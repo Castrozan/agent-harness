@@ -42,17 +42,22 @@ def remove_superseded_caches(cache_directory, current_cache_path):
     for entry in os.scandir(cache_directory):
         if entry.path == str(current_cache_path) or not entry.name.endswith(".marshal"):
             continue
-        try:
-            if entry.stat().st_mtime < oldest_kept_modification:
-                os.unlink(entry.path)
-        except OSError:
-            pass
+        remove_expired_cache(entry, oldest_kept_modification)
+
+
+def remove_expired_cache(entry, oldest_kept_modification):
+    try:
+        if entry.stat().st_mtime < oldest_kept_modification:
+            os.unlink(entry.path)
+    except OSError:
+        pass
 
 
 def load_cached_programs(cache_path):
     try:
         with open(cache_path, "rb") as cache_file:
-            programs = marshal.load(cache_file)
+            # The user-controlled hook cache is trusted, like the hook's own code.
+            programs = marshal.load(cache_file)  # noqa: S302
     except (OSError, EOFError, ValueError, TypeError):
         return {}
     return programs if isinstance(programs, dict) else {}
@@ -93,17 +98,23 @@ class CompiledRegexProgramCache:
         if not isinstance(pattern, (str, bytes)) or flags & _compiler.SRE_FLAG_DEBUG:
             return compile_from_source(pattern, flags)
         key = (pattern, int(flags))
+        cached = self.cached_program(key)
+        if cached is not None:
+            return cached
+        arguments = compiled_program_arguments(pattern, flags)
+        if len(self.programs) < MAXIMUM_CACHED_PROGRAMS:
+            self.programs[key] = arguments
+            self.has_new_programs = True
+        return compile_program(arguments)
+
+    def cached_program(self, key):
         cached_arguments = self.programs.get(key)
         if cached_arguments is not None:
             try:
                 return compile_program(cached_arguments)
             except (TypeError, ValueError, RuntimeError):
                 del self.programs[key]
-        arguments = compiled_program_arguments(pattern, flags)
-        if len(self.programs) < MAXIMUM_CACHED_PROGRAMS:
-            self.programs[key] = arguments
-            self.has_new_programs = True
-        return compile_program(arguments)
+        return None
 
     def persist(self):
         if not self.has_new_programs:
