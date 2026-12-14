@@ -20,6 +20,8 @@ def test_keyword_trend_counts_each_whole_day_oldest_first(
     monkeypatch.setattr(
         twitter_modules.trend_operations, "current_utc_date", lambda: date(2026, 3, 3)
     )
+    pause = AsyncMock()
+    monkeypatch.setattr(twitter_modules.trend_operations.asyncio, "sleep", pause)
     quiet = SimpleNamespace(
         **{**vars(twitter_tweet), "favorite_count": None, "view_count": "n/a"}
     )
@@ -36,6 +38,7 @@ def test_keyword_trend_counts_each_whole_day_oldest_first(
         ["twikit-cli", "keyword-trend", "nix", "--days", "2", "--per-day-limit", "2"],
     )
     twitter_modules.cli.main()
+    assert [call.args for call in pause.await_args_list] == [(2,)] * 3
     assert [
         call.args for call in twitter_modules.client.search_tweet.await_args_list
     ] == [
