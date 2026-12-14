@@ -16,9 +16,10 @@ directives through the gateway before heavy work they govern, and change one onl
 
 ### Compute jobs
 
-When compute placement names another host, submit a long or heavy command as a compute job; otherwise run it as usual.
-Size its memory, CPU and runtime limits in the request, because the defaults fit a small single-core job. A job
-receives none of the session's environment or files, so it brings its tools itself. Follow it through status and logs,
+When compute placement names another host, submit a command as a compute job only when it should run over a minute or
+would strain this machine, and its inputs are reachable from that host; otherwise run it here. Size its memory, CPU and
+runtime limits in the request, because the defaults fit a small single-core job. A job receives none of the session's
+environment or files, so it brings its tools itself. Follow it through status and logs,
 then cancel it, because a finished job holds its unit until cancelled.
 
 ### Browser context

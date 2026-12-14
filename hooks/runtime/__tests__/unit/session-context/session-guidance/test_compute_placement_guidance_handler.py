@@ -33,7 +33,9 @@ def _handle():
 def test_the_guidance_the_command_prints_reaches_the_session(stand_in_agent_api):
     stand_in_agent_api(f'[ "$*" = "directives --guidance" ] && echo "{GUIDANCE_LINE}"')
 
-    assert _handle().additional_context == GUIDANCE_LINE
+    assert _handle().additional_context == (
+        f"{GUIDANCE_LINE} {compute_placement_guidance_handler.LOCAL_EXECUTION_BOUND}"
+    )
 
 
 def test_a_failing_command_leaves_the_session_silent(stand_in_agent_api):
