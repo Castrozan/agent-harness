@@ -22,10 +22,15 @@ from session_context_command_runner import run_cmd  # noqa: E402
 
 GUIDANCE_COMMAND = ["agent-api", "directives", "--guidance"]
 GUIDANCE_TIMEOUT_SECONDS = 2
+LOCAL_EXECUTION_BOUND = (
+    "Run a command here instead when it should finish within a minute or reads "
+    "files that exist only on this machine: a job receives none of them and "
+    "costs several model turns."
+)
 
 
 def handle(hook_input: dict):
     exit_code, guidance = run_cmd(GUIDANCE_COMMAND, timeout=GUIDANCE_TIMEOUT_SECONDS)
     if exit_code != 0 or not guidance:
         return None
-    return HandlerResult(additional_context=guidance)
+    return HandlerResult(additional_context=f"{guidance} {LOCAL_EXECUTION_BOUND}")
