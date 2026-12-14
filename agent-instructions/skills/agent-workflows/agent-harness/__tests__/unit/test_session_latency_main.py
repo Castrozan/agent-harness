@@ -41,3 +41,22 @@ def test_main_reports_both_harnesses_and_writes_parsed_output(
     assert trend.count("| day | sessions | active |") == 2
     assert trend.count("| 2026-01-01 | 1 | 0.0h |") == 2
     assert "git status" not in trend
+
+    main(["--days", "36500", "--snapshot"])
+
+    snapshot = json.loads(capsys.readouterr().out)
+    assert snapshot["windowDays"] == 36500
+    assert [harness["harness"] for harness in snapshot["harnesses"]] == [
+        "claude",
+        "codex",
+    ]
+    (claude_day,) = snapshot["harnesses"][0]["days"]
+    assert claude_day == {
+        "day": "2026-01-01",
+        "sessionCount": 1,
+        "activeSeconds": 7.0,
+        "modelSeconds": 5.0,
+        "toolBlockedSeconds": 2.0,
+        "delegationSeconds": 0.0,
+        "harnessGapSeconds": 0.0,
+    }

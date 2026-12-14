@@ -37,6 +37,26 @@ def daily_trend_table(main_timelines: list[SessionTimeline]) -> str:
     )
 
 
+def daily_trend_days(main_timelines: list[SessionTimeline]) -> list[dict[str, object]]:
+    buckets_by_day = buckets_grouped_by_start_day(main_timelines)
+    return [day_totals(day, buckets_by_day[day]) for day in sorted(buckets_by_day)]
+
+
+def day_totals(
+    day: str, session_buckets_list: list[WallClockBuckets]
+) -> dict[str, object]:
+    total = sum(session_buckets_list, EMPTY_BUCKETS)
+    return {
+        "day": day,
+        "sessionCount": len(session_buckets_list),
+        "activeSeconds": round(total.active, 1),
+        "modelSeconds": round(total.model, 1),
+        "toolBlockedSeconds": round(total.tool, 1),
+        "delegationSeconds": round(total.delegation, 1),
+        "harnessGapSeconds": round(total.harness_gap, 1),
+    }
+
+
 def buckets_grouped_by_start_day(
     main_timelines: list[SessionTimeline],
 ) -> dict[str, list[WallClockBuckets]]:
