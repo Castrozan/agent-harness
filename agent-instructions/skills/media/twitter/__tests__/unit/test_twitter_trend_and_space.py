@@ -42,8 +42,8 @@ def test_keyword_trend_counts_each_whole_day_oldest_first(
     assert [
         call.args for call in twitter_modules.client.search_tweet.await_args_list
     ] == [
-        ("nix since:2026-03-01 until:2026-03-02", "Latest"),
-        ("nix since:2026-03-02 until:2026-03-03", "Latest"),
+        ("nix since_time:1772323200 until_time:1772409600", "Latest"),
+        ("nix since_time:1772409600 until_time:1772496000", "Latest"),
     ]
     assert json.loads(capsys.readouterr().out) == {
         "term": "nix",
