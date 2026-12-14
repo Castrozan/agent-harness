@@ -44,11 +44,16 @@ oneshot with only a log line; `TimeoutStartSec` is the ceiling that applies.
 
 ### A failing activation can report green
 
-An activation step that exits non-zero aborts before the profile swap, leaving `current-system` frozen on an old
-generation while every subsequent rebuild appears to no-op. The wrapper masks it, because a failing pipe under strict
-mode kills the wrapper before its own diagnostic prints. When changes stop deploying for no visible reason, check the
-current-system mtime, then rerun capturing both streams and the real exit code. One recurring instance is the frozen
-nix-darwin branch emitting a deprecated homebrew cleanup flag that current Homebrew rejects.
+`rebuild` sets the system profile and then activates through the deploy-rs activator. A switch that exits non-zero rolls
+the profile back, re-runs the previous generation's activation and fails the rebuild. That guard needs the profile to
+hold a different generation that is itself activatable, so the first switch after a legacy generation, a re-activation
+of the same closure and every `rebuild boot` run without it.
+
+An unguarded activation step that exits non-zero leaves `current-system` frozen on an old generation while every
+subsequent rebuild appears to no-op. The wrapper masks it, because a failing pipe under strict mode kills the wrapper
+before its own diagnostic prints. When changes stop deploying for no visible reason, check the current-system mtime,
+then rerun capturing both streams and the real exit code. One recurring instance is the frozen nix-darwin branch
+emitting a deprecated homebrew cleanup flag that current Homebrew rejects.
 
 ### Darwin app copying introduces a permission gate
 
