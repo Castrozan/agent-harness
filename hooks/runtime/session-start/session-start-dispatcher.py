@@ -10,6 +10,7 @@ importable_directories = [
     hook_script_directory,
     os.path.join(hook_script_directory, "session-guidance"),
     os.path.join(os.path.dirname(hook_script_directory), "common"),
+    os.path.join(os.path.dirname(hook_script_directory), "regex-program-cache"),
     os.path.join(os.path.dirname(hook_script_directory), "wellput"),
 ]
 importable_directories.extend(
@@ -20,6 +21,10 @@ importable_directories.extend(
 for importable_directory in importable_directories:
     if os.path.isdir(importable_directory) and importable_directory not in sys.path:
         sys.path.insert(0, importable_directory)
+
+import compiled_regex_program_cache  # noqa: E402
+
+compiled_regex_program_cache.install()
 
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,

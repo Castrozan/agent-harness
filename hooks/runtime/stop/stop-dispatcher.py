@@ -10,12 +10,17 @@ hooks_root_directory = os.path.dirname(hook_script_directory)
 for importable_directory in (
     hook_script_directory,
     os.path.join(hooks_root_directory, "common"),
+    os.path.join(hooks_root_directory, "regex-program-cache"),
     os.path.join(hooks_root_directory, "wellput"),
     os.path.join(hooks_root_directory, "nix-rebuild"),
     os.path.join(hooks_root_directory, "supervised-session"),
 ):
     if os.path.isdir(importable_directory) and importable_directory not in sys.path:
         sys.path.insert(0, importable_directory)
+
+import compiled_regex_program_cache  # noqa: E402
+
+compiled_regex_program_cache.install()
 
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
