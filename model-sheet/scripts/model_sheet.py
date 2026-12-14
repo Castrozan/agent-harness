@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from chart_data import COST_KEY, load_layers, model_map_records
+from chart_data import COST_KEY, ChartLayer, load_layers, model_map_records
 from chart_readout import format_cost
 from chart_window import show_chart_window
 
@@ -157,28 +157,32 @@ def opencode_state_file(environment: Mapping[str, str]) -> Path:
     return Path(state_home) / "opencode" / "model.json"
 
 
+def write_model_map(layers: Sequence[ChartLayer], notice: str, as_json: bool) -> int:
+    if not layers:
+        sys.stderr.write(f"{notice or NO_MEASURED_MODELS}\n")
+        return 1
+    records = model_map_records(layers)
+    sys.stdout.write(
+        json.dumps({"rows": records}) if as_json else render_model_map(records)
+    )
+    return 0
+
+
 def main(arguments: Sequence[str]) -> int:
     lineup = json.loads(Path(arguments[0]).read_text())
     favorites = read_opencode_favorites(opencode_state_file(os.environ))
     options = arguments[1:]
-    if "--map" not in options and "--chart" not in options:
+    shows_chart = "--chart" in options and sys.stdin.isatty() and sys.stdout.isatty()
+    if not shows_chart and "--map" not in options:
         sys.stdout.write(render_model_sheet(lineup, favorites))
         return 0
     layers, notice = load_layers(
         lineup, [favorite.identifier for favorite in favorites], os.environ
     )
-    if "--chart" in options and sys.stdin.isatty() and sys.stdout.isatty():
+    if shows_chart:
         show_chart_window(layers, notice)
         return 0
-    if not layers:
-        sys.stderr.write(f"{notice or NO_MEASURED_MODELS}\n")
-        return 1
-    records = model_map_records(layers)
-    as_json = "--json" in options
-    sys.stdout.write(
-        json.dumps({"rows": records}) if as_json else render_model_map(records)
-    )
-    return 0
+    return write_model_map(layers, notice, "--json" in options)
 
 
 if __name__ == "__main__":
