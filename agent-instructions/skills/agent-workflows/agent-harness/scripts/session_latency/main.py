@@ -10,7 +10,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from parsing.session_loading import find_transcript_paths, load_timelines  # noqa: E402
 from parsing.session_timeline import SessionTimeline  # noqa: E402
-from reporting.latency_report import build_daily_trend, build_report  # noqa: E402
+from reporting.latency_report import (  # noqa: E402
+    build_daily_trend,
+    build_daily_trend_harnesses,
+    build_report,
+)
 
 SECONDS_PER_DAY = 86400
 DEFAULT_DAYS = 14
@@ -37,7 +41,21 @@ def parse_arguments(argument_list: Sequence[str]) -> argparse.Namespace:
         action="store_true",
         help="print only the per-day share of active time, one row per day",
     )
+    parser.add_argument(
+        "--snapshot",
+        action="store_true",
+        help="print the per-day seconds of each harness as JSON",
+    )
     return parser.parse_args(argument_list)
+
+
+def trend_snapshot(window_days: float, timelines: list[SessionTimeline]) -> str:
+    return json.dumps(
+        {
+            "windowDays": window_days,
+            "harnesses": build_daily_trend_harnesses(timelines),
+        }
+    )
 
 
 def write_parsed_timelines(path: Path, timelines: list[SessionTimeline]) -> None:
@@ -56,6 +74,9 @@ def main(argument_list: Sequence[str]) -> int:
     timelines = load_timelines(paths)
     if arguments.parsed_output is not None:
         write_parsed_timelines(arguments.parsed_output, timelines)
+    if arguments.snapshot:
+        print(trend_snapshot(arguments.days, timelines))
+        return 0
     report = build_daily_trend if arguments.trend else build_report
     print(report(timelines))
     return 0

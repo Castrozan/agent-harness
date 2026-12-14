@@ -1,6 +1,6 @@
 from reporting.claude_model_report import claude_model_report
 from reporting.codex_model_report import codex_model_report
-from reporting.daily_trend_report import daily_trend_table
+from reporting.daily_trend_report import daily_trend_days, daily_trend_table
 from parsing.session_timeline import CLAUDE_HARNESS, CODEX_HARNESS, SessionTimeline
 from reporting.report_formatting import NO_SESSIONS_LINE
 from reporting.tool_report import tool_report
@@ -19,14 +19,31 @@ def build_report(timelines: list[SessionTimeline]) -> str:
 def build_daily_trend(timelines: list[SessionTimeline]) -> str:
     sections: list[str] = []
     for harness in REPORTED_HARNESSES:
-        main_timelines = [
-            timeline
-            for timeline in timelines_for_harness(harness, timelines)
-            if not timeline.is_sidechain
-        ]
         sections.append(f"\n## {harness}: share of active time by session start day\n")
-        sections.append(daily_trend_table(main_timelines))
+        sections.append(daily_trend_table(main_timelines_for(harness, timelines)))
     return "\n".join(sections)
+
+
+def build_daily_trend_harnesses(
+    timelines: list[SessionTimeline],
+) -> list[dict[str, object]]:
+    return [
+        {
+            "harness": harness,
+            "days": daily_trend_days(main_timelines_for(harness, timelines)),
+        }
+        for harness in REPORTED_HARNESSES
+    ]
+
+
+def main_timelines_for(
+    harness: str, timelines: list[SessionTimeline]
+) -> list[SessionTimeline]:
+    return [
+        timeline
+        for timeline in timelines_for_harness(harness, timelines)
+        if not timeline.is_sidechain
+    ]
 
 
 def harness_report(harness: str, timelines: list[SessionTimeline]) -> list[str]:
