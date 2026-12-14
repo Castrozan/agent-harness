@@ -1,8 +1,8 @@
 ### Closure identity
 
 Audit an activation by store path, comparing `/run/current-system` before and after against the closure the validating
-build produced. Never compare it with `/nix/var/nix/profiles/system`: the profile holds the deploy-rs activatable wrapper
-around that closure, so the two store paths differ on a healthy machine. A failed switch rolls the profile back.
+build produced. Never compare it with `/nix/var/nix/profiles/system`: the profile holds the deploy-rs activatable
+wrapper around that closure, so the two store paths differ on a healthy machine. A failed switch rolls the profile back.
 
 That audit carries an ordering constraint worth holding, because losing it costs the evidence rather than the machine.
 Every host whose build resolves the stewarded repo through a `git+file` reference has it. That reference is either a
