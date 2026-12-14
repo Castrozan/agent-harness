@@ -46,7 +46,7 @@ architecture, judgment, verification, and synthesis. Treat delegated output as e
 Hand a decided change splitting into disjoint, script-checkable files to parallel `software-engineer` subagents, per
 the `coding` skill's swarm procedure.
 
-Pick each job's model and effort from `model-sheet --map`.
+Pick each job's model and effort from `agent-api run model.map`.
 
 Check installed workflows before repeatable work by hand; design other multi-agent work with `process-design`.
 
