@@ -60,7 +60,7 @@ def verify(path, surface):
         if event == "SessionStart":
             assert any(group.get("matcher") == ".*" for group in hooks[event])
         if event == "PostToolUse" and surface == "claude":
-            assert hooks[event][0]["matcher"] == "Skill|Edit|Write|Bash"
+            assert hooks[event][0]["matcher"] == "Skill|Edit|Write"
     verify_rex_learns_the_session_from_a_shell(hooks, surface)
     if surface == "claude":
         exception = [

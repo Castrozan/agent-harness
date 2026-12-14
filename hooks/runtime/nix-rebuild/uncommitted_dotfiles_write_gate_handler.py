@@ -47,7 +47,6 @@ SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT = frozenset(
 
 def handle(hook_input: dict):
     session_id = hook_input.get("session_id", "")
-    _mark_the_start_of_a_shell_command(hook_input, session_id)
     if not session_has_recorded_dotfiles_writes(session_id):
         return None
 
@@ -60,15 +59,6 @@ def handle(hook_input: dict):
     notice = notice_to_commit_now(uncommitted_entries)
     notice.decision = "deny"
     return notice
-
-
-def _mark_the_start_of_a_shell_command(hook_input: dict, session_id: str) -> None:
-    if not _is_shell_tool_call(hook_input):
-        return
-
-    from shell_command_start_marker import mark_shell_command_started
-
-    mark_shell_command_started(session_id)
 
 
 def _uncommitted_entries_still_recorded_for(session_id: str) -> list[str]:

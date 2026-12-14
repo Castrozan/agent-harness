@@ -49,10 +49,6 @@ POST_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="line_count_limit_guard_handler", tool_matcher="Edit|Write"
     ),
-    HookHandler(
-        handler_module_name="record_shell_made_dotfiles_writes_handler",
-        tool_matcher="Bash",
-    ),
 ]
 
 

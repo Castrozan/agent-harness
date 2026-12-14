@@ -17,9 +17,7 @@ def uncommitted_entries_among(written_paths: list[str]) -> list[str]:
 
     uncommitted_entries: list[str] = []
     for working_tree, working_tree_paths in written_paths_by_working_tree.items():
-        uncommitted_entries.extend(
-            uncommitted_paths(working_tree, working_tree_paths, [])
-        )
+        uncommitted_entries.extend(_uncommitted_paths(working_tree, working_tree_paths))
     return sorted(set(uncommitted_entries))
 
 
@@ -33,9 +31,7 @@ def _enclosing_working_tree(path: str) -> str | None:
     return _git_output(existing_directory, ["rev-parse", "--show-toplevel"]) or None
 
 
-def uncommitted_paths(
-    working_tree: str, paths: list[str], status_options: list[str]
-) -> list[str]:
+def _uncommitted_paths(working_tree: str, paths: list[str]) -> list[str]:
     status = _git_output(
         working_tree,
         [
@@ -44,7 +40,6 @@ def uncommitted_paths(
             "-z",
             "--untracked-files=all",
             "--no-renames",
-            *status_options,
             "--",
             *paths,
         ],
