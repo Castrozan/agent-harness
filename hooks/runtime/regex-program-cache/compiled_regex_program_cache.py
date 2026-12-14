@@ -19,15 +19,31 @@ def regex_program_cache_path():
     cache_home = os.environ.get("XDG_CACHE_HOME") or os.path.join(
         os.path.expanduser("~"), ".cache"
     )
-    interpreter_identity = hashlib.sha256(
-        f"{os.path.realpath(sys.executable)}\0{sys.version}\0{_sre.MAGIC}".encode()
+    deployment_identity = hashlib.sha256(
+        "\0".join(
+            (
+                os.path.realpath(sys.executable),
+                sys.version,
+                str(_sre.MAGIC),
+                os.path.dirname(os.path.realpath(__file__)),
+            )
+        ).encode()
     ).hexdigest()[:16]
     return os.path.join(
         cache_home,
         "claude-code-hooks",
         "regex-programs",
-        f"{interpreter_identity}.pickle",
+        f"{deployment_identity}.pickle",
     )
+
+
+def remove_superseded_caches(cache_directory, current_cache_path):
+    for entry in os.scandir(cache_directory):
+        if entry.path != str(current_cache_path) and entry.name.endswith(".pickle"):
+            try:
+                os.unlink(entry.path)
+            except OSError:
+                pass
 
 
 def load_cached_programs(cache_path):
@@ -95,6 +111,7 @@ class CompiledRegexProgramCache:
                     os.unlink(temporary_file.name)
                     raise
             os.replace(temporary_file.name, self.cache_path)
+            remove_superseded_caches(cache_directory, self.cache_path)
         except OSError:
             return
 
