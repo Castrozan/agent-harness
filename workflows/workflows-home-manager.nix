@@ -9,15 +9,9 @@ let
 
   skillsDirectory = ../agent-instructions/skills;
 
-  compileBytecode = directory: ''
-    ${pkgs.python312}/bin/python3 -m compileall -q ${directory}
-  '';
+  inherit (import ./python-bytecode.nix { inherit pkgs; }) compileBytecode withPrebuiltBytecode;
 
-  workflowScripts = pkgs.runCommandLocal "dotfiles-workflow-scripts" { } ''
-    cp -r ${./scripts} "$out"
-    chmod -R u+w "$out"
-    ${compileBytecode "$out"}
-  '';
+  workflowScripts = withPrebuiltBytecode "dotfiles-workflow-scripts" ./scripts;
 
   workflowDefinitionDirectories = {
     dotfiles-fix-loop = ./definitions/dotfiles-fix-loop;
