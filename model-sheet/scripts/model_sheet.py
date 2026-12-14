@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from chart_data import ChartLayer, load_layers
+from chart_data import COST_KEY, load_layers, model_map_records
 from chart_readout import format_cost
 from chart_window import show_chart_window
 
@@ -138,36 +138,17 @@ def render_model_sheet(lineup: Mapping, favorites: Sequence[FavoriteModel]) -> s
     return "\n\n".join("\n".join(section) for section in sections) + "\n"
 
 
-def model_map_rows(layers: Sequence[ChartLayer]) -> list[list[str]]:
-    first_layer, *later_layers = layers
-    rows = []
-    for position, curve in enumerate(first_layer.curves):
-        later_scores = [
-            {
-                point.effort: f"{point.score:.0f}"
-                for point in layer.curves[position].points
-            }
-            for layer in later_layers
-        ]
-        rows.extend(
-            [
-                curve.model,
-                point.effort or UNSET,
-                f"{point.score:.0f}",
-                *(scores.get(point.effort, UNSET) for scores in later_scores),
-                format_cost(point.cost_per_task),
-            ]
-            for point in curve.points
-        )
-    return rows
+def map_cell(key: str, value: object) -> str:
+    if isinstance(value, float):
+        return format_cost(value) if key == COST_KEY else f"{value:.0f}"
+    return UNSET if value is None else str(value)
 
 
-def render_model_map(layers: Sequence[ChartLayer], notice: str) -> str:
-    if not layers:
-        return f"{notice or NO_MEASURED_MODELS}\n"
-    benchmark_names = [layer.name.upper() for layer in layers]
-    headers = ["MODEL", "EFFORT", *benchmark_names, "COST/TASK"]
-    table = format_table(headers, model_map_rows(layers))
+def render_model_map(records: Sequence[Mapping[str, object]]) -> str:
+    rows = [
+        [map_cell(key, value) for key, value in record.items()] for record in records
+    ]
+    table = format_table([key.upper() for key in records[0]], rows)
     return "\n".join([MAP_RULE, "", *table]) + "\n"
 
 
@@ -189,7 +170,14 @@ def main(arguments: Sequence[str]) -> int:
     if "--chart" in options and sys.stdin.isatty() and sys.stdout.isatty():
         show_chart_window(layers, notice)
         return 0
-    sys.stdout.write(render_model_map(layers, notice))
+    if not layers:
+        sys.stderr.write(f"{notice or NO_MEASURED_MODELS}\n")
+        return 1
+    records = model_map_records(layers)
+    as_json = "--json" in options
+    sys.stdout.write(
+        json.dumps({"rows": records}) if as_json else render_model_map(records)
+    )
     return 0
 
 
