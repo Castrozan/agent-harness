@@ -3,6 +3,8 @@ import shutil
 import time
 
 from main import main
+from parsing.time_intervals import Interval
+from reporting.daily_trend_report import day_slices
 
 
 def test_main_reports_both_harnesses_and_writes_parsed_output(
@@ -60,3 +62,9 @@ def test_main_reports_both_harnesses_and_writes_parsed_output(
         "delegationSeconds": 0.0,
         "harnessGapSeconds": 0.0,
     }
+
+    midnight = 1767225600
+    assert list(day_slices(Interval(midnight - 10, midnight + 20))) == [
+        ("2025-12-31", 10),
+        ("2026-01-01", 20),
+    ]
