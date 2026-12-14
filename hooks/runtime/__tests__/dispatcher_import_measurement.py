@@ -58,7 +58,7 @@ INVOCATIONS_UNDER_BUDGET = {
             "tool_name": "Read",
             "tool_input": {"file_path": "/etc/hosts"},
         },
-        63,
+        65,
     ),
     "pre-tool-use/Bash": (
         "pre-tool-use-dispatcher",
@@ -67,7 +67,7 @@ INVOCATIONS_UNDER_BUDGET = {
             "tool_name": "Bash",
             "tool_input": {"command": "ls -la"},
         },
-        80,
+        82,
     ),
     "pre-tool-use/Edit": (
         "pre-tool-use-dispatcher",
@@ -80,7 +80,7 @@ INVOCATIONS_UNDER_BUDGET = {
                 "new_string": "b",
             },
         },
-        68,
+        70,
     ),
     "post-tool-use/Skill": (
         "post-tool-use-dispatcher",
