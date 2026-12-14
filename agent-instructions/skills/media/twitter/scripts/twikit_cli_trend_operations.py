@@ -1,9 +1,11 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 
 from twikit_cli_authentication import get_client
 from twikit_cli_serializers import output_json, serialize_tweet
 
 SEARCH_PAGE_SIZE = 20
+SEARCH_REQUEST_PAUSE_SECONDS = 2
 
 
 def current_utc_date():
@@ -41,11 +43,19 @@ def summarize_day(window_start, posts, per_day_limit):
     }
 
 
+async def paced_search_request(request):
+    page = await request
+    await asyncio.sleep(SEARCH_REQUEST_PAUSE_SECONDS)
+    return page
+
+
 async def collect_posts(client, query, limit):
-    page = await client.search_tweet(query, "Latest", count=SEARCH_PAGE_SIZE)
+    page = await paced_search_request(
+        client.search_tweet(query, "Latest", count=SEARCH_PAGE_SIZE)
+    )
     posts = list(page)
     while page and len(posts) < limit:
-        page = await page.next()
+        page = await paced_search_request(page.next())
         posts.extend(page)
     return posts[:limit]
 
