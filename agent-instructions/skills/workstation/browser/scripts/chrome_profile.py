@@ -16,25 +16,30 @@ def session_pairs(profile):
     latest = max((profile / "Sessions").glob("Session_[0-9]*"), default=None)
     if latest is None:
         return set()
-    pairs = set()
     with latest.open("rb") as session:
         if session.read(8) != SESSION_HEADER:
-            return pairs
-        while session.tell() < MAX_SESSION_BYTES:
-            header = session.read(3)
-            if len(header) != 3:
-                break
-            size, command = struct.unpack("<HB", header)
-            if size == 0:
-                break
-            if command == SET_TAB_WINDOW and size == 9:
-                payload = session.read(8)
-                if len(payload) != 8:
-                    break
-                pairs.add(struct.unpack("<ii", payload))
-            else:
-                session.seek(size - 1, 1)
-    return pairs
+            return set()
+        return set(window_assignments(session))
+
+
+def session_commands(session):
+    while session.tell() < MAX_SESSION_BYTES:
+        header = session.read(3)
+        if len(header) != 3:
+            return
+        size, command = struct.unpack("<HB", header)
+        if size == 0:
+            return
+        if (command, size) == (SET_TAB_WINDOW, 9):
+            yield session.read(8)
+        else:
+            session.seek(size - 1, 1)
+
+
+def window_assignments(session):
+    for payload in session_commands(session):
+        if len(payload) == 8:
+            yield struct.unpack("<ii", payload)
 
 
 def automate(script, *arguments):
@@ -95,9 +100,52 @@ def open_tab(window, witness, marker):
     )
 
 
+def inventory(profiles, windows):
+    ordered = {}
+    for owner, window, _ in windows:
+        ordered.setdefault(owner, []).append(window)
+    for key in profiles:
+        ordered.setdefault(key, [])
+    return [
+        {"profile": profiles[key]["name"], "directory": key, "windows": identities}
+        for key, identities in ordered.items()
+    ]
+
+
+def select_profile(arguments, profiles):
+    if arguments.open_directory is not None:
+        return arguments.open_directory
+    matches = [
+        key
+        for key, entry in profiles.items()
+        if entry["name"].casefold() == arguments.open.casefold()
+    ]
+    if len(matches) != 1:
+        raise ValueError("Unknown or ambiguous profile. Specify a unique directory.")
+    return matches[0]
+
+
+def create_task_tab(directory, windows):
+    for owner, window, witness in windows:
+        if owner != directory:
+            continue
+        marker = f"about:blank#task-{uuid.uuid4().hex}"
+        try:
+            tabs = open_tab(window, witness, marker)
+            if len(tabs) != 1:
+                raise ValueError("Could not confirm tab creation")
+        except (ValueError, subprocess.TimeoutExpired) as error:
+            raise ValueError(
+                f"{error}. Check DevTools for {marker} before retrying."
+            ) from error
+        return {"directory": owner, "window": window, "marker": marker, "tab": tabs[0]}
+    raise ValueError("No verified open window for this profile.")
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description="List Chrome Global profiles and verified open windows on macOS."
+        prog="chrome-profile",
+        description="List Chrome Global profiles and verified open windows on macOS.",
     )
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument(
@@ -118,60 +166,15 @@ def main():
         parser.error("Invalid Chrome profile directory")
     windows = list(verified_windows(live_windows(), profiles))
     if arguments.open is None and arguments.open_directory is None:
-        print(
-            json.dumps(
-                [
-                    {
-                        "profile": profiles[key]["name"],
-                        "directory": key,
-                        "windows": [
-                            window for owner, window, _ in windows if owner == key
-                        ],
-                    }
-                    for key in dict.fromkeys(
-                        [owner for owner, _, _ in windows] + list(profiles)
-                    )
-                ]
-            )
-        )
+        print(json.dumps(inventory(profiles, windows)))
         return
-    if arguments.open_directory is not None:
-        matches = [key for key in profiles if key == arguments.open_directory]
-    else:
-        matches = [
-            key
-            for key, entry in profiles.items()
-            if entry["name"].casefold() == arguments.open.casefold()
-        ]
-    if len(matches) != 1:
-        parser.error(
-            "Unknown or ambiguous profile. List profiles and specify a unique directory."
-        )
-    for owner, window, witness in windows:
-        if owner == matches[0]:
-            marker = f"about:blank#task-{uuid.uuid4().hex}"
-            try:
-                tabs = open_tab(window, witness, marker)
-                if len(tabs) != 1:
-                    raise ValueError("Could not confirm tab creation")
-            except (ValueError, subprocess.TimeoutExpired) as error:
-                sys.exit(f"{error}. Check DevTools for {marker} before retrying.")
-            print(
-                json.dumps(
-                    {
-                        "directory": owner,
-                        "window": window,
-                        "marker": marker,
-                        "tab": tabs[0],
-                    }
-                )
-            )
-            return
-    parser.error("No verified open window for this profile.")
+    directory = select_profile(arguments, profiles)
+    print(json.dumps(create_task_tab(directory, windows)))
 
 
 if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
-        sys.exit(f"chrome-profile: {error}")
+        print(f"chrome-profile: {error}", file=sys.stderr)
+        sys.exit(2)
