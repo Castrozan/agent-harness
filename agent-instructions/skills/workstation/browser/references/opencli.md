@@ -10,9 +10,9 @@ automatically acquire a complete job. Put all commands of a multi-step browser w
 invocation, otherwise each invocation starts a new browser and loses its live page state. Read both commands' `--help`
 for syntax. The runner owns startup, exclusive access, bounded execution and cleanup after success or failure.
 
-Choose a named profile when a task needs persistent authentication. Use a headed job for the initial human login; the
-profile persists after its processes exit. Concurrent jobs fail without interrupting the current owner. Retry after the
-owner finishes; never kill another job or substitute the user's shared browser.
+Run browser-backed jobs headless. Choose a named profile with an existing login when the task needs authentication.
+If initial sign-in requires a headed job, report the missing login. Concurrent jobs fail without interrupting the
+current owner. Retry after the owner finishes; never kill another job or substitute the user's shared browser.
 
 ### Reusable site work
 
