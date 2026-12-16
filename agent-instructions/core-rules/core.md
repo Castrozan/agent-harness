@@ -28,7 +28,7 @@ For each CI run whose verdict matters, start a background watcher that returns o
 failure detection matters, reads all available logs at a justified interval; meanwhile do independent in-scope work or
 nothing.
 
-Run every command expected to exceed one second in the background and keep working; a `[took Ns]` suffix on a
+Run every command expected to exceed five seconds in the background and keep working; a `[took Ns]` suffix on a
 command's output marks one that did.
 
 Before starting a slow command, order the work so everything independent of its result runs while it does.

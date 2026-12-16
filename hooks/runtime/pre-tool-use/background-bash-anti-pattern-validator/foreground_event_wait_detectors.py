@@ -7,7 +7,7 @@ from shell_data_heredoc_bodies import shell_text_outside_data_heredoc_bodies
 from shell_delay_durations import duration_word_seconds
 from shell_simple_commands import simple_commands_in
 
-FOREGROUND_WAIT_CEILING_SECONDS = 1.0
+FOREGROUND_WAIT_CEILING_SECONDS = 5.0
 SECONDS_PER_MILLISECOND = 0.001
 HYPRUSE_DEFAULT_TIMEOUT_WORD = "10"
 HELP_WORDS = frozenset({"--help", "-h"})
@@ -143,7 +143,7 @@ def build_foreground_event_wait_deny_reason(foreground_event_wait, reference_pat
     limit_sentence = (
         "A CI wait always runs in the background, whatever its bound."
         if foreground_event_wait.waits_on_ci
-        else "Only a wait bounded to 1 s or less may stay in the foreground."
+        else f"Foreground waits must be bounded to {FOREGROUND_WAIT_CEILING_SECONDS:g} s or less."
     )
     return (
         f"This command parks the session on {foreground_event_wait.waiter_name} "
