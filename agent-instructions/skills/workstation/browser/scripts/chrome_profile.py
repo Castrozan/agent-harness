@@ -165,7 +165,7 @@ def main():
     if any(Path(key).name != key or key in ("", "..", ".") for key in profiles):
         parser.error("Invalid Chrome profile directory")
     windows = list(verified_windows(live_windows(), profiles))
-    if arguments.open is None and arguments.open_directory is None:
+    if (arguments.open, arguments.open_directory) == (None, None):
         print(json.dumps(inventory(profiles, windows)))
         return
     directory = select_profile(arguments, profiles)
