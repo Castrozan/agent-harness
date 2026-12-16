@@ -28,7 +28,8 @@ development.
 Open every visible task tab in an existing browser window. Never create a browser window to open a tab, including
 during startup, profile selection, recovery, or fallback. Reuse an owned tab when available. If no suitable window
 exists, use headless only when the requested tool, account, and interaction requirements allow it. Otherwise report
-the missing window as the blocker. Follow [tab placement](references/chrome-target.md#tab-placement) for attached Chrome.
+the missing window as the blocker. For attached Chrome, follow the
+[tab placement procedure](references/chrome-target.md#tab-placement).
 
 ### Worker ownership
 
