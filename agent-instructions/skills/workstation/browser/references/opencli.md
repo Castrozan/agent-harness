@@ -1,7 +1,7 @@
 ### Scope
 
-Chrome DevTools remains the primary interactive browser. OpenCLI supplies reusable site commands and the isolated
-fallback permitted by `SKILL.md`. Its profiles carry their own logins; never assume access to Chrome Global accounts.
+Use OpenCLI for site commands under the [browser strategy](../SKILL.md#strategy). Its isolated profiles carry their
+own logins, separate from Chrome Global accounts.
 
 ### Workflow ownership
 

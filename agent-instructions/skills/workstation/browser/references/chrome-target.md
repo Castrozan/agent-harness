@@ -1,8 +1,6 @@
 ### Tool selection
 
-`SKILL.md` owns browser-tool selection: Chrome DevTools first, explicit user tool choice binding, and OpenCLI eligible
-only as its defined last resort. This file explains why the Chrome target has consent, concurrency, and tab-safety
-constraints; it does not broaden fallback eligibility.
+Follow the [browser strategy](../SKILL.md#strategy) for tool selection and recovery.
 
 ### Stealth cdp target chrome global
 
@@ -14,10 +12,13 @@ never clobber the open tab.
 
 ### Tab placement
 
-If the task needs a specific account, match it to the profile names in `~/.config/chrome-global/Local State` and select
-that profile's existing window. Otherwise use the frontmost existing Chrome Global window. On macOS, confirm Chrome is
-running before using `osascript` and create the tab in the chosen Chrome window by ID. On Hyprland, use the desktop
-skill to focus the chosen window and send `Control+t` there. If the window is absent, follow the
+On macOS, run `chrome-profile` to list profiles and verified window IDs. Match the display name to the requested
+account. Directory names can refer to a different profile. After connecting, use `chrome-profile --open Work` for
+Work or substitute the required name. For duplicate names use `--open-directory` with the exact listed directory.
+Match the returned marker URL in `list_pages` before navigating. The native tab ID is distinct from a DevTools page ID.
+
+When any profile works, use the frontmost verified window. On Hyprland use the desktop skill to focus the required
+existing window and send `Control+t` there. If the window is missing, follow the
 [window rule](../SKILL.md#browser-windows).
 
 Return to DevTools, enumerate pages, and identify and snapshot the tab you opened. Verify the signed-in account on the
@@ -51,10 +52,3 @@ within a task, then stop it; reconnecting for every command adds startup and con
 Measure complete workflows and separate cold startup, warm commands, rendering waits and active memory. Headless removes
 desktop interruptions but still runs Chrome's rendering engine. Native background throttling can delay an attached tab's
 rendering or recording until the tab is visible.
-
-### OpenCLI tradeoffs
-
-OpenCLI runs a separate persistent-profile Chrome with none of the user's real-browser logins. It can satisfy eligible
-isolated work after Chrome DevTools recovery fails. It cannot substitute for an explicitly requested Chrome DevTools
-session or authenticated work that depends on the real profile. `SKILL.md` owns the last-resort gate;
-[OpenCLI](opencli.md) owns the workflow after that gate passes.

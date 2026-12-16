@@ -18,5 +18,13 @@ let
 in
 {
   inherit chromeDevtoolsCli;
-  packages = [ chromeDevtoolsCli ] ++ opencli.packages;
+  packages = [
+    chromeDevtoolsCli
+  ]
+  ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
+    (pkgs.writeShellScriptBin "chrome-profile" ''
+      exec ${pkgs.python312}/bin/python3 ${../scripts/chrome_profile.py} "$@"
+    '')
+  ]
+  ++ opencli.packages;
 }

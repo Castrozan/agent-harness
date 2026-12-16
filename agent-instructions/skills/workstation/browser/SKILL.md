@@ -12,24 +12,15 @@ blocking consent prompt, "Could not connect to Chrome," or another recoverable t
 below; none permits a tool switch. Computer use never drives a browser except for the consent click below; `click`
 already dispatches real input, so reproducing a user's click needs no native pointer.
 
-OpenCLI is eligible only as the last resort when every recovery step has failed, Chrome DevTools remains unavailable,
-the user did not require Chrome DevTools, and an isolated browser profile can satisfy the task. Otherwise report the
-blocked Chrome DevTools requirement instead of silently substituting another browser.
-
-Read [OpenCLI](references/opencli.md) for site commands and eligible isolated workflows. [chrome
-target](references/chrome-target.md) explains the Chrome target's constraints.
-
-Use OpenCLI site adapters for repeatable site reads when an isolated profile meets the request; this does not broaden
-eligibility for generic browser fallback. Read [OpenCLI](references/opencli.md) for job ownership and adapter
-development.
+Use [OpenCLI](references/opencli.md) site adapters for repeatable site reads when the task allows an isolated profile.
+Never switch tools or visibility modes to recover from a failure. Report the blocker if recovery fails.
 
 ### Browser windows
 
-Open every visible task tab in an existing browser window. Never create a browser window to open a tab, including
-during startup, profile selection, recovery, or fallback. Reuse an owned tab when available. If no suitable window
-exists, use headless only when the requested tool, account, and interaction requirements allow it. Otherwise report
-the missing window as the blocker. For attached Chrome, follow the
-[tab placement procedure](references/chrome-target.md#tab-placement).
+Use attached Chrome for visible work, existing tabs or the user's session. Otherwise use headless Chrome.
+Never create a window for a visible tab. Reuse an owned tab or follow
+[tab placement](references/chrome-target.md#tab-placement). On macOS use `chrome-profile` to identify the existing
+window before connecting. If the required window is missing or unverified, stop and report the blocker.
 
 ### Worker ownership
 
