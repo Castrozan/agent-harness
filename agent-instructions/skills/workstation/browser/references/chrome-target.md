@@ -12,17 +12,18 @@ Prefer it when the task needs the user's actual everyday accounts or hits a bot-
 anything behind Cloudflare or PerimeterX). It is the user's real logged-in session, so treat it as the user's own and
 never clobber the open tab.
 
-### Profile selection
+### Tab placement
 
-Match the required account to the profile names in `~/.config/chrome-global/Local State`. Select that profile's existing
-window and open a fresh task tab there: on macOS through Chrome's AppleScript interface via `osascript`, never computer
-use, and on Hyprland through the desktop skill. If the profile has no window, use its declared launcher,
-`summon-chrome-work-profile` or `summon-chrome-personal-profile`.
+If the task needs a specific account, match it to the profile names in `~/.config/chrome-global/Local State` and select
+that profile's existing window. Otherwise use the frontmost existing Chrome Global window. On macOS, confirm Chrome is
+running before using `osascript` and create the tab in the chosen Chrome window by ID. On Hyprland, use the desktop
+skill to focus the chosen window and send `Control+t` there. If the window is absent, follow the
+[window rule](../SKILL.md#browser-windows).
 
-Return to DevTools: enumerate pages, identify the tab just created, take its snapshot, and verify the signed-in account
-before editing. `new_page` can create a tab in a different profile even when the desired profile is visible. The consent
-prompt's window does not identify the profile of every accessible tab; verify the account on the task tab itself. Keep
-site interactions on DevTools when the user requires it; native profile selection does not change that choice.
+Return to DevTools, enumerate pages, and identify and snapshot the tab you opened. Verify the signed-in account on the
+task tab before editing because the consent prompt does not identify the profile of every accessible tab. Keep site
+interactions on DevTools when the user requires it. For ordinary links that would open a separate window, navigate the
+owned task tab to the link destination.
 
 ### Chrome devtools is stealth by consent
 
@@ -40,15 +41,6 @@ Serialize connection consent and commands within each worker. Separate workers c
 tabs. Connection verification has a deadline and runs detached from the agent's tool call. The bounded helper must be
 ready before the DevTools call that can wait on Allow; starting it afterwards can leave the agent unable to act. A
 timeout cancels this attempt and cleans its worker rather than retrying consent.
-
-### Real browser never clobber the users open tab
-
-The CDP target attaches to a real browser whose selected page on connect is the user's live foreground tab.
-`navigate_page` replaces that tab's content in place instead of opening a new one. Navigating the selected tab therefore
-silently destroys whatever the user had open there. Open a fresh task tab with `new_page` and `background: true` or
-through [profile selection](#profile-selection), or `select_page` onto a tab you already own; reserve `navigate_page`
-for a tab you opened yourself. This is intended chrome-devtools-mcp behavior through the latest release, not a bug a
-version bump fixes, so do not chase a newer pin for it.
 
 ### Worker lifetime and performance
 

@@ -23,6 +23,13 @@ Use OpenCLI site adapters for repeatable site reads when an isolated profile mee
 eligibility for generic browser fallback. Read [OpenCLI](references/opencli.md) for job ownership and adapter
 development.
 
+### Browser windows
+
+Open every visible task tab in an existing browser window. Never create a browser window to open a tab, including
+during startup, profile selection, recovery, or fallback. Reuse an owned tab when available. If no suitable window
+exists, use headless only when the requested tool, account, and interaction requirements allow it. Otherwise report
+the missing window as the blocker. Follow [tab placement](references/chrome-target.md#tab-placement) for attached Chrome.
+
 ### Worker ownership
 
 Read `chrome-devtools --help` and each command's help for syntax. The plugin also carries the executable at
@@ -41,11 +48,11 @@ state instead of treating exit status alone as success.
 
 ### Chrome devtools connection and recovery
 
-Use the managed `connect` command to verify a task-owned connection within a deadline; read `connect --help` first. Keep
-the worker across task steps. Its existing CDP transport avoids repeated grants; a running worker alone does not prove
-Chrome is still attached. A dropped attached transport fails without requesting a new grant; restart it through
-`connect`. Chrome's remote debugging setting remains user-controlled; do not change settings or launch flags to suppress
-consent.
+Confirm a suitable Chrome Global window exists before connecting. Read `connect --help` and use `connect` to verify a
+task-owned connection within a deadline. Keep the worker across task steps. Its existing CDP transport avoids repeated
+grants. A dropped attached transport fails without requesting a new grant, even while the worker is running. Restart
+the transport through `connect`. Chrome's remote debugging setting remains user-controlled. Keep its settings and
+launch flags intact so consent remains required.
 
 Connect without asking the user. Start the attempt detached, because a backgrounded tool call can block until the
 command exits: `launch-command-detached-into-new-session <log> chrome-devtools connect --manual-once --timeout 30`.
@@ -61,22 +68,18 @@ Never block the agent on `connect` or `list_pages`, or retry in a loop. Connecti
 workers can operate concurrently on separate owned tabs. The wrapper rejects overlapping commands within one worker.
 On failure it cancels the request and cleans only its own worker; inspect any cleanup error before retrying.
 
-If Chrome is absent, summon Chrome Global through the platform's existing launcher. If debugging is disabled, ask the
-user to enable it. After a stale connection or empty page list, inspect the failure and use one scoped reconnect. Keep
-an explicit Chrome DevTools requirement throughout recovery; none of these failures permits probing OpenCLI.
+If debugging is disabled, ask the user to enable it. After a stale connection or empty page list, inspect the failure
+and use one scoped reconnect when a suitable Chrome Global window exists. Keep an explicit Chrome DevTools requirement
+throughout recovery; none of these failures permits probing OpenCLI.
 
 ### Chrome devtools operation
 
-Once connected, work in this order: 1) `connect` verifies the connection; 2) open a fresh task tab with `new_page` and
-`--background true`, or use profile selection below when the account matters. Never `navigate_page` the selected tab
-because it replaces what the user has open.
+Once connected, select a tab you own or open a fresh task tab in the chosen existing window and discover it in DevTools.
+Use `new_page` with `--background true` only in headless mode. In attached Chrome, `new_page` cannot target a specific
+window. Use `navigate_page` only on an owned task tab because it replaces the tab's content.
 
-For profile-bound work, natively select the account's profile window and open a new tab there,
-then discover that tab through DevTools. This is profile selection, including when DevTools is explicitly required.
-Follow [profile selection](references/chrome-target.md#profile-selection); `new_page` alone can use the wrong profile.
-
-Continue with 3) `take_snapshot` for uid refs; 4) `click` and `fill` through a uid; 5) save `take_screenshot` to a file
-and inspect it with the image viewer.
+Take a snapshot for uid refs and use them to click and fill. Save screenshots to a file and inspect them with the image
+viewer.
 
 ### Tips
 
