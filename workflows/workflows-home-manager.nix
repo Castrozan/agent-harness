@@ -22,7 +22,6 @@ let
     supervised-session = ./definitions/supervised-session;
     avatar-rust-analysis = ./definitions/avatar-rust-analysis;
     avatar-rust-analysis-topic = ./definitions/avatar-rust-analysis-topic;
-    compose-page = skillsDirectory + "/writing/page-composer/workflow/compose-page";
     research-pulse = skillsDirectory + "/knowledge/research/workflow/research-pulse";
     research-pulse-fetch = skillsDirectory + "/knowledge/research/workflow/research-pulse-fetch";
   };
@@ -123,15 +122,6 @@ let
         "avatar_root"
         "standards_file"
         "output_directory"
-      ];
-    }
-    {
-      commandName = "dotfiles-compose-page";
-      workflowName = "compose-page";
-      argumentNames = [
-        "brief"
-        "output"
-        "constraints"
       ];
     }
     {

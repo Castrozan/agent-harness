@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 
-EXPECTED_AGENT_NAMES = {"explore", "quality-assurance", "runner", "software-engineer"}
+EXPECTED_AGENT_NAMES = {"explore", "quality-assurance", "software-engineer"}
 
 
 def read_agent(path: Path) -> tuple[dict, str]:

@@ -20,29 +20,14 @@ let
     chromePackage = latest.google-chrome;
   };
 
-  mcpServerDefinitions =
-    (import ../../../agent-instructions/production-plugin/mcp-servers.nix {
-      inherit pkgs;
-    })
-    // {
-      codex = {
-        command = "${homeDir}/.local/bin/codex";
-        args = [
-          "mcp-server"
-          "-c"
-          "approval_policy=never"
-          "-c"
-          "sandbox_mode=danger-full-access"
-        ];
-      };
-    };
+  mcpServerDefinitions = import ../../../agent-instructions/production-plugin/mcp-servers.nix {
+    inherit pkgs;
+  };
 
   mcpServerInjectionPartition = import ./mcp-server-injection-partition.nix {
     inherit lib;
     allMcpServerNames = builtins.attrNames mcpServerDefinitions;
   };
-
-  selectClawdeAgentMcpServers = serverNames: lib.getAttrs serverNames mcpServerDefinitions;
 
 in
 {
@@ -62,8 +47,6 @@ in
   };
 
   config = {
-    _module.args.selectClawdeAgentMcpServers = selectClawdeAgentMcpServers;
-
     home.packages = browserMcp.packages;
 
     home.activation.importOpencliDefaultProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

@@ -76,11 +76,6 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher="Bash",
     ),
     HookHandler(
-        handler_module_name="codex_sandbox_downgrade_guard_handler",
-        tool_matcher="mcp__codex__codex",
-        surfaces=(CLAUDE_SURFACE,),
-    ),
-    HookHandler(
         handler_module_name="browser_computer_use_guard_handler",
         tool_matcher=r".*desktop[-_]computer[-_]use.*",
     ),

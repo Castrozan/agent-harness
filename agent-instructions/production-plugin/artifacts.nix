@@ -36,24 +36,14 @@ let
       "${toString ../core-rules/core.md}" = "/plugin/skills/core/SKILL.md";
       "${toString ../interactive-communication.md}" = "/plugin/instructions/interactive.md";
     };
-  skillEntries = map (
-    name:
-    let
-      skillDirectory = projection.skillDirectory {
-        source = skillCatalog.skillSourceDirectoryByName.${name};
-        deployed = "/plugin/${skillPath name}";
-        inherit destinations;
-      };
-    in
-    {
-      name = skillPath name;
-      path =
-        if builtins.elem name skillCatalog.vendoredSkillNames then
-          skillCatalog.skillSourceDirectoryByName.${name}
-        else
-          skillDirectory;
-    }
-  ) skillCatalog.allSkillNames;
+  skillEntries = map (name: {
+    name = skillPath name;
+    path = projection.skillDirectory {
+      source = skillCatalog.skillSourceDirectoryByName.${name};
+      deployed = "/plugin/${skillPath name}";
+      inherit destinations;
+    };
+  }) skillCatalog.allSkillNames;
   generatedSkill = name: description: body: {
     name = "skills/${name}/SKILL.md";
     path = projection.instructionText {
@@ -140,6 +130,5 @@ in
     ];
     indexedSkills = skillCatalog.indexedSkillNamesFor interactiveSkillNames;
     repositorySkills = skillCatalog.dotfilesRepoSkillNames;
-    vendoredSkills = skillCatalog.vendoredSkillNames;
   };
 }
