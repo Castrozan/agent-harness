@@ -30,7 +30,7 @@ def skill_read_environment(tmp_path, monkeypatch):
         "AGENT_SKILL_LOADED_MARKER_STATE_DIRECTORY", str(tmp_path / "markers")
     )
     monkeypatch.setenv("CLAUDE_CODE_WORKSPACE_STATE_FILE", os.devnull)
-    for skill in ("instructions", "docs"):
+    for skill in ("instructions", "humanize"):
         path = (
             tmp_path
             / ".local/share/agent-plugins/dotfiles/plugin/skills"
@@ -70,7 +70,7 @@ def read_payload(home, skill="instructions", session="authoring-session"):
     }
 
 
-@pytest.mark.parametrize("skill", ["instructions", "docs"])
+@pytest.mark.parametrize("skill", ["instructions", "humanize"])
 def test_codex_skill_read_opens_only_its_session_and_skill_gate(
     skill_read_environment, skill
 ):
@@ -80,7 +80,7 @@ def test_codex_skill_read_opens_only_its_session_and_skill_gate(
     assert result.stdout == ""
     assert_allowed(dispatch("PreToolUse", edit_payload(skill)))
     assert_blocked(dispatch("PreToolUse", edit_payload(skill, "another-session")))
-    other_skill = "docs" if skill == "instructions" else "instructions"
+    other_skill = "humanize" if skill == "instructions" else "instructions"
     assert_blocked(dispatch("PreToolUse", edit_payload(other_skill)))
 
 
@@ -130,13 +130,13 @@ def test_codex_reads_deployed_symlink_targets_with_quoted_paths(skill_read_envir
 
 def test_codex_reads_both_authoring_skills_in_one_command(skill_read_environment):
     payload = read_payload(skill_read_environment)
-    docs = read_payload(skill_read_environment, "docs")
+    humanize = read_payload(skill_read_environment, "humanize")
     payload["tool_input"]["command"] = (
-        "cat -- ~/.local/share/agent-plugins/dotfiles/plugin/skills/instructions/SKILL.md .local/share/agent-plugins/dotfiles/plugin/skills/docs/SKILL.md"
+        "cat -- ~/.local/share/agent-plugins/dotfiles/plugin/skills/instructions/SKILL.md .local/share/agent-plugins/dotfiles/plugin/skills/humanize/SKILL.md"
     )
-    payload["tool_response"] += docs["tool_response"]
+    payload["tool_response"] += humanize["tool_response"]
     dispatch("PostToolUse", payload)
-    for skill in ("instructions", "docs"):
+    for skill in ("instructions", "humanize"):
         assert_allowed(dispatch("PreToolUse", edit_payload(skill)))
 
 
@@ -158,7 +158,7 @@ def test_codex_does_not_record_reads_without_a_session(skill_read_environment, s
 
 
 def test_codex_denial_explains_the_supported_load_command(skill_read_environment):
-    for skill in ("instructions", "docs"):
+    for skill in ("instructions", "humanize"):
         result = dispatch("PreToolUse", edit_payload(skill))
         assert_blocked(result)
         assert (

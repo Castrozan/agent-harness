@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: "Drive a software goal end-to-end: investigate context, design the build process, author a goal prompt, then execute with workflows and subagents until it works live. For big objectives needing a process, not one-off tasks."
+description: "Drive a software goal end-to-end: investigate context, design the build process, author a goal prompt, then execute with workflows and subagents until it works live. For big objectives needing a process, or a one-line goal prompt for a cron, routine, or remote-trigger run."
 ---
 
 ### Core authority
@@ -42,8 +42,8 @@ compose, critique, and draw it before authoring the goal.
 ### Author the goal
 
 Persist the plan to a durable tracker before executing, using a deep-work workspace or the repository's equivalent, and
-keep that tracker as the single source of live state. Then use the `goal-prompt` skill to write one self-contained
-launch brief that points at the tracker instead of restating it, so the brief stays valid as the plan evolves.
+keep that tracker as the single source of live state. Then write, per [goal prompt](references/goal-prompt.md), one
+self-contained launch brief that points at the tracker instead of restating it, so the brief stays valid as the plan evolves.
 
 ### Human gate before launch
 
@@ -70,3 +70,8 @@ artifact and observed behavior, and let contradictory runtime evidence invalidat
 Keep every increment reversible enough that a bad slice can be backed out cleanly. Surface owner-only or irreversible
 decisions before crossing them. Reuse the goal's shared primitives rather than forking parallel state. Keep the tracker
 current so interruption resumes from durable evidence rather than reconstructed memory.
+
+### Standalone goal prompts
+
+For a cron, routine, remote-trigger, or other one-field run, write the prompt per
+[goal prompt](references/goal-prompt.md) alone, without the rest of this process.

@@ -1,8 +1,3 @@
----
-name: goal-prompt
-description: Write a one-line prompt under 3.5k characters for an autonomous or scheduled agent. Use for routine, cron, remote-trigger, or other one-field runs.
----
-
 ### What a goal prompt is
 
 A goal prompt is the entire brief an autonomous agent receives in one prompt field: schedulers, cron routines, remote

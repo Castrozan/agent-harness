@@ -5,7 +5,7 @@ import shlex
 
 import skill_loaded_marker
 
-AUTHORING_SKILL_NAMES = ("instructions", "docs")
+AUTHORING_SKILL_NAMES = ("instructions", "humanize")
 MAXIMUM_SKILL_BYTES = 65536
 MAXIMUM_COMMAND_CHARACTERS = 16384
 MAXIMUM_READ_PATHS = 16

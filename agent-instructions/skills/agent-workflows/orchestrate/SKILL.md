@@ -16,7 +16,7 @@ shares none of your context, holds one task at a time, and answers through scrap
 loop of small dispatches and inspections rather than a handoff.
 
 This skill owns peer placement, transport, and that loop; general workspace, tab, and pane mechanics belong to `herdr`,
-decomposing a large goal belongs to `deliver`, and writing a long autonomous brief belongs to `goal-prompt`. Drive a
+decomposing a large goal belongs to `deliver`, and writing a long autonomous brief belongs to `deliver`. Drive a
 peer when the work needs another machine, another harness, a session that outlives you, or a session already holding the
 context; use your own subagents for read-only breadth instead.
 

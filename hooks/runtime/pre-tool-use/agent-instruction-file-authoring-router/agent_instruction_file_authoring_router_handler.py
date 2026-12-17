@@ -38,8 +38,8 @@ AUTHORING_STANDARDS_DIRECTIVE = (
     "file until you have loaded the instructions skill into context this session. "
     "Use Skill(skill='dotfiles:instructions') where supported; on Codex, run a standalone "
     "cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/instructions/SKILL.md and read its complete output. "
-    "Also load the docs skill with Skill(skill='dotfiles:docs') or, on Codex, "
-    "cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/docs/SKILL.md. Read any repo-local instruction-authoring "
+    "Also load the humanize skill with Skill(skill='dotfiles:humanize') or, on Codex, "
+    "cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/humanize/SKILL.md. Read any repo-local instruction-authoring "
     "guidance in the nearest CLAUDE.md or AGENTS.md, then re-attempt this edit "
     "applying those standards."
 )
