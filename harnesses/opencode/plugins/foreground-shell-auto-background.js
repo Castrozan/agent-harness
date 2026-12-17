@@ -1,15 +1,25 @@
 const FOREGROUND_WAIT_CEILING_MILLISECONDS = 5000;
 
-export function capForegroundShellWait(event) {
-  if (event.tool !== "shell" || event.codemode === true) return;
-  if (event.input === null || typeof event.input !== "object") return;
-  if (event.input.background === true) return;
-  const requestedTimeout = event.input.timeout;
-  if (
+function isDirectShellCall(event) {
+  return event.tool === "shell" && event.codemode !== true;
+}
+
+function runsInForeground(input) {
+  return (
+    typeof input === "object" && input !== null && input.background !== true
+  );
+}
+
+function waitsWithinCeiling(requestedTimeout) {
+  return (
     requestedTimeout > 0 &&
     requestedTimeout <= FOREGROUND_WAIT_CEILING_MILLISECONDS
-  )
-    return;
+  );
+}
+
+export function capForegroundShellWait(event) {
+  if (!isDirectShellCall(event) || !runsInForeground(event.input)) return;
+  if (waitsWithinCeiling(event.input.timeout)) return;
   event.input.timeout = FOREGROUND_WAIT_CEILING_MILLISECONDS;
 }
 
