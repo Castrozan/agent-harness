@@ -71,6 +71,14 @@ def _docker_wait(arguments):
     return WaiterInvocation("docker wait", None, False)
 
 
+def _rebuild_job_wait(arguments):
+    if arguments[:1] == ["wait"] or (
+        arguments[:1] == ["log"] and "--follow" in arguments
+    ):
+        return WaiterInvocation("rebuild " + arguments[0], None, False)
+    return None
+
+
 def _workflow_wait(_arguments):
     return WaiterInvocation("dotfiles-workflow-wait", None, False)
 
@@ -84,6 +92,7 @@ WAITER_READERS_BY_COMMAND_NAME = {
     "wait-for-event": _wait_for_event,
     "hypruse": _hypruse_wait,
     "docker": _docker_wait,
+    "rebuild": _rebuild_job_wait,
     "dotfiles-workflow-wait": _workflow_wait,
     "ci-watcher": _ci_watcher,
 }
