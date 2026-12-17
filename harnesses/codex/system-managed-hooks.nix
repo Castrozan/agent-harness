@@ -24,9 +24,11 @@ let
   '';
 in
 {
-  environment.etc."codex/requirements.toml".source = codexManagedHooksRequirements;
-  environment.etc."codex/hooks".source = hookScripts;
-  environment.etc."codex/rex-resume".source = pkgs.writeShellScript "codex-rex-resume" ''
-    exec ${pkgs.python312}/bin/python3 ${hookScripts}/codex_rex_resume_handler.py "$@"
-  '';
+  environment.etc = {
+    "codex/requirements.toml".source = codexManagedHooksRequirements;
+    "codex/hooks".source = hookScripts;
+    "codex/rex-resume".source = pkgs.writeShellScript "codex-rex-resume" ''
+      exec ${pkgs.python312}/bin/python3 ${hookScripts}/codex_rex_resume_handler.py "$@"
+    '';
+  };
 }
