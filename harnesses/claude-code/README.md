@@ -21,8 +21,7 @@ supported platform.
 - Skills come from the shared interactive skill catalog, which owns the curated list for every harness;
   `docs/session-context-loading.md` explains the tiers. `private.nix` deploys private subagents and regular per-machine
   files, never directories, so a private skill reaches a session only through the catalog.
-- `a2a` is provider-agnostic and lives in `agent-harness/agent-to-agent-communication/`; `claude-a2a-peer` launches its
-  server for an existing herdr-attached agent.
+- `a2a` is provider-agnostic and lives in `agent-harness/agent-to-agent-communication/`.
 - Persistent agents run under clawde through the harness-agnostic module in `agent-harness/harnesses/clawde/`; read its
   `knowledge.md` before changing agent, supervisor, or heartbeat behavior.
 
