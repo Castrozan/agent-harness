@@ -39,31 +39,8 @@ have enough evidence to answer the question, explain the main tradeoffs, and jus
 Track each important claim with its supporting link, exact date, and whether it is sourced fact or your inference.
 Verify high-stakes, fast-moving, surprising, or quantitative claims across multiple credible recent sources. When
 sources disagree, surface the disagreement, explain which source is more authoritative, and keep the uncertainty visible
-instead of flattening it.
-
-### Decision criteria
-
-Judge options on criteria that matter for the user's actual decision, not a generic checklist. Common criteria are fit,
-maturity, maintenance, integration cost, security or compliance, pricing, and operational burden. Compare against the
-user's current path when that baseline is known, because "better than the alternative" is usually the real question.
-
-### Depth selection
-
-Match depth to stakes. Use a short current-state answer for straightforward facts, a shortlist with tradeoffs for
-spending or tooling choices, and a deeper comparison only when the decision is expensive, risky, or hard to reverse.
-
-### Answer shape
-
-Lead with the answer, not the search log. Default output: TL;DR, decisive findings, recommendation, and sources. Use a
-comparison matrix only when there are multiple serious options. Use absolute dates, cite exact links, separate sourced
-facts from your synthesis, and say plainly when evidence is thin.
-
-### Validation
-
-Should trigger: "research X", "look into the latest Y", "compare A vs B", "evaluate whether we should use Z", "verify
-the current state of W". Should not trigger: local repository code search, summarizing text the user already provided,
-or purely internal documentation lookup. Functional check: take one realistic "latest" question and verify that the
-answer contains dates, links, decisive tradeoffs, and a clear recommendation.
+instead of flattening it. Lead with the answer, use absolute dates and exact links, and separate sourced facts from your
+synthesis.
 
 ### Research pulse
 

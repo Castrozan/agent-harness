@@ -3,20 +3,6 @@ name: architecture
 description: Boundaries, dependency direction, system design, UML and deployment shape. Use when choosing a structure, adding a module or service, moving a boundary, or reviewing a design.
 ---
 
-### Put the seam where the reason to change is
-
-Name the thing that changes for its own reason and cut there. Dependencies point inward toward the rules that outlive
-them: domain logic knows nothing about the database, the framework, the transport or the UI, and every replaceable thing
-sits behind an interface the domain owns rather than one the vendor shipped. A module that imports its caller is a
-defect, not a style choice.
-
-### Size the design to the evidence
-
-Build what the current requirement needs plus the seam where the next one is already known to land. An abstraction with
-one caller is a guess; a duplicated decision with three callers is debt. Shape each boundary so new behavior extends it
-without rewriting it, and so replacing it stays cheap if requirements change. Treat familiar patterns and existing
-architecture as candidates constrained by evidence, not as reasons to stop evaluating the boundary.
-
 ### Decide state and failure before the happy path
 
 Say where state lives, who is allowed to write it, and what the system does on partial failure before designing the

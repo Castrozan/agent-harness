@@ -21,19 +21,6 @@ One phrasing finds one thing. In cycle one, search the identifier, the human syn
 emit, the config key that would enable it, and the path shape it would live under. A concept absent under every one of
 those is genuinely absent; absent under one is just badly named.
 
-### Text search
-
-Grep is ripgrep. Use `output_mode: files_with_matches` in cycle one so breadth costs almost nothing, then switch to
-`content` with `-C` once the candidate set is small. Cut noise with `type` before `glob`, and `glob` before manual
-filtering. Use `multiline: true` for anything spanning lines, such as a function signature and its body or a config
-block. Case-insensitive first, exact once you know the casing.
-
-### File and structure search
-
-Glob finds by path shape when you know the naming convention but not the location. `tree` on a directory beats a dozen
-Globs when you are learning an unfamiliar layout. `fd` is there for name searches with type or extension filters that
-Glob cannot express.
-
 ### History belongs to coding
 
 Questions about when, why, evolution, past states, or deleted code are Git archaeology. Load the coding skill and its
