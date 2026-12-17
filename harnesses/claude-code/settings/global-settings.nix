@@ -77,7 +77,7 @@ let
     includeGitInstructions = false;
     showTurnDuration = true;
     awaySummaryEnabled = true;
-    teammateMode = "tmux";
+    teammateMode = "in-process";
     deniedMcpServers = [
       { serverName = "plugin:betha-desenvolvimento:chrome-devtools"; }
       { serverName = "plugin:betha-chrome-devtools:chrome-devtools"; }
