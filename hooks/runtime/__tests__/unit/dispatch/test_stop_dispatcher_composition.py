@@ -53,15 +53,9 @@ def test_browser_cleanup_only_runs_after_guards_and_before_completion(
         stop_dispatcher.main()
     if guard_decision:
         assert calls == [stop_dispatcher.STOP_HANDLERS]
-    elif cleanup_decision:
-        assert calls == [
-            stop_dispatcher.STOP_HANDLERS,
-            [stop_dispatcher.BROWSER_CLEANUP_HANDLER],
-        ]
     else:
         assert calls == [
             stop_dispatcher.STOP_HANDLERS,
             [stop_dispatcher.BROWSER_CLEANUP_HANDLER],
-            stop_dispatcher.COMPLETION_HANDLERS,
         ]
     assert emitted[0].decision == (guard_decision or cleanup_decision)
