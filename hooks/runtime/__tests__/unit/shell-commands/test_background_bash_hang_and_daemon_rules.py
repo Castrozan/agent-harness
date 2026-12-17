@@ -107,8 +107,8 @@ class TestCommandStartsALingeringDaemonOrService:
     @pytest.mark.parametrize(
         "command",
         [
-            "rebuild",
-            "rebuild --dry-run",
+            "rebuild --foreground",
+            "rebuild --foreground boot",
             "darwin-rebuild switch --flake .",
             "sudo nixos-rebuild switch",
             "home-manager switch -b backup",
@@ -117,8 +117,8 @@ class TestCommandStartsALingeringDaemonOrService:
             "launchctl bootstrap gui/501 ~/Library/LaunchAgents/foo.plist",
             "brew services start postgresql",
             "service docker restart",
-            "cd /etc/nixos && rebuild",
-            "$(rebuild)",
+            "cd /etc/nixos && rebuild --foreground",
+            "$(rebuild --foreground)",
         ],
     )
     def test_flags_known_daemon_or_service_spawners(self, command):
@@ -135,6 +135,9 @@ class TestCommandStartsALingeringDaemonOrService:
             "make rebuild-docs",
             'until ! pgrep -qf "darwin-rebuild switch"; do sleep 10; done',
             "pgrep -f nixos-rebuild",
+            "rebuild",
+            "rebuild boot",
+            "cd ~/.dotfiles; rebuild >/dev/null 2>&1; rebuild wait",
             "rebuild wait",
             "cd ~/.dotfiles && rebuild log --follow",
             'echo "remember to rebuild later"',
