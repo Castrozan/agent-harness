@@ -21,7 +21,7 @@ class TestDocumentationSkillGate:
         assert_blocked(first_result)
         assert_blocked(second_result)
 
-    def test_opens_the_gate_after_the_docs_skill_is_recorded(
+    def test_opens_the_gate_after_the_humanize_skill_is_recorded(
         self,
         invoke_documentation_authoring_router_hook,
         invoke_record_skill_invocation_hook,
@@ -37,7 +37,7 @@ class TestDocumentationSkillGate:
             {
                 "session_id": "session-doc-gate-open",
                 "tool_name": "Skill",
-                "tool_input": {"skill": "docs"},
+                "tool_input": {"skill": "humanize"},
             }
         )
         allowed_after = invoke_documentation_authoring_router_hook(edit_payload)
@@ -54,7 +54,7 @@ class TestDocumentationSkillGate:
             {
                 "session_id": "session-doc-wide-gate",
                 "tool_name": "Skill",
-                "tool_input": {"skill": "docs"},
+                "tool_input": {"skill": "humanize"},
             }
         )
 
@@ -85,7 +85,7 @@ class TestDocumentationSkillGate:
             {
                 "session_id": "session-doc-with-skill",
                 "tool_name": "Skill",
-                "tool_input": {"skill": "docs"},
+                "tool_input": {"skill": "humanize"},
             }
         )
 
@@ -125,14 +125,14 @@ class TestDocumentationSkillGate:
     @pytest.mark.parametrize(
         "skill_name,expected_blocked",
         [
-            ("plugin:docs", False),
-            ("marketplace:docs", False),
-            ("plugin:not-docs", True),
-            ("docs-helper", True),
-            ("docs:extras", True),
+            ("plugin:humanize", False),
+            ("marketplace:humanize", False),
+            ("plugin:not-humanize", True),
+            ("humanize-helper", True),
+            ("humanize:extras", True),
         ],
     )
-    def test_only_the_docs_skill_or_its_namespaced_form_opens_the_gate(
+    def test_only_the_humanize_skill_or_its_namespaced_form_opens_the_gate(
         self,
         skill_name,
         expected_blocked,

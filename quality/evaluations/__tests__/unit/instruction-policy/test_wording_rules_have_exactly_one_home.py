@@ -17,7 +17,6 @@ MIGRATED_CODING_SURFACES = frozenset(
         "agent-harness/agent-instructions/skills/development/architecture/SKILL.md",
         "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
         "agent-harness/agent-instructions/skills/development/coding/references/testing.md",
-        "agent-harness/agent-instructions/skills/writing/docs/SKILL.md",
         "agent-harness/agent-instructions/skills/services/nix/references/expert.md",
     }
 )

@@ -38,15 +38,15 @@ VENDORED_TREE_DIRECTORY_PARTS = {
 DOCUMENTATION_AUTHORING_DIRECTIVE = (
     "BLOCKED: this file is user-facing documentation, so it must be authored against the "
     "documentation standards. This guard blocks every edit to a README or a file under a "
-    "docs/ directory until you have loaded the docs skill into context this session. "
-    "Use Skill(skill='dotfiles:docs') where supported; on Codex, run a standalone "
-    "cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/docs/SKILL.md and read its complete output. "
+    "docs/ directory until you have loaded the humanize skill into context this session. "
+    "Use Skill(skill='dotfiles:humanize') where supported; on Codex, run a standalone "
+    "cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/humanize/SKILL.md and read its complete output. "
     "Then re-attempt this edit applying those standards."
 )
 
 
-def has_loaded_docs_skill_this_session(session_id):
-    return skill_loaded_marker.has_skill_loaded("docs", session_id)
+def has_loaded_humanize_skill_this_session(session_id):
+    return skill_loaded_marker.has_skill_loaded("humanize", session_id)
 
 
 def is_vendored_tree_path(path_parts):
@@ -71,7 +71,7 @@ def handle(hook_input):
     if not any(is_documentation_file(path) for path in edited_paths):
         return None
 
-    if has_loaded_docs_skill_this_session(hook_input.get("session_id", "")):
+    if has_loaded_humanize_skill_this_session(hook_input.get("session_id", "")):
         return None
 
     return HandlerResult(decision="deny", reason=DOCUMENTATION_AUTHORING_DIRECTIVE)

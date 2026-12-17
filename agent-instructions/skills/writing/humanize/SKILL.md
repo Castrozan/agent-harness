@@ -1,12 +1,21 @@
 ---
 name: humanize
-description: Use when writing for people outside a live session, like READMEs, PR or MR descriptions, handoffs, chat messages, emails, long-lived docs, bug reports, status updates, release notes. Not for live session replies.
+description: Use when writing for people outside a live session, like READMEs, PR or MR descriptions, handoffs, chat messages, emails, long-lived docs, bug reports, status updates, release notes, or when judging whether a doc earns its place. Not for live session replies.
 ---
 
 ### Scope
 
 Write for a person who reads later, with no chance to ask you what you meant. Live session replies belong to `wellput`
 and commit messages belong to `coding`.
+
+### Documentation that earns its place
+
+Write separate documentation only for architecture decisions spanning modules, non-obvious upstream constraints,
+migration guidance for breaking changes, external integration details, or a pointer to authoritative external docs.
+Keep it evergreen: reference patterns and locations, never directory trees, file lists, copies, or generated badges,
+because those go stale with the next change. A policy states intent, boundaries, and constraints without prescribing an
+implementation; put it in an instruction surface or mechanical assertion in the path of the work, because a detached
+policy document rots.
 
 ### Representation selection
 

@@ -18,7 +18,7 @@ class TestInstructionFileClassification:
             "/home/lucas.zanoni/.claude/CLAUDE.md",
             "project/AGENTS.md",
             "/home/lucas.zanoni/.dotfiles/agent-harness/agent-instructions/skills/agent-workflows/instructions/SKILL.md",
-            "/home/lucas.zanoni/.dotfiles/agent-harness/agent-instructions/skills/writing/docs/SKILL.md",
+            "/home/lucas.zanoni/.dotfiles/agent-harness/agent-instructions/skills/writing/humanize/SKILL.md",
             "some/repo/skills/nested/deeply/notes.md",
         ],
     )
@@ -37,7 +37,7 @@ class TestInstructionFileClassification:
         )
         assert_blocked(result)
         assert "Skill(skill='dotfiles:instructions')" in permission_reason(result)
-        assert "Skill(skill='dotfiles:docs')" in permission_reason(result)
+        assert "Skill(skill='dotfiles:humanize')" in permission_reason(result)
 
     @pytest.mark.parametrize(
         "file_path",

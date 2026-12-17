@@ -71,7 +71,7 @@ class TestInstructionsSkillGate:
 
         assert_blocked(other_session_result)
 
-    @pytest.mark.parametrize("unrelated_skill_name", ["nix", "docs"])
+    @pytest.mark.parametrize("unrelated_skill_name", ["nix", "humanize"])
     def test_unrelated_skill_invocation_does_not_open_the_gate(
         self,
         unrelated_skill_name,

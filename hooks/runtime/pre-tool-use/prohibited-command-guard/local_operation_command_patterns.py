@@ -79,7 +79,7 @@ LOCAL_OPERATION_BASH_COMMAND_PATTERNS = [
     (
         rf"{COMMAND_INVOCATION_POSITION_PREFIX}direnv\s+(allow|hook|exec|reload|status|edit|deny|block|prune|version)\b",
         "Use 'devenv shell' or 'devenv shell -- command' instead of direnv. Read "
-        "the devenv skill for more information.",
+        "the workspace skill for more information.",
     ),
     (
         rf"{COMMAND_INVOCATION_POSITION_PREFIX}(?:[^\s;&|]*/)?launchctl\s+submit"

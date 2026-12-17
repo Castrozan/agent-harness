@@ -104,7 +104,7 @@ view wherever only a terminal shows it. Show the diagram at every iteration, not
 Translate the approved design through [harness mapping](references/harness-mapping.md) into the mechanics of the runtime
 that will execute it, naming every element that runtime cannot express and the substitute chosen. Hand script workflows
 to the harness's workflow authoring skill, cross-session peers to the `orchestrate` skill, and autonomous runs to the
-`goal-prompt` skill.
+`deliver` skill.
 
 ### Keep the diagram a contract
 
