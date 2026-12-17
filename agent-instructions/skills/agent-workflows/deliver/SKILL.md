@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: "Drive a software goal end-to-end: investigate context, design the build process, author a goal prompt, then execute with workflows and subagents until it works live. For big objectives needing a process, or a one-line goal prompt for a cron, routine, or remote-trigger run."
+description: "Drive a software goal end-to-end: investigate, design the build process, author a goal prompt, execute with workflows and subagents until it works live. Also writes one-line goal prompts for cron or remote-trigger runs."
 ---
 
 ### Core authority
@@ -43,7 +43,8 @@ compose, critique, and draw it before authoring the goal.
 
 Persist the plan to a durable tracker before executing, using a deep-work workspace or the repository's equivalent, and
 keep that tracker as the single source of live state. Then write, per [goal prompt](references/goal-prompt.md), one
-self-contained launch brief that points at the tracker instead of restating it, so the brief stays valid as the plan evolves.
+self-contained launch brief that points at the tracker instead of restating it, so the brief stays valid as the plan
+evolves.
 
 ### Human gate before launch
 

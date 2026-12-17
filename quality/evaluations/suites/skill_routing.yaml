@@ -20,7 +20,7 @@ casos:
 
       deep-work - Persist task context to disk so big or compaction-prone work survives across sessions. Use for work over ~5 steps, spanning sessions, or when explicitly asked to preserve context; not for quick fixes.
 
-      deliver - Drive a software goal end-to-end: investigate context, design the build process, author a goal prompt, then execute with workflows and subagents until it works live. For big objectives needing a process, or a one-line goal prompt for a cron, routine, or remote-trigger run.
+      deliver - Drive a software goal end-to-end: investigate, design the build process, author a goal prompt, execute with workflows and subagents until it works live. Also writes one-line goal prompts for cron or remote-trigger runs.
 
       explore - Search current code across text, files, callers, and context in three cycles. Use for repo sweeps, not Git history.
 
@@ -28,7 +28,7 @@ casos:
 
       herdr - Operate herdr workspaces, tabs, panes, processes, and persistent interactive agent sessions. Use for layout, process control, inspection, input, waiting, and takeover.
 
-      humanize - Use when writing for people outside a live session, like READMEs, PR or MR descriptions, handoffs, chat messages, emails, long-lived docs, bug reports, status updates, release notes, or when judging whether a doc earns its place. Not for live session replies.
+      humanize - Use when writing for people outside a live session: READMEs, PR descriptions, handoffs, messages, emails, docs, bug reports, status updates, release notes, or judging whether a doc earns its place. Not for live replies.
 
       instructions - Authoring AI instruction surfaces - SKILL.md, agent definitions, CLAUDE.md policies, and subagent briefs. Use when writing or editing any file that instructs an AI.
 
@@ -44,7 +44,7 @@ casos:
 
       wellput - Use for substantial replies in active agent sessions; exclude file authoring.
 
-      workspace - Switch the Bash working directory to another repo, or enter a project's devenv shell, update its lock, or clear its stale state. Use when work must run outside the primary repo or needs a devenv toolchain on PATH.
+      workspace - Switch the Bash working directory to another repo, or enter a project's devenv shell, update its lock, or clear its stale state. Use when work runs outside the primary repo or needs devenv.
     pergunta: My laptop is swapping and the fans are loud, what is eating my memory?
     assercoes:
       igual:
