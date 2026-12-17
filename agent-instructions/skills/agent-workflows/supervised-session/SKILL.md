@@ -1,4 +1,9 @@
-### Supervised session
+---
+name: supervised-session
+description: Run a goal as a supervised dotfiles-session workflow that plans a task board and parallel workers. Use only when the user asks for one, or to steer, answer, inspect or stop a running session.
+---
+
+### Opt in
 
 Do every goal in this session by default. A supervised session, where a workflow plans the goal and runs parallel
 workers, is the user's opt-in: use one only when they ask for it, for the task or the session they name.

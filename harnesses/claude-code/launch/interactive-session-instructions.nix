@@ -8,7 +8,6 @@ projection.instructionFile {
     ./interactive-tool-usage.md
     ../../../agent-instructions/interactive-communication.md
     ../../../agent-instructions/core-rules/adaptive-implementation-delivery-process.md
-    ../../../agent-instructions/core-rules/supervised-session.md
     ../../../agent-instructions/core-rules/servant-identity.md
   ];
   destinations = projection.interactiveDestinations {
