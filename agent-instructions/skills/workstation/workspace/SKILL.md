@@ -1,6 +1,6 @@
 ---
 name: workspace
-description: Switch the Bash working directory to another repo, or enter a project's devenv shell, update its lock, or clear its stale state. Use when work must run outside the primary repo or needs a devenv toolchain on PATH.
+description: Switch the Bash working directory to another repo, or enter a project's devenv shell, update its lock, or clear its stale state. Use when work runs outside the primary repo or needs devenv.
 ---
 
 ### Mechanism
