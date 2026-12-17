@@ -22,14 +22,6 @@ def ordered_handler_module_names():
     ]
 
 
-def test_codex_sandbox_downgrade_guard_matches_only_the_codex_launch_tool():
-    handlers = handlers_by_module_name()
-    assert (
-        handlers["codex_sandbox_downgrade_guard_handler"].tool_matcher
-        == "mcp__codex__codex"
-    )
-
-
 def test_prohibited_command_and_words_guards_run_on_every_tool():
     handlers = handlers_by_module_name()
     assert handlers["prohibited_command_guard_handler"].tool_matcher is None

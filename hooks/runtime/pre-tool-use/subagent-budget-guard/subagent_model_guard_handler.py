@@ -27,7 +27,6 @@ CHEAP_PINNED_AGENT_TYPES = frozenset(
     {
         "dotfiles:explore",
         "dotfiles:quality-assurance",
-        "dotfiles:runner",
         "dotfiles:software-engineer",
     }
 )
@@ -66,7 +65,7 @@ def build_unpinned_agent_type_message(subagent_type):
     return (
         f"BLOCKED: agent type '{shown_type}' carries no cheap model of its own, so it would inherit this "
         f"session's top-tier model. Re-attempt with the Agent model set to 'haiku' or 'sonnet', or use a "
-        f"pinned type: dotfiles:explore for search, dotfiles:runner for run-and-wait sequences, "
+        f"pinned type: dotfiles:explore for search, "
         f"dotfiles:software-engineer for decided code changes, dotfiles:quality-assurance for review."
     )
 

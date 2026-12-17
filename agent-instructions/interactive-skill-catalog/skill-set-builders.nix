@@ -51,17 +51,12 @@ let
 
   wellputSource = import ../wellput-plugin/upstream.nix { inherit pkgs; };
 
-  vendoredSkillSourceDirectoryByName = import ../vendored-skills/upstream.nix { inherit pkgs; };
-
-  vendoredSkillNames = builtins.attrNames vendoredSkillSourceDirectoryByName;
-
   skillSourceDirectoryByName =
     assert builtins.all (skillName: !(builtins.hasAttr skillName authoredSkillSourceDirectoryByName)) (
-      vendoredSkillNames ++ builtins.attrNames componentSkillSourceDirectoryByName
+      builtins.attrNames componentSkillSourceDirectoryByName
     );
     authoredSkillSourceDirectoryByName
     // componentSkillSourceDirectoryByName
-    // vendoredSkillSourceDirectoryByName
     // {
       wellput = "${wellputSource}/skills/wellput";
     };
@@ -97,17 +92,11 @@ let
 
   deployedSkillDirectory =
     homeFileSkillsPrefix: skillNames: skillName:
-    let
-      skillDirectory = projection.skillDirectory {
-        source = skillSourceDirectoryByName.${skillName};
-        deployed = "/${homeFileSkillsPrefix}/${skillName}";
-        destinations = deploymentDestinations homeFileSkillsPrefix skillNames;
-      };
-    in
-    if builtins.elem skillName vendoredSkillNames then
-      skillSourceDirectoryByName.${skillName}
-    else
-      skillDirectory;
+    projection.skillDirectory {
+      source = skillSourceDirectoryByName.${skillName};
+      deployed = "/${homeFileSkillsPrefix}/${skillName}";
+      destinations = deploymentDestinations homeFileSkillsPrefix skillNames;
+    };
 
   skillDirectorySymlinksAtPrefix =
     homeFileSkillsPrefix: skillNames:
@@ -124,7 +113,6 @@ in
   inherit
     allSkillNames
     privateSkillNames
-    vendoredSkillNames
     skillSourceDirectoryByName
     skillDirectorySymlinksAtPrefix
     deployedSkillDirectory

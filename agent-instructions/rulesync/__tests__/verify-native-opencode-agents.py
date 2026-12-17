@@ -16,7 +16,6 @@ AGENT_PERMISSIONS = {
     "software-engineer": {"*": "deny", **COMMON_PERMISSIONS, "edit": "allow"},
     "quality-assurance": {"*": "deny", **COMMON_PERMISSIONS},
     "explore": {"*": "allow", "edit": "deny"},
-    "runner": {"*": "allow", "edit": "deny"},
 }
 
 
@@ -83,7 +82,7 @@ def verify_positive(executable, sources, root):
                 server, "software-engineer", "read", {"path": str(marker)}, True
             )
             assert "native-write-control" in json.dumps(result)
-            for name in ("quality-assurance", "explore", "runner"):
+            for name in ("quality-assurance", "explore"):
                 absent_marker = workspace / f"{name}-forbidden.txt"
                 verify_tool(
                     server,

@@ -40,7 +40,6 @@ RESEARCH_SOURCES_PATH = (
     / "scripts"
     / "research_pulse_sources.py"
 )
-MAXIMUM_MODEL_CALLS_PER_ROUTINE_WORKFLOW = 2
 MAXIMUM_RESEARCH_SOURCE_CALLS = 7
 MODEL_TIERS = {"small", "medium", "large"}
 SUPPORTED_EFFORT_LEVELS = {"low", "medium", "high", "xhigh", "max"}
@@ -91,7 +90,6 @@ def test_every_workflow_definition_is_discovered():
         "dotfiles-housekeeping",
         "dotfiles-housekeeping-slice",
         "dotfiles-housekeeping-verify",
-        "compose-page",
         "research-pulse",
         "research-pulse-fetch",
     } <= load_workflows().keys()
@@ -146,16 +144,6 @@ def test_fan_out_runs_only_over_deterministic_lists():
             assert "bash" in producers[source_node.group(1)], (
                 f"{name}/{node['id']} fans out over model-produced data"
             )
-
-
-def test_the_routine_workflow_stays_within_its_model_call_budget():
-    workflows = load_workflows()
-    compose_page = workflows["compose-page"]
-    assert not fan_out_nodes(compose_page)
-    assert (
-        total_model_calls(workflows, "compose-page")
-        <= MAXIMUM_MODEL_CALLS_PER_ROUTINE_WORKFLOW
-    )
 
 
 def test_housekeeping_fits_its_fan_out_under_the_orchestrated_ceiling():

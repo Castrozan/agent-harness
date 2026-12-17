@@ -19,7 +19,6 @@ let
 
   subagentJobs = {
     explore = "search and read";
-    runner = "run, wait, report";
     software-engineer = "implement a decided design";
     quality-assurance = "judge finished work";
   };
@@ -36,7 +35,6 @@ in
     ./dotfiles-checkout-agent-surfaces/dotfiles-repo-agent-instructions-home-manager.nix
     ./dotfiles-checkout-agent-surfaces/dotfiles-repo-skills-home-manager.nix
     ./skills/media/twitter/install/twitter-home-manager.nix
-    ./skills/services/phone-status/phone-status-cli-home-manager.nix
     ./skills/services/url-shortener/url-shortener-cli-home-manager.nix
     inputs.read-it-later.homeManagerModules.default
     ./skills/knowledge/todo/install/todo-home-manager.nix
