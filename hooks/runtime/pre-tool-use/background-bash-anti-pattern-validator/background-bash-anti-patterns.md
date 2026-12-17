@@ -43,7 +43,7 @@ A typo'd literal filters to nothing silently; a derived one fails loudly.
 
 ## lingering-daemon-or-service
 
-- Wrong: `rebuild`, `systemctl start foo`, `launchctl bootstrap ...`,
+- Wrong: `rebuild --foreground`, `systemctl start foo`, `launchctl bootstrap ...`,
   `home-manager switch`, `brew services start foo`
 - Right: run it in the foreground, where the harness waits on the command and
   not on a group its children hold open. If it must be detached, use
@@ -52,6 +52,10 @@ A typo'd literal filters to nothing silently; a derived one fails loudly.
 
 Starting the service is fine. Asking a background task to wait on one is not:
 the restarted daemon keeps the group alive past the command's own success.
+
+Plain `rebuild` already detaches its job into a new session and returns at
+once; run it, then background `rebuild wait`. Never wait on it in the
+foreground.
 
 ## sleep-paced-loop and fixed-delay
 

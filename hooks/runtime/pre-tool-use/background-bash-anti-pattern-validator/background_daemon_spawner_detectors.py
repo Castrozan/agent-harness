@@ -2,10 +2,9 @@ import re
 
 from shell_command_invocation_position import COMMAND_INVOCATION_POSITION_PREFIX
 
-REBUILD_JOB_INSPECTION_ACTIONS = "status|log|wait|cancel"
 KNOWN_DAEMON_OR_SERVICE_SPAWNING_COMMAND_PATTERNS = (
     r"(?:darwin-rebuild|nixos-rebuild)(?![-\w])",
-    r"rebuild(?![-\w])(?!\s+(?:" + REBUILD_JOB_INSPECTION_ACTIONS + r")\b)",
+    r"rebuild\s+--foreground(?![-\w])",
     r"home-manager\s+switch\b",
     r"systemctl\s+(?:--user\s+)?(?:start|restart|reload)\b",
     r"launchctl\s+(?:load|bootstrap|kickstart)\b",
