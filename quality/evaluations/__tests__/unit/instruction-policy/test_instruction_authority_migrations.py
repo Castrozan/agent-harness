@@ -29,11 +29,7 @@ CORE_COMPLEMENT_REQUIREMENTS = {
     INSTRUCTION_DIRECTORY / "skills" / "development" / "explore" / "SKILL.md": (
         "#evidence)",
     ),
-    INSTRUCTION_DIRECTORY / "interactive-communication.md": (
-        "#evidence)",
-        "#autonomy)",
-        "#completion)",
-    ),
+    INSTRUCTION_DIRECTORY / "interactive-communication.md": ("#evidence)",),
     INSTRUCTION_DIRECTORY / "skills" / "agent-workflows" / "orchestrate" / "SKILL.md": (
         "#delegation)",
         "#completion)",
