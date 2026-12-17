@@ -54,6 +54,11 @@ def verify(path, surface):
         assert command["timeout"] == timeouts[event], (event, command)
         assert dispatcher in command["command"]
         assert "run-hook.sh" in command["command"]
+        if surface == "codex":
+            assert (
+                f"/etc/codex/hooks/run-hook.sh /etc/codex/hooks/{dispatcher}"
+                in command["command"]
+            )
         assert f"--surface={surface}" in command["command"]
         if event == "PreToolUse":
             assert "PROHIBITED_WORDS_ALLOWED=" in command["command"]
