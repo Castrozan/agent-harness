@@ -21,6 +21,14 @@ Keep durable settings and instruction surfaces declarative. Preserve harness-own
 model requires it, and restart a session only after its replacement is available. Use `agent-session` for a generic
 restart or exit instead of assuming a harness-specific command.
 
+Shared MCP servers belong to `agent-instructions/production-plugin/mcp-servers.nix`, agent-only Claude servers to
+`harnesses/claude-code/mcps/default.nix`, private Codex servers to `harnesses/codex/config.nix`. Codex seeds a mutable
+live config from its nix source; the source wins every key except the live model, projects, marketplaces and plugins.
+
+Kira's private marketplace sources and their Git credential rule live in its `private-configuration` machine modules;
+change them there and rebuild. Never use `/plugin marketplace add` or `remove`, hand-edit managed records under
+`~/.claude`, or put keys in URLs, settings, repositories or the keychain.
+
 ### Place instructions by scope and authority
 
 Place a rule by who needs it and how long it must remain available. Core, including

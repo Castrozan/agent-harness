@@ -29,6 +29,13 @@ disables lock writes. This keeps relative module imports inside one flake source
 The Git source excludes untracked files, so stage every new wrapper file before rebuilding. If a wrapper change does not
 appear, inspect the resolved wrapper revision and verify the deployed runtime instead of chasing its ignored lock file.
 
+### The chise extension owns state absent here
+
+On chise, `~/zanoni-system` is a private flake layering chise-only private configuration and secrets onto this repo's
+chise configuration; `rebuild` and the chise steward build it when its `flake.nix` exists, and chise must also build
+without it. Check it before declaring a live chise service, unit, secret, or option undeclared. It is a standalone repo
+with its own origin, so commit extension changes there, and never make public configuration depend on it.
+
 ### A oneshot that runs long hangs every rebuild that restarts it
 
 Activation waits for a restarted `Type=oneshot` to finish its `ExecStart` before it moves on. Any oneshot that can
