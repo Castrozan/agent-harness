@@ -136,6 +136,7 @@ class TestCommandStartsALingeringDaemonOrService:
             'until ! pgrep -qf "darwin-rebuild switch"; do sleep 10; done',
             "pgrep -f nixos-rebuild",
             "rebuild",
+            "rebuild 2>&1 | tail -40",
             "rebuild boot",
             "cd ~/.dotfiles; rebuild >/dev/null 2>&1; rebuild wait",
             "rebuild wait",

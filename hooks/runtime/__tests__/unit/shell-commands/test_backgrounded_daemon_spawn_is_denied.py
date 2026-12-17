@@ -41,10 +41,6 @@ def test_backgrounded_service_restart_is_denied():
     assert result.decision == "deny"
 
 
-def test_a_backgrounded_rebuild_job_start_is_not_denied():
-    assert background("rebuild 2>&1 | tail -40") is None
-
-
 def test_the_sanctioned_detached_launch_is_not_denied():
     assert (
         background("launch-command-detached-into-new-session /tmp/log rebuild") is None
