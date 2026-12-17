@@ -63,6 +63,11 @@ PRE_TOOL_USE_HANDLERS = [
         surfaces=(CLAUDE_SURFACE,),
     ),
     HookHandler(
+        handler_module_name="foreground_shell_timeout_cap_handler",
+        tool_matcher="Bash",
+        surfaces=(OPENCODE_SURFACE,),
+    ),
+    HookHandler(
         handler_module_name="delay_wait_guard_handler",
         tool_matcher="Bash|Monitor",
     ),
