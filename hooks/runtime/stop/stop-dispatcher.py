@@ -48,9 +48,6 @@ STOP_HANDLERS = [
     HookHandler(handler_module_name="supervised_session_stop_card_handler"),
 ]
 
-COMPLETION_HANDLERS = [
-    HookHandler(handler_module_name="herdr_pace_reply_capture_handler")
-]
 BROWSER_CLEANUP_HANDLER = HookHandler(
     handler_module_name="chrome_devtools_cleanup_handler"
 )
@@ -66,7 +63,6 @@ def main() -> None:
         if cleanup_outcome.decision in ("block", "deny"):
             emit_stop_decision(cleanup_outcome)
             sys.exit(0)
-        run_handlers(hook_input, COMPLETION_HANDLERS, requested_hook_surface())
     emit_stop_decision(outcome)
     sys.exit(0)
 
