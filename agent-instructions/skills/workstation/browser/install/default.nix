@@ -20,6 +20,9 @@ in
   inherit chromeDevtoolsCli;
   packages = [
     chromeDevtoolsCli
+    (pkgs.writeShellScriptBin "browser-task" ''
+      exec ${pkgs.python312}/bin/python3 ${../scripts/browser_task.py} "$@"
+    '')
   ]
   ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
     (pkgs.writeShellScriptBin "chrome-profile" ''

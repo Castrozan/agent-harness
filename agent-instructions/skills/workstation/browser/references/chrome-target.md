@@ -13,13 +13,13 @@ never clobber the open tab.
 ### Tab placement
 
 On macOS, run `chrome-profile` to list profiles and verified window IDs. Match the display name to the requested
-account. Directory names can refer to a different profile. After connecting, use `chrome-profile --open Work` for
-Work or substitute the required name. For duplicate names use `--open-directory` with the exact listed directory.
-Match the returned marker URL in `list_pages` before navigating. The native tab ID is distinct from a DevTools page ID.
+account. Directory names can refer to a different profile. For duplicate names use
+`chrome-profile --open-directory` with the exact listed directory after connecting. Match the returned marker URL in
+`list_pages` before navigating. The native tab ID is distinct from a DevTools page ID.
 
 When any profile works, use the frontmost verified window. On Hyprland use the desktop skill to focus the required
 existing window and send `Control+t` there. If the window is missing, follow the
-[window rule](../SKILL.md#browser-windows).
+[window rule](../SKILL.md#open-a-task-page).
 
 Return to DevTools, enumerate pages, and identify and snapshot the tab you opened. Verify the signed-in account on the
 task tab before editing because the consent prompt does not identify the profile of every accessible tab. Keep site
@@ -52,3 +52,15 @@ within a task, then stop it; reconnecting for every command adds startup and con
 Measure complete workflows and separate cold startup, warm commands, rendering waits and active memory. Headless removes
 desktop interruptions but still runs Chrome's rendering engine. Native background throttling can delay an attached tab's
 rendering or recording until the tab is visible.
+
+### Worker ownership
+
+The completion hook closes headless workers owned by the current Herdr pane or Codex thread. It keeps attached workers
+for 30 minutes after the last browser call to preserve consent between turns. Explicitly stop the worker at completion.
+After a restart enumerate pages and refresh snapshots because IDs and uids can change.
+
+### Recording
+
+Bring the owned target page forward before starting a recording. Background tabs may never produce a first frame.
+Stop recording before stopping the worker. For a new background headless page use `select_page --bringToFront true`
+before input or recording. Activation inside headless Chrome shows no window.
