@@ -13,9 +13,9 @@ cut context the agent can rediscover at runtime before the goal or success crite
 
 ### Inline structure
 
-Structure without line breaks: uppercase labeled segments joined by `·` or `. `, and inline any sequence as `1) x 2) y
-3) z`. Default ordering is ROLE, OBJECTIVE, CONTEXT, APPROACH, CONSTRAINTS, SUCCESS, OUTPUT - drop any segment that adds
-nothing. Labels let the agent locate each part; skip them only for a trivially short goal.
+Structure without line breaks: uppercase labeled segments joined by `·` or a period, and inline any sequence as
+`1) x 2) y 3) z`. Default ordering is ROLE, OBJECTIVE, CONTEXT, APPROACH, CONSTRAINTS, SUCCESS, OUTPUT - drop any
+segment that adds nothing. Labels let the agent locate each part; skip them only for a trivially short goal.
 
 ### No assumed outcome
 
