@@ -1,20 +1,8 @@
 # Background Bash — denied shapes
 
-Every rule here is a hard deny. Most deny a shape on `run_in_background: true`;
-`sleep-paced-loop` and `fixed-delay` deny waiting by sleeping in every context
-and harness, and `foreground-wait-on-ci` and `foreground-event-wait` deny a
-wait that must not run in the foreground. The denial names the rule; find it
-below, take the right-hand shape, retry. Nothing here is advice you may weigh.
-
-No wait is polled. Every wait blocks on an event, runs backgrounded or under
-Monitor, and the agent keeps working until the harness notifies it.
-
-Two failure modes justify the wall. A shape that **exits 0 with empty output**
-is indistinguishable from success, so a typo'd filter reads as a clean result.
-A shape that **never exits** never fires the completion notification, so the
-task is stuck: the harness waits on the whole process group, not on the
-command, and neither closing the stdout pipe nor reparenting the child ends
-that wait (both confirmed empirically).
+Every rule here is a hard deny. The denial names the rule; find it below, take
+the right-hand shape, retry. No wait is polled: every wait blocks on an event,
+runs backgrounded or under Monitor, and the agent keeps working until notified.
 
 ## jq-select-filter-with-hardcoded-literal-in-flow-control
 
