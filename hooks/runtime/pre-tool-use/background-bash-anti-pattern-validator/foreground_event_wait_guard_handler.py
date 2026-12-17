@@ -28,6 +28,7 @@ WAITER_COMMAND_MARKERS = (
     "docker",
     "ci-watcher",
     "dotfiles-workflow-wait",
+    "rebuild",
     "timeout",
 )
 BACKGROUND_BASH_PATTERNS_REFERENCE_FILE_PATH = (
