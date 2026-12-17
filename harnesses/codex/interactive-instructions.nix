@@ -6,7 +6,6 @@ projection.instructionFile {
   name = "codex-interactive-session-only-developer-instructions.md";
   sources = [
     ../../agent-instructions/interactive-communication.md
-    ../../agent-instructions/core-rules/supervised-session.md
     ../../../agent-harness/agent-instructions/core-rules/servant-identity.md
     ./session-title-instructions.md
   ];

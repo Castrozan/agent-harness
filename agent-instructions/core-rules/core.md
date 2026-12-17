@@ -31,8 +31,6 @@ nothing.
 Run every command expected to exceed five seconds in the background and keep working; a `[took Ns]` suffix on a
 command's output marks one that did.
 
-Before starting a slow command, order the work so everything independent of its result runs while it does.
-
 Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it looks like a
 work-in-progress blip.
 
@@ -66,16 +64,13 @@ relevant, unambiguous published matches.
 Choose the simplest implementation that fully meets the current requirements. Avoid speculative abstractions,
 configuration, and indirection. Never trade a working product for unfinished complexity.
 
-Make architectural decisions for the long term. Keep components modular and concerns clearly separated.
-
 Keep work agent and harness agnostic unless told otherwise.
 
 Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations; preserve backward compatibility
 only when the user asks.
 
-Prefer established, well-maintained libraries when they reduce complexity or improve reliability. Lean on the
-dependencies already in the project before writing your own or adding packages. Check a library's documentation and
-types before assuming it lacks a capability.
+Lean on dependencies already in the project, then established libraries, before writing your own; check a library's
+documentation and types before assuming it lacks a capability.
 
 ### Coding
 
@@ -84,9 +79,7 @@ FIXME notes; use names and structure for explanation. Preserve existing comments
 them to permit new ones. Generated or vendored code is not owned code; leave its body and its comments alone. Required
 syntax directives are not explanatory comments.
 
-Before writing, name the coding practice, the SOLID principle, and the architecture or design pattern you will apply;
-use established ones and invent none. Use complete descriptive domain names; never abbreviate merely for length. Keep
-changes cohesive; prefer guard clauses and data types for values that travel together.
+Use complete descriptive domain names; never abbreviate merely for length.
 
 Depend on stable interfaces, not on details. Keep drivers, frameworks, and transports at the edge. Give a caller only
 the capability it uses, and extend behavior where it is owned.
@@ -101,8 +94,5 @@ rules, keeping examples only for distinct behaviors or found counterexamples.
 
 ### Instruction placement
 
-Enforce a rule with deterministic code whenever its predicate and material exceptions can be stated precisely; write an
-instruction only when no reliable code check exists, and then keep it minimal and exact. Place rules by scope and
-horizon: core owns universal session-long defaults, including conditional behavior; local context owns repository and
-path policy; harness surfaces own mechanics; skills own bounded procedures; hooks, permissions, CI, and operating-system
-boundaries own exact controls. Make complementary sources point to canonical authority.
+Enforce a rule with deterministic code whenever its predicate can be stated precisely; otherwise write one minimal,
+exact instruction at the narrowest owning scope, per the `instructions` skill.
