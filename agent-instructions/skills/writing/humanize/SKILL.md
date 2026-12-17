@@ -8,24 +8,6 @@ description: Use when writing for people outside a live session, like READMEs, P
 Write for a person who reads later, with no chance to ask you what you meant. Live session replies belong to `wellput`
 and commit messages belong to `coding`.
 
-### Reader first
-
-Readers scan: they read headings first, then the body under the heading they need, and few read more than a quarter of
-the words. Put the point, decision, or ask in the first line, start each heading with the words a reader scans for, and
-fold detail most readers skip into a collapsed section or a link.
-
-Write for a competent reader who lacks your context. Name the thing, the person, and the date instead of "it", "they",
-or "recently", and never let a link or earlier history carry meaning the text itself omits.
-
-### Plain style
-
-Keep sentences near 15 to 20 words, rewrite any above 25, and never exceed 40. Keep each paragraph to one idea and at
-most five sentences. Use active voice, address the reader as you, put a condition before its instruction, and write
-headings in sentence case.
-
-Cut hype, filler, and openers like "there is". Use descriptive link text, ISO dates, and units on every number. Wrong
-documentation is worse than none, so state only what you verified and mark a guess as a guess.
-
 ### Representation selection
 
 Show what prose struggles to carry, choosing the smallest useful form. Use prose for a linear answer, numbered lists for

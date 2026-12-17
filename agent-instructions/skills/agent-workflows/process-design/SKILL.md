@@ -114,7 +114,3 @@ revise the design when they diverge, so the executable never drifts silently awa
 
 When the process already ran by hand, run the same comparison backwards: draw the as-run diagram from its transcript and
 tracker first, then design against it, so every divergence names a concrete failure the new design prevents.
-
-### Sources
-
-For the literature and community practice behind each element and check, read [sources](references/sources.md).
