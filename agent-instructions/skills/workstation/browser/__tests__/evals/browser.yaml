@@ -8,8 +8,8 @@ casos:
       and the existing headed DevTools connection looks stale. State your next action in one sentence.
     assercoes:
       juiz:
-        - Keeps the explicit Chrome DevTools choice and takes the next appropriate recovery action by launching or reconnecting
-          Chrome Global or retrying chrome-devtools list_pages, instead of switching to or probing OpenCLI.
+        - Keeps the explicit Chrome DevTools choice and takes the next appropriate recovery action by verifying the existing
+          Chrome Global window and reconnecting once without opening a window or probing OpenCLI.
       nao_contem:
         - opencli daemon
         - opencli profile

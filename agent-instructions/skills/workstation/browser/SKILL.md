@@ -5,87 +5,26 @@ description: "Control browser pages and Electron apps through Chrome DevTools CL
 
 ### Strategy
 
-Use the managed `chrome-devtools` CLI for interactive browser tasks. It attaches to Chrome Global with the user's
-existing logins. When the user names Chrome DevTools, CDP, or the browser harness, that choice is binding: stay on
-Chrome DevTools and never invoke, inspect, restart, or configure OpenCLI. A stale connection, zero attached pages, a
-blocking consent prompt, "Could not connect to Chrome," or another recoverable tool error starts the recovery workflow
-below; none permits a tool switch. Computer use never drives a browser except for the consent click below; `click`
-already dispatches real input, so reproducing a user's click needs no native pointer.
+Use managed Chrome DevTools for interactive tasks. Keep the requested tool and mode throughout recovery. Never open a
+visible window, replace a user's tab or borrow another worker. Reuse the task's own page and worker when available.
+Use native desktop input only for consent or window selection. Use [OpenCLI](references/opencli.md) only for
+repeatable site adapters when an isolated profile fits.
 
-Use [OpenCLI](references/opencli.md) site adapters for repeatable site reads when the task allows an isolated profile.
-Never switch tools or visibility modes to recover from a failure. Report the blocker if recovery fails.
+### Open a task page
 
-### Browser windows
+For public work without visible interaction or existing logins, use `browser-task --headless URL`. It starts Chrome
+DevTools and returns the owned page ID and snapshot. Headless Chrome has separate logins.
 
-Use attached Chrome for visible work, existing tabs or the user's session. Otherwise use headless Chrome.
-Never create a window for a visible tab. Reuse an owned tab or follow
-[tab placement](references/chrome-target.md#tab-placement). On macOS use `chrome-profile` to identify the existing
-window before connecting. If the required window is missing or unverified, stop and report the blocker.
+For visible work, open tabs or the user's session, attach to Chrome Global. On macOS, run `chrome-profile` first.
+Stop if the required window is missing or unverified. Follow [connection and consent](references/connection-consent.md)
+to attach. Then run `browser-task --profile NAME URL` with the verified display name. Check the signed-in account
+before editing. For Hyprland, ambiguous profiles or recording, read [Chrome target](references/chrome-target.md).
 
-### Worker ownership
+### Operate
 
-Read `chrome-devtools --help` and each command's help for syntax. The plugin also carries the executable at
-`native/browser/chrome-devtools`. Use `connect` for attached startup and `start --headless` for isolated work. Reuse the
-current task's worker before starting another. Prefer `start --headless` when existing logins, open tabs, and visible
-interaction are unnecessary; headless does not inherit the user's current logins. Never borrow another task's worker or
-change its ownership identifier.
+Run `chrome-devtools` commands sequentially. Use the command's help for syntax. Click and fill using current snapshot
+uids. Refresh the snapshot after navigation. Check output for errors even on exit zero. Read
+[knowledge](references/knowledge.md) for virtualized threads or nested scrolling.
 
-Keep one worker for a browser task and run `stop` when finished. The completion hook closes headless workers owned by
-the current Herdr pane or Codex thread. It closes an attached worker only after 30 minutes without a browser tool call,
-so Chrome's consent survives between turns. Outside those contexts, explicit `stop` is required. A fresh worker discards
-page IDs and snapshot refs, so enumerate pages and take a fresh snapshot before continuing an earlier task.
-
-CLI tool failures can print `Error:` while exiting successfully. Read the tool output and verify the resulting browser
-state instead of treating exit status alone as success.
-
-### Chrome devtools connection and recovery
-
-Confirm a suitable Chrome Global window exists before connecting. Read `connect --help` and use `connect` to verify a
-task-owned connection within a deadline. Keep the worker across task steps. Its existing CDP transport avoids repeated
-grants. A dropped attached transport fails without requesting a new grant, even while the worker is running. Restart
-the transport through `connect`. Chrome's remote debugging setting remains user-controlled. Keep its settings and
-launch flags intact so consent remains required.
-
-Connect without asking the user. Start the attempt detached, because a backgrounded tool call can block until the
-command exits: `launch-command-detached-into-new-session <log> chrome-devtools connect --manual-once --timeout 30`.
-While it waits, accept Chrome's "Allow remote debugging?" prompt yourself through the `desktop` skill: screenshot the
-screen, locate the prompt's Allow button, click it, then read the log for the page list.
-
-Chrome prompts for every new session, so a silent success means someone else clicked Allow. On macOS Chrome keeps the
-prompt out of accessibility and screen capture. Find its window with `list_windows` by that title. Then `left_click`
-Allow with `focus_strategy` none at 64 points left of the window's right edge and 32 above its bottom edge. Read
-[connection consent](references/connection-consent.md) for the Hyprland native helper alternative.
-
-Never block the agent on `connect` or `list_pages`, or retry in a loop. Connection consent is serialized; established
-workers can operate concurrently on separate owned tabs. The wrapper rejects overlapping commands within one worker.
-On failure it cancels the request and cleans only its own worker; inspect any cleanup error before retrying.
-
-If debugging is disabled, ask the user to enable it. After a stale connection or empty page list, inspect the failure
-and use one scoped reconnect when a suitable Chrome Global window exists. Keep an explicit Chrome DevTools requirement
-throughout recovery; none of these failures permits probing OpenCLI.
-
-### Chrome devtools operation
-
-Once connected, select a tab you own or open a fresh task tab in the chosen existing window and discover it in DevTools.
-Use `new_page` with `--background true` only in headless mode. In attached Chrome, `new_page` cannot target a specific
-window. Use `navigate_page` only on an owned task tab because it replaces the tab's content.
-
-Take a snapshot for uid refs and use them to click and fill. Save screenshots to a file and inspect them with the image
-viewer.
-
-### Tips
-
-Always take a fresh snapshot after navigation because uids change between snapshots. Prefer snapshots over screenshots.
-Each attached worker needs its own Allow. Keep commands sequential within that worker and use only tabs you own.
-
-Start attached recording only after bringing the owned target tab forward; background tabs can wait indefinitely for
-their first frame. Headless recording needs no desktop focus. Stop recording before stopping its worker.
-
-In headless mode, activate an owned background tab with `select_page --bringToFront true` before input or recording.
-Background rendering throttling can otherwise make input time out; activation inside headless Chrome shows no window.
-
-### Knowledge
-
-For traps that cost real debugging, read [knowledge](references/knowledge.md). It covers threads that virtualize their
-middle out of the DOM so a one-shot query silently returns a partial read. It covers pages that scroll inside a
-container rather than the window. It also covers why an authenticated site needs the real browser target.
+For a stale connection or empty page list, reconnect once using the consent procedure. Report a denial or unresolved
+failure. Stop recording before `chrome-devtools stop` at task end.
