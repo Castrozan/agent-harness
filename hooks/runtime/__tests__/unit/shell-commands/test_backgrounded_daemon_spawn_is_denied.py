@@ -28,8 +28,8 @@ def foreground(command):
     )
 
 
-def test_backgrounded_rebuild_is_denied_rather_than_advised():
-    result = background("rebuild 2>&1 | tail -40")
+def test_backgrounded_foreground_rebuild_is_denied_rather_than_advised():
+    result = background("rebuild --foreground 2>&1 | tail -40")
     assert result is not None
     assert result.decision == "deny"
     assert "launch-command-detached-into-new-session" in result.reason
@@ -39,6 +39,10 @@ def test_backgrounded_service_restart_is_denied():
     result = background("systemctl --user restart syncthing")
     assert result is not None
     assert result.decision == "deny"
+
+
+def test_a_backgrounded_rebuild_job_start_is_not_denied():
+    assert background("rebuild 2>&1 | tail -40") is None
 
 
 def test_the_sanctioned_detached_launch_is_not_denied():
