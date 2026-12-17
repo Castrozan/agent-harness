@@ -112,6 +112,8 @@ in
       ".config/opencode/.keep".text = "";
       ".config/opencode/opencode.json".text = builtins.toJSON opencodeGlobalSettings;
       ".config/opencode/opencode.jsonc".source = opencodePluginSettings;
+      ".config/opencode/plugins/foreground-shell-auto-background.js".source =
+        ./plugins/foreground-shell-auto-background.js;
     };
 
     sessionVariables = {
