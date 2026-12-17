@@ -8,5 +8,5 @@ deleted with a reason, or kept outside Rust with a reason. Order the rewrite as 
 working system, and name the first slice with its acceptance test. Decide how behaviour is carried over: which of the
 existing pytest and node tests become the contract (read them, count them per area), which become golden or recorded
 fixtures, and how the Python and Rust versions run side by side and are compared during the transition (shadow mode,
-record and replay of audio and control messages, differential tests, a feature flag per slice). Do not run avatar-talk
-or avatar-command and do not restart any service; read files only.
+record and replay of audio and control messages, differential tests, a feature flag per slice). Do not run any avatar
+command and do not restart any service; read files only.
