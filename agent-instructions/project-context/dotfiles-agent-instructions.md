@@ -58,55 +58,17 @@ never mutating a machine by hand.
 Read `$XDG_DATA_HOME/nvim/KEYMAPS_POLICY.md` before suggesting, adding, or restoring a Neovim keybind.
 The [Neovim repository](https://github.com/Castrozan/neovim/blob/main/KEYMAPS_POLICY.md) owns the policy.
 
-### Codex managed settings ownership
-
-Shared MCP servers belong to `agent-harness/agent-instructions/production-plugin/mcp-servers.nix` and travel in the
-complete plugin. Agent-only Claude servers remain in `agent-harness/harnesses/claude-code/mcps/default.nix`; private
-Codex servers remain in `agent-harness/harnesses/codex/config.nix`.
-
-Codex deploys an authoritative nix-source for managed settings, including `mcp_servers`, then seeds a mutable live
-config. The live model and entries in projects, marketplaces, and plugins survive rebuilds. The declarative source wins
-every other key collision, so an MCP dropped from its nix source disappears from the live config on the next rebuild.
-
-### Private marketplaces
-
-On kira, marketplace URLs live in `~/.dotfiles/private-configuration/machines/kira/claude-plugins.nix`; the Git
-credential rule lives in `~/.dotfiles/private-configuration/machines/kira/git-user.nix`. It reads a secret file and
-disables the host's keychain helper. Change managed sources in their machine modules and rebuild; installed
-marketplaces move to their declared source. Keep keys out of URLs, settings, repositories and the keychain. Do not
-use `/plugin marketplace add` or `remove`, or hand-edit managed records under `~/.claude`.
-
-### Machine local wrapper
-
-On chise only, `~/zanoni-system` (outside this tree) is a detachable configuration extension: a private flake layering
-chise-specific private configuration and secrets onto the public chise configuration from this repo. When its
-`flake.nix` exists, `rebuild` and the chise steward build that flake; otherwise they build chise from this repo alone,
-and chise must build and run correctly either way. So a service, unit, secret, or option live on chise but absent here
-may be owned by that extension: check `~/zanoni-system` before declaring it undeclared or re-adding it here.
-
-That extension is its own standalone private git repo with its own origin, no CI and no peer stewards. It is not this
-repo and not a submodule of it. The chise steward keeps it reconciled with its origin fast-forward-only, so commit an
-extension change into that repo rather than assuming a rebuild alone captures it.
-
-Keep `~/zanoni-system` limited to chise-specific private configuration and secrets. Generic host, provider, and harness
-configuration belongs in this repo; never make public configuration depend on the extension. Other hosts build directly
-from this repo.
-
 ### Scripts
 
-Python 3.12 is the default language for scripts. Use bash only when the script is a thin wrapper gluing shell-native
-tools (tmux send-keys, fzf, sysctl pipelines) where Python would just be subprocess.run calls. Python scripts run via
-Nix - no uv, no venv, no pip. Only scripts under 10 lines of actual logic may live inline in `.nix` files via
-`pkgs.writeShellScript`, `pkgs.writeText`, or similar builders. Anything longer goes to a dedicated file under the
-module's `scripts/` directory and is referenced by path. Long inline scripts are unreadable, unformattable, untestable,
-and escape from nix string interpolation rules destroys quoting. When in doubt, extract.
+Python 3.12 is the default language for scripts. Use bash only for a thin wrapper gluing shell-native tools where
+Python would just be `subprocess.run` calls. Python scripts run via Nix: no uv, no venv, no pip. Only scripts under 10
+lines of logic may live inline in `.nix` files; anything longer goes to a file under the module's `scripts/` directory,
+referenced by path.
 
 ### Performance
 
-Treat responsiveness, memory, CPU, process count, and network activity as behavior in this repository's clients,
-daemons, and terminal interfaces: measure the changed path, set a bound, avoid unbounded render or polling work, and
-prefer incremental updates over whole-state recomputation. Fix a problem at its source before adding a systemd unit,
-timer, daemon, or any other always-running system.
+Measure the changed path and set a bound on its responsiveness, memory, CPU, process count, and network activity. Fix a
+problem at its source before adding a systemd unit, timer, daemon, or any other always-running system.
 
 ### Testing
 
@@ -144,19 +106,10 @@ workflows as Archon YAML definitions under `agent-harness/workflows/definitions/
 
 ### Workflow
 
-After editing files in the dotfiles repo, execute this sequence before responding: 1) format edited files; 2) stage each
-file with git add specific-file, never -A; 3) commit; 4) review the commits you just added when they are substantive
-(see [change review scope](#change-review-scope)); 5) run the local verification required by [testing](#testing);
-
-6\) push; 7) when [testing](#testing) requires CI, continue with independent work while CI runs. Check the verdict only
-when other work is exhausted and a response to the user is due. Load the forge and CI watcher skills, resolve the
-effective upstream and find runs for the full commit SHA. Start a background watcher for every relevant run and accept
-only terminal success as green. A just-pushed commit can have no run for a few seconds, so retry an empty list rather
-than reading it as a verdict;
-
-8\) if required verification fails: fix and repeat the affected steps; 9) respond once the required checks pass. Every
-CI job reports all of its failures rather than dying on the first, so read the whole run and fix the batch in one pass
-instead of pushing once per error.
+After editing, in this order: 1) stage each changed file by name; 2) commit; 3) review substantive commits per
+[change review scope](#change-review-scope); 4) run the verification [testing](#testing) requires; 5) push; 6) when CI
+is required, watch every run for the full SHA in the background and accept only terminal success. A CI run reports all
+its failures, so fix the whole batch before pushing again.
 
 ### Worktrees
 
@@ -171,17 +124,12 @@ it before touching any agent, supervisor or heartbeat behavior.
 
 ### Agent instructions
 
-Required CI runs `agent-evals check --gravado` on `agent-harness/quality/evaluations/baseline.json` without model
-credentials, enforcing quality floors and per-case regression; stale or missing evidence stays explicitly unmeasured.
-`dotfiles-evals` is `agent-evals` with this repository's config.
-
-Use `dotfiles-evals check` for the strict verdict, which also fails on instructions changed after measurement and on
-expired evidence. Passing `check --gravado` does not prove current model behavior.
+Required CI runs `agent-evals check --gravado` without model credentials; it does not prove current model behavior.
+`dotfiles-evals` is `agent-evals` with this repository's config, and `dotfiles-evals check` gives the strict verdict.
 
 Do not proactively run `dotfiles-evals baseline --rodar` after instruction edits: the full model suite is slow and
-routing evals flake, so re-recording can commit transient failures. Measure through an existing authorized model route
-only for an explicitly requested measurement, a diagnosed quality regression or a deliberate instruction improvement;
-ordinary CI does not require one.
+routing evals flake, so re-recording can commit transient failures. Measure only on an explicit request, a diagnosed
+quality regression or a deliberate instruction improvement.
 
 ### Herdr server restart
 
