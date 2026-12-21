@@ -140,6 +140,10 @@ in
         message = "clawde.a2a.remotePeers urlFile and secretFile must be absolute runtime paths outside the world-readable Nix store.";
       }
     ];
+    clawde.a2a.discoveryProviders = [
+      "herdr"
+      "rex"
+    ];
     xdg.configFile.${remotePeersConfigurationFile} = lib.mkIf (remotePeers != { }) {
       text = builtins.toJSON remotePeerDocument;
     };
@@ -150,7 +154,6 @@ in
       ];
     };
     launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-      clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER = lib.mkForce "tmux";
       clawde-a2a.config.EnvironmentVariables = {
         PYTHONPATH = lib.mkForce "${a2aTransportSource}";
         CLAWDE_A2A_REMOTE_PEERS_FILE = remotePeersConfigurationPath;

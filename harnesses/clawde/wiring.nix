@@ -1,4 +1,4 @@
-_:
+{ pkgs, ... }:
 let
   machinesRegistryPath = ../../../private-configuration/machines.nix;
 in
@@ -7,6 +7,6 @@ in
     machinesRegistry =
       if builtins.pathExists machinesRegistryPath then import machinesRegistryPath else { };
 
-    multiplexer = "herdr";
+    multiplexer = if pkgs.stdenv.hostPlatform.isDarwin then "rex" else "herdr";
   };
 }

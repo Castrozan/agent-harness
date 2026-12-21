@@ -55,10 +55,12 @@ in
   clawde-supervisor-uses-the-installed-multiplexer =
     mkEvalCheck "clawde-supervisor-uses-the-installed-multiplexer"
       (
-        darwinConfiguration.launchd.agents.clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER == "tmux"
+        darwinConfiguration.clawde.multiplexer == "rex"
+        && darwinConfiguration.launchd.agents.clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER == "rex"
+        && builtins.elem "rex" darwinConfiguration.clawde.a2a.discoveryProviders
         && builtins.elem "CLAWDE_MULTIPLEXER=herdr" clawdeService.Service.Environment
       )
-      "macOS runs the supervisor with its bundled tmux while Linux uses the shared Herdr server";
+      "macOS uses Rex for supervision and peer discovery while Linux keeps its shared Herdr server";
 
   clawde-consumes-herdr-without-owning-its-lifecycle =
     mkEvalCheck "clawde-consumes-herdr-without-owning-its-lifecycle"
