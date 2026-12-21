@@ -18,9 +18,6 @@ in
 {
   home.file.".claude/hooks".source = pkgs.symlinkJoin {
     name = "claude-hook-scripts";
-    paths = [
-      agentHookScripts
-      herdrClaudeHook
-    ];
+    paths = [ agentHookScripts ] ++ lib.optional pkgs.stdenv.hostPlatform.isLinux herdrClaudeHook;
   };
 }

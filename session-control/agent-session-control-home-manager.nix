@@ -1,6 +1,7 @@
 {
   pkgs,
   inputs,
+  lib,
   ...
 }:
 let
@@ -48,9 +49,11 @@ in
       name = "agent-session";
       runtimeInputs = [
         launchCommandDetachedIntoNewSession
-        agentSessionCompactWhenIdle
         agentSessionRestartPreflight
         agentSessionRexPane
+      ]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        agentSessionCompactWhenIdle
         herdrClientPackage
       ];
       text = builtins.readFile ./agent-session;

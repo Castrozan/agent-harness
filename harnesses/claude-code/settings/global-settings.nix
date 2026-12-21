@@ -99,7 +99,7 @@ let
       command = "bash $HOME/.claude/statusline-command.sh";
     };
     hooks = {
-      SessionStart = [
+      SessionStart = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
         {
           matcher = "*";
           hooks = [

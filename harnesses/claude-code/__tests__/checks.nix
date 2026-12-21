@@ -71,12 +71,21 @@ in
       )
       "hooks must deploy as one atomic directory symlink (home.file.\".claude/hooks\"), never per-file entries; per-file relinking transiently removes helper modules mid-rebuild and breaks hook imports";
 
-  claude-hooks-include-the-native-herdr-integration =
-    pkgs.runCommandLocal "claude-hooks-include-the-native-herdr-integration" { }
+  claude-hooks-native-herdr-integration-is-linux-only =
+    pkgs.runCommandLocal "claude-hooks-native-herdr-integration-is-linux-only" { }
       ''
-        test -x ${nativeClaudeHooks}/herdr-agent-state.sh
-        cmp ${nativeClaudeHooks}/herdr-agent-state.sh ${inputs.herdr}/src/integration/assets/claude/herdr-agent-state.sh
         test -x ${nativeClaudeHooks}/run-hook.sh
+        ${
+          if pkgs.stdenv.hostPlatform.isLinux then
+            ''
+              test -x ${nativeClaudeHooks}/herdr-agent-state.sh
+              cmp ${nativeClaudeHooks}/herdr-agent-state.sh ${inputs.herdr}/src/integration/assets/claude/herdr-agent-state.sh
+            ''
+          else
+            ''
+              test ! -e ${nativeClaudeHooks}/herdr-agent-state.sh
+            ''
+        }
         touch "$out"
       '';
 

@@ -150,6 +150,7 @@ in
       ];
     };
     launchd.agents = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER = lib.mkForce "tmux";
       clawde-a2a.config.EnvironmentVariables = {
         PYTHONPATH = lib.mkForce "${a2aTransportSource}";
         CLAWDE_A2A_REMOTE_PEERS_FILE = remotePeersConfigurationPath;
