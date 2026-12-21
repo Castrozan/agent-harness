@@ -6,7 +6,7 @@
   ...
 }:
 let
-  cfg = helpers.homeManagerTestConfiguration [ self.homeManagerModules.claude-code ];
+  cfg = helpers.homeManagerTestConfigurationForEvaluatingSystem [ self.homeManagerModules.claude-code ];
 
   userSettingsEnabledPlugins =
     (builtins.fromJSON cfg.home.file.".claude/settings.json.nix-source".source.baseSettings.text)
