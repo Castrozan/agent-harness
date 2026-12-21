@@ -4,12 +4,12 @@ let
     inherit pkgs;
   };
 
-  version = "0.172.0";
+  version = "0.179.0";
 
   codexUpstreamReleaseDescriptorBySystem = {
     "x86_64-linux" = {
       releaseTargetTriple = "x86_64-unknown-linux-musl";
-      sha256 = "63e3b00065ed7f62166d0522e17f663cb866a31d80d03e63365482ed34a1d991";
+      sha256 = "415bdd1152999b6d54c36986fb8f0b6fcf0ed6dfd1fdeab6f3137273cf1eb3cf";
       buildInputs = with pkgs; [
         openssl
         libcap
@@ -19,7 +19,7 @@ let
     };
     "aarch64-darwin" = {
       releaseTargetTriple = "aarch64-apple-darwin";
-      sha256 = "0970016d48209a09c4039139629ed79b4a31c5e3d864e792c043419d98fa6466";
+      sha256 = "f5ddaf7d46079c0129c96a7f338aaa45720dc01ff0c27354c211e7beeecc9333";
       buildInputs = [ ];
     };
   };
