@@ -77,14 +77,6 @@ in
       )
       "the daemon must import the patched live owner through its service environment";
 
-  clawde-supervisor-uses-the-installed-multiplexer =
-    helpers.mkEvalCheck "clawde-supervisor-uses-the-installed-multiplexer"
-      (
-        darwinConfiguration.launchd.agents.clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER == "tmux"
-        && lib.elem "CLAWDE_MULTIPLEXER=herdr" linuxConfiguration.systemd.user.services.clawde.Service.Environment
-      )
-      "macOS runs the supervisor with its bundled tmux while Linux uses the shared Herdr server";
-
   clawde-a2a-darwin-uses-the-owned-transport-source =
     helpers.mkEvalCheck "clawde-a2a-darwin-uses-the-owned-transport-source"
       (

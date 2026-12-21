@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfgWithClawdeAgent = helpers.homeManagerTestConfiguration [
+  agentModules = [
     self.homeManagerModules.clawde
     self.homeManagerModules.claude-code
     {
@@ -16,6 +16,9 @@ let
       };
     }
   ];
+
+  cfgWithClawdeAgent = helpers.homeManagerTestConfiguration agentModules;
+  darwinConfiguration = helpers.homeManagerTestConfigurationForDarwin agentModules;
 
   cfgWithClawdeAgentsOnDistinctSessions = helpers.homeManagerTestConfiguration [
     self.homeManagerModules.clawde
@@ -48,6 +51,14 @@ in
         && !(clawdeService.Service ? ExecStop)
       )
       "clawde.service must stop only the supervisor process, preserve the agent processes it coordinates, and avoid rebuild-driven restart churn";
+
+  clawde-supervisor-uses-the-installed-multiplexer =
+    mkEvalCheck "clawde-supervisor-uses-the-installed-multiplexer"
+      (
+        darwinConfiguration.launchd.agents.clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER == "tmux"
+        && lib.elem "CLAWDE_MULTIPLEXER=herdr" clawdeService.Service.Environment
+      )
+      "macOS runs the supervisor with its bundled tmux while Linux uses the shared Herdr server";
 
   clawde-consumes-herdr-without-owning-its-lifecycle =
     mkEvalCheck "clawde-consumes-herdr-without-owning-its-lifecycle"
