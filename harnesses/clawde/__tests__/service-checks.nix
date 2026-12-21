@@ -56,7 +56,7 @@ in
     mkEvalCheck "clawde-supervisor-uses-the-installed-multiplexer"
       (
         darwinConfiguration.launchd.agents.clawde.config.EnvironmentVariables.CLAWDE_MULTIPLEXER == "tmux"
-        && lib.elem "CLAWDE_MULTIPLEXER=herdr" clawdeService.Service.Environment
+        && builtins.elem "CLAWDE_MULTIPLEXER=herdr" clawdeService.Service.Environment
       )
       "macOS runs the supervisor with its bundled tmux while Linux uses the shared Herdr server";
 
