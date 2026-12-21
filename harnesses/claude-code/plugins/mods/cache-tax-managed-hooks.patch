@@ -1,0 +1,52 @@
+--- a/hooks/register.ts
++++ b/hooks/register.ts
+@@ -467,31 +467,6 @@
+       immediate: true,
+     })
+     updateStatus($, s, now)
+-    return r
+-  })
+-
+-  // Resume fields seed the clock and the context before any turn of the resumed session has run.
+-  on('classic.SessionStart', async ($, e, next) => {
+-    const r = await next(e)
+-    // A resumed or cleared conversation is not the one a ping in flight was sent for.
+-    outdate(s)
+-    if (e.source === 'clear') {
+-      await stop($, s, null)
+-      s.stopped = null
+-      resetForClear(s)
+-      s.sid = await $.session.id()
+-      // No session.start fires after /clear, so this is where always arms the new conversation.
+-      if (s.always) await startWindow($, s, DEFAULT_WINDOW_MS, PING_AFTER_MS)
+-      // A window armed while this handler awaited lost its timer to resetForClear; arm it again.
+-      else if (s.deadline) await arm($, s)
+-      else updateStatus($, s, await $.clock.now())
+-      return r
+-    }
+-    seedFromResume(s, e, await $.clock.now())
+-    // The resume payload may omit the model; without it the card cannot price the cold write.
+-    if (!s.lastModel) s.lastModel = await $.session.model()
+-    // The seeded clock decides whether a restored or always window pings before the first turn: never when it is cold.
+-    await arm($, s)
+     return r
+   })
+
+@@ -621,17 +596,4 @@
+     await arm($, s)
+     return r
+   })
+-
+-  on('session.compact', async ($, e, next) => {
+-    const r = await next(e)
+-    if (!e.agentId) {
+-      s.compacted = true
+-      s.ctx = 0
+-      s.forkTouchedAt = 0
+-      outdate(s)
+-      disarm(s)
+-      await arm($, s)
+-    }
+-    return r
+-  })
+ }

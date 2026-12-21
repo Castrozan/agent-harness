@@ -1,0 +1,68 @@
+--- a/hooks/register.tsx
++++ b/hooks/register.tsx
+@@ -104,13 +104,6 @@
+     return next(e)
+   })
+
+-  // `/clear` (and a resume or fork) goes on under a new session whose state
+-  // starts empty, and no `session.start` fires for it: read the prefs again.
+-  on('classic.SessionStart', async ($, e, next) => {
+-    await hydrate($).catch(() => undefined)
+-    return next(e)
+-  })
+-
+   // Only watches: the new theme picks crayon's light or dark palette, and the
+   // change itself goes on untouched.
+   on('config.set', { key: 'theme' }, async ($, e, next) => {
+@@ -118,14 +111,6 @@
+     return next(e)
+   })
+
+-  on('prompt.compose', async ($, e, next) => {
+-    const result = await next(e)
+-    const p = await read($, prefs)
+-    const isDrawn = e.surfaces.length > 0 && !e.traits.includes('bare') && !e.traits.includes('print')
+-    if (!p.isEnabled || !p.isTeaching || !isDrawn) return result
+-    return { sections: [...result.sections, { id: 'crayon:guide', text: GUIDE, scope: 'session' as const }] }
+-  })
+-
+   on('command.run', { command: 'crayon' }, async ($, e) => {
+     const words = e.args.trim().toLowerCase().split(/\s+/).filter(Boolean)
+     const [first, second] = words
+@@ -154,36 +139,6 @@
+     return { text: usage(await read($, prefs), await read($, isLightTheme)) }
+   })
+
+-  // While a reply streams the engine draws it line by line with its own
+-  // renderer; take the tags out there so they never flash, and let the
+-  // finished block draw through crayon.
+-  // The engine hands AssistantMessage the text as shown, so each line taken
+-  // apart here is remembered and put back before the finished block parses.
+-  const streams = new Map<string, { inFence: boolean; changed: Record<string, string> }>()
+-  on('classic.MessageDisplay', async ($, e, next) => {
+-    const result = await next(e)
+-    const p = await read($, prefs)
+-    if (!p.isEnabled) return result
+-    const stream = streams.get(e.message_id) ?? { inFence: false, changed: {} }
+-    const [text, inFence, changed] = stripStreamed(result.displayContent ?? e.delta, stream.inFence)
+-    stream.inFence = inFence
+-    Object.assign(stream.changed, changed)
+-    if (!e.final) {
+-      // A reply interrupted mid-stream never sends its final delta.
+-      if (!streams.has(e.message_id) && streams.size >= 50) streams.delete(streams.keys().next().value!)
+-      streams.set(e.message_id, stream)
+-    } else {
+-      streams.delete(e.message_id)
+-      if (Object.keys(stream.changed).length > 0) {
+-        await update($, written, lines => {
+-          const merged = Object.entries({ ...lines, ...stream.changed })
+-          return Object.fromEntries(merged.slice(-MAX_LINES))
+-        })
+-      }
+-    }
+-    return { ...result, displayContent: text }
+-  })
+-
+   on(
+     'ui.render',
+     {

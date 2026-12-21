@@ -7,6 +7,10 @@ export AGENT_INTERACTIVE_PREFERENCES_PATH="$CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE"
 case "${1-}" in
 remote-control | rc | remote | sync | bridge) exec "$CLAUDE_LAUNCHER_BINARY" "$@" ;;
 esac
+accountFile="${CLAUDE_CONFIG_DIR:-$HOME}/.claude.json"
+if [[ -f "$accountFile" ]] && "$CLAUDE_LAUNCHER_JQ" -e '.oauthAccount.organizationType | . == "claude_team" or . == "claude_enterprise"' "$accountFile" >/dev/null 2>&1; then
+	CLAUDE_LAUNCHER_PLUGIN_DIRECTORY="$CLAUDE_LAUNCHER_MANAGED_PLUGIN_DIRECTORY"
+fi
 exec "$CLAUDE_LAUNCHER_BINARY" \
 	--dangerously-skip-permissions \
 	--append-system-prompt-file "$CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE" \

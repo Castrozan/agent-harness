@@ -40,6 +40,22 @@ in
 {
   interactiveSessionModsDirectory = pkgs.linkFarm "claude-interactive-session-mods" interactiveSessionModSources;
 
+  managedSessionModsDirectory = pkgs.linkFarm "claude-managed-session-mods" (
+    interactiveSessionModSources
+    // {
+      crayon = pkgs.applyPatches {
+        name = "crayon-managed-hooks";
+        src = interactiveSessionModSources.crayon;
+        patches = [ ./crayon-managed-hooks.patch ];
+      };
+      cache-tax = pkgs.applyPatches {
+        name = "cache-tax-managed-hooks";
+        src = interactiveSessionModSources.cache-tax;
+        patches = [ ./cache-tax-managed-hooks.patch ];
+      };
+    }
+  );
+
   crayonGuideWithheldBySecDefault =
     pkgs.runCommand "crayon-guide-withheld-by-sec-default" { nativeBuildInputs = [ pkgs.python312 ]; }
       ''

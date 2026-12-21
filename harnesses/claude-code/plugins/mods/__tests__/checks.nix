@@ -14,8 +14,8 @@ let
 
   retirementActivation = cfg.home.activation.removeRetiredClaudeMarketplaces;
 
-  hostInteractiveSessionModsDirectory =
-    (import ../. { inherit pkgs; }).interactiveSessionModsDirectory;
+  hostMods = import ../. { inherit pkgs; };
+  hostInteractiveSessionModsDirectory = hostMods.interactiveSessionModsDirectory;
 in
 {
   claude-user-settings-enable-no-interactive-mod =
@@ -44,7 +44,15 @@ in
     pkgs.runCommand "claude-interactive-launcher-loads-the-mods-directory" { } ''
       sed 's|^CLAUDE_LAUNCHER_BINARY=.*|CLAUDE_LAUNCHER_BINARY=${capturePluginDirectory}|' \
         ${cfg.claude.package}/bin/claude > launcher
+      export HOME="$PWD"
       test "$(${pkgs.bash}/bin/bash launcher)" = "${cfg.claude.interactiveSessionModsDirectory}"
+      for organization in claude_team claude_enterprise; do
+        printf '{"oauthAccount":{"organizationType":"%s"}}' "$organization" > .claude.json
+        test "$(${pkgs.bash}/bin/bash launcher)" = "${hostMods.managedSessionModsDirectory}"
+      done
+      mkdir personal
+      echo '{"oauthAccount":{"organizationType":"claude_max"}}' > personal/.claude.json
+      test "$(CLAUDE_CONFIG_DIR="$PWD/personal" ${pkgs.bash}/bin/bash launcher)" = "${cfg.claude.interactiveSessionModsDirectory}"
       touch "$out"
     '';
 

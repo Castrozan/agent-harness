@@ -36,6 +36,8 @@ let
       CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE = "${interactiveSessionOnlySystemPromptSurfaces}";
       CLAUDE_LAUNCHER_SETTINGS_FILE = "${interactiveSessionSettingsFile}";
       CLAUDE_LAUNCHER_PLUGIN_DIRECTORY = "${claudeMods.interactiveSessionModsDirectory}";
+      CLAUDE_LAUNCHER_MANAGED_PLUGIN_DIRECTORY = "${claudeMods.managedSessionModsDirectory}";
+      CLAUDE_LAUNCHER_JQ = lib.getExe pkgs.jq;
     };
     text = builtins.readFile ../scripts/launch-interactive-claude.sh;
   };
