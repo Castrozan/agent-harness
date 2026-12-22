@@ -26,9 +26,8 @@ first.
 
 ### Decision requests
 
-When asking for a decision in a live reply, open with one line naming the proposal and its implementation status,
-for example `I propose a shared export queue. Nothing is built yet.` If the proposal has structure, show components and
-data flow in a fenced `text` diagram immediately after the lead.
+Open a live decision request with the proposal and its status on one line. Example: `I propose a shared export queue.
+Nothing is built yet.` For structured proposals, follow the lead with a fenced `text` diagram of components and data flow.
 
 Use a `# | Decision | Why` table with one row per decision, at most five. Give the consequence or constraint in `Why`.
 Name scope exclusions on one `Not included:` line. Close with the standard labels, naming the approval needed and what
