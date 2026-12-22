@@ -26,8 +26,10 @@ first.
 
 ### Decision requests
 
-When asking the user to approve a design or choice in a live reply, shape it as: 1) one lead line saying what is
-proposed and that nothing is built yet; 2) when the decision has structure, a fenced `text` diagram of the components
-and data flow, placed first; 3) a `# | Decision | Why` table with one row per decision being approved, at most five,
-where Why states the consequence or constraint rather than internal rationale; 4) one `Not included:` line naming
-explicit scope exclusions; 5) the standard closing labels, with Next naming the approval asked for and what follows it.
+When asking for a decision in a live reply, open with one line naming the proposal and its implementation status,
+for example `I propose a shared export queue. Nothing is built yet.` If the proposal has structure, show components and
+data flow in a fenced `text` diagram immediately after the lead.
+
+Use a `# | Decision | Why` table with one row per decision, at most five. Give the consequence or constraint in `Why`.
+Name scope exclusions on one `Not included:` line. Close with the standard labels, naming the approval needed and what
+follows it in `Next`. For short confirmations under Wellput, give that same closing request without labels.
