@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
 
 PERSONAL_REPOSITORY_OWNER = "castrozan"
 PERSONAL_IDENTITY_NAME = "Castrozan"
@@ -76,6 +75,8 @@ def _nearest_existing_directory(path: str) -> str:
 def remote_urls_by_name(path: str) -> dict[str, str]:
     if not path:
         return {}
+    import subprocess
+
     try:
         listing = subprocess.run(
             [
