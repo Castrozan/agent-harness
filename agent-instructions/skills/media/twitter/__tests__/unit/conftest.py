@@ -147,7 +147,12 @@ def twitter_records(
     twitter_list,
 ):
     return {
-        "tweets": [twitter_tweet],
+        "tweets": [
+            twitter_tweet,
+            SimpleNamespace(
+                **{**vars(twitter_tweet), "retweeted_tweet": twitter_tweet}
+            ),
+        ],
         "tweet": twitter_tweet,
         "users": [twitter_user],
         "user": twitter_user,
