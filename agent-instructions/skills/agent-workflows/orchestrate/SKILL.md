@@ -15,22 +15,34 @@ A peer is an interactive agent session sitting in a pane, whatever harness runs 
 shares none of your context, holds one task at a time, and answers through scraped terminal text, so orchestration is a
 loop of small dispatches and inspections rather than a handoff.
 
-This skill owns peer placement, transport, and that loop; general workspace, tab, and pane mechanics belong to `herdr`,
-decomposing a large goal belongs to `deliver`, and writing a long autonomous brief belongs to `deliver`. Drive a
-peer when the work needs another machine, another harness, a session that outlives you, or a session already holding the
-context; use your own subagents for read-only breadth instead.
+This skill owns peer placement, transport, and that loop; general workspace, tab, and pane mechanics belong to the
+machine's multiplexer skill, `rex` on the Macs and `herdr` on chise. Decomposing a large goal and writing a long
+autonomous brief belong to `deliver`. Drive a peer when the work needs another machine, another harness, a session that
+outlives you, or a session already holding the context; use your own subagents for read-only breadth instead.
 
 ### Placing a local peer
 
-When delegating part of the current goal on this machine, launch the peer in the orchestrator's existing tab with `herdr
-agent start <name> --cwd <dir> --tab "$HERDR_TAB_ID" --no-focus [--split right|down] -- "$SHELL" -lic 'exec "$@"'
-herdr-agent-login-shell <harness> <arguments>`. The login-interactive shell restores the user's normal shell environment
-before replacing itself with the harness; a direct argv launch inherits the Herdr server's service PATH and silently
-drops user commands.
+When delegating part of the current goal on this machine, launch the peer in your own tab. A single same-goal helper
+splits your tab; sub-sessions you orchestrate get the workspace [decisions](references/decisions.md) describes, and
+unrelated work goes to a new tab.
+
+### Launching a peer in Rex
+
+On a Mac, run `rex split -b "$REX_BLOCK" --focus=false -c <dir> --interactive --json -- <harness> <arguments>` and keep
+the block id it returns. Without `-b` the split lands on the focused block, which may be one the human switched to.
+`--interactive` gives the harness the user's normal shell environment.
+
+### Launching a peer in herdr
+
+On chise, run `herdr agent start <name> --cwd <dir> --tab "$HERDR_TAB_ID" --no-focus [--split right|down] -- "$SHELL"
+-lic 'exec "$@"' herdr-agent-login-shell <harness> <arguments>`. The login-interactive shell restores the user's normal
+shell environment before replacing itself with the harness; a direct argv launch inherits the Herdr server's service
+PATH and silently drops user commands.
 
 Pin `--tab` and pass `--no-focus`: an unpinned start splits the focused tab, which may be one the human switched to,
-while `--workspace` alone does not pin a tab. A single same-goal helper splits your tab; sub-sessions you orchestrate
-get the workspace [decisions](references/decisions.md) describes, and unrelated work goes to a new tab through `herdr`.
+while `--workspace` alone does not pin a tab.
+
+### Isolating editing peers
 
 Before launching concurrent code-editing peers, load `coding` and give each peer its own worktree; sharing a checkout
 lets one peer commit another's changes.
