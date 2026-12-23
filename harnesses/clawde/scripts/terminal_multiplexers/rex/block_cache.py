@@ -23,7 +23,9 @@ def session_event_of(event: dict) -> dict:
 
 
 def is_a_subprogram_status_event(name: str, payload: dict) -> bool:
-    return name.startswith("program_status_") and bool(payload.get("id"))
+    if name == "program_status_removed":
+        return ROOT_PROGRAM_RECORD_ID not in (payload.get("ids") or [])
+    return name == "program_status_changed" and bool(payload.get("id"))
 
 
 class RexTerminalBlockCache:
