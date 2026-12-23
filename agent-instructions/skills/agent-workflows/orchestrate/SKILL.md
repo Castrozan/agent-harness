@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Delegate same-goal work to another interactive agent, harness, or machine over a2a, herdr, or ssh. Use when a prompt names a Servant, or to spawn parallel peers, dispatch, observe, correct, and repeat.
+description: Delegate same-goal work to another interactive agent, harness, or machine over a2a, a terminal pane, or ssh. Use when a prompt names a Servant, or to spawn parallel peers, dispatch, observe, correct, and repeat.
 ---
 
 ### Core delegation authority
