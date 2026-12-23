@@ -131,6 +131,10 @@ it, with the reason, and the round, the watch, `relay` and `dispatch` leave it o
 report on it meanwhile, and act on nothing it still sends you by hand. When Lucas hands it back, run `orchestrator
 handover <pane> --take-back`.
 
+On a Mac `handover` finds none of the session's cards or heartbeats, because it matches them by herdr pane. Tell the
+session with `orchestrator relay <session> --fact` that Lucas drives it and its Contract is over, then run `orchestrator
+close <session> --because <Lucas drives it>`. Nothing refuses what it files afterwards, so ignore that yourself.
+
 ### Learning loop
 
 After every escalation Lucas answers, every override, and every `DONE` event, run `orchestrator learn scan` and then
