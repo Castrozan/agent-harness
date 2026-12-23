@@ -42,6 +42,10 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher=None,
     ),
     HookHandler(
+        handler_module_name="mark_clean_dotfiles_before_edit_handler",
+        tool_matcher="Write|Edit",
+    ),
+    HookHandler(
         handler_module_name="prohibited_command_guard_handler", tool_matcher=None
     ),
     HookHandler(
