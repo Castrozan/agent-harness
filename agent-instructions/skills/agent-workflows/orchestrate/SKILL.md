@@ -144,7 +144,7 @@ infer it.
 
 Blocked means it is waiting on a decision, a permission prompt or a question, so answer that prompt rather than
 dispatching again, which a blocked peer refuses. A pane whose agent exited fails the task as a
-vanished target, so check liveness before retrying into a dead session. Take the keyboard through herdr when correction
+vanished target, so check liveness before retrying into a dead session. Take the keyboard in its pane when correction
 has stopped working, and never leave a stalled peer unattended, because a peer blocked on a prompt burns the goal's time
 without reporting anything.
 
