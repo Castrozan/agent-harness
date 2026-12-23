@@ -2,6 +2,7 @@ import json
 import subprocess
 
 import pytest
+from hook_module_loader import HOOK_SUBPROCESS_TIMEOUT_SECONDS
 
 
 @pytest.fixture
@@ -12,7 +13,11 @@ def repository_with_remote(tmp_path):
             ["init", "-q", str(repository)],
             ["-C", str(repository), "remote", "add", "origin", remote_url],
         ):
-            subprocess.run(["git", *arguments], check=True, timeout=30)
+            subprocess.run(
+                ["git", *arguments],
+                check=True,
+                timeout=HOOK_SUBPROCESS_TIMEOUT_SECONDS,
+            )
         return repository
 
     return create
