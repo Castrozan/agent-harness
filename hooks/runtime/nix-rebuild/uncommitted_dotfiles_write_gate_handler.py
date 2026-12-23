@@ -33,7 +33,7 @@ TOOL_NAMES_THAT_ONLY_INSPECT = frozenset(
 )
 SHELL_COMMAND_NAMES_THAT_COMMIT_OR_REVERT = frozenset({"git", "cd", "rm", "mv"})
 SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT = frozenset(
-    {"head", "tail", "grep", "wc", "cut", "echo"}
+    {"cat", "head", "tail", "grep", "wc", "cut", "echo"}
 )
 
 
