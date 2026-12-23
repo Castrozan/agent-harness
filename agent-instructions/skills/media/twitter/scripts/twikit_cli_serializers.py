@@ -21,7 +21,7 @@ def read_secret_file(filepath):
 def serialize_tweet(tweet):
     return {
         "id": tweet.id,
-        "text": tweet.text,
+        "text": tweet.full_text,
         "created_at": tweet.created_at,
         "user": {
             "id": tweet.user.id if tweet.user else None,
