@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import os
 import re
 import subprocess
 import time
+
+from hook_state_directory import hook_state_directory
 
 COLLISION_ATTEMPTS = 25
 COLLISION_RETRY_SECONDS = 0.2
