@@ -95,8 +95,8 @@ exits. Monitor delivers each line as an event.
 
 A backgrounded command that waits is allowed only in one of these shapes:
 
-- A native blocking wait: `herdr agent wait <pane> --until done --timeout <ms>`,
-  `ci-watcher`, `wait-for-event`, `wait <pid>`.
+- A native blocking wait: `ci-watcher`, `wait-for-event`, `wait <pid>`, `rex
+  wait <block>`, or `herdr agent wait <pane> --until done` on herdr.
 - `peer-event-stream-under-monitor`: `orchestrator watch` under Monitor.
 
 One-shot jobs that do not loop (a build, a test run, a server) are not waits
