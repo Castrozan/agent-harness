@@ -73,7 +73,7 @@ here.
 A peer's address is its tab label, else its working directory's basename, else its pane id, and it silently gains a
 pane-id suffix the moment a second pane claims the same name. A cached name can therefore later reach a different
 session or none. Re-resolve from `a2a list` immediately before every dispatch rather than reusing a name from earlier in
-the task. Renaming the agent in herdr does not change that address; rename the tab when you want a stable one for a
+the task. Renaming the agent or its pane does not change that address; rename the tab when you want a stable one for a
 session you spawned.
 
 ### Addressing a peer by Servant
