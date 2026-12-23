@@ -99,22 +99,29 @@ def _find_word_in_public_personal_files(prohibited_words, segments, hook_input):
     return violation if reaches_public else None
 
 
-def _find_violation(hook_input, segments, command):
-    prohibited_words = load_prohibited_words()
+def _find_word_barred_on_this_machine(prohibited_words, segments):
     machine_allowed_words = load_machine_allowed_words()
-    violation = find_prohibited_word_in_segments(
-        [word for word in prohibited_words if word not in machine_allowed_words],
-        segments,
-    )
+    barred_words = [
+        word for word in prohibited_words if word not in machine_allowed_words
+    ]
+    return find_prohibited_word_in_segments(barred_words, segments)
+
+
+def _find_violation(hook_input, segments, command, directory):
+    if not segments and not command:
+        return None
+    prohibited_words = load_prohibited_words()
+    violation = _find_word_barred_on_this_machine(prohibited_words, segments)
     if violation:
         return violation
     if command:
-        directory = hook_input.get("cwd") or ""
         return _find_word_in_published_text(prohibited_words, command, directory)
     return _find_word_in_public_personal_files(prohibited_words, segments, hook_input)
 
 
 def _skips_hooks(command, directory):
+    if not command:
+        return False
     from personal_repository_commands import command_skips_hooks_in_personal_repository
 
     return command_skips_hooks_in_personal_repository(command, directory)
@@ -125,10 +132,8 @@ def handle(hook_input):
     tool_input = hook_input.get("tool_input") or {}
     directory = hook_input.get("cwd") or ""
     command = _repository_command(tool_name, tool_input)
-    if command and _skips_hooks(command, directory):
+    if _skips_hooks(command, directory):
         return _denial(SKIPPED_HOOKS_MESSAGE)
     segments = collect_segments_to_inspect(tool_name, tool_input, directory)
-    if not segments and not command:
-        return None
-    violation = _find_violation(hook_input, segments, command)
+    violation = _find_violation(hook_input, segments, command, directory)
     return _denial_for_violation(tool_name, violation)
