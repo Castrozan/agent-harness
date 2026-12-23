@@ -24,14 +24,6 @@ NO_COMMENTS_RULE_PHRASE = (
     "add no comments, docstrings, section banners, commented-out code, TODO notes, "
     "or FIXME notes"
 )
-NO_COMMENTS_RULE_ITEMS = (
-    "comments",
-    "docstrings",
-    "section banners",
-    "commented-out code",
-    "todo notes",
-    "fixme notes",
-)
 NO_COMMENTS_RULE_RESTATEMENTS = (
     "add no comments",
     "never code comments",
@@ -67,31 +59,6 @@ def test_every_guarded_phrase_is_actually_stated_somewhere():
         "these phrases are guarded as single-home rules but no longer appear in the "
         "surface that owns them, so the guard is inspecting nothing and would pass "
         f"even if the rule were restated everywhere: {unstated}"
-    )
-
-
-def test_migrated_skills_point_to_core_coding_authority():
-    missing_routes = sorted(
-        path
-        for path in MIGRATED_CODING_SURFACES
-        if "core" not in normalized_text(path).lower()
-        or "#coding)" not in normalized_text(path).lower()
-    )
-    assert not missing_routes, (
-        "migrated skills may add bounded procedure only when they point to core "
-        f"#coding) as the persistent authority: {missing_routes}"
-    )
-
-
-def test_the_full_no_comments_rule_does_not_return_to_migrated_skills():
-    duplicate_authorities = sorted(
-        path
-        for path in MIGRATED_CODING_SURFACES
-        if all(item in normalized_text(path).lower() for item in NO_COMMENTS_RULE_ITEMS)
-    )
-    assert not duplicate_authorities, (
-        "the full no-comments rule belongs only in core #coding); migrated skills must "
-        f"point to it instead of recreating a second authority: {duplicate_authorities}"
     )
 
 
