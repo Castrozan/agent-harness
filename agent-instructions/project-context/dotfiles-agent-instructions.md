@@ -106,9 +106,12 @@ workflows as Archon YAML definitions under `agent-harness/workflows/definitions/
 
 ### Workflow
 
-Commit every edit on its own: right after each file edit, make your very next call the `git add` of that file by name
-and its `git commit`, in the repository or submodule that owns it. Never batch edits or run anything else in between. A
-hook denies whatever comes before that commit; plan so you never trigger it.
+Every file edit commits itself: a hook formats the file and commits it alone, in the repository or submodule that owns
+it, before the edit call returns. Never follow an edit with your own `git add` or `git commit`.
+
+Commit by hand only when the edit reports that its commit was skipped, or when a shell command changed the file, since
+the hook sees only edit tools. Make that commit your very next call; a hook denies other work until a skipped edit is
+committed.
 
 Once every edit is committed, in this order: 1) review substantive commits per
 [change review scope](#change-review-scope); 2) run the verification [testing](#testing) requires; 3) push; 4) when CI
