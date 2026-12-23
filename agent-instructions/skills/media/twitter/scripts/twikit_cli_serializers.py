@@ -18,10 +18,17 @@ def read_secret_file(filepath):
     return Path(filepath).read_text().strip()
 
 
+def attributed_full_text(tweet):
+    original = tweet.retweeted_tweet
+    if original and original.user:
+        return f"RT @{original.user.screen_name}: {original.full_text}"
+    return tweet.full_text
+
+
 def serialize_tweet(tweet):
     return {
         "id": tweet.id,
-        "text": tweet.full_text,
+        "text": attributed_full_text(tweet),
         "created_at": tweet.created_at,
         "user": {
             "id": tweet.user.id if tweet.user else None,
