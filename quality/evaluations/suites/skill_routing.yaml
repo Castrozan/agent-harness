@@ -26,7 +26,7 @@ casos:
 
       forge - Manage pull requests, merge requests, reviews and hosted CI using the repository's Git hosting provider.
 
-      herdr - Operate herdr workspaces, tabs, panes, processes, and persistent interactive agent sessions. Use for layout, process control, inspection, input, waiting, and takeover. On macOS use rex instead.
+      herdr - Operate herdr workspaces, tabs, panes, processes, and persistent interactive agent sessions. Use for layout, process control, inspection, input, waiting, and takeover; on macOS use rex instead.
 
       humanize - Use when writing for people outside a live session: READMEs, PR descriptions, handoffs, messages, emails, docs, bug reports, status updates, release notes, or judging whether a doc earns its place. Not for live replies.
 
