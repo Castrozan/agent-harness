@@ -72,20 +72,26 @@ def _git_directory(invocation: ProgramInvocation) -> str:
     return directory
 
 
-def _git_invocation_skips_hooks(arguments: list[str]) -> bool:
-    if any(map(_HOOK_PATH_SETTING_PATTERN.match, arguments)):
-        return not _READ_ONLY_CONFIG_ARGUMENTS.intersection(arguments)
-    if "--no-verify" in arguments:
-        return True
-    return "commit" in arguments and any(
-        map(_COMMIT_SHORT_NO_VERIFY_PATTERN.match, arguments)
+def _redirects_hooks(arguments: list[str]) -> bool:
+    return _READ_ONLY_CONFIG_ARGUMENTS.isdisjoint(arguments) and any(
+        map(_HOOK_PATH_SETTING_PATTERN.match, arguments)
+    )
+
+
+def _skips_verification(arguments: list[str]) -> bool:
+    return "--no-verify" in arguments or (
+        "commit" in arguments
+        and any(map(_COMMIT_SHORT_NO_VERIFY_PATTERN.match, arguments))
     )
 
 
 def command_skips_hooks_in_personal_repository(command: str, directory: str) -> bool:
     return any(
         invocation.program == "git"
-        and _git_invocation_skips_hooks(invocation.arguments)
+        and (
+            _redirects_hooks(invocation.arguments)
+            or _skips_verification(invocation.arguments)
+        )
         and path_is_in_personal_repository(_git_directory(invocation))
         for invocation in _program_invocations(command, directory)
     )

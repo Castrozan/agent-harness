@@ -79,49 +79,45 @@ def _denial(block_message):
     )
 
 
-def _find_word_reaching_public_personal_repository(
-    prohibited_words, segments, hook_input
-):
-    if hook_input.get("tool_name") == "Bash":
-        published_texts = text_published_to_public_personal_repositories(
-            (hook_input.get("tool_input") or {}).get("command", "") or "",
-            hook_input.get("cwd", "") or "",
-        )
-        return find_prohibited_word_in_segments(
-            prohibited_words, [("published text", text) for text in published_texts]
-        )
+def _bash_command(tool_name, tool_input):
+    return (tool_input.get("command") or "") if tool_name == "Bash" else ""
+
+
+def _find_word_in_published_text(prohibited_words, command, directory):
+    published_texts = text_published_to_public_personal_repositories(command, directory)
+    return find_prohibited_word_in_segments(
+        prohibited_words, [("published text", text) for text in published_texts]
+    )
+
+
+def _find_word_in_public_personal_files(prohibited_words, segments, hook_input):
     violation = find_prohibited_word_in_segments(prohibited_words, segments)
-    if violation and any(
-        map(
-            path_is_in_public_personal_repository,
-            collect_changed_file_paths(hook_input),
-        )
-    ):
+    changed_paths = collect_changed_file_paths(hook_input) if violation else []
+    reaches_public = any(map(path_is_in_public_personal_repository, changed_paths))
+    return violation if reaches_public else None
+
+
+def _find_violation(hook_input, tool_name, tool_input, command):
+    prohibited_words = load_prohibited_words()
+    machine_allowed_words = load_machine_allowed_words()
+    directory = hook_input.get("cwd") or ""
+    segments = collect_segments_to_inspect(tool_name, tool_input, directory)
+    violation = find_prohibited_word_in_segments(
+        [word for word in prohibited_words if word not in machine_allowed_words],
+        segments,
+    )
+    if violation:
         return violation
-    return None
+    if command:
+        return _find_word_in_published_text(prohibited_words, command, directory)
+    return _find_word_in_public_personal_files(prohibited_words, segments, hook_input)
 
 
 def handle(hook_input):
     tool_name = hook_input.get("tool_name", "")
-    tool_input = hook_input.get("tool_input", {}) or {}
-    current_working_directory = hook_input.get("cwd", "") or ""
-
-    if tool_name == "Bash" and command_skips_hooks_in_personal_repository(
-        tool_input.get("command", "") or "", current_working_directory
-    ):
+    tool_input = hook_input.get("tool_input") or {}
+    command = _bash_command(tool_name, tool_input)
+    if command_skips_hooks_in_personal_repository(command, hook_input.get("cwd") or ""):
         return _denial(SKIPPED_HOOKS_MESSAGE)
-
-    prohibited_words = load_prohibited_words()
-    if not prohibited_words:
-        return None
-    machine_allowed_words = load_machine_allowed_words()
-    segments = collect_segments_to_inspect(
-        tool_name, tool_input, current_working_directory
-    )
-    violation = find_prohibited_word_in_segments(
-        [word for word in prohibited_words if word not in machine_allowed_words],
-        segments,
-    ) or _find_word_reaching_public_personal_repository(
-        prohibited_words, segments, hook_input
-    )
+    violation = _find_violation(hook_input, tool_name, tool_input, command)
     return _denial_for_violation(tool_name, violation)
