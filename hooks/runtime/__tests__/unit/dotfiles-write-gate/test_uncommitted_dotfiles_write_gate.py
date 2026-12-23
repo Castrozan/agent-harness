@@ -68,6 +68,14 @@ def test_reads_and_git_commands_pass_while_the_write_is_pending(tmp_path):
         attempt_shell(session_id, 'GIT_EDITOR=true git commit -m "x y" | tail -1')
         is None
     )
+    message_body = "EOF'\nfix(x): y\n\nmake check; (done)\nEOF\n"
+    for heredoc_commit in (
+        f'git commit -m "$(cat <<\'{message_body})"',
+        f"git commit -F - <<'{message_body}",
+    ):
+        assert attempt_shell(session_id, heredoc_commit) is None
+        smuggled = f"{heredoc_commit}\n{UNRELATED_COMMAND}"
+        assert attempt_shell(session_id, smuggled).decision == "deny"
     assert attempt_shell(session_id, f"rm {written_file}") is None
 
 
