@@ -64,9 +64,9 @@ EVENT_REPLACEMENT_BY_WAIT_TARGET = {
         "its exit code."
     ),
     "peer-agent": (
-        "`a2a ask`, or on herdr `herdr agent wait <pane> --until done --until blocked` "
-        "or `orchestrator watch` under Monitor; read `orchestrator status` once when "
-        "its state is due."
+        "`a2a ask`, or `orchestrator watch` under Monitor; in herdr also `herdr agent "
+        "wait <pane> --until done --until blocked`; read `orchestrator status` once "
+        "when its state is due."
     ),
     "pane-output": (
         "in Rex, `rex wait <block>` returns when its command exits; on herdr, `herdr "
