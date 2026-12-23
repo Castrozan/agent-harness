@@ -91,12 +91,6 @@ Message a sub-session only through `orchestrator`, whose notices queue until it 
 which interrupts a busy peer mid-turn. Name a session that times out twice running in your round. Restart the watch
 the moment its monitor expires, because a dead watch cannot fire.
 
-### Event loop on a Mac
-
-`orchestrator watch` reads herdr's socket, so on a Mac it exits with `cannot reach herdr` and no `BLOCKED`, `EXITED` or
-`TIMEOUT` line ever comes. Cards and blocked or done heartbeats still arrive as a2a notifications. When a session's
-heartbeat is due and none arrived, read `orchestrator status` once and send the status check it calls for.
-
 ### Status from heartbeats
 
 Answer every status question, Lucas's or your own, with `orchestrator status`. It reads your index, where dispatch adds
