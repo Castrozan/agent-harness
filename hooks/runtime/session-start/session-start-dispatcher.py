@@ -30,6 +30,7 @@ if __name__ == "__main__":
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
     CODEX_SURFACE,
+    GROK_SURFACE,
     HookHandler,
     OPENCODE_SURFACE,
     PI_SURFACE,
@@ -48,11 +49,11 @@ SESSION_START_HANDLERS = [
     HookHandler(handler_module_name="herdr_agent_session_report_handler"),
     HookHandler(
         handler_module_name="rex_terminal_context_handler",
-        surfaces=(OPENCODE_SURFACE, PI_SURFACE),
+        surfaces=(OPENCODE_SURFACE, PI_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="servant_identity_handler",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="codex_servant_status_handler", surfaces=(CODEX_SURFACE,)

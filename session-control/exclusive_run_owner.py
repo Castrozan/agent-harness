@@ -11,6 +11,7 @@ SESSION_ENVIRONMENT_VARIABLES = (
     ("CODEX_THREAD_ID", "codex"),
     ("CODEX_SESSION_ID", "codex"),
     ("CLAUDE_CODE_SESSION_ID", "claude"),
+    ("GROK_SESSION_ID", "grok"),
     ("OPENCODE_SESSION_ID", "opencode"),
 )
 OWNER_FIELDS = (

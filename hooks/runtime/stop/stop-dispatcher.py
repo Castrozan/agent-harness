@@ -26,6 +26,7 @@ if __name__ == "__main__":
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
     CODEX_SURFACE,
+    GROK_SURFACE,
     OPENCODE_SURFACE,
     PI_SURFACE,
     HookHandler,
@@ -39,11 +40,11 @@ STOP_HANDLERS = [
     HookHandler(handler_module_name="nix_rebuild_reminder_handler"),
     HookHandler(
         handler_module_name="wellput_hook_handler",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, PI_SURFACE),
+        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, PI_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="herdr_agent_session_report_handler",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE),
+        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, GROK_SURFACE),
     ),
     HookHandler(handler_module_name="supervised_session_stop_card_handler"),
 ]

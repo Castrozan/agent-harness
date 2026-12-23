@@ -16,6 +16,7 @@ let
 
   harnessProjectSkillDirectories = [
     ".claude/skills"
+    ".grok/skills"
     ".opencode/skills"
   ];
 

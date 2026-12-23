@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .processes import process_info_for
 
-SUPPORTED_HARNESS_NAMES = frozenset({"claude", "codex", "opencode"})
+SUPPORTED_HARNESS_NAMES = frozenset({"claude", "codex", "grok", "opencode"})
 CODEX_OPTIONS_WITH_VALUES = frozenset(
     {
         "-a",
@@ -69,6 +69,8 @@ def find_agent_session(
 def _session_flags(harness_name):
     if harness_name == "claude":
         return {"--resume", "--session-id", "-r"}
+    if harness_name == "grok":
+        return {"--resume", "--session-id", "-r", "-s"}
     if harness_name == "opencode":
         return {"--session", "-s"}
     return set()
@@ -186,6 +188,8 @@ def codex_session_identifier_from_command_words(words: list[str]) -> str | None:
 def resume_command_for(harness_name: str, session_identifier: str) -> list[str]:
     if harness_name == "claude":
         return ["claude", "--resume", session_identifier]
+    if harness_name == "grok":
+        return ["grok", "--resume", session_identifier]
     if harness_name == "codex":
         return ["codex", "resume", session_identifier]
     if harness_name == "opencode":

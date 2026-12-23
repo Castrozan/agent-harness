@@ -16,6 +16,7 @@ let
     self.homeManagerModules.claude-code
     self.homeManagerModules.clawde
     self.homeManagerModules.codex
+    self.homeManagerModules.grok-build
     self.homeManagerModules.opencode
   ];
   packageNamesFor =
@@ -33,6 +34,7 @@ let
 
   harnessProjectSkillDirectoriesInRepository = [
     ".claude/skills"
+    ".grok/skills"
     ".opencode/skills"
   ];
 

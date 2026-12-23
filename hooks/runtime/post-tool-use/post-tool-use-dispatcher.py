@@ -26,6 +26,7 @@ if __name__ == "__main__":
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
     CODEX_SURFACE,
+    GROK_SURFACE,
     OPENCODE_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
@@ -43,7 +44,7 @@ POST_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="record_skill_invocation_handler",
         tool_matcher="Skill",
-        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
     HookHandler(handler_module_name="auto_format_handler", tool_matcher="Edit|Write"),
     HookHandler(

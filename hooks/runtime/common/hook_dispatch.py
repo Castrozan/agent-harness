@@ -6,7 +6,11 @@ import json
 import re
 import sys
 
-from codex_tool_payload import matchable_tool_names, normalize_codex_tool_payload
+from codex_tool_payload import (
+    matchable_tool_names,
+    normalize_codex_tool_payload,
+    normalize_grok_tool_payload,
+)
 
 DECISION_STRENGTH = {"allow": 1, "ask": 2, "block": 3, "deny": 3}
 
@@ -14,11 +18,13 @@ CLAUDE_SURFACE = "claude"
 CODEX_SURFACE = "codex"
 OPENCODE_SURFACE = "opencode"
 PI_SURFACE = "pi"
+GROK_SURFACE = "grok"
 EVERY_SURFACE = (
     CLAUDE_SURFACE,
     CODEX_SURFACE,
     OPENCODE_SURFACE,
     PI_SURFACE,
+    GROK_SURFACE,
 )
 SURFACE_ARGUMENT_PREFIX = "--surface="
 
@@ -94,7 +100,7 @@ def read_hook_input_or_exit() -> dict:
         and not raw_apply_patch_input
     ):
         parsed_payload["tool_input"] = {}
-    return normalize_codex_tool_payload(parsed_payload)
+    return normalize_grok_tool_payload(normalize_codex_tool_payload(parsed_payload))
 
 
 def dispatched_hook_input_or_exit(handled_event_names) -> dict:

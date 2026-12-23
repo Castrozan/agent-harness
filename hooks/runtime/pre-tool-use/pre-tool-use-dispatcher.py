@@ -28,6 +28,7 @@ if __name__ == "__main__":
 
 from hook_dispatch import (  # noqa: E402
     CLAUDE_SURFACE,
+    GROK_SURFACE,
     OPENCODE_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
@@ -73,7 +74,7 @@ PRE_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="background_bash_anti_pattern_validator_handler",
         tool_matcher="Bash",
-        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="foreground_event_wait_guard_handler",
@@ -86,7 +87,7 @@ PRE_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="blocked_skill_invocation_guard_handler",
         tool_matcher="Skill",
-        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="question_tool_guard_handler",
@@ -95,7 +96,7 @@ PRE_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="url_to_skill_router_handler",
         tool_matcher="WebFetch",
-        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="monitor_streaming_pattern_validator_handler",
@@ -122,7 +123,7 @@ PRE_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="subagent_budget_guard_handler",
         tool_matcher="Agent",
-        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="workflow_budget_guard_handler",

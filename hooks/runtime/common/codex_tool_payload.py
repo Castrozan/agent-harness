@@ -8,10 +8,55 @@ _APPLY_PATCH_COMMAND_NAMES = ("apply_patch", "applypatch")
 _SHELL_INTERPRETER_NAMES = ("bash", "sh", "zsh", "dash", "ksh")
 
 CLAUDE_TOOL_NAMES_BY_CODEX_TOOL_NAME = {_CODEX_WRITE_TOOL_NAME: ("Edit", "Write")}
+CLAUDE_TOOL_NAMES_BY_GROK_TOOL_NAME = {
+    "run_terminal_command": ("Bash",),
+    "bash": ("Bash",),
+    "Shell": ("Bash",),
+    "search_replace": ("Edit",),
+    "hashline_edit": ("Edit",),
+    "StrReplace": ("Edit",),
+    "write": ("Write",),
+    "read_file": ("Read",),
+    "web_fetch": ("WebFetch",),
+    "Fetch": ("WebFetch",),
+    "spawn_subagent": ("Agent",),
+    "task": ("Agent",),
+}
+_GROK_FILE_PATH_ALIAS_TOOLS = frozenset(
+    {"search_replace", "hashline_edit", "StrReplace", "write", "read_file"}
+)
 
 
 def matchable_tool_names(tool_name: str):
-    return (tool_name or "",) + CLAUDE_TOOL_NAMES_BY_CODEX_TOOL_NAME.get(tool_name, ())
+    return (
+        (tool_name or "",)
+        + CLAUDE_TOOL_NAMES_BY_CODEX_TOOL_NAME.get(tool_name, ())
+        + CLAUDE_TOOL_NAMES_BY_GROK_TOOL_NAME.get(tool_name, ())
+    )
+
+
+def normalize_grok_tool_payload(hook_input: dict) -> dict:
+    if not isinstance(hook_input, dict):
+        return hook_input
+    tool_name = hook_input.get("tool_name")
+    tool_input = hook_input.get("tool_input")
+    if tool_name not in _GROK_FILE_PATH_ALIAS_TOOLS or not isinstance(tool_input, dict):
+        return hook_input
+    updated_tool_input = dict(tool_input)
+    changed = False
+    if "file_path" not in updated_tool_input and "path" in updated_tool_input:
+        updated_tool_input["file_path"] = updated_tool_input["path"]
+        changed = True
+    if (
+        tool_name == "write"
+        and "content" not in updated_tool_input
+        and "contents" in updated_tool_input
+    ):
+        updated_tool_input["content"] = updated_tool_input["contents"]
+        changed = True
+    if not changed:
+        return hook_input
+    return {**hook_input, "tool_input": updated_tool_input}
 
 
 def script_argument_of_shell_interpreter_invocation(command_argument_vector):

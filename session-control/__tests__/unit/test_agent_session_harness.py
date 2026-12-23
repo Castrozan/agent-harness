@@ -39,6 +39,7 @@ def test_walks_past_shells_to_find_the_agent_harness(monkeypatch):
     [
         ("claude", "session-123", ["claude", "--resume", "session-123"]),
         ("codex", "session-123", ["codex", "resume", "session-123"]),
+        ("grok", "session-123", ["grok", "--resume", "session-123"]),
         ("opencode", "session-123", ["opencode", "--session", "session-123"]),
     ],
 )
@@ -66,6 +67,10 @@ def test_builds_each_harness_native_resume_command(
         ("codex", "codex resume -ifirst.png second.png session-123", None),
         ("codex", "codex resume --last continue-the-task", None),
         ("codex", "codex continue and resume session-123", None),
+        ("grok", "grok --resume session-123", "session-123"),
+        ("grok", "grok -r session-123", "session-123"),
+        ("grok", "grok --session-id session-123", "session-123"),
+        ("grok", "grok -s session-123", "session-123"),
         ("opencode", "opencode --session session-123", "session-123"),
         ("opencode", "opencode --continue", None),
     ],
