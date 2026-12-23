@@ -78,17 +78,15 @@ def _tool_call_serves_the_pending_commit(hook_input: dict) -> bool:
         return _edit_repairs_a_staged_write(hook_input)
     if tool_names & TOOL_NAMES_THAT_ONLY_INSPECT:
         return True
-    if not _is_shell_tool_call(hook_input):
-        return False
+    return SHELL_TOOL_NAME in tool_names and _shell_command_only_commits_or_reverts(
+        _command_text_of(hook_input)
+    )
+
+
+def _command_text_of(hook_input: dict) -> str:
     tool_input = hook_input.get("tool_input")
     command_text = tool_input.get("command") if isinstance(tool_input, dict) else ""
-    return _shell_command_only_commits_or_reverts(str(command_text or ""))
-
-
-def _is_shell_tool_call(hook_input: dict) -> bool:
-    from codex_tool_payload import matchable_tool_names
-
-    return SHELL_TOOL_NAME in matchable_tool_names(hook_input.get("tool_name", ""))
+    return str(command_text or "")
 
 
 def _shell_command_only_commits_or_reverts(command_text: str) -> bool:
