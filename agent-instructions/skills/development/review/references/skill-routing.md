@@ -36,6 +36,6 @@ plus the ambiguous boundary inputs; a route a hook already enforces needs no cas
 ### Live testing
 
 After eval tests pass, verify in a real Claude Code session. Evals test an isolated router; real sessions have competing
-tools, MCPs, and hooks. Use the `herdr` skill to spawn a herdr agent with the failing input as the prompt. Capture pane
-output to verify the model used the correct skill/tool chain. Iterate on hook messages until the model follows the
+tools, MCPs, and hooks. Use the `orchestrate` skill to launch a peer with the failing input as the prompt. Capture
+pane output to verify the model used the correct skill/tool chain. Iterate on hook messages until the model follows the
 redirect on first attempt.
