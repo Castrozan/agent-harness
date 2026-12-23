@@ -121,9 +121,9 @@ INVOCATIONS_UNDER_BUDGET = {
 
 
 def forget_dotfiles_writes_recorded_by_earlier_measurements():
-    import_hyphenated_hook_module(
-        "dotfiles_write_ledger"
-    ).read_and_clear_dotfiles_writes(SESSION_PAYLOAD_FIELDS["session_id"])
+    import_hyphenated_hook_module("dotfiles_write_ledger").forget_dotfiles_writes(
+        SESSION_PAYLOAD_FIELDS["session_id"]
+    )
 
 
 def modules_imported_by(dispatcher_name, payload):
