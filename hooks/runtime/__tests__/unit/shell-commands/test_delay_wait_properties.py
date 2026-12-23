@@ -10,7 +10,10 @@ STATE_READS_BY_EVENT_SOURCE_TARGET = {
         "orchestrator heartbeat show Reviewer | grep -q done",
         "a2a status reviewer 7e79 | grep -q completed",
     ),
-    "pane-output": ("herdr pane read w1:p2 --lines 40 | grep -q READY",),
+    "pane-output": (
+        "herdr pane read w1:p2 --lines 40 | grep -q READY",
+        "rex capture -b c2a9f3 --trim | grep -q READY",
+    ),
     "service-state": ("systemctl is-active -q app.service",),
     "local-endpoint": ("curl -sf http://localhost:8080/health",),
     "desktop-window": ("hyprctl clients -j | grep -q Steam",),
