@@ -5,9 +5,10 @@ description: Operate herdr workspaces, tabs, panes, processes, and persistent in
 
 ### Orientation
 
-herdr is the multiplexer on every host. Its CLI is self-documenting, so run `herdr <noun> --help` for exact flags rather
-than memorizing them: nouns are `workspace`, `tab`, `pane`, `agent`, and `wait`. They nest - a workspace holds tabs, a
-tab holds panes, and an agent is a harness process reported against a pane.
+herdr is the multiplexer on chise alone; the Macs run Rex, which the `rex` skill covers. Its CLI is self-documenting, so
+run `herdr <noun> --help` for exact flags rather than memorizing them: nouns are `workspace`, `tab`, `pane`, `agent`,
+and `wait`. They nest - a workspace holds tabs, a tab holds panes, and an agent is a harness process reported against a
+pane.
 
 ### Placing work
 
