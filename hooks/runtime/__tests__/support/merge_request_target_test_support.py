@@ -5,22 +5,22 @@ from hook_module_loader import import_hyphenated_hook_module
 merge_request_assignee_guard_handler = import_hyphenated_hook_module(
     "merge_request_assignee_guard_handler"
 )
-betha_gitlab_target = import_hyphenated_hook_module("betha_gitlab_target")
+guarded_gitlab_target = import_hyphenated_hook_module("guarded_gitlab_target")
 
-BETHA_GITLAB_HOST = betha_gitlab_target.BETHA_GITLAB_HOST
-BETHA_CHECKOUT = "/checkouts/betha-project"
+GUARDED_GITLAB_HOST = "gitlab.client.example"
+GUARDED_CHECKOUT = "/checkouts/guarded-project"
 GITHUB_CHECKOUT = "/checkouts/github-project"
 OTHER_GITLAB_CHECKOUT = "/checkouts/other-gitlab-project"
-SSH_ALIASED_BETHA_CHECKOUT = "/checkouts/ssh-aliased-betha-project"
+SSH_ALIASED_GUARDED_CHECKOUT = "/checkouts/ssh-aliased-guarded-project"
 DIRECTORY_OUTSIDE_ANY_CHECKOUT = "/outside-any-checkout"
-SSH_ALIAS_OF_THE_BETHA_HOST = "work-gitlab"
+SSH_ALIAS_OF_THE_GUARDED_HOST = "work-gitlab"
 
 REMOTE_LOCATIONS_BY_CHECKOUT = {
-    BETHA_CHECKOUT: {f"git@{BETHA_GITLAB_HOST}:group/project.git"},
+    GUARDED_CHECKOUT: {f"git@{GUARDED_GITLAB_HOST}:group/project.git"},
     GITHUB_CHECKOUT: {"git@github.com:owner/project.git"},
     OTHER_GITLAB_CHECKOUT: {"https://gitlab.com/owner/project.git"},
-    SSH_ALIASED_BETHA_CHECKOUT: {
-        f"git@{SSH_ALIAS_OF_THE_BETHA_HOST}:group/project.git"
+    SSH_ALIASED_GUARDED_CHECKOUT: {
+        f"git@{SSH_ALIAS_OF_THE_GUARDED_HOST}:group/project.git"
     },
 }
 
@@ -28,7 +28,7 @@ REMOTE_LOCATIONS_BY_CHECKOUT = {
 class MachineTheGuardLooksAt:
     def __init__(self):
         self.remote_locations_by_directory = dict(REMOTE_LOCATIONS_BY_CHECKOUT)
-        self.ssh_host_by_alias = {SSH_ALIAS_OF_THE_BETHA_HOST: BETHA_GITLAB_HOST}
+        self.ssh_host_by_alias = {SSH_ALIAS_OF_THE_GUARDED_HOST: GUARDED_GITLAB_HOST}
         self.glab_default_host = "gitlab.com"
 
     def remote_locations_of(self, working_directory):
@@ -45,21 +45,24 @@ class MachineTheGuardLooksAt:
 
 def install_machine_the_guard_looks_at(monkeypatch):
     machine = MachineTheGuardLooksAt()
-    for host_variable in betha_gitlab_target.GLAB_HOST_VARIABLES:
+    for host_variable in guarded_gitlab_target.GLAB_HOST_VARIABLES:
         monkeypatch.delenv(host_variable, raising=False)
     monkeypatch.setattr(
-        betha_gitlab_target, "remote_locations_of", machine.remote_locations_of
+        guarded_gitlab_target, "guarded_gitlab_host", lambda: GUARDED_GITLAB_HOST
     )
     monkeypatch.setattr(
-        betha_gitlab_target, "ssh_configured_host", machine.ssh_configured_host
+        guarded_gitlab_target, "remote_locations_of", machine.remote_locations_of
     )
     monkeypatch.setattr(
-        betha_gitlab_target, "glab_default_host", machine.read_glab_default_host
+        guarded_gitlab_target, "ssh_configured_host", machine.ssh_configured_host
+    )
+    monkeypatch.setattr(
+        guarded_gitlab_target, "glab_default_host", machine.read_glab_default_host
     )
     return machine
 
 
-def guard(command, working_directory=BETHA_CHECKOUT):
+def guard(command, working_directory=GUARDED_CHECKOUT):
     return merge_request_assignee_guard_handler.handle(
         {
             "tool_name": "Bash",

@@ -12,7 +12,7 @@ guard = import_hyphenated_hook_module("browser_computer_use_guard_handler")
 pre_tool_use_dispatcher = import_hyphenated_hook_module("pre-tool-use-dispatcher")
 
 CLAUDE_PREFIX = "mcp__plugin_dotfiles_desktop-computer-use__"
-CHROME_PAGE = guard.DesktopWindow(100, "Google Chrome", "Betha")
+CHROME_PAGE = guard.DesktopWindow(100, "Google Chrome", "Client")
 CHROME_CONSENT = guard.DesktopWindow(101, "Google Chrome", "Allow remote debugging?")
 TERMINAL = guard.DesktopWindow(200, "Ghostty", "shell")
 

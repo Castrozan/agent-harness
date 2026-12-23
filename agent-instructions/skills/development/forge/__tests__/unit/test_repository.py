@@ -62,18 +62,18 @@ def test_ssh_alias_is_resolved_before_provider_selection(monkeypatch, tmp_path):
     def execute(command, directory):
         calls.append(command)
         response = (
-            "hostname gitlab.services.betha.cloud\n"
+            "hostname gitlab.client.example\n"
             if command[0] == "ssh"
-            else "gitlab.services.betha.cloud\n"
+            else "gitlab.client.example\n"
         )
         return subprocess.CompletedProcess(command, 0, response)
 
     monkeypatch.setattr(repository, "execute", execute)
     result = repository.resolve_repository(tmp_path, "git@gitlab.com:group/project.git")
 
-    assert result.hostname == "gitlab.services.betha.cloud"
+    assert result.hostname == "gitlab.client.example"
     assert calls[0] == ["ssh", "-G", "gitlab.com"]
-    assert calls[1][-1] == "gitlab.services.betha.cloud"
+    assert calls[1][-1] == "gitlab.client.example"
 
 
 def test_https_does_not_use_ssh_alias(monkeypatch):

@@ -122,17 +122,21 @@ let
     agents = lib.genAttrs canonicalSubagentNames (subagentName: {
       config_file = "${subagentRoleDirectory}/${subagentName}.toml";
     });
-    plugins."betha-desenvolvimento@betha-agent-marketplace".mcp_servers."chrome-devtools".enabled =
-      false;
-    plugins."betha-chrome-devtools@betha-agent-marketplace".mcp_servers."chrome-devtools".enabled =
-      false;
+    plugins = config.codex.pluginSettings;
   };
 in
 {
-  options.codex.mcpServers = lib.mkOption {
-    type = lib.types.attrsOf (lib.types.submodule mcpServerModule);
-    default = { };
-    description = "Private MCP servers merged into the authoritative Codex configuration.";
+  options.codex = {
+    mcpServers = lib.mkOption {
+      type = lib.types.attrsOf (lib.types.submodule mcpServerModule);
+      default = { };
+      description = "Private MCP servers merged into the authoritative Codex configuration.";
+    };
+    pluginSettings = lib.mkOption {
+      inherit (codexConfigTomlFormat) type;
+      default = { };
+      description = "Private plugin settings written under plugins in the Codex configuration.";
+    };
   };
 
   config = {

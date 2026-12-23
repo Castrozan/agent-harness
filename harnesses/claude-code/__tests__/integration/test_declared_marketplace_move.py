@@ -52,7 +52,7 @@ def test_a_stale_marketplace_moves_to_its_declared_source_and_nothing_else_chang
     known_marketplaces_path = write_json(
         tmp_path / "known_marketplaces.json",
         {
-            "betha-agent-marketplace": {
+            "client-agent-marketplace": {
                 "source": OLD_SOURCE,
                 "installLocation": str(clone_path),
             },
@@ -65,7 +65,7 @@ def test_a_stale_marketplace_moves_to_its_declared_source_and_nothing_else_chang
         {
             "model": "opus",
             "extraKnownMarketplaces": {
-                "betha-agent-marketplace": {"source": OLD_SOURCE}
+                "client-agent-marketplace": {"source": OLD_SOURCE}
             },
         },
     )
@@ -73,7 +73,7 @@ def test_a_stale_marketplace_moves_to_its_declared_source_and_nothing_else_chang
         tmp_path / "overlay.json",
         {
             "extraKnownMarketplaces": {
-                "betha-agent-marketplace": {"source": NEW_SOURCE},
+                "client-agent-marketplace": {"source": NEW_SOURCE},
                 "dotagents": {"source": NEW_SOURCE},
             }
         },
@@ -92,7 +92,7 @@ def test_a_stale_marketplace_moves_to_its_declared_source_and_nothing_else_chang
     assert main() == 0
 
     assert json.loads(known_marketplaces_path.read_text()) == {
-        "betha-agent-marketplace": {
+        "client-agent-marketplace": {
             "source": NEW_SOURCE,
             "installLocation": str(clone_path),
         },
@@ -101,7 +101,7 @@ def test_a_stale_marketplace_moves_to_its_declared_source_and_nothing_else_chang
     }
     assert json.loads(user_settings_path.read_text()) == {
         "model": "opus",
-        "extraKnownMarketplaces": {"betha-agent-marketplace": {"source": NEW_SOURCE}},
+        "extraKnownMarketplaces": {"client-agent-marketplace": {"source": NEW_SOURCE}},
     }
     assert origin_url_of(clone_path) == NEW_SOURCE["url"]
     assert origin_url_of(working_repository) == "https://mine.example/repo.git"

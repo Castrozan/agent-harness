@@ -2,6 +2,11 @@
 let
   inherit (pkgs) lib;
 
+  privateDictationTermsPath = ../../../../../private-configuration/agent-harness/dictation-terms.nix;
+  privateDictationTerms = lib.optionals (builtins.pathExists privateDictationTermsPath) (
+    import privateDictationTermsPath
+  );
+
   interactiveSessionModSources = {
     cache-tax = pkgs.applyPatches {
       name = "cache-tax-without-transcript-messages";
@@ -67,32 +72,34 @@ in
         EOF
       '';
 
-  interactiveSessionPluginConfigs."airquote@inline".options.dictionary = lib.concatStringsSep ", " [
-    "Claude Code"
-    "Codex"
-    "OpenCode"
-    "herdr"
-    "clawde"
-    "Nix"
-    "nixpkgs"
-    "NixOS"
-    "nix-darwin"
-    "home-manager"
-    "agenix"
-    "flake"
-    "dotfiles"
-    "worktree"
-    "kira"
-    "chise"
-    "rin"
-    "Betha"
-    "Todoist"
-    "Obsidian"
-    "Quickshell"
-    "Neovim"
-    "LazyVim"
-    "Cache Tax"
-    "crayon"
-    "Airquote"
-  ];
+  interactiveSessionPluginConfigs."airquote@inline".options.dictionary = lib.concatStringsSep ", " (
+    [
+      "Claude Code"
+      "Codex"
+      "OpenCode"
+      "herdr"
+      "clawde"
+      "Nix"
+      "nixpkgs"
+      "NixOS"
+      "nix-darwin"
+      "home-manager"
+      "agenix"
+      "flake"
+      "dotfiles"
+      "worktree"
+      "kira"
+      "chise"
+      "rin"
+      "Todoist"
+      "Obsidian"
+      "Quickshell"
+      "Neovim"
+      "LazyVim"
+      "Cache Tax"
+      "crayon"
+      "Airquote"
+    ]
+    ++ privateDictationTerms
+  );
 }

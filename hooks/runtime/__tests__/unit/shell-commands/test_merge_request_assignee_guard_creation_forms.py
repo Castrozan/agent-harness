@@ -2,22 +2,22 @@ import itertools
 
 import pytest
 from merge_request_target_test_support import (
-    BETHA_CHECKOUT,
-    BETHA_GITLAB_HOST,
+    GUARDED_CHECKOUT,
+    GUARDED_GITLAB_HOST,
     guard,
     install_machine_the_guard_looks_at,
 )
 
 INVOCATION_PREFIXES = (
     "",
-    f"GITLAB_HOST={BETHA_GITLAB_HOST} ",
+    f"GITLAB_HOST={GUARDED_GITLAB_HOST} ",
     'GIT_SSH_COMMAND="ssh -4" ',
-    f"env GITLAB_HOST={BETHA_GITLAB_HOST} ",
+    f"env GITLAB_HOST={GUARDED_GITLAB_HOST} ",
     "rtk ",
     "rtk proxy ",
     "/opt/homebrew/bin/",
     "timeout 120 ",
-    f"cd {BETHA_CHECKOUT} && ",
+    f"cd {GUARDED_CHECKOUT} && ",
     "git push -u origin feature && ",
 )
 
@@ -42,10 +42,10 @@ REST_CREATIONS = (
     "-f source_branch=feature -f title=thing{assignee}",
     "glab api --method=post projects/:id/merge_requests --input /tmp/body.json{assignee}",
     'curl -sS -X POST -H "PRIVATE-TOKEN: $TOKEN" '
-    f'"https://{BETHA_GITLAB_HOST}/api/v4/projects/7/merge_requests" '
+    f'"https://{GUARDED_GITLAB_HOST}/api/v4/projects/7/merge_requests" '
     '--data "source_branch=feature"{assignee}',
     "curl -sS --request POST --data-binary @/tmp/body.json "
-    f"https://{BETHA_GITLAB_HOST}/api/v4/projects/7/merge_requests/"
+    f"https://{GUARDED_GITLAB_HOST}/api/v4/projects/7/merge_requests/"
     "{assignee}",
 )
 
@@ -102,7 +102,7 @@ def test_allows_a_rest_creation_naming_the_assignee_in_the_query_string():
     assert (
         guard(
             "curl -X POST --data-binary @/tmp/body.json "
-            f'"https://{BETHA_GITLAB_HOST}/api/v4/projects/1/merge_requests'
+            f'"https://{GUARDED_GITLAB_HOST}/api/v4/projects/1/merge_requests'
             '?assignee_id=7"'
         )
         is None

@@ -6,7 +6,14 @@ import subprocess
 
 from shell_command_wrappers import words_after_command_wrappers
 
-BETHA_GITLAB_HOST = "gitlab.services.betha.cloud"
+DEFAULT_GUARDED_GITLAB_HOST_FILE = os.path.join(
+    os.path.expanduser("~"),
+    ".dotfiles",
+    "private-configuration",
+    "agent-harness",
+    "merge-request-assignee-guard",
+    "gitlab-host.txt",
+)
 GLAB_BUILT_IN_DEFAULT_HOST = "gitlab.com"
 GLAB_HOST_VARIABLES = ("GITLAB_HOST", "GL_HOST")
 VARIABLE_EXPORTING_COMMAND = "export"
@@ -15,6 +22,17 @@ LOOKUP_TIMEOUT_SECONDS = 5
 HOST_IN_A_LOCATION_PATTERN = re.compile(
     r"(?:[a-z][a-z0-9+.-]*://)?(?:[^@/]*@)?(?P<host>[^/:?#]+)", re.IGNORECASE
 )
+
+
+def guarded_gitlab_host():
+    host_file = (
+        os.environ.get("GUARDED_GITLAB_HOST_FILE") or DEFAULT_GUARDED_GITLAB_HOST_FILE
+    )
+    try:
+        with open(host_file, encoding="utf-8") as host_file_handle:
+            return host_file_handle.read().strip().lower()
+    except OSError:
+        return ""
 
 
 def _lookup_output(lookup_command, working_directory=None):
@@ -140,13 +158,16 @@ def _hosts_glab_may_reach(simple_commands, creation_position, session_directory)
     return remote_hosts or {_host_of(glab_default_host())}
 
 
-def creation_targets_betha_gitlab(
+def creation_targets_guarded_gitlab(
     creation_form, simple_commands, creation_position, session_directory
 ):
+    guarded_host = guarded_gitlab_host()
+    if not guarded_host:
+        return False
     arguments = words_after_command_wrappers(simple_commands[creation_position])[1:]
     named_location = creation_form.location_named_by(arguments)
     if named_location:
-        return _host_of(named_location) == BETHA_GITLAB_HOST
-    return BETHA_GITLAB_HOST in _hosts_glab_may_reach(
+        return _host_of(named_location) == guarded_host
+    return guarded_host in _hosts_glab_may_reach(
         simple_commands, creation_position, session_directory
     )

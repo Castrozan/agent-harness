@@ -636,7 +636,7 @@ diff --git a/a2a_server/tests/unit/test_fleet_request_routing.py b/a2a_server/te
 index 8d3d56d..6456c25 100644
 --- a/a2a_server/tests/unit/test_fleet_request_routing.py
 +++ b/a2a_server/tests/unit/test_fleet_request_routing.py
-@@ -3,23 +3,24 @@ import json
+@@ -3,14 +3,15 @@ import json
  from a2a_server.fleet.agent_metadata import FleetAgentMetadata
  from a2a_server.fleet.http_handler import route_get_request, route_post_request
  from a2a_server.fleet.observation_loop import FleetObservationLoop
@@ -653,7 +653,7 @@ index 8d3d56d..6456c25 100644
 -    monkeypatch.setattr("a2a_server.backends.herdr_backend.time.sleep", lambda _: None)
 +    monkeypatch.setattr("a2a_server.backends.attached_agent_backend.time.sleep", lambda _: None)
      FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
-         "p2", tab_label="betha-qa"
+@@ -18,8 +19,8 @@
      ).install_into(monkeypatch)
      registry = AttachedAgentRegistry(FleetAgentMetadata({}), DAEMON_BASE_URL)
 -    FleetObservationLoop(registry).run_one_pass()

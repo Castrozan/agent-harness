@@ -1,6 +1,6 @@
 import pytest
 from merge_request_target_test_support import (
-    BETHA_CHECKOUT,
+    GUARDED_CHECKOUT,
     guard,
     install_machine_the_guard_looks_at,
     merge_request_assignee_guard_handler,
@@ -85,7 +85,7 @@ def test_an_assignee_flag_on_a_later_command_does_not_count():
         "URL=$(glab mr create --fill --yes)",
         'echo "opened $(glab mr new --fill)"',
         "echo `glab mr create --fill --yes`",
-        f"(cd {BETHA_CHECKOUT} && glab mr create --fill --yes)",
+        f"(cd {GUARDED_CHECKOUT} && glab mr create --fill --yes)",
         "if glab mr create --fill --yes; then echo opened; fi",
         "bash <<'EOF'\nglab mr create --fill --yes\nEOF",
     ],
