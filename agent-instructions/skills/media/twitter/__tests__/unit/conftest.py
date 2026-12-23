@@ -95,6 +95,7 @@ def twitter_tweet(twitter_user):
         id="tweet-1",
         text="caf",
         full_text="café",
+        retweeted_tweet=None,
         created_at="today",
         user=twitter_user,
         favorite_count=2,
