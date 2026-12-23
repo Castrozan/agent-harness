@@ -134,14 +134,20 @@ class Repository:
     def merge_fast_forward(self) -> CommandResult:
         return self.git("merge", "--ff-only", "--quiet", UPSTREAM_REFERENCE)
 
-    def update_submodules(self) -> CommandResult:
-        return self.git(
-            "submodule",
-            "update",
-            "--init",
-            "--recursive",
-            timeout_seconds=NETWORK_TIMEOUT_SECONDS,
-        )
+    def update_submodules(self) -> None:
+        for submodule_path in self.submodule_paths():
+            self.git(
+                "-c",
+                "merge.ff=only",
+                "submodule",
+                "update",
+                "--init",
+                "--recursive",
+                "--merge",
+                "--",
+                submodule_path,
+                timeout_seconds=NETWORK_TIMEOUT_SECONDS,
+            )
 
     def rebase_onto_upstream(self) -> str:
         if self.git(
