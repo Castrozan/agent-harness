@@ -3,8 +3,7 @@ from __future__ import annotations
 import itertools
 import os
 import re
-from collections.abc import Iterator
-from typing import NamedTuple
+from collections import namedtuple
 
 from personal_repository_policy import (
     is_public_personal_remote,
@@ -26,10 +25,9 @@ _GH_TEXT_FILE_OPTIONS = ("--body-file", "--notes-file", "-F")
 _GH_REPOSITORY_OPTIONS = ("--repo", "-R")
 
 
-class ProgramInvocation(NamedTuple):
-    program: str
-    arguments: list[str]
-    directory: str
+ProgramInvocation = namedtuple(
+    "ProgramInvocation", ("program", "arguments", "directory")
+)
 
 
 def _without_wrappers(words: list[str]) -> list[str]:
@@ -40,7 +38,7 @@ def _without_wrappers(words: list[str]) -> list[str]:
     return []
 
 
-def _program_invocations(command: str, directory: str) -> Iterator[ProgramInvocation]:
+def _program_invocations(command: str, directory: str):
     for simple_command in simple_commands_in(command):
         words = _without_wrappers(simple_command)
         if not words:
