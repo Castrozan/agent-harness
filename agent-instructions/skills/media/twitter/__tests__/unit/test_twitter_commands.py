@@ -45,6 +45,8 @@ def test_commands_preserve_cli_arguments_and_json(
     if kind in {"tweet", "tweets"}:
         assert item["text"] == "café"
         assert item["view_count"] == 10
+    if kind == "tweets":
+        assert result[1]["text"] == "RT @reader: café"
 
 
 @pytest.mark.parametrize(
