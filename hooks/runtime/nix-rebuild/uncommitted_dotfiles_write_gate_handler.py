@@ -54,11 +54,11 @@ def handle(hook_input: dict):
 def _uncommitted_entries_still_recorded_for(session_id: str) -> list[str]:
     from uncommitted_write_status import uncommitted_entries_among
 
-    written_paths = read_and_clear_dotfiles_writes(session_id)
-    uncommitted_entries = uncommitted_entries_among(written_paths)
-    if uncommitted_entries:
-        for written_path in written_paths:
-            append_dotfiles_write(session_id, written_path)
+    uncommitted_entries = uncommitted_entries_among(
+        recorded_dotfiles_writes(session_id)
+    )
+    if not uncommitted_entries:
+        forget_dotfiles_writes(session_id)
     return uncommitted_entries
 
 
