@@ -1,6 +1,6 @@
 ---
 name: herdr
-description: Operate herdr workspaces, tabs, panes, processes, and persistent interactive agent sessions. Use for layout, process control, inspection, input, waiting, and takeover. On macOS use rex instead.
+description: Operate herdr workspaces, tabs, panes, processes, and persistent interactive agent sessions. Use for layout, process control, inspection, input, waiting, and takeover; on macOS use rex instead.
 ---
 
 ### Orientation
