@@ -89,8 +89,8 @@ def build_unlisted_background_wait_deny_reason(
     return (
         f"{execution_context_label} is a background wait outside the known-good "
         f"shapes: {rules_list_text}. {explanations_text} Allowed waits: a native "
-        f"blocking wait such as 'herdr agent wait <pane> --until done --timeout "
-        f"<ms>', or a wait matching {PEER_EVENT_STREAM_UNDER_MONITOR_SHAPE}. Read "
+        f"blocking wait such as 'wait-for-event process <pid>', or a wait matching "
+        f"{PEER_EVENT_STREAM_UNDER_MONITOR_SHAPE}. Read "
         f"{BACKGROUND_WAIT_SHAPES_REFERENCE_FILE_PATH} for each shape, then retry."
     )
 
