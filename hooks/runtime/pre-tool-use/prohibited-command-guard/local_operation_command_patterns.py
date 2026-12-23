@@ -112,8 +112,8 @@ LOCAL_OPERATION_BASH_COMMAND_PATTERNS = [
         rf"{COMMAND_INVOCATION_POSITION_PREFIX}claude(?![\w-])[^;&|`)\n]*?\s(?:-p|--print)(?:[=\s'\"]|$)",
         "claude -p/--print needs the prefix "
         f"{SANCTIONED_HEADLESS_CLAUDE_OVERRIDE_SENTINEL} for a sanctioned one-off; "
-        "otherwise drive an interactive session. Read the herdr skill for more "
-        "information.",
+        "otherwise drive an interactive session. Read the orchestrate skill for "
+        "more information.",
         SANCTIONED_HEADLESS_CLAUDE_OVERRIDE_SENTINEL,
     ),
 ]
