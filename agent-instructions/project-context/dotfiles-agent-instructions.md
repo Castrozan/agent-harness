@@ -75,7 +75,7 @@ problem at its source before adding a systemd unit, timer, daemon, or any other 
 Use the smallest checks that verify the change; a formatting-only edit needs none. Build or evaluate Nix only via
 `rebuild`; CI covers what it skips. Require CI only for affected integrations or platforms local checks cannot verify.
 
-Test every Neovim change live in a new Herdr pane; automated and headless checks do not replace this manual test.
+Test every Neovim change live in a new terminal pane; automated and headless checks do not replace this manual test.
 
 Before adding or keeping a test or an eval case, read what earns one in `repository/verification/TESTING.md`.
 
