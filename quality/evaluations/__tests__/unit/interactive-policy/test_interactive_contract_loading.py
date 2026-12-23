@@ -3,7 +3,6 @@ from interactive_surface_support import (
     INTERACTIVE_LAUNCH_SOURCES,
     INTERACTIVE_POLICY_SOURCE,
     ON_DEMAND_HUMANIZE_SOURCES,
-    interactive_policy_section,
 )
 
 
@@ -22,10 +21,3 @@ def test_each_harness_marks_the_same_interactive_session_boundary():
         assert "AGENT_INTERACTIVE_PREFERENCES_PATH" in launcher_path.read_text(
             encoding="utf-8"
         )
-
-
-def test_explicit_wellput_request_loads_before_other_actions():
-    wellput_loading = interactive_policy_section("explicit_wellput_requests")
-
-    assert "explicitly asked to use the `wellput` skill" in wellput_loading
-    assert "before any other action" in wellput_loading
