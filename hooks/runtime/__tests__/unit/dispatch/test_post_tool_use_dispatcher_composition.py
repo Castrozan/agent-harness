@@ -31,7 +31,11 @@ def test_post_tool_use_dispatcher_composes_only_active_handlers():
         "record_changed_nix_file_handler",
         "record_dotfiles_write_handler",
         "line_count_limit_guard_handler",
+        "commit_dotfiles_edit_handler",
     }
+    assert ordered_handler_module_names()[-1] == "commit_dotfiles_edit_handler", (
+        "the commit must hold what the formatters left behind"
+    )
     assert handlers["record_skill_invocation_handler"].tool_matcher == "Skill"
     assert handlers["record_codex_skill_read_handler"].tool_matcher == "Bash"
     for edit_or_write_handler_module_name in (
