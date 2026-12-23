@@ -12,6 +12,16 @@ TEST_DIRECTORY_NAMES = frozenset({"__tests__", "tests"})
 
 
 def commit_failure_for(working_tree: str, paths: list[str]) -> str:
+    tree_digest = hashlib.sha256(working_tree.encode()).hexdigest()[:16]
+    queue_path = os.path.join(
+        hook_state_directory(), f"dotfiles-edit-commit-{tree_digest}.lock"
+    )
+    with open(queue_path, "w") as commit_queue:
+        fcntl.flock(commit_queue, fcntl.LOCK_EX)
+        return _commit_failure_while_queued(working_tree, paths)
+
+
+def _commit_failure_while_queued(working_tree: str, paths: list[str]) -> str:
     subject = commit_subject_for(working_tree, paths)
     failure = ""
     for _ in range(COLLISION_ATTEMPTS):
