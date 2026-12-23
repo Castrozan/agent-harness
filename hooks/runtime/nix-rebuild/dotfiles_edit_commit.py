@@ -5,23 +5,22 @@ import re
 import subprocess
 import time
 
-GIT_COMMIT_TIMEOUT_SECONDS = 6
-INDEX_LOCK_ATTEMPTS = 10
-INDEX_LOCK_RETRY_SECONDS = 0.2
-INDEX_LOCK_MARKER = "index.lock"
+COLLISION_ATTEMPTS = 25
+COLLISION_RETRY_SECONDS = 0.2
+COLLISION_MARKERS = ("index.lock", "cannot lock ref")
 TEST_DIRECTORY_NAMES = frozenset({"__tests__", "tests"})
 
 
 def commit_failure_for(working_tree: str, paths: list[str]) -> str:
     subject = commit_subject_for(working_tree, paths)
     failure = ""
-    for _ in range(INDEX_LOCK_ATTEMPTS):
+    for _ in range(COLLISION_ATTEMPTS):
         failure = _git_failure(working_tree, ["add", "--", *paths]) or _git_failure(
             working_tree, ["commit", "--quiet", "-m", subject, "--", *paths]
         )
-        if INDEX_LOCK_MARKER not in failure:
+        if not any(marker in failure for marker in COLLISION_MARKERS):
             return failure
-        time.sleep(INDEX_LOCK_RETRY_SECONDS)
+        time.sleep(COLLISION_RETRY_SECONDS)
     return failure
 
 
@@ -46,16 +45,12 @@ def _commit_type_for(relative_path: str) -> str:
 
 
 def _git_failure(working_tree: str, arguments: list[str]) -> str:
-    try:
-        completed = subprocess.run(
-            ["git", "--literal-pathspecs", "-C", working_tree, *arguments],
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            timeout=GIT_COMMIT_TIMEOUT_SECONDS,
-        )
-    except subprocess.TimeoutExpired:
-        return f"git {arguments[0]} exceeded {GIT_COMMIT_TIMEOUT_SECONDS} seconds"
+    completed = subprocess.run(
+        ["git", "--literal-pathspecs", "-C", working_tree, *arguments],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+    )
     if completed.returncode == 0:
         return ""
     return (completed.stderr.strip() or completed.stdout.strip())[-600:] or (
