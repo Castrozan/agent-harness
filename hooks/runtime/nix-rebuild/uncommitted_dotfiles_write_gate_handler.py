@@ -19,8 +19,8 @@ for _shared_module_candidate_directory in _SHARED_MODULE_CANDIDATE_DIRECTORIES:
         sys.path.insert(0, _shared_module_candidate_directory)
 
 from dotfiles_write_ledger import (  # noqa: E402
-    append_dotfiles_write,
-    read_and_clear_dotfiles_writes,
+    forget_dotfiles_writes,
+    recorded_dotfiles_writes,
     session_has_recorded_dotfiles_writes,
 )
 
