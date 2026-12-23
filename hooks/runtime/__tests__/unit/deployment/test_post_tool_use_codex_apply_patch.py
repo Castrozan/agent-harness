@@ -39,7 +39,7 @@ def make_dotfiles_repository_holding(root, *relative_paths):
     for relative_path in (marker, *relative_paths):
         committed_file = root / relative_path
         committed_file.parent.mkdir(parents=True, exist_ok=True)
-        committed_file.write_text("{}")
+        committed_file.write_text(TEXT_NO_FORMATTER_REWRITES)
     as_fixture_author = ["-c", "user.email=t@t", "-c", "user.name=t"]
     for arguments in (
         ["init", "-q"],
