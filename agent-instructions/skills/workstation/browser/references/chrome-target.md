@@ -55,9 +55,12 @@ rendering or recording until the tab is visible.
 
 ### Worker ownership
 
-The completion hook closes headless workers owned by the current Herdr pane or Codex thread. It keeps attached workers
-for 30 minutes after the last browser call to preserve consent between turns. Explicitly stop the worker at completion.
-After a restart enumerate pages and refresh snapshots because IDs and uids can change.
+A herdr pane on chise or a Codex thread owns its worker. The completion hook closes that owner's headless worker and
+keeps an attached one for 30 minutes after the last browser call to preserve consent between turns. Any other session,
+such as Claude Code in Rex on a Mac, shares one worker per user that no hook closes.
+
+Explicitly stop the worker at completion. After a restart enumerate pages and refresh snapshots because IDs and uids
+can change.
 
 ### Recording
 
