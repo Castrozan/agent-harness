@@ -29,7 +29,7 @@ unrelated work goes to a new tab.
 
 ### Launching a peer in Rex
 
-On a Mac, run `rex split -b "$REX_BLOCK" --focus=false -c <dir> --interactive --json -- <harness> <arguments>` and keep
+In Rex, run `rex split -b "$REX_BLOCK" --focus=false -c <dir> --interactive --json -- <harness> <arguments>` and keep
 the block id it returns. Without `-b` the split lands on the focused block, which may be one the human switched to.
 `--interactive` gives the harness the user's normal shell environment.
 
