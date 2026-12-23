@@ -28,21 +28,24 @@ def append_path_to_session_ledger(
         pass
 
 
-def read_and_clear_session_ledger(ledger_name: str, session_id: str) -> list[str]:
-    ledger_path = session_ledger_path(ledger_name, session_id)
+def read_session_ledger(ledger_name: str, session_id: str) -> list[str]:
     try:
-        with open(ledger_path) as ledger_file:
-            recorded_paths = [line.strip() for line in ledger_file if line.strip()]
+        with open(session_ledger_path(ledger_name, session_id)) as ledger_file:
+            return list(
+                dict.fromkeys(line.strip() for line in ledger_file if line.strip())
+            )
     except OSError:
         return []
+
+
+def clear_session_ledger(ledger_name: str, session_id: str) -> None:
     try:
-        os.remove(ledger_path)
+        os.remove(session_ledger_path(ledger_name, session_id))
     except OSError:
         pass
-    deduplicated_paths: list[str] = []
-    already_seen: set[str] = set()
-    for recorded_path in recorded_paths:
-        if recorded_path not in already_seen:
-            already_seen.add(recorded_path)
-            deduplicated_paths.append(recorded_path)
-    return deduplicated_paths
+
+
+def read_and_clear_session_ledger(ledger_name: str, session_id: str) -> list[str]:
+    recorded_paths = read_session_ledger(ledger_name, session_id)
+    clear_session_ledger(ledger_name, session_id)
+    return recorded_paths
