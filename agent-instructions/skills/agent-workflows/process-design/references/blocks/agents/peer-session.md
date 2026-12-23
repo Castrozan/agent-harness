@@ -28,4 +28,4 @@ In-process teammates are not restored on resume; stale task status blocks depend
 
 ### Harness
 
-Terminal panes through the `orchestrate` skill; Claude Code agent teams and background sessions; OpenCode child sessions.
+Terminal panes through `orchestrate`; Claude Code agent teams and background sessions; OpenCode child sessions.
