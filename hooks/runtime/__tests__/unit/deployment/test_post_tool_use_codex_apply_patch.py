@@ -1,9 +1,11 @@
 import os
+import subprocess
 
 from flat_deploy_test_support import (
     flatten_into_single_runtime_directory,
     run_flattened_hook,
 )
+from hook_module_loader import HOOK_SUBPROCESS_TIMEOUT_SECONDS
 
 CODEX_SURFACE_ARGUMENT = "--surface=codex"
 
