@@ -1,8 +1,9 @@
 ### Workspace
 
-Hold your sub-sessions in a workspace of their own: create one with `herdr workspace create --label <goal> --no-focus`
-and start each sub-session as its own tab there, never as a split of your tab. Only orchestrate; the sub-sessions do the
-work.
+Hold your sub-sessions in a workspace of their own and start each one as its own tab there, never as a split of your
+tab. On chise, create it with `herdr workspace create --label <goal> --no-focus`. On a Mac it is a Rex session: create
+it with `rex new <goal>`, then each tab with `rex window new <name> -s <goal> -c <dir> --focus=false --interactive --
+<harness> <arguments>`. Only orchestrate; the sub-sessions do the work.
 
 ### Tidying
 
