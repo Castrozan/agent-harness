@@ -87,17 +87,17 @@ name or pane id. Clawde agents carry no Servant, so address them by peer name.
 ### The drive loop
 
 Drive a helper on your own goal with this loop, one turn at a time: 1) fix the goal and the evidence that would settle
-it before dispatching; 2) resolve the peer from the live directory, spawning one through herdr when none fits, and
-confirm it is idle; 3) dispatch one self-contained task naming the goal, the constraints, where to work, and what to
-report; 4) watch the turn to its end instead of assuming the first answer is final;
+it before dispatching; 2) resolve the peer from the live directory, launching one when none fits, and confirm it is
+idle; 3) dispatch one self-contained task naming the goal, the constraints, where to work, and what to report; 4) watch
+the turn to its end instead of assuming the first answer is final;
 
 5\) inspect the artifact the turn produced, never the peer's account of it; 6) answer whatever the peer asks, and
 correct with one instruction naming the specific gap; 7) repeat from step 3 with the next increment, and re-route the
 work when two corrections have not moved it;
 
-8\) close out by telling the peer the goal is met, closing every local peer pane you launched under `herdr`'s owned-pane
-cleanup rule, and removing only what is yours, such as a worktree or a scratch file. Give the peer the smallest
-increment that produces inspectable evidence, because a turn you cannot check is a turn you cannot correct.
+8\) close out by telling the peer the goal is met, closing by its literal id every local peer pane you launched and no
+other, and removing only what is yours, such as a worktree or a scratch file. Give the peer the smallest increment that
+produces inspectable evidence, because a turn you cannot check is a turn you cannot correct.
 
 A sub-session you orchestrate owns its whole goal and plans its own steps, so it gets no increments or corrections from
 this loop; [decisions](references/decisions.md) owns what it hears from you.
