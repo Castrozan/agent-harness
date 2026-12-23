@@ -65,7 +65,8 @@ let
     skillName: !(builtins.elem skillName privateIndexedSkillNames)
   ) privateSkillNames;
 
-  skillNamesOffTheGlobalSurface = dotfilesRepoSkillNames ++ uninjectedSkillNames;
+  skillNamesOffTheGlobalSurface =
+    dotfilesRepoSkillNames ++ uninjectedSkillNames ++ skillNamesForAnotherPlatform;
 
   effectiveInteractiveSkillNames =
     {
