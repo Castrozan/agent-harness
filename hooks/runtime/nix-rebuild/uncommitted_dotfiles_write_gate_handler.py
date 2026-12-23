@@ -25,19 +25,11 @@ from dotfiles_write_ledger import (  # noqa: E402
 )
 
 SHELL_TOOL_NAME = "Bash"
-TOOL_NAMES_THAT_CONTINUE_OR_INSPECT_THE_CHANGE = frozenset(
-    {
-        "Edit",
-        "Write",
-        "MultiEdit",
-        "NotebookEdit",
-        "apply_patch",
-        "Read",
-        "Grep",
-        "Glob",
-        "Skill",
-        "ToolSearch",
-    }
+TOOL_NAMES_THAT_EDIT_FILES = frozenset(
+    {"Edit", "Write", "MultiEdit", "NotebookEdit", "apply_patch"}
+)
+TOOL_NAMES_THAT_ONLY_INSPECT = frozenset(
+    {"Read", "Grep", "Glob", "Skill", "ToolSearch"}
 )
 SHELL_COMMAND_NAMES_THAT_COMMIT_OR_REVERT = frozenset({"git", "cd", "rm", "mv"})
 SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT = frozenset(
@@ -72,11 +64,21 @@ def _uncommitted_entries_still_recorded_for(session_id: str) -> list[str]:
     return uncommitted_entries
 
 
+def _edit_repairs_a_staged_write(hook_input: dict) -> bool:
+    from changed_file_paths import collect_changed_file_paths
+    from uncommitted_write_status import is_fully_staged
+
+    edited_paths = collect_changed_file_paths(hook_input)
+    return bool(edited_paths) and all(map(is_fully_staged, edited_paths))
+
+
 def _tool_call_serves_the_pending_commit(hook_input: dict) -> bool:
     from codex_tool_payload import matchable_tool_names
 
     tool_names = set(matchable_tool_names(hook_input.get("tool_name", "")))
-    if tool_names & TOOL_NAMES_THAT_CONTINUE_OR_INSPECT_THE_CHANGE:
+    if tool_names & TOOL_NAMES_THAT_EDIT_FILES:
+        return _edit_repairs_a_staged_write(hook_input)
+    if tool_names & TOOL_NAMES_THAT_ONLY_INSPECT:
         return True
     if not _is_shell_tool_call(hook_input):
         return False
