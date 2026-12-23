@@ -64,10 +64,16 @@ def test_rex_events_keep_agent_state_current_without_asking_rex_again(
     rex.emit_block_event(
         "block:live", "program_status_changed", {"id": "", "record": working}
     )
-    status_while_working = multiplexer.read_agent_state("block:live").agent_status
+    rex.emit_block_event(
+        "block:live", "program_status_removed", {"ids": ["background-task"]}
+    )
+    state_after_a_background_task_ended = multiplexer.read_agent_state("block:live")
+    rex.emit_block_event("block:unnamed", "program_status_removed", {"ids": [""]})
     rex.emit_block_event("block:live", "process_changed", {"foreground": {"pid": 99}})
 
-    assert status_while_working == "working"
+    assert state_after_a_background_task_ended.agent_status == "working"
+    assert state_after_a_background_task_ended.harness == "claude"
+    assert multiplexer.read_agent_state("block:unnamed").harness is None
     assert multiplexer.read_agent_state("block:live").harness is None
     assert "block:live" not in {
         pane.pane_id for pane in multiplexer.discover_agent_panes()
