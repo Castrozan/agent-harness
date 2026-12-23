@@ -60,8 +60,40 @@ def add_submodule(tmp_path, repository):
 
 
 def fresh_session(session_id):
-    dotfiles_write_ledger.read_and_clear_dotfiles_writes(session_id)
+    dotfiles_write_ledger.forget_dotfiles_writes(session_id)
     return session_id
+
+
+def edit_through_the_hooks(session_id, edited_file, content):
+    hook_input = {
+        "session_id": session_id,
+        "tool_name": "Write",
+        "tool_input": {"file_path": str(edited_file)},
+    }
+    mark_clean_dotfiles_before_edit_handler.handle(hook_input)
+    edited_file.write_text(content)
+    record_dotfiles_write_handler.handle(hook_input)
+    return commit_dotfiles_edit_handler.handle(hook_input)
+
+
+def git_output(repository, *arguments):
+    return subprocess.run(
+        ["git", "-C", str(repository), *arguments],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=HOOK_SUBPROCESS_TIMEOUT_SECONDS,
+    ).stdout.strip()
+
+
+def let_the_fixture_commit_by_itself(repository, hooks_directory="/dev/null"):
+    for name, value in (
+        ("user.name", "t"),
+        ("user.email", "t@t"),
+        ("commit.gpgsign", "false"),
+        ("core.hooksPath", str(hooks_directory)),
+    ):
+        git(repository, "config", name, value)
 
 
 def record_write_of(session_id, written_file):
