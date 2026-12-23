@@ -14,6 +14,12 @@ dotfiles_write_ledger = import_hyphenated_hook_module("dotfiles_write_ledger")
 record_dotfiles_write_handler = import_hyphenated_hook_module(
     "record_dotfiles_write_handler"
 )
+mark_clean_dotfiles_before_edit_handler = import_hyphenated_hook_module(
+    "mark_clean_dotfiles_before_edit_handler"
+)
+commit_dotfiles_edit_handler = import_hyphenated_hook_module(
+    "commit_dotfiles_edit_handler"
+)
 uncommitted_dotfiles_write_gate_handler = import_hyphenated_hook_module(
     "uncommitted_dotfiles_write_gate_handler"
 )
