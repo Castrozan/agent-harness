@@ -87,6 +87,19 @@ def test_read_failures_emit_json_context(
         assert arguments[1] in failure.values()
 
 
+def test_retweet_keeps_the_original_author_beside_the_full_text(
+    twitter_modules, twitter_tweet
+):
+    twitter_tweet.full_text = "the whole original post"
+    twitter_tweet.retweeted_tweet = SimpleNamespace(
+        full_text="the whole original post",
+        user=SimpleNamespace(screen_name="author"),
+    )
+    serialized = twitter_modules.serializers.serialize_tweet(twitter_tweet)
+    assert serialized["text"] == "RT @author: the whole original post"
+    assert serialized["user"]["username"] == "reader"
+
+
 def test_replies_apply_limit_and_thread_omits_duplicate_root(
     twitter_modules, twitter_tweet, monkeypatch, capsys
 ):
