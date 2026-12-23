@@ -93,7 +93,8 @@ def twitter_user():
 def twitter_tweet(twitter_user):
     return SimpleNamespace(
         id="tweet-1",
-        text="café",
+        text="caf",
+        full_text="café",
         created_at="today",
         user=twitter_user,
         favorite_count=2,
