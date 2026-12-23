@@ -21,6 +21,16 @@ def uncommitted_entries_among(written_paths: list[str]) -> list[str]:
     return sorted(set(uncommitted_entries))
 
 
+def is_fully_staged(path: str) -> bool:
+    working_tree = _enclosing_working_tree(path)
+    if working_tree is None:
+        return False
+    status = _git_output(
+        working_tree, ["status", "--porcelain=v1", "--no-renames", "--", path]
+    )
+    return len(status) > 3 and status[0] not in " ?" and status[1] == " "
+
+
 def _enclosing_working_tree(path: str) -> str | None:
     existing_directory = os.path.abspath(path)
     while not os.path.isdir(existing_directory):
