@@ -137,9 +137,11 @@ quality regression or a deliberate instruction improvement.
 
 ### Herdr server restart
 
-herdr runs as one shared server, the `default` session, hosting the whole clawde fleet, the steward, and the interactive
-session at once. Rebuild must preserve attached clients and running pane processes; installing a new package does not
-mean the running server has changed. Activating a server update requires the user's explicit approval, current or prior:
-live handoff preserves pane processes but disconnects clients, while a full `herdr server stop` and relaunch restarts
-every session and drops the whole fleet. Keep server activation separate from ordinary rebuilds. When a full restart is
-approved, stop the server detached after a short delay so the final report flushes before this session drops.
+Only chise runs herdr; the Macs run Rex. On chise, herdr is one shared server, the `default` session, hosting the whole
+clawde fleet, the steward, and the interactive session at once. Rebuild must preserve attached clients and running pane
+processes; installing a new package does not mean the running server has changed.
+
+Activating a server update requires the user's explicit approval, current or prior: live handoff preserves pane
+processes but disconnects clients, while a full `herdr server stop` and relaunch restarts every session and drops the
+whole fleet. Keep server activation separate from ordinary rebuilds. When a full restart is approved, stop the server
+detached after a short delay so the final report flushes before this session drops.
