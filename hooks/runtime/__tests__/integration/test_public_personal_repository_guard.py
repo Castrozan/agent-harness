@@ -8,11 +8,11 @@ import pytest
 def repository_with_remote(tmp_path):
     def create(remote_url):
         repository = tmp_path / "checkout"
-        subprocess.run(["git", "init", "-q", str(repository)], check=True)
-        subprocess.run(
-            ["git", "-C", str(repository), "remote", "add", "origin", remote_url],
-            check=True,
-        )
+        for arguments in (
+            ["init", "-q", str(repository)],
+            ["-C", str(repository), "remote", "add", "origin", remote_url],
+        ):
+            subprocess.run(["git", *arguments], check=True, timeout=30)
         return repository
 
     return create
