@@ -55,6 +55,9 @@ POST_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="line_count_limit_guard_handler", tool_matcher="Edit|Write"
     ),
+    HookHandler(
+        handler_module_name="commit_dotfiles_edit_handler", tool_matcher="Edit|Write"
+    ),
 ]
 
 
