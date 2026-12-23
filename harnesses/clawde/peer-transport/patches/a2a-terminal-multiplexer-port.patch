@@ -636,33 +636,26 @@ diff --git a/a2a_server/tests/unit/test_fleet_request_routing.py b/a2a_server/te
 index 8d3d56d..6456c25 100644
 --- a/a2a_server/tests/unit/test_fleet_request_routing.py
 +++ b/a2a_server/tests/unit/test_fleet_request_routing.py
-@@ -3,14 +3,15 @@ import json
- from a2a_server.fleet.agent_metadata import FleetAgentMetadata
- from a2a_server.fleet.http_handler import route_get_request, route_post_request
+@@ -5,6 +5,7 @@ import json
  from a2a_server.fleet.observation_loop import FleetObservationLoop
  from a2a_server.fleet.registry import AttachedAgentRegistry
  from a2a_server.fleet.request_router import FleetRequestRouter
 +from a2a_server.terminal_multiplexers.herdr import HerdrMultiplexer
- 
+
  from fake_herdr_fleet import FakeHerdrFleet
- 
- DAEMON_BASE_URL = "http://127.0.0.1:7000"
- 
- 
+
+@@ -14,3 +15,3 @@
  def build_router_over_a_two_agent_fleet(monkeypatch) -> FleetRequestRouter:
 -    monkeypatch.setattr("a2a_server.backends.herdr_backend.time.sleep", lambda _: None)
 +    monkeypatch.setattr("a2a_server.backends.attached_agent_backend.time.sleep", lambda _: None)
      FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
-@@ -18,8 +19,8 @@
+@@ -18,5 +19,5 @@
      ).install_into(monkeypatch)
      registry = AttachedAgentRegistry(FleetAgentMetadata({}), DAEMON_BASE_URL)
 -    FleetObservationLoop(registry).run_one_pass()
 +    FleetObservationLoop(registry, [HerdrMultiplexer()]).run_one_pass()
      return FleetRequestRouter(registry)
- 
- 
- def decoded(response: tuple[int, str, bytes]) -> tuple[int, dict]:
-     status_code, _, body_bytes = response
+
 diff --git a/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py b/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py
 index d176064..6e59d6b 100644
 --- a/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py
