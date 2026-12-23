@@ -60,13 +60,16 @@ def _commit_type_for(relative_path: str) -> str:
 
 
 def _git_failure(working_tree: str, arguments: list[str]) -> str:
-    completed = subprocess.run(
-        ["git", "--literal-pathspecs", "-C", working_tree, *arguments],
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        text=True,
-        timeout=GIT_COMMAND_TIMEOUT_SECONDS,
-    )
+    try:
+        completed = subprocess.run(
+            ["git", "--literal-pathspecs", "-C", working_tree, *arguments],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=GIT_COMMAND_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        return f"git {arguments[0]} exceeded {GIT_COMMAND_TIMEOUT_SECONDS} seconds"
     if completed.returncode == 0:
         return ""
     return (completed.stderr.strip() or completed.stdout.strip())[-600:] or (
