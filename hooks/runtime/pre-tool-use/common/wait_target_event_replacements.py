@@ -16,7 +16,11 @@ WAIT_TARGET_PATTERNS_IN_PRIORITY_ORDER = (
         r"\borchestrator\s+(?:heartbeat\s+show|status)\b|\bherdr\s+agent\s+(?:read|get|list|wait)\b"
         r"|\ba2a\s+(?:status|inbox|list)\b",
     ),
-    ("pane-output", r"\bherdr\s+pane\s+(?:read|get|list)\b|\btmux\s+capture-pane\b"),
+    (
+        "pane-output",
+        r"\bherdr\s+pane\s+(?:read|get|list)\b|\brex\s+(?:block\s+)?capture\b"
+        r"|\btmux\s+capture-pane\b",
+    ),
     (
         "process-exit",
         r"\bpgrep\b|\bkill\s+-0\b|\bps\s+(?:-p|aux|-ef)\b|\bpidof\b|/proc/",
