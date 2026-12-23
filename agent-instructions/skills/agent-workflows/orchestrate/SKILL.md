@@ -125,7 +125,7 @@ match on.
 
 The answer is pane text filtered to that harness's own marker lines, so continuation lines, lists, and tables are
 dropped and a multi-line reply arrives as its first line only. Ask for anything longer than a sentence as a file, a
-commit, or a diff and read that yourself; read the pane through herdr when you need what the task view discarded.
+commit, or a diff and read that yourself; read the pane itself when you need what the task view discarded.
 
 ### Decisions travel as cards
 
