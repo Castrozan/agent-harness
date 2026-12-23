@@ -106,8 +106,12 @@ workflows as Archon YAML definitions under `agent-harness/workflows/definitions/
 
 ### Workflow
 
-After editing, in this order: 1) stage each changed file by name; 2) commit; 3) review substantive commits per
-[change review scope](#change-review-scope); 4) run the verification [testing](#testing) requires; 5) push; 6) when CI
+Commit every edit on its own: right after each file edit, make your very next call the `git add` of that file by name
+and its `git commit`, in the repository or submodule that owns it. Never batch edits or run anything else in between. A
+hook denies whatever comes before that commit; plan so you never trigger it.
+
+Once every edit is committed, in this order: 1) review substantive commits per
+[change review scope](#change-review-scope); 2) run the verification [testing](#testing) requires; 3) push; 4) when CI
 is required, watch every run for the full SHA in the background and accept only terminal success. A CI run reports all
 its failures, so fix the whole batch before pushing again.
 
