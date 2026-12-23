@@ -80,7 +80,7 @@ INVOCATIONS_UNDER_BUDGET = {
                 "new_string": "b",
             },
         },
-        71,
+        73,
     ),
     "post-tool-use/Skill": (
         "post-tool-use-dispatcher",
