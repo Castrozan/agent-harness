@@ -31,6 +31,7 @@ let
     "deep-work"
     "deliver"
     "explore"
+    "herdr"
     "humanize"
     "wellput"
     "instructions"
@@ -40,12 +41,7 @@ let
     "review"
     "url-shortener"
     "workspace"
-  ]
-  ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-    "herdr"
   ];
-
-  skillNamesForAnotherPlatform = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "herdr" ];
 
   dotfilesRepoSkillNames = [
     "agent-harness"
@@ -65,8 +61,7 @@ let
     skillName: !(builtins.elem skillName privateIndexedSkillNames)
   ) privateSkillNames;
 
-  skillNamesOffTheGlobalSurface =
-    dotfilesRepoSkillNames ++ uninjectedSkillNames ++ skillNamesForAnotherPlatform;
+  skillNamesOffTheGlobalSurface = dotfilesRepoSkillNames ++ uninjectedSkillNames;
 
   effectiveInteractiveSkillNames =
     {
