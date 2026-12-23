@@ -21,13 +21,3 @@ def append_dotfiles_write(session_id: str, file_path: str) -> None:
 
 def read_and_clear_dotfiles_writes(session_id: str) -> list[str]:
     return read_and_clear_session_ledger(DOTFILES_WRITE_LEDGER_NAME, session_id)
-
-
-def recorded_dotfiles_writes(session_id: str) -> list[str]:
-    try:
-        with open(
-            session_ledger_path(DOTFILES_WRITE_LEDGER_NAME, session_id)
-        ) as ledger_file:
-            return [line.strip() for line in ledger_file if line.strip()]
-    except OSError:
-        return []
