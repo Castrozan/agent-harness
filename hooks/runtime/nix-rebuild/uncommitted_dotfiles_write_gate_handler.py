@@ -48,9 +48,7 @@ def handle(hook_input: dict):
 
     from uncommitted_write_notice import notice_to_commit_now
 
-    notice = notice_to_commit_now(uncommitted_entries)
-    notice.decision = "deny"
-    return notice
+    return notice_to_commit_now(uncommitted_entries)
 
 
 def _uncommitted_entries_still_recorded_for(session_id: str) -> list[str]:
