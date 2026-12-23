@@ -16,9 +16,10 @@ shares none of your context, holds one task at a time, and answers through scrap
 loop of small dispatches and inspections rather than a handoff.
 
 This skill owns peer placement, transport, and that loop; general workspace, tab, and pane mechanics belong to the
-machine's multiplexer skill, `rex` on the Macs and `herdr` on chise. Decomposing a large goal and writing a long
-autonomous brief belong to `deliver`. Drive a peer when the work needs another machine, another harness, a session that
-outlives you, or a session already holding the context; use your own subagents for read-only breadth instead.
+skill of the multiplexer you run in: `rex` when `REX_BLOCK` is set, `herdr` when `HERDR_PANE_ID` is. Decomposing a large
+goal and writing a long autonomous brief belong to `deliver`. Drive a peer when the work needs another machine, another
+harness, a session that outlives you, or a session already holding the context; use your own subagents for read-only
+breadth instead.
 
 ### Placing a local peer
 
