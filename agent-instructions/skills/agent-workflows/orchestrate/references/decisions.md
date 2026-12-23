@@ -68,10 +68,11 @@ is still owed by him, read `orchestrator ledger list`.
 
 ### Event loop
 
-Start `orchestrator watch --workspace <id>` as a background streaming monitor and act on each line it prints, adding
-`--pane <id>` per session when the workspace also holds others. `BLOCKED` and `DONE` name a pane whose agent stopped,
-and `STARTED` and `EXITED` follow the workspace. Cards and blocked or done heartbeats also reach you as a2a
-notifications while you are idle. React to these events; never poll panes or heartbeats on a timer.
+Start `orchestrator watch --workspace <workspace>`, the herdr workspace id or the Rex session label, as a background
+streaming monitor and act on each line it prints, adding `--pane <id>` per session when the workspace also holds others.
+`BLOCKED` and `DONE` name a pane whose agent stopped, and `STARTED` and `EXITED` follow the workspace. Cards and blocked
+or done heartbeats also reach you as a2a notifications while you are idle. React to these events; never poll panes or
+heartbeats on a timer.
 
 After your own session restarts or compacts, restart the watch before anything else, since the restart killed it.
 At start the watch prints `EXITED` for every `--pane` whose agent is already gone, so a peer that died meanwhile still
