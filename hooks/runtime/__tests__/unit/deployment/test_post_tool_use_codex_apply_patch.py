@@ -8,6 +8,7 @@ from flat_deploy_test_support import (
 from hook_module_loader import HOOK_SUBPROCESS_TIMEOUT_SECONDS
 
 CODEX_SURFACE_ARGUMENT = "--surface=codex"
+TEXT_NO_FORMATTER_REWRITES = "1\n"
 
 
 def run_codex_post_tool_use_dispatcher(tmp_path, payload, environment=None):
