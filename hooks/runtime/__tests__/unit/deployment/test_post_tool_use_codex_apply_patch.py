@@ -60,12 +60,9 @@ def recorded_ledger_contents(tmp_path):
 
 
 def test_a_changed_nix_file_is_recorded_silently_on_codex_apply_patch(tmp_path):
-    make_directory_look_like_dotfiles_repository(tmp_path)
-    codex_hooks_directory = (
-        tmp_path / "agent-harness" / "hooks" / "integrations" / "codex"
+    make_dotfiles_repository_holding(
+        tmp_path, "agent-harness/hooks/integrations/codex/codex-hooks-configuration.nix"
     )
-    codex_hooks_directory.mkdir(parents=True)
-    codex_hooks_directory.joinpath("codex-hooks-configuration.nix").write_text("{}")
     patch = "*** Begin Patch\n*** Update File: agent-harness/hooks/integrations/codex/codex-hooks-configuration.nix\n*** End Patch"
     result = run_codex_post_tool_use_dispatcher(
         tmp_path, apply_patch_payload(patch, tmp_path)
