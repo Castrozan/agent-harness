@@ -9,6 +9,7 @@ import time
 
 from hook_state_directory import hook_state_directory
 
+GIT_COMMAND_TIMEOUT_SECONDS = 60
 COLLISION_ATTEMPTS = 25
 COLLISION_RETRY_SECONDS = 0.2
 COLLISION_MARKERS = ("index.lock", "cannot lock ref")
