@@ -32,11 +32,24 @@ def apply_patch_payload(patch_text, working_directory):
     }
 
 
-def make_directory_look_like_dotfiles_repository(root):
-    (root / ".git").mkdir()
-    marker = root / "agent-harness" / "hooks" / "runtime" / "nix-rebuild"
-    marker.mkdir(parents=True)
-    marker.joinpath("nix_file_location.py").write_text("")
+def make_dotfiles_repository_holding(root, *relative_paths):
+    marker = "agent-harness/hooks/runtime/nix-rebuild/nix_file_location.py"
+    for relative_path in (marker, *relative_paths):
+        committed_file = root / relative_path
+        committed_file.parent.mkdir(parents=True, exist_ok=True)
+        committed_file.write_text("{}")
+    as_fixture_author = ["-c", "user.email=t@t", "-c", "user.name=t"]
+    for arguments in (
+        ["init", "-q"],
+        ["add", "--", marker, *relative_paths],
+        ["commit", "--no-verify", "-qm", "fix(test): fixture"],
+    ):
+        subprocess.run(
+            ["git", *as_fixture_author, "-C", str(root), *arguments],
+            check=True,
+            capture_output=True,
+            timeout=HOOK_SUBPROCESS_TIMEOUT_SECONDS,
+        )
 
 
 def recorded_ledger_contents(tmp_path):
