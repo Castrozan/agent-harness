@@ -34,15 +34,35 @@ def test_an_uncommitted_write_denies_unrelated_work_and_names_the_file(tmp_path)
         assert str(written_file) in denied.reason
 
 
-def test_further_edits_reads_and_git_commands_pass_while_the_write_is_pending(
+def test_the_next_edit_waits_for_the_commit_unless_it_repairs_the_staged_write(
     tmp_path,
 ):
+    session_id = "pytest-write-gate-edits"
+    repository, written_file = session_with_an_uncommitted_write(tmp_path, session_id)
+    other_file = repository / "b.py"
+    patch = f"*** Begin Patch\n*** Update File: {other_file}\n"
+
+    for edited_file in (written_file, other_file):
+        denied = attempt(session_id, "Edit", file_path=str(edited_file))
+        assert denied.decision == "deny"
+    assert attempt(session_id, "apply_patch", input=patch).decision == "deny"
+
+    git(repository, "add", "--", str(written_file))
+    assert attempt(session_id, "Edit", file_path=str(written_file)) is None
+    assert attempt(session_id, "Edit", file_path=str(other_file)).decision == "deny"
+
+    written_file.write_text("value = 2")
+    assert attempt(session_id, "Edit", file_path=str(written_file)).decision == "deny"
+
+    commit_paths(repository, [written_file])
+    assert attempt(session_id, "Edit", file_path=str(other_file)) is None
+
+
+def test_reads_and_git_commands_pass_while_the_write_is_pending(tmp_path):
     session_id = "pytest-write-gate-allows"
     repository, written_file = session_with_an_uncommitted_write(tmp_path, session_id)
 
-    assert attempt(session_id, "Edit", file_path=str(repository / "b.py")) is None
     assert attempt(session_id, "Read", file_path=str(written_file)) is None
-    assert attempt(session_id, "apply_patch", input="*** Begin Patch") is None
     assert attempt_shell(session_id, f"cd {repository} && git add -- module.py") is None
     assert (
         attempt_shell(session_id, 'GIT_EDITOR=true git commit -m "x y" | tail -1')
