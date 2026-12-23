@@ -92,13 +92,20 @@ def _is_shell_tool_call(hook_input: dict) -> bool:
 
 
 def _shell_command_only_commits_or_reverts(command_text: str) -> bool:
+    from shell_command_segment_scanning import HEREDOC_OPENER_PATTERN
+    from shell_data_heredoc_bodies import shell_text_outside_data_heredoc_bodies
     from shell_simple_commands import simple_commands_in
 
+    heredoc_delimiters = {
+        opener.group(2) for opener in HEREDOC_OPENER_PATTERN.finditer(command_text)
+    }
     command_names = [
         _command_name(simple_command)
-        for simple_command in simple_commands_in(command_text)
+        for simple_command in simple_commands_in(
+            shell_text_outside_data_heredoc_bodies(command_text)
+        )
     ]
-    invoked_names = {name for name in command_names if name}
+    invoked_names = {name for name in command_names if name} - heredoc_delimiters
     permitted_names = (
         SHELL_COMMAND_NAMES_THAT_COMMIT_OR_REVERT
         | SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT
