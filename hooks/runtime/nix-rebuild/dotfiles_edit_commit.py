@@ -64,6 +64,7 @@ def _git_failure(working_tree: str, arguments: list[str]) -> str:
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
+        timeout=GIT_COMMAND_TIMEOUT_SECONDS,
     )
     if completed.returncode == 0:
         return ""
