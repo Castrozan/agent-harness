@@ -54,8 +54,8 @@ the reachable set changes as sessions open and close. `a2a list` is that live di
 blocks until the peer answers. `a2a send` returns a task id to follow with `a2a status`. `a2a cancel` interrupts the
 turn without killing the session.
 
-herdr drives the same pane directly and shows what the task view flattens: reported status, full scrollback, a
-permission prompt, or the keyboard itself. Dispatch with a2a, observe and rescue with herdr. Dispatch to every
+The multiplexer drives the same pane directly and shows what the task view flattens: full scrollback, a permission
+prompt, or the keyboard itself. Dispatch with a2a, observe and rescue with the multiplexer. Dispatch to every
 interactive peer through a2a, also when it runs your own harness; a harness-native session channel stays for subagents
 you spawned, because it neither lists Servants nor crosses harnesses.
 
