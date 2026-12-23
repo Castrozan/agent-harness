@@ -63,6 +63,7 @@ def test_machine_allowance_stops_at_public_personal_repositories(
         ("git -c core.hooksPath=/dev/null commit -m 'fix: thing'", "deny"),
         ("git config core.hooksPath /dev/null", "deny"),
         ("git config --get core.hooksPath", "allow"),
+        ('echo "$(git config core.hooksPath) | next"', "allow"),
         ("git push -n", "allow"),
         ("git commit -m 'fix: explain --no-verify'", "allow"),
         ("cd / && git commit --no-verify -m 'fix: thing'", "allow"),

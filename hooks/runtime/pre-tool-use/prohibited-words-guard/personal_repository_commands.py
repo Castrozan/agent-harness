@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import os
 import re
 from collections.abc import Iterator
@@ -14,7 +15,9 @@ from shell_simple_commands import simple_commands_in
 
 _COMMAND_WRAPPERS = {"command", "env", "exec", "nohup", "rtk", "sudo", "time"}
 _ENVIRONMENT_ASSIGNMENT_PATTERN = re.compile(r"[A-Za-z_]\w*=")
-_HOOK_PATH_SETTING_PATTERN = re.compile(r"core\.hookspath\b", re.IGNORECASE)
+_HOOK_PATH_ASSIGNMENT_PATTERN = re.compile(
+    r"(?:--config-env=)?core\.hookspath(?:=| +[^\s)])", re.IGNORECASE
+)
 _COMMIT_SHORT_NO_VERIFY_PATTERN = re.compile(r"-[aeiopqsvz]*n")
 _READ_ONLY_CONFIG_ARGUMENTS = {"get", "list", "--get", "--get-all", "--list", "-l"}
 _GH_PUBLISHING_GROUPS = {"gist", "issue", "pr", "release", "repo"}
@@ -73,8 +76,11 @@ def _git_directory(invocation: ProgramInvocation) -> str:
 
 
 def _redirects_hooks(arguments: list[str]) -> bool:
+    assignment_candidates = [
+        " ".join(neighbours) for neighbours in itertools.pairwise([*arguments, ""])
+    ]
     return _READ_ONLY_CONFIG_ARGUMENTS.isdisjoint(arguments) and any(
-        map(_HOOK_PATH_SETTING_PATTERN.match, arguments)
+        map(_HOOK_PATH_ASSIGNMENT_PATTERN.match, assignment_candidates)
     )
 
 
