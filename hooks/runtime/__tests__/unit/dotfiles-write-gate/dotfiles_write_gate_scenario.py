@@ -93,8 +93,7 @@ def session_with_an_uncommitted_write(tmp_path, session_id):
     repository = make_dotfiles_repository(tmp_path / "repo")
     written_file = repository / "module.py"
     written_file.write_text("value = 1")
-    notice = record_write_of(fresh_session(session_id), written_file)
-    assert notice.decision == "block" and str(written_file) in notice.reason, (
-        "the edit itself answers with the order to commit"
+    assert record_write_of(fresh_session(session_id), written_file) is None, (
+        "an edit followed by its commit must never surface a hook message"
     )
     return repository, written_file
