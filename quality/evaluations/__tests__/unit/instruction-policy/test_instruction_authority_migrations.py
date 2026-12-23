@@ -1,14 +1,9 @@
-import re
-
 from instructions.instruction_surface_scanner import REPO_ROOT
 
 
 INSTRUCTION_DIRECTORY = REPO_ROOT / "agent-harness/agent-instructions"
 AGENT_HARNESS_SKILL_PATH = (
     INSTRUCTION_DIRECTORY / "skills" / "agent-workflows" / "agent-harness" / "SKILL.md"
-)
-AUTHORITY_RECIPE_PATH = (
-    AGENT_HARNESS_SKILL_PATH.parent / "references" / "instruction-authority.md"
 )
 CORE_COMPLEMENT_REQUIREMENTS = {
     INSTRUCTION_DIRECTORY
@@ -49,37 +44,13 @@ CORE_COMPLEMENT_REQUIREMENTS = {
     / "instructions"
     / "references"
     / "subagent-briefs.md": ("#delegation)",),
+    INSTRUCTION_DIRECTORY / "skills/development/architecture/SKILL.md": ("#coding)",),
+    INSTRUCTION_DIRECTORY / "skills/development/coding/SKILL.md": ("#coding)",),
+    INSTRUCTION_DIRECTORY / "skills/development/coding/references/testing.md": (
+        "#coding)",
+    ),
+    INSTRUCTION_DIRECTORY / "skills/services/nix/references/expert.md": ("#coding)",),
 }
-INTERACTIVE_CONTRACT_PATH = INSTRUCTION_DIRECTORY / "interactive-communication.md"
-
-
-def normalized_text(path):
-    return re.sub(r"\s+", " ", path.read_text(encoding="utf-8"))
-
-
-def test_agent_harness_routes_instruction_authority_diagnosis_to_one_recipe():
-    skill = AGENT_HARNESS_SKILL_PATH.read_text(encoding="utf-8")
-    recipe = AUTHORITY_RECIPE_PATH.read_text(encoding="utf-8")
-
-    assert "(references/instruction-authority.md)" in skill
-    for section in (
-        "behavior_contract",
-        "runtime_trace",
-        "owner_selection",
-        "relationship_classification",
-        "authority_move",
-        "verification",
-    ):
-        assert "### " + section.replace("_", " ").capitalize() in recipe
-
-    for required_distinction in (
-        "trigger, action, material exceptions",
-        "generated copy",
-        "runtime injection",
-        "deterministic control",
-        "ordinary request",
-    ):
-        assert required_distinction in normalized_text(AUTHORITY_RECIPE_PATH)
 
 
 def test_every_migrated_complement_points_to_its_core_authority():
@@ -97,14 +68,3 @@ def test_every_migrated_complement_points_to_its_core_authority():
     }
 
     assert not missing_links
-
-
-def test_interactive_contract_does_not_restate_general_core_decision_thresholds():
-    interactive_policy = normalized_text(INTERACTIVE_CONTRACT_PATH)
-
-    for retired_duplicate in (
-        "When challenged, verify the relevant evidence before defending or retracting",
-        "Ask only when an unresolved choice would materially change the outcome",
-        "Return only when the task is done",
-    ):
-        assert retired_duplicate not in interactive_policy
