@@ -4,6 +4,7 @@ from . import command
 from .session_view import terminal_blocks_in_session_view
 from .terminal_block import RexTerminalBlock, root_program_record
 
+ROOT_PROGRAM_RECORD_ID = ""
 CLIENT_LIFECYCLE_EVENT_TYPES = frozenset(
     {"client_joined", "client_left", "client_connected", "client_disconnected"}
 )
