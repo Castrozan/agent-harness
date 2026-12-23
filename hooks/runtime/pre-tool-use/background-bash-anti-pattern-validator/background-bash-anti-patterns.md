@@ -62,7 +62,7 @@ event that ends the same wait:
 | --- | --- |
 | background task output file | the harness's completion notification |
 | CI run | `ci-watcher <run-id>`, backgrounded |
-| peer agent | `a2a ask`; on herdr also `herdr agent wait`, or `orchestrator watch` under Monitor; one `orchestrator status` read when due |
+| peer agent | `a2a ask`, or `orchestrator watch` under Monitor; in herdr also `herdr agent wait`; one `orchestrator status` read when due |
 | pane output | Rex: `rex wait <block>` for its command's exit; herdr: `herdr pane wait-output <pane> --match <text>` |
 | process exit | background the command, or `wait-for-event process <pid>` |
 | service | `systemctl start` (notify units), `wait-for-event process <MainPID>`, `docker wait` |
