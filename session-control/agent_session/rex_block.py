@@ -102,6 +102,10 @@ def submit_text(block_identifier: str, text: str) -> None:
     _rex_output(["send-key", "-b", block_identifier, "enter"])
 
 
+def submit_text_as_paste(block_identifier: str, text: str) -> None:
+    submit_text(block_identifier, f"{BRACKETED_PASTE_START}{text}{BRACKETED_PASTE_END}")
+
+
 def follow_session_events(block_identifier: str) -> subprocess.Popen:
     return subprocess.Popen(
         [*REX_COMMAND_LINE, "events", "-s", block_identifier, "--json"],
