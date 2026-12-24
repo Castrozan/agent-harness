@@ -10,7 +10,7 @@ from pathlib import Path
 
 HOOKS_ROOT = Path(__file__).resolve().parents[3] / "hooks" / "runtime"
 CLAUDE_SETTINGS = Path.home() / ".claude" / "settings.json"
-DEPLOYED_LAUNCHER_PATTERN = re.compile(r"\S+/run-hook\.sh")
+DEPLOYED_LAUNCHER_PATTERN = re.compile(r"/[^\s\"']+/run-hook\.sh")
 
 WARMUP_ROUNDS = 3
 MEASURED_ROUNDS = 21
