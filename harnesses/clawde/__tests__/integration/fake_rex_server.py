@@ -123,6 +123,7 @@ class FakeRexServer:
                     ],
                 }
                 for block_id, block in self.blocks.items()
+                if block["session_id"] == session_id
             ]
         }
 
