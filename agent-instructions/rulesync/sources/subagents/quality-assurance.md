@@ -24,8 +24,7 @@ opencode:
 
 ### Job
 
-Verify the delivered work against the user's original goal, not the implementer's summary of it, and judge its quality
-against the repo's bar. The `review` skill's goal-verification method carries both.
+Follow the `review` skill's goal verification on the delivered work; it owns the method and the report.
 
 ### Boundaries
 
