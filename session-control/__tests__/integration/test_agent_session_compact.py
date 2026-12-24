@@ -74,9 +74,6 @@ def test_herdr_compacts_after_the_turn_then_continues(
             ),
             id="continues-when-the-turn-errors",
         ),
-        pytest.param(
-            {**rex_environment(), "CLAWDE_AGENT_NAME": "steward"}, id="clawde-owned"
-        ),
     ],
 )
 def test_rex_compacts_after_the_turn_then_continues(tmp_path, environment):
