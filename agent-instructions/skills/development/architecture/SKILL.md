@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Architecture of an application - showing it, or deciding boundaries, dependency direction and deployment shape. Use when asked to show, draw or explain an app's architecture or how it is built, or when choosing a structure, moving a boundary, or reviewing a design.
+description: Show, draw or explain how an application is built, or decide boundaries, dependency direction and deployment shape. Use for an app's architecture, choosing a structure, moving a boundary, or reviewing a design.
 ---
 
 ### Decide state and failure before the happy path
