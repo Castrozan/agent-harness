@@ -87,6 +87,7 @@ let
       code_mode_host = true;
       hooks = true;
       multi_agent = true;
+      omit_skill_descriptions = false;
     };
     tui = {
       alternate_screen = "never";
