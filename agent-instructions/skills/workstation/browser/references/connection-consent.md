@@ -18,9 +18,9 @@ prompt out of accessibility and screen capture, and `list_windows` omits it. It 
 behind any app in front, where a foreground click would land in that other app. Background clicks never press it.
 
 Accepting it takes the user's focus for about three seconds, so prepare every step first: 1) call `set_mode` foreground;
-2) while the prompt waits, bring forward the existing window `chrome-profile` verified, never launching Chrome; 3) `click`
-with `target_app` com.google.Chrome and `focus_strategy` none, 160 points right of and 88 below that window's center;
-4) bring back the app that was in front; 5) call `set_mode` background.
+2) while the prompt waits, bring forward the existing window `chrome-profile` verified, never launching Chrome; 3)
+`click` with `target_app` com.google.Chrome and `focus_strategy` none, 160 points right of and 88 below that window's
+center; 4) bring back the app that was in front; 5) call `set_mode` background.
 
 Read [scoped native consent](#scoped-native-consent) for the Hyprland native helper alternative.
 
