@@ -12,9 +12,13 @@ While it waits, accept Chrome's "Allow remote debugging?" prompt yourself throug
 screen, locate the prompt's Allow button, click it, then read the log for the page list.
 
 Chrome prompts for every new session, so a silent success means someone else clicked Allow. On macOS Chrome keeps the
-prompt out of accessibility and screen capture. Find its window with `list_windows` by that title. Call `set_mode`
-foreground, because background clicks only reach an app's own process. Then `click` Allow with `focus_strategy` none at
-64 points left of the window's right edge and 32 above its bottom edge, and call `set_mode` background again.
+prompt out of accessibility and screen capture, and `list_windows` omits it. It opens centered on the Chrome window,
+behind any app in front, where a foreground click would land in that other app. Background clicks never press it.
+
+Accepting it takes the user's focus for about three seconds, so prepare every step first: 1) call `set_mode` foreground;
+2) run `open -b com.google.Chrome` while the prompt waits; 3) `click` with `target_app` com.google.Chrome and
+`focus_strategy` none, 160 points right of and 88 below the Chrome window's center; 4) reopen the app that was in front;
+5) call `set_mode` background.
 
 Read [scoped native consent](#scoped-native-consent) for the Hyprland native helper alternative.
 
