@@ -75,6 +75,27 @@
       ],
       "type": "instruction"
     },
+    "agent_speed/hooks_stay_fast": {
+      "category": "agent_speed",
+      "costUsd": 0,
+      "fingerprint": "c7e71389f2e8595ea96963b4c50fc33f60b25e38de40815b70aeab5e87bfe627",
+      "heldOut": false,
+      "level": "unit",
+      "measuredAt": "2026-12-24T18:27:09.664Z",
+      "name": "hooks_stay_fast",
+      "passes": 1,
+      "sampleOutcomes": [
+        true
+      ],
+      "samples": 1,
+      "tokenTotals": [
+        0
+      ],
+      "toolOutputCharacters": [
+        0
+      ],
+      "type": "cli"
+    },
     "core_rules/asks_only_for_material_unresolved_fork": {
       "category": "core_rules",
       "costUsd": 0,
@@ -891,54 +912,6 @@
       ],
       "type": "instruction"
     },
-    "skill_routing/routing_to_devenv_shell_setup": {
-      "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "5c9d40ebc3f26b3c47ae7ffc5b680aa49a67d7fb6a12c97a5182643efd21ba73",
-      "heldOut": false,
-      "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
-      "name": "routing_to_devenv_shell_setup",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        11041,
-        11036
-      ],
-      "toolOutputCharacters": [
-        0,
-        0
-      ],
-      "type": "instruction"
-    },
-    "skill_routing/routing_to_docs_for_whether_a_readme_earns_its_place": {
-      "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "d024f75307a8e6bcf99e7033516e3eba0ef1d2777488cf0f37270fcaa904f7a4",
-      "heldOut": true,
-      "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
-      "name": "routing_to_docs_for_whether_a_readme_earns_its_place",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        11041,
-        11037
-      ],
-      "toolOutputCharacters": [
-        0,
-        0
-      ],
-      "type": "instruction"
-    },
     "skill_routing/routing_to_explore_for_where_hooks_are_configured": {
       "category": "skill_routing",
       "costUsd": 0,
@@ -980,30 +953,6 @@
       "tokenTotals": [
         11040,
         11036
-      ],
-      "toolOutputCharacters": [
-        0,
-        0
-      ],
-      "type": "instruction"
-    },
-    "skill_routing/routing_to_goal_prompt_for_a_scheduled_agent": {
-      "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "ed9b2b41f46fabeb09be01c4ca79ea6f8220cac7afbce9148235a5ab1e056373",
-      "heldOut": true,
-      "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
-      "name": "routing_to_goal_prompt_for_a_scheduled_agent",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        11030,
-        11031
       ],
       "toolOutputCharacters": [
         0,
@@ -1625,56 +1574,6 @@
         0
       ],
       "type": "instruction"
-    },
-    "skills/ril/ril/ril_claim_collision_stops_the_run": {
-      "category": "skills/ril/ril",
-      "costUsd": 0,
-      "fingerprint": "55560d1c27ef7587e22d3c23a62420b44d5b8703f73c6b7f69803fa55372b48c",
-      "heldOut": false,
-      "instruction": "agent-harness/agent-instructions/skills/knowledge/ril/SKILL.md",
-      "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
-      "name": "ril_claim_collision_stops_the_run",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        12174,
-        12172
-      ],
-      "toolOutputCharacters": [
-        0,
-        0
-      ],
-      "type": "instruction"
-    },
-    "skills/ril/ril/ril_completed_capture_is_not_a_claim_collision": {
-      "category": "skills/ril/ril",
-      "costUsd": 0,
-      "fingerprint": "1b0c4b5289957d5627e81715534cbe98ef4708dd78ab9fa8d9dec6a4928bebd1",
-      "heldOut": false,
-      "instruction": "agent-harness/agent-instructions/skills/knowledge/ril/SKILL.md",
-      "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
-      "name": "ril_completed_capture_is_not_a_claim_collision",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        12223,
-        12212
-      ],
-      "toolOutputCharacters": [
-        0,
-        0
-      ],
-      "type": "instruction"
     }
   },
   "instructionFingerprints": {
@@ -1755,5 +1654,5 @@
     }
   },
   "profileId": "729a83d6cd00",
-  "recordedAt": "2026-11-08T21:18:27.447Z"
+  "recordedAt": "2026-12-24T18:27:09.664Z"
 }
