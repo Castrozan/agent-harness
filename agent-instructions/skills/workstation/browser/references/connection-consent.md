@@ -12,9 +12,11 @@ While it waits, accept Chrome's "Allow remote debugging?" prompt yourself throug
 screen, locate the prompt's Allow button, click it, then read the log for the page list.
 
 Chrome prompts for every new session, so a silent success means someone else clicked Allow. On macOS Chrome keeps the
-prompt out of accessibility and screen capture. Find its window with `list_windows` by that title. Then `click`
-Allow with `focus_strategy` none at 64 points left of the window's right edge and 32 above its bottom edge. Read
-[scoped native consent](#scoped-native-consent) for the Hyprland native helper alternative.
+prompt out of accessibility and screen capture. Find its window with `list_windows` by that title. Call `set_mode`
+foreground, because background clicks only reach an app's own process. Then `click` Allow with `focus_strategy` none at
+64 points left of the window's right edge and 32 above its bottom edge, and call `set_mode` background again.
+
+Read [scoped native consent](#scoped-native-consent) for the Hyprland native helper alternative.
 
 Never block the agent on `connect` or `list_pages`, or retry in a loop. Connection consent is serialized; established
 workers can operate concurrently on separate owned tabs. The wrapper rejects overlapping commands within one worker.

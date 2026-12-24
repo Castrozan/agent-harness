@@ -13,6 +13,11 @@ On macOS, use the shared `desktop-computer-use` MCP: start with `doctor`, inspec
 follow its tool descriptions for targeting and screenshot coordinates. The terminal or agent host needs macOS
 Accessibility and Screen Recording grants; installation alone cannot grant them.
 
+It starts in background mode, which never takes the user's focus or pointer. Open an app with `open -g -b BUNDLE_ID`
+and act through `click_element`, `set_value` and `press_button`; a coordinate `click` can report success and change
+nothing. Call `set_mode` foreground only for the browser consent click or when the user agrees, then return to
+background.
+
 On Hyprland, run the `hypruse` CLI from the shell; `hypruse VERB --help` is the ground truth for flags. Start with
 `hypruse desktop` and act on window addresses: `hypr` and `launch` for windows, `click_ui NAME --window ADDR` for a
 named control, `--window ADDR` on every `keyboard` call. Agents share the `marks` numbering, so run `marks` right before
