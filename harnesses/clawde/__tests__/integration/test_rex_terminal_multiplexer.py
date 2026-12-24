@@ -108,6 +108,31 @@ def test_a_turn_starting_while_rex_reads_a_new_block_is_not_lost(
     assert multiplexer.read_agent_state("block:late").agent_status == "working"
 
 
+def test_an_agent_moved_to_another_rex_session_stays_identified_and_reachable(
+    transport_package, monkeypatch
+):
+    rex = rex_fleet()
+    multiplexer = rex.install_into(transport_package, monkeypatch)
+    multiplexer.discover_agent_panes()
+
+    rex.blocks["block:live"]["session_id"] = "session:destination"
+    rex.emit_window_event()
+    multiplexer.discover_agent_panes()
+    rex.emit_block_event("block:live", "program_resume_changed", {})
+    identifiers = {
+        pane.pane_id: pane.session_identifier
+        for pane in multiplexer.discover_agent_panes()
+    }
+    working = {**rex.blocks["block:live"]["record"], "state": "working"}
+    rex.on_enter = lambda: rex.emit_block_event(
+        "block:live", "program_status_changed", {"id": "", "record": working}
+    )
+    multiplexer.submit_prompt("block:live", "peer work")
+
+    assert identifiers["block:live"] == "session-uuid"
+    assert rex.terminal_input == [("paste", "peer work"), ("key", "enter")]
+
+
 @pytest.mark.parametrize("agent_takes_the_prompt", [True, False])
 def test_rex_prompt_delivery_is_confirmed_only_by_the_turn_it_starts(
     transport_package, monkeypatch, agent_takes_the_prompt
