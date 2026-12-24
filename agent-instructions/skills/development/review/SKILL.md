@@ -15,6 +15,12 @@ Start with the requested artifact and its intended behavior. Review is read-only
 fix. Report only evidence-backed findings in changed code or behavior the change directly affects, not pre-existing
 unrelated defects or personal style preferences.
 
+### Who reviews
+
+Review is optional: ask for one when a wrong change would be costly or hard to undo, or when the user asks. An agent
+never reviews its own work. Hand it to one `quality-assurance` subagent with the goal, the constraints and the artifact,
+never to a new agent session. Stop after two rounds and report what stays open.
+
 ### Method
 
 Read the request, diff, surrounding callers, tests, and relevant invariants before judging. Trace each changed path

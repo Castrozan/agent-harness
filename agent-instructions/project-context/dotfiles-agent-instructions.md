@@ -81,21 +81,11 @@ Before adding or keeping a test or an eval case, read what earns one in `reposit
 
 ### Change review scope
 
-Before pushing a substantive change, load the `review` skill and follow its dotfiles-change procedure over the exact
-commits you added; when the harness cannot load skills, read
-`agent-harness/agent-instructions/skills/development/review/SKILL.md` and its `references/dotfiles-change.md` chapter
-instead. Commit first: this checkout is shared, so a review of the working tree reads whatever peers left uncommitted,
-and a confirmed finding belongs in a follow-up commit rather than an amend a peer may already have built on.
-
-A change is substantive when a wrong edit would survive formatting and still change machine or agent behavior, a build,
-a deployment, or a dependency. The same holds for a wrong edit to an interface, a test, security, a secret, what this
-public repository exposes, or an operational instruction. A change is also substantive when correctness depends on
-several files changing together.
-
-Skip the review only when every hunk is demonstrably non-semantic. That means a formatting or prose correction that
-alters no command, path, identifier, factual claim, policy or behavior. Review the whole change when substantive and
-non-substantive hunks are mixed or the classification stays uncertain. Changed line and file counts never decide this,
-and skipping review does not waive verification required by [testing](#testing).
+Review before a push is optional. The `review` skill's "Who reviews" section owns when to ask for one and who gives it,
+and its dotfiles-change chapter owns the procedure; when the harness cannot load skills, read both under
+`agent-harness/agent-instructions/skills/development/review/`. Commit first: this checkout is shared, so a review of the
+working tree reads whatever peers left uncommitted. Skipping review does not waive verification required by
+[testing](#testing).
 
 ### Workflows
 
@@ -113,10 +103,10 @@ Commit by hand only when the edit reports that its commit was skipped, or when a
 the hook sees only edit tools. Make that commit your very next call; a hook denies other work until a skipped edit is
 committed.
 
-Once every edit is committed, in this order: 1) review substantive commits per
-[change review scope](#change-review-scope); 2) run the verification [testing](#testing) requires; 3) push; 4) when CI
-is required, watch every run for the full SHA in the background and accept only terminal success. A CI run reports all
-its failures, so fix the whole batch before pushing again.
+Once every edit is committed, in this order: 1) get a review when [change review scope](#change-review-scope) calls for
+one; 2) run the verification [testing](#testing) requires; 3) push; 4) when CI is required, watch every run for the full
+SHA in the background and accept only terminal success. A CI run reports all its failures, so fix the whole batch before
+pushing again.
 
 ### Worktrees
 

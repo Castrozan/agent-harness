@@ -7,9 +7,8 @@ pre-push review procedure.
 
 ### Mandate
 
-A substantive dotfiles review runs inside the current harness after the change is committed and before it is pushed. It
-launches no workflow and no reviewer subagent, and stays read-only until its verdict is delivered. Repository context
-decides when a change is substantive.
+[Who reviews](../SKILL.md#who-reviews) decides whether a change gets a review and who gives it. The reviewer reads the
+change after it is committed and before it is pushed, launches no workflow, and stays read-only.
 
 ### Procedure
 
@@ -29,5 +28,5 @@ whether the goal is achieved.
 
 ### Follow up
 
-Fix confirmed findings in cohesive follow-up commits and repeat the procedure; never amend the reviewed commit, because
-peers may already have built on it.
+The author fixes confirmed findings in cohesive follow-up commits, and a second round covers only those; never amend the
+reviewed commit, because peers may already have built on it.
