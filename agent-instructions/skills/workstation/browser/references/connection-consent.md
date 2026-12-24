@@ -8,21 +8,14 @@ launch flags intact so consent remains required.
 
 ### Accepting the consent prompt
 
-Connect without asking the user. Start the attempt detached, because a backgrounded tool call can block until the
-command exits: `launch-command-detached-into-new-session <log> chrome-devtools connect --manual-once --timeout 30`.
-While it waits, accept Chrome's "Allow remote debugging?" prompt yourself through the `desktop` skill: screenshot the
-screen, locate the prompt's Allow button, click it, then read the log for the page list.
+Connect without asking the user. Chrome prompts for every new session, so run `chrome-devtools connect --prepare`, then
+`chrome-devtools connect --approve-once TOKEN` with the token it prints. The [native helper](#scoped-native-consent)
+accepts the prompt and the command prints the page list.
 
-Chrome prompts for every new session, so a silent success means someone else clicked Allow. On macOS Chrome keeps the
-prompt out of accessibility and screen capture, and `list_windows` omits it. It opens centered on the Chrome window,
-behind any app in front, where a foreground click would land in that other app. Background clicks never press it.
+Never open, raise or click Chrome for the prompt. On macOS Chrome brings itself forward when it prompts; the helper
+gives the focus straight back to the user's app and presses Allow through accessibility, without the pointer.
 
-Accepting it takes the user's focus for about three seconds, so prepare every step first: 1) call `set_mode` foreground;
-2) while the prompt waits, bring forward the existing window `chrome-profile` verified, never launching Chrome; 3)
-`click` with `target_app` com.google.Chrome and `focus_strategy` none, 160 points right of and 88 below that window's
-center; 4) bring back the app that was in front; 5) call `set_mode` background.
-
-Read [scoped native consent](#scoped-native-consent) for the Hyprland native helper alternative.
+### Waiting and reconnecting
 
 Never block the agent on `connect` or `list_pages`, or retry in a loop. Connection consent is serialized; established
 workers can operate concurrently on separate owned tabs. The wrapper rejects overlapping commands within one worker.
@@ -42,7 +35,11 @@ The helper supports the exact English Chrome warning on one visible, non-fullscr
 at display scale one. It verifies the browser executable, profile, process lifetime, geometry, complete warning and
 button labels before one click. A pre-existing dialog, changed layout, competing operation, or user focus/cursor
 movement fails closed. It uses a temporary input daemon with existing uinput permission; do not add permissions or
-enable a daemon when preparation fails. Other platforms and ambiguous layouts use `--manual-once`.
+enable a daemon when preparation fails. Ambiguous layouts use `--manual-once`.
+
+On macOS the helper acts only on the Chrome process that holds the Chrome Global profile, with at least one open window.
+It refuses a dialog that predates the attempt and cancels its own when the attempt fails. The terminal or agent host
+needs the Accessibility grant.
 
 ### Connection execution
 
@@ -58,7 +55,7 @@ fixed screenshot coordinates.
 
 ### Failed attempts and manual consent
 
-A cold `connect` without `--approve-once` or `--manual-once` fails before requesting access. With `--manual-once`,
-handle the same bounded grant yourself. The native helper dismisses its fresh pending dialog on failure only while
-target, focus, and cursor remain under its control; user movement aborts dismissal. If cleanup reports a pending dialog,
-cancel it manually before another attempt.
+A cold `connect` without `--approve-once` or `--manual-once` fails before requesting access. With `--manual-once` on
+Hyprland, handle the same bounded grant yourself; on macOS report the helper's error instead. The Hyprland helper
+dismisses its fresh pending dialog on failure only while target, focus, and cursor remain under its control; user
+movement aborts dismissal. If cleanup reports a pending dialog, cancel it manually before another attempt.

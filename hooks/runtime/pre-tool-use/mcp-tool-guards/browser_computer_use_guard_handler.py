@@ -21,8 +21,6 @@ for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
 from hook_dispatch import HandlerResult  # noqa: E402
 
 COMPUTER_USE_TOOL_NAME_PREFIX = re.compile(r".*desktop[-_]computer[-_]use[-_]+")
-CHROME_CONSENT_WINDOW_TITLE = "Allow remote debugging?"
-SINGLE_LEFT_CLICK_IN_PLACE = ("click", "left", 1, "none")
 STEP_SEQUENCE_ACTION = "run_steps"
 WEB_ADDRESS = re.compile(r"\s*https?:", re.IGNORECASE)
 WINDOW_DISCOVERY_ACTION = "list_windows"
@@ -55,8 +53,7 @@ LIST_DESKTOP_WINDOWS_SCRIPT = (
     "ObjC.import('CoreGraphics');"
     "JSON.stringify(ObjC.deepUnwrap(ObjC.castRefToObject("
     "$.CGWindowListCopyWindowInfo(0, 0))).map(function (window) {"
-    "return [window.kCGWindowNumber, window.kCGWindowOwnerName,"
-    " window.kCGWindowName || ''];}))"
+    "return [window.kCGWindowNumber, window.kCGWindowOwnerName];})))"
 )
 DENIAL_REASON = (
     "Computer use never drives a browser. Load the browser skill and use the "
@@ -70,7 +67,6 @@ DENIAL_REASON = (
 class DesktopWindow:
     identifier: int
     owner_name: str
-    title: str
 
 
 def open_desktop_windows() -> list[DesktopWindow]:
@@ -127,23 +123,6 @@ def targets_browser(tool_input, window_identifier, desktop_windows) -> bool:
     return names_browser_application(tool_input)
 
 
-def is_single_left_click_in_place(action, tool_input) -> bool:
-    return (
-        action,
-        tool_input.get("button", "left"),
-        tool_input.get("count", 1),
-        tool_input.get("focus_strategy"),
-    ) == SINGLE_LEFT_CLICK_IN_PLACE
-
-
-def is_chrome_consent_click(action, tool_input, desktop_windows) -> bool:
-    return is_single_left_click_in_place(action, tool_input) and any(
-        is_browser_name(desktop_window.owner_name)
-        and desktop_window.title == CHROME_CONSENT_WINDOW_TITLE
-        for desktop_window in desktop_windows
-    )
-
-
 def step_calls(tool_input):
     steps = tool_input.get("steps")
     if not isinstance(steps, list):
@@ -162,21 +141,18 @@ def any_step_drives_browser(action, tool_input) -> bool:
     )
 
 
-def acts_on_browser_window(action, tool_input) -> bool:
+def acts_on_browser_window(tool_input) -> bool:
     window_identifier = requested_window_identifier(tool_input)
-    if window_identifier is None and not names_browser_application(tool_input):
-        return False
-    desktop_windows = open_desktop_windows()
-    return targets_browser(
-        tool_input, window_identifier, desktop_windows
-    ) and not is_chrome_consent_click(action, tool_input, desktop_windows)
+    if window_identifier is None:
+        return names_browser_application(tool_input)
+    return targets_browser(tool_input, window_identifier, open_desktop_windows())
 
 
 def drives_browser(action, tool_input) -> bool:
     return (
         any_step_drives_browser(action, tool_input)
         or opens_web_address(tool_input)
-        or acts_on_browser_window(action, tool_input)
+        or acts_on_browser_window(tool_input)
     )
 
 

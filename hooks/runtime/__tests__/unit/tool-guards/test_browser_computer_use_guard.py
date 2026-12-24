@@ -12,9 +12,8 @@ guard = import_hyphenated_hook_module("browser_computer_use_guard_handler")
 pre_tool_use_dispatcher = import_hyphenated_hook_module("pre-tool-use-dispatcher")
 
 CLAUDE_PREFIX = "mcp__plugin_dotfiles_desktop-computer-use__"
-CHROME_PAGE = guard.DesktopWindow(100, "Google Chrome", "Client")
-CHROME_CONSENT = guard.DesktopWindow(101, "Google Chrome", "Allow remote debugging?")
-TERMINAL = guard.DesktopWindow(200, "Ghostty", "shell")
+CHROME_PAGE = guard.DesktopWindow(100, "Google Chrome")
+TERMINAL = guard.DesktopWindow(200, "Ghostty")
 
 
 @pytest.fixture
@@ -104,44 +103,6 @@ def test_window_identifier_takes_precedence_over_a_named_browser(desktop_windows
         "target_window_id": 200,
     }
     assert decide("click", tool_input) is None
-
-
-@pytest.mark.parametrize(
-    "target", [{"target_app": "com.google.Chrome"}, {"target_window_id": 101}]
-)
-def test_allows_the_consent_click_while_the_prompt_is_open(desktop_windows, target):
-    desktop_windows(CHROME_PAGE, CHROME_CONSENT)
-    assert (
-        decide("click", {"coordinate": [1, 1], "focus_strategy": "none", **target})
-        is None
-    )
-
-
-@pytest.mark.parametrize(
-    "action,click_shape",
-    [
-        ("click", {"focus_strategy": "strict"}),
-        ("click", {}),
-        ("click", {"focus_strategy": "none", "count": 2}),
-        ("click", {"focus_strategy": "none", "button": "right"}),
-        ("key", {"focus_strategy": "none"}),
-    ],
-)
-def test_consent_exemption_requires_the_exact_click_shape(
-    desktop_windows, action, click_shape
-):
-    desktop_windows(CHROME_PAGE, CHROME_CONSENT)
-    tool_input = {"coordinate": [1, 1], "target_app": "com.google.Chrome"}
-    assert decide(action, tool_input | click_shape).decision == "deny"
-
-
-def test_denies_a_consent_shaped_click_when_no_prompt_is_open(desktop_windows):
-    tool_input = {
-        "coordinate": [1, 1],
-        "focus_strategy": "none",
-        "target_app": "com.google.Chrome",
-    }
-    assert decide("click", tool_input).decision == "deny"
 
 
 def test_named_browser_is_still_denied_when_window_lookup_fails(monkeypatch):
