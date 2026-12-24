@@ -150,9 +150,6 @@ in
       ".claude/settings.json.nix-source".source = claudeGlobalSettingsJson;
       ".claude/keybindings.json".text = builtins.toJSON claudeKeybindings;
       ".claude/CLAUDE.md".source = "${config.agentPlugins.bundle}/plugin/native/claude/CLAUDE.md";
-    }
-    // lib.optionalAttrs (builtins.pathExists dotfilesCheckoutSettingsPath) {
-      ".dotfiles/.claude/settings.json".text = builtins.toJSON (import dotfilesCheckoutSettingsPath);
     };
   };
 }
