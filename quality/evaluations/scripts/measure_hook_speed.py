@@ -21,7 +21,11 @@ EXIT_CODE_CANNOT_MEASURE = 2
 
 INHERITED_ENVIRONMENT_VARIABLES = ("HOME", "PATH", "USER", "LANG")
 
-FINISHED_REPLY = "Fixed the parser. All 12 tests pass."
+TURN_FINISHED = {
+    "hook_event_name": "Stop",
+    "stop_hook_active": False,
+    "last_assistant_message": "Fixed the parser. All 12 tests pass.",
+}
 
 MEASURED_HOOKS = {
     "before-shell-command": (
