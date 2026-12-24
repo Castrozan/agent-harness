@@ -190,8 +190,15 @@ dominates by 50k.
 
 ### Token analysis decision
 
-The trigger is set to 220k with `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=22` on the 1M window, keeping the 1M window as
+The trigger is set to 300k with `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=30` on the 1M window, keeping the 1M window as
 headroom as `agent-harness/harnesses/claude-code/docs/context-management.md` records.
+
+It was 220k until 2026-12-24, when sessions compacted 10.3 times per 1000 requests, a median 28 requests apart. Turn
+one had grown to a median 44k tokens, and the first request after a compaction held a median 67k. Replaying that day
+with a 17k carry-over put 300k at 31% fewer compactions for 7% more cost, and 400k at 60% fewer for 19% more.
+
+Whole-file Reads of saved command output were 19% of tool text that day, so a `Read` guard now denies any slice of it
+larger than `BASH_MAX_OUTPUT_LENGTH`.
 
 ### Token reduction levers
 
