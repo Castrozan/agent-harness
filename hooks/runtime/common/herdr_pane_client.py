@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import random
-import socket
 import time
 
 HERDR_SOCKET_TIMEOUT_SECONDS = 0.5
