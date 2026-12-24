@@ -7,6 +7,7 @@ from shell_delay_durations import KEEP_ALIVE_DURATIONS
 SLEEP_COMMAND_NAMES = frozenset({"sleep", "gsleep"})
 TAIL_FOLLOW_OPTIONS = frozenset({"-f", "-F", "--follow"})
 FILE_NOTHING_IS_WRITTEN_TO = "/dev/null"
+FILES_WITHOUT_AWAITED_INPUT = (FILE_NOTHING_IS_WRITTEN_TO, "/dev/zero")
 READ_TIMEOUT_OPTION_PATTERN = re.compile(r"-[a-zA-Z]*t(.*)")
 DISCARDED_READ_VARIABLE = "_"
 
@@ -25,7 +26,7 @@ def command_blocks_until_killed(command_words):
     )
 
 
-def _read_timeout_word(read_arguments):
+def read_timeout_word(read_arguments):
     for argument_index, argument in enumerate(read_arguments):
         timeout_option = READ_TIMEOUT_OPTION_PATTERN.fullmatch(argument)
         if timeout_option is None:
@@ -36,15 +37,13 @@ def _read_timeout_word(read_arguments):
 
 
 def _read_discards_its_input(read_arguments):
-    reads_the_file_nothing_is_written_to = "<" + FILE_NOTHING_IS_WRITTEN_TO in "".join(
-        read_arguments
-    )
-    return DISCARDED_READ_VARIABLE in read_arguments or (
-        reads_the_file_nothing_is_written_to
+    joined_arguments = "".join(read_arguments)
+    return DISCARDED_READ_VARIABLE in read_arguments or any(
+        "<" + file_path in joined_arguments for file_path in FILES_WITHOUT_AWAITED_INPUT
     )
 
 
 def timeout_word_of_a_read_that_only_passes_time(read_arguments):
     if not _read_discards_its_input(read_arguments):
         return None
-    return _read_timeout_word(read_arguments)
+    return read_timeout_word(read_arguments)

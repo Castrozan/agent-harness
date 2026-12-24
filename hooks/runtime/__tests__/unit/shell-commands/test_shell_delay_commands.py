@@ -42,6 +42,13 @@ def test_a_keep_alive_or_help_sleep_is_not_a_delay(shell_text):
         ("timeout 60 bash -c 'until test -f x; do sleep 1; done'", [(1.0, True)]),
         ("until test -f x; do bash -c 'sleep 4'; done", [(4.0, True)]),
         ("nohup env A=1 sleep 9 &", [(9.0, None)]),
+        ("read -t 5 < /dev/zero", [(5.0, None)]),
+        ("read -t 4 < <(tail -f /dev/null)", [(4.0, None)]),
+        ("read -t 4 answer < <(produce)", []),
+        ("ssh -o ConnectTimeout=5 host 'sleep 8; cat log'", [(8.0, None)]),
+        ("ssh host 'while kill -0 7; do sleep 3; done'", [(3.0, True)]),
+        ("ssh host uptime", []),
+        ("ssh host 'cat > p.sh <<EOF\nsleep 8\nEOF'", []),
     ],
 )
 def test_each_delay_knows_its_duration_and_whether_a_loop_polls_with_it(

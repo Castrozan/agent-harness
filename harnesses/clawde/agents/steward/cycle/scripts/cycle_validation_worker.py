@@ -16,7 +16,7 @@ from cycle_repository import Repository
 VALIDATION_TIMEOUT_SECONDS = 3 * 60 * 60
 TRANSIENT_FAILURE_PATTERN = re.compile(
     r"interrupted by (the user|signal)|received signal|HTTP error (403|429|50[0-9])|unable to download"
-    r"|couldn't resolve host|connection (timed out|refused)|no space left on device",
+    r"|could(?:n't| not) resolve host|connection (timed out|refused)|no space left on device",
     re.IGNORECASE,
 )
 

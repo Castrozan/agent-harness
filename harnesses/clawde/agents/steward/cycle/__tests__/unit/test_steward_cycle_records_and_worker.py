@@ -53,6 +53,9 @@ def test_verdicts_separate_breakage_from_infrastructure_noise():
     assert (
         verdict_for(1, "", "error: unable to download 'https://cache'") == "transient"
     )
+    assert (
+        verdict_for(1, "", "ssh: Could not resolve hostname github.com") == "transient"
+    )
     assert verdict_for(124, "", "") == "transient"
 
 

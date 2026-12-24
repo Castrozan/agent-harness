@@ -3,6 +3,10 @@ from __future__ import annotations
 import re
 from collections import namedtuple
 
+from python_polling_loops import (
+    python_program_polling_sleeps,
+    python_programs_in_heredocs,
+)
 from shell_data_heredoc_bodies import shell_text_outside_data_heredoc_bodies
 from shell_delay_commands import delays_in_shell_text
 from shell_read_only_inspection_command import command_text_the_shell_executes
@@ -28,9 +32,15 @@ def delay_wait_in(command_string):
     waiting_delays = [
         delay for delay in delays_in_shell_text(shell_text) if not delay.paces_input
     ]
-    if not waiting_delays:
+    python_program_polls = any(
+        python_program_polling_sleeps(program)
+        for program in python_programs_in_heredocs(command_string)
+    )
+    if not waiting_delays and not python_program_polls:
         return None
-    sleeps_in_a_loop = any(delay.loop is not None for delay in waiting_delays)
+    sleeps_in_a_loop = python_program_polls or any(
+        delay.loop is not None for delay in waiting_delays
+    )
     rule_name = SLEEP_PACED_LOOP_RULE if sleeps_in_a_loop else FIXED_DELAY_RULE
     return DelayWait(rule_name, waited_target(shell_text))
 

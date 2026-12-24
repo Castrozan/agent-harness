@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 
+from shell_data_heredoc_bodies import shell_text_outside_data_heredoc_bodies
 from shell_delay_durations import (
     duration_word_seconds,
     inline_program_after_option,
@@ -10,12 +11,18 @@ from shell_delay_durations import (
     sleep_is_a_delay,
     sleep_seconds,
 )
+from python_polling_loops import (
+    PYTHON_INTERPRETER_PATTERN,
+    python_program_polling_sleeps,
+)
 from shell_command_wrappers import command_inside_wrappers
 from shell_delay_synonyms import (
     SLEEP_COMMAND_NAMES,
     command_blocks_until_killed,
+    read_timeout_word,
     timeout_word_of_a_read_that_only_passes_time,
 )
+from shell_remote_commands import script_ssh_runs_remotely
 from shell_simple_commands import simple_commands_in
 
 CONDITION_LOOP_KEYWORDS = frozenset({"while", "until"})
@@ -24,7 +31,6 @@ LOOP_CLOSING_KEYWORD = "done"
 LOOP_EXIT_COMMANDS = frozenset({"break", "exit", "return"})
 KEYWORDS_BEFORE_A_LOOP = frozenset({"do", "then", "else", "elif", "if", "{", "!"})
 SHELL_INTERPRETERS = frozenset({"bash", "sh", "zsh", "dash", "ksh"})
-PYTHON_INTERPRETER_PATTERN = re.compile(r"python(?:3(?:\.\d+)?)?")
 COUNTER_ITEM_PATTERN = re.compile(r"^$|\.\.")
 WATCH_DEFAULT_INTERVAL_SECONDS = 2.0
 PACING_CEILING_SECONDS = 1.0
@@ -52,11 +58,17 @@ class _DelayScan:
         self.open_loops = [enclosing_loop] if enclosing_loop else []
         self.inherited_loop_count = len(self.open_loops)
         self.delays = []
+        self.timeout_of_read_from_next_command = None
 
     def innermost_loop(self):
         return self.open_loops[-1] if self.open_loops else None
 
     def read_simple_command(self, words):
+        read_timeout = self.timeout_of_read_from_next_command
+        self.timeout_of_read_from_next_command = None
+        if read_timeout and command_blocks_until_killed(words):
+            self.record_delay(duration_word_seconds(read_timeout))
+            return
         words = _words_after_leading_keywords(words)
         if not words:
             return
@@ -122,6 +134,8 @@ def _read_read_command(scan, words):
     timeout_word = timeout_word_of_a_read_that_only_passes_time(words[1:])
     if timeout_word is not None:
         scan.record_delay(duration_word_seconds(timeout_word))
+    elif words[-1] == "<":
+        scan.timeout_of_read_from_next_command = read_timeout_word(words[1:])
 
 
 def _read_loop_exit_command(scan, _words):
@@ -143,10 +157,19 @@ def _read_shell_command(scan, words):
         scan.delays.extend(delays_in_shell_text(script_text, scan.innermost_loop()))
 
 
+def _read_ssh_command(scan, words):
+    remote_script = shell_text_outside_data_heredoc_bodies(
+        script_ssh_runs_remotely(words)
+    )
+    scan.delays.extend(delays_in_shell_text(remote_script, scan.innermost_loop()))
+
+
 def _read_python_command(scan, words):
     program_text = inline_program_after_option(words)
     if program_text is None:
         return
+    for seconds in python_program_polling_sleeps(program_text):
+        scan.record_delay(seconds, ShellLoop(polls=True))
     sleep_durations = python_program_sleep_durations(program_text)
     if sleep_durations is not None:
         scan.record_delay(python_program_sleep_seconds(sleep_durations))
@@ -154,6 +177,7 @@ def _read_python_command(scan, words):
 
 COMMAND_READERS_BY_NAME = {
     **dict.fromkeys(SLEEP_COMMAND_NAMES, _read_sleep_command),
+    "ssh": _read_ssh_command,
     "watch": _read_watch_command,
     "read": _read_read_command,
     **dict.fromkeys(LOOP_EXIT_COMMANDS, _read_loop_exit_command),
