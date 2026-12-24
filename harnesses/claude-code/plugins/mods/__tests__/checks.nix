@@ -6,6 +6,8 @@
   ...
 }:
 let
+  inherit (pkgs) lib;
+
   cfg = helpers.homeManagerTestConfigurationForEvaluatingSystem [
     self.homeManagerModules.claude-code
   ];
@@ -69,6 +71,46 @@ in
     pkgs.runCommandLocal "claude-crayon-leaves-first-fullscreen-draw-to-engine" { }
       ''
         grep -n 'props: { onScreen: \[null, { of: ' ${hostInteractiveSessionModsDirectory}/crayon/hooks/register.tsx
+        touch "$out"
+      '';
+
+  claude-context-pictures-service-renders-old-context =
+    let
+      requestBody = pkgs.writeText "old-context-request.json" (
+        builtins.toJSON {
+          model = "claude-opus-5-6";
+          max_tokens = 16;
+          system = [
+            {
+              type = "text";
+              text = lib.concatStrings (
+                lib.replicate 400 "The harness wrote src/module/file.ts and reported exit code 0. "
+              );
+            }
+          ];
+          messages = [
+            {
+              role = "user";
+              content = "hi";
+            }
+          ];
+        }
+      );
+    in
+    pkgs.runCommandLocal "claude-context-pictures-service-renders-old-context"
+      {
+        nativeBuildInputs = [
+          pkgs.curl
+          pkgs.jq
+        ];
+        __darwinAllowLocalNetworking = true;
+      }
+      ''
+        service=$(sed -n "s/^const PICTURE_SERVICE_COMMAND = '\(.*\)'$/\1/p" \
+          ${hostInteractiveSessionModsDirectory}/context-pictures/hooks/register.ts)
+        curl --fail --silent --unix-socket "$("$service" start)" --data-binary @${requestBody} \
+          http://context-pictures/ > answer.json
+        jq --exit-status '[.. | objects | select(.type? == "image")] | length > 0' answer.json
         touch "$out"
       '';
 

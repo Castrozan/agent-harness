@@ -20,8 +20,6 @@ pkgs.stdenvNoCC.mkDerivation {
     hash = "sha256-Kg5TD/816VyKwzcf5xc7xUNHzmWHBvccT9H/9fDveJ0=";
   };
 
-  nativeBuildInputs = [ pkgs.makeWrapper ];
-
   dontConfigure = true;
   dontBuild = true;
 
@@ -34,20 +32,16 @@ pkgs.stdenvNoCC.mkDerivation {
     cp -r src package.json "$applicationDirectory/"
     tar -xzf ${gptTokenizerTarball} --strip-components=1 -C "$tokenizerDirectory"
 
-    makeWrapper ${lib.getExe pkgs.bun} "$out/bin/pxpipe" \
-      --add-flags "--no-install $applicationDirectory/src/node.ts"
-
     runHook postInstall
   '';
 
   meta = {
-    description = "Proxy that renders old Claude Code context as picture pages to cut input tokens";
+    description = "Library that renders old Claude Code context as picture pages to cut input tokens";
     homepage = "https://github.com/teamchong/pxpipe";
     license = lib.licenses.mit;
     platforms = [
       "aarch64-darwin"
       "x86_64-linux"
     ];
-    mainProgram = "pxpipe";
   };
 }

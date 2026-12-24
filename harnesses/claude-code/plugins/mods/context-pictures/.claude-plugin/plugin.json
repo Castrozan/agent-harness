@@ -1,0 +1,5 @@
+{
+  "name": "context-pictures",
+  "version": "1.0.0",
+  "description": "Sends old conversation context as pictures of text, which cost fewer tokens"
+}

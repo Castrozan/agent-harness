@@ -40,6 +40,7 @@ let
       rev = "9d3a1cbf676707b110e8c5d638700c1fe627d6b1";
       hash = "sha256-j1xfp8n9WHEzghiTcRittVN+EWZY2BSsob4ncX033gY=";
     };
+    context-pictures = import ./context-pictures { inherit pkgs; };
   };
 in
 {
