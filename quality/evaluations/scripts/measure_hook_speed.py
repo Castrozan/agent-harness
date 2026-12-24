@@ -63,14 +63,12 @@ MEASURED_HOOKS = {
     ),
     "turn-finished": (
         "stop/stop-dispatcher.py",
-        {
-            "hook_event_name": "Stop",
-            "stop_hook_active": False,
-            "last_assistant_message": FINISHED_REPLY,
-        },
+        TURN_FINISHED,
         5.0,
     ),
+    "turn-finished-in-herdr": ("stop/stop-dispatcher.py", TURN_FINISHED, 12.0),
 }
+EXTRA_ENVIRONMENT = {"turn-finished-in-herdr": {"HERDR_PANE_ID": "hook-speed"}}
 
 
 def deployed_hook_launcher():
