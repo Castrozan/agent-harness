@@ -70,7 +70,7 @@ def _pause_until_next_read(deadline):
     time.sleep(min(RETRY_PAUSE_SECONDS, max(0, deadline - time.monotonic())))
 
 
-def watch_gitlab(repository, run, directory, timeout):
+def watch_gitlab(repository, run, directory, timeout, stop_at_manual_job=False):
     deadline = time.monotonic() + timeout
     retained_jobs = set()
     failures = ConsecutiveTransientFailures()
@@ -91,6 +91,12 @@ def watch_gitlab(repository, run, directory, timeout):
             _retain_failed_job_traces(
                 repository, directory, jobs, deadline, retained_jobs
             )
+            if stop_at_manual_job and pipeline["status"] == "manual":
+                return {
+                    **result,
+                    "conclusion": "waiting for a manual job",
+                    "outcome": "manual",
+                }, 1
             if result["status"] == "completed":
                 return _complete_gitlab_watch(
                     repository, directory, jobs, result, deadline, retained_jobs
