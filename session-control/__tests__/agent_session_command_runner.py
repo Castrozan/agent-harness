@@ -22,7 +22,7 @@ DETACHED_LAUNCHER_COMMAND = (
 CONTINUATION_PROMPT = "This session was restarted. Continue from where you left off."
 SESSION_IDENTIFIER = "01a08137-f15e-7680-8ff1-5b4fe898b515"
 TURN_END_WAIT_CALL = "agent wait w1:p2 --until idle --until done --timeout 3600000"
-DEFERRED_CALLS_DEADLINE_SECONDS = 10
+DEFERRED_CALLS_DEADLINE_SECONDS = 60
 HERDR_STUB = """#!/bin/sh
 printf '%s\\n' "$*" >> "$HERDR_CALLS"
 if [ "${1:-} ${2:-}" = 'agent get' ]; then

@@ -3,6 +3,8 @@ import subprocess
 
 REX_COMMAND_LINE = ("rex", "--autostart=false")
 REX_COMMAND_TIMEOUT_SECONDS = 30
+BRACKETED_PASTE_START = "\x1b[200~"
+BRACKETED_PASTE_END = "\x1b[201~"
 
 
 class RexCommandFailed(Exception):
@@ -100,6 +102,10 @@ def split_block_running(
 def submit_text(block_identifier: str, text: str) -> None:
     _rex_output(["send", "-b", block_identifier, text])
     _rex_output(["send-key", "-b", block_identifier, "enter"])
+
+
+def submit_text_as_paste(block_identifier: str, text: str) -> None:
+    submit_text(block_identifier, f"{BRACKETED_PASTE_START}{text}{BRACKETED_PASTE_END}")
 
 
 def follow_session_events(block_identifier: str) -> subprocess.Popen:
