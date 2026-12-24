@@ -152,6 +152,10 @@ heartbeat driver silently falls back to the retired backend and crash-loops. Pan
 tail: the harness renders inline with no alternate screen, so a wide capture catches stale scrollback and false-reads an
 idle prompt on a pane that is actually wedged at a pre-prompt modal.
 
+The herdr and Rex backends hold a workspace only while an agent runs in it: the first launch creates it and removing the
+last agent closes it. Rex keeps a session whose last block exited, and `rex session inspect` then omits `windows`
+altogether. Read that as an empty session, never as a failed read, or the next launch is refused on every poll.
+
 ### Channel gating
 
 A Discord agent that sends but receives nothing is almost always the plugin's own access gate, an empty per-agent
