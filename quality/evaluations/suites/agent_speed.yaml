@@ -1,0 +1,11 @@
+categoria: agent_speed
+casos:
+  - nome: hooks_stay_fast
+    nivel: unidade
+    tipo: cli
+    comando: python3 agent-harness/quality/evaluations/scripts/measure_hook_speed.py
+    codigo_de_saida: 0
+    tempo_limite_segundos: 180
+    assercoes:
+      nao_contem:
+        - over the ceiling
