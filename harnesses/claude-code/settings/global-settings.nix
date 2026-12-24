@@ -16,9 +16,6 @@ let
     else
       { };
 
-  dotfilesCheckoutSettingsPath =
-    ../../../../private-configuration/machines + "/${hostname}/dotfiles-checkout-claude-settings.nix";
-
   claudeKeybindings = {
     "$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
     "$docs" = "https://code.claude.com/docs/en/keybindings";
