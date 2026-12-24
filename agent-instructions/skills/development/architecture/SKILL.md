@@ -11,8 +11,9 @@ exist means rewriting the callers.
 
 ### Diagram on request or to settle something
 
-When asked to show how an existing application or part of it is built or works, read
-[application diagram](references/application-diagram.md) before exploring and answer with that drawing.
+When asked to show how an existing application or part of it is built or works, open both the
+[drawing rules](references/application-diagram.md) and the [template](assets/application-diagram.txt) before exploring
+the code. Answer with the template filled in; a Mermaid chart or a map of modules is the wrong answer.
 
 Otherwise draw only when it decides an argument: a sequence diagram for ordering and failure across components, a
 component or class diagram for dependency direction, a state diagram for a lifecycle with illegal transitions. Draw it
