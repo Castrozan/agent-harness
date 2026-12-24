@@ -67,7 +67,6 @@ let
     language = "english";
     spinnerTipsEnabled = false;
     promptSuggestionEnabled = false;
-    feedbackDrafts = "off";
     spinnerVerbs = {
       mode = "replace";
       verbs = spinnerVerbs;
