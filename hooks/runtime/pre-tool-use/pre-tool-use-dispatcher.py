@@ -94,6 +94,11 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher="AskUserQuestion|question|request_user_input",
     ),
     HookHandler(
+        handler_module_name="saved_command_output_read_guard_handler",
+        tool_matcher="Read",
+        surfaces=(CLAUDE_SURFACE,),
+    ),
+    HookHandler(
         handler_module_name="url_to_skill_router_handler",
         tool_matcher="WebFetch",
         surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
