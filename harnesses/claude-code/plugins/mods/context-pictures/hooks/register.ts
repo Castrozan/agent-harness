@@ -2,7 +2,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 const PICTURE_SERVICE_COMMAND = '@pictureService@'
 const MESSAGES_PATH = /\/v1\/messages(\?|$)/
-const PICTURE_TIMEOUT_MILLISECONDS = 5_000
+const PICTURE_TIMEOUT_MILLISECONDS = 10_000
 const SERVICE_START_TIMEOUT_MILLISECONDS = 10_000
 const REJECTED_REQUEST_STATUSES = [400, 413]
 
@@ -41,10 +41,8 @@ export const register: Register = (on) => {
     ) {
       return next(e)
     }
-    if (!socketPath) {
-      void startPictureService($)
-      return next(e)
-    }
+    if (!socketPath) await startPictureService($)
+    if (!socketPath) return next(e)
 
     let picturedBody: string | undefined
     try {
@@ -64,6 +62,14 @@ export const register: Register = (on) => {
     const answer = await next({ ...e, init: { ...e.init, body: picturedBody } })
     const isRejected =
       answer.value !== undefined && REJECTED_REQUEST_STATUSES.includes(answer.value.status)
-    return isRejected ? next(e) : answer
+    if (!isRejected) return answer
+    void $.http
+      .fetch('http://context-pictures/rejected', {
+        method: 'POST',
+        body: JSON.stringify({ status: answer.value.status }),
+        socketPath,
+      })
+      .catch(() => undefined)
+    return next(e)
   }).catch((_$, e, next) => next(e))
 }

@@ -93,7 +93,35 @@ in
               role = "user";
               content = "hi";
             }
-          ];
+            {
+              role = "system";
+              content = [
+                {
+                  type = "tool_addition";
+                  tool = {
+                    type = "tool_definition";
+                    definition = {
+                      name = "announced_tool";
+                      description = "A tool announced in an old turn.";
+                      input_schema.type = "object";
+                    };
+                  };
+                }
+              ];
+            }
+          ]
+          ++ lib.concatLists (
+            lib.replicate 30 [
+              {
+                role = "assistant";
+                content = lib.concatStrings (lib.replicate 40 "The checks passed and nothing else changed. ");
+              }
+              {
+                role = "user";
+                content = lib.concatStrings (lib.replicate 40 "Run the checks again and report the result. ");
+              }
+            ]
+          );
         }
       );
     in
@@ -111,6 +139,8 @@ in
         curl --fail --silent --unix-socket "$("$service" start)" --data-binary @${requestBody} \
           http://context-pictures/ > answer.json
         jq --exit-status '[.. | objects | select(.type? == "image")] | length > 0' answer.json
+        jq --exit-status '.messages | length < 62' answer.json
+        jq --exit-status '[.messages[].content | arrays[] | select(.type == "tool_addition").tool.definition.name] == ["announced_tool"]' answer.json
         touch "$out"
       '';
 

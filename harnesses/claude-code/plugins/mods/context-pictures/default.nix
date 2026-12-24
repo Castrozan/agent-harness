@@ -31,7 +31,7 @@ let
     export PXPIPE_SOURCE_DIRECTORY=${pxpipe}/libexec/pxpipe/src
     export PXPIPE_MODELS=${lib.concatStringsSep "," (builtins.attrNames pageProfiles)}
     export PXPIPE_GPT_PROFILES=${lib.escapeShellArg (builtins.toJSON pageProfiles)}
-    exec ${lib.getExe pkgs.bun} --no-install ${./service/picture-service.ts} "$@"
+    exec ${lib.getExe pkgs.bun} --no-install ${./service}/picture-service.ts "$@"
   '';
 in
 pkgs.runCommandLocal "context-pictures-mod" { } ''

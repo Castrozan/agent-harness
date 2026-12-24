@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { userInfo } from 'node:os'
 
+import { keepToolChanges } from './tool-changes.ts'
+
 const { transformAnthropicMessages } = await import(
   `${process.env.PXPIPE_SOURCE_DIRECTORY}/core/library.ts`
 )
@@ -46,10 +48,15 @@ function record(entry: Record<string, unknown>): void {
   appendFileSync(logPath, `${JSON.stringify({ at: new Date().toISOString(), ...entry })}\n`)
 }
 
+async function recordRejection(request: Request): Promise<Response> {
+  record({ ...(await request.json()), reason: 'rejected_by_anthropic' })
+  return new Response(null, { status: 204 })
+}
+
 async function pictureRequest(request: Request): Promise<Response> {
   const startedAt = performance.now()
   const body = await request.bytes()
-  const { model, thread, tools } = JSON.parse(new TextDecoder().decode(body))
+  const { model, thread, tools, messages } = JSON.parse(new TextDecoder().decode(body))
   const repeatsStoredPrefix = thread?.type === 'continue' && tools !== undefined
   if (repeatsStoredPrefix) {
     record({ model, applied: false, reason: 'repeats_stored_prefix', bytesIn: body.length })
@@ -66,7 +73,12 @@ async function pictureRequest(request: Request): Promise<Response> {
     bytesOut: result.body.length,
     milliseconds: Math.round(performance.now() - startedAt),
   })
-  return result.applied ? new Response(result.body) : new Response(null, { status: 204 })
+  if (!result.applied) return new Response(null, { status: 204 })
+  const picturedTurns = result.info.collapsedTurns ?? 0
+  if (picturedTurns === 0) return new Response(result.body)
+  const pictured = JSON.parse(new TextDecoder().decode(result.body))
+  pictured.messages = keepToolChanges(messages, pictured.messages, picturedTurns)
+  return Response.json(pictured)
 }
 
 function stopUnresponsiveService(): void {
@@ -89,7 +101,10 @@ async function serve(): Promise<void> {
     fetch(request) {
       clearTimeout(idleExit)
       idleExit = setTimeout(() => process.exit(0), IDLE_EXIT_MILLISECONDS)
-      return request.method === 'POST' ? pictureRequest(request) : new Response(null, { status: 204 })
+      if (request.method !== 'POST') return new Response(null, { status: 204 })
+      return new URL(request.url).pathname === '/rejected'
+        ? recordRejection(request)
+        : pictureRequest(request)
     },
   })
 }

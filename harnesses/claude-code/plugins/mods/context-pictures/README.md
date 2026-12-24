@@ -11,7 +11,7 @@ address is set, because Claude Code refuses Remote Control behind one.
 ## When the original text is sent
 
 - The model has no page profile in `default.nix`, or pxpipe expects no saving.
-- The picture service is missing, crashed or slower than five seconds. The next request finds a new one.
+- The picture service is missing, crashed or slower than ten seconds. The next request finds a new one.
 - Anthropic rejects the pictured request with status 400 or 413.
 
 The first session starts the service, all sessions share it, and it exits after ten idle minutes.
