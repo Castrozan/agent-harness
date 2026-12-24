@@ -61,10 +61,14 @@ def test_a_read_tool_call_imports_no_handler_it_cannot_run(
         for module_name in modules_a_read_tool_call_imports
         if module_name.endswith("_handler")
     }
-    offenders = sorted(imported_handlers - HANDLERS_THAT_RUN_ON_EVERY_PRE_TOOL_USE_CALL)
+    offenders = sorted(
+        imported_handlers
+        - HANDLERS_THAT_RUN_ON_EVERY_PRE_TOOL_USE_CALL
+        - {"saved_command_output_read_guard_handler"}
+    )
     assert not offenders, (
-        "only the matcher-less guards can run on a Read, so every other "
-        "handler imported here is dead weight the tool call paid for. Keep the "
+        "only the matcher-less guards and the saved command output guard can run "
+        "on a Read, so every other handler imported here is dead weight the tool call paid for. Keep the "
         "handler table on HookHandler(handler_module_name=...) so run_handlers "
         f"imports a handler only once its matcher selects it: {offenders}"
     )
