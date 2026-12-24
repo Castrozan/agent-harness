@@ -17,4 +17,4 @@ def compact_when_resting_then_continue(block_identifier: str) -> None:
         block_identifier, COMPACT_COMMAND, COMPACTION_START_DEADLINE_SECONDS
     )
     if wait_until_program_rests(block_identifier, PROGRAM_REST_DEADLINE_SECONDS):
-        rex_block.submit_text_as_paste(block_identifier, CONTINUATION_PROMPT)
+        rex_block.submit_text(block_identifier, CONTINUATION_PROMPT)

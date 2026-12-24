@@ -23,7 +23,7 @@ HERDR_CONTINUATION_CALL = f"agent prompt w1:p2 {CONTINUATION_PROMPT}"
 REX_SUBMISSION_CALLS = [
     f"send -b {REX_BLOCK_IDENTIFIER} /compact",
     f"send-key -b {REX_BLOCK_IDENTIFIER} enter",
-    f"send -b {REX_BLOCK_IDENTIFIER} \x1b[200~{CONTINUATION_PROMPT}\x1b[201~",
+    f"send -b {REX_BLOCK_IDENTIFIER} {CONTINUATION_PROMPT}",
     f"send-key -b {REX_BLOCK_IDENTIFIER} enter",
 ]
 REX_CALL_COUNT_BEFORE_SUBMISSION = 4
@@ -73,6 +73,9 @@ def test_herdr_compacts_after_the_turn_then_continues(
                 events=[rex_program_status_event(REX_BLOCK_IDENTIFIER, "error")]
             ),
             id="continues-when-the-turn-errors",
+        ),
+        pytest.param(
+            {**rex_environment(), "CLAWDE_AGENT_NAME": "steward"}, id="clawde-owned"
         ),
     ],
 )

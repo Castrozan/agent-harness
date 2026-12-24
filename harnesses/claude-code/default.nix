@@ -3,6 +3,7 @@
   imports = [
     ./launch/claude-binary-package.nix
     ./model-providers/chatgpt-subscription
+    ./model-providers/context-pictures
     ./settings
     ../../../agent-harness/measurement-and-reporting/claude-telemetry/claude-telemetry-home-manager.nix
     ./launch/interactive-claude-command.nix
