@@ -106,7 +106,7 @@ class FakeRexServer:
             self.on_block_method(request["block_id"], request["method"])
         return self._answer(answer)
 
-    def _session_view(self):
+    def _session_view(self, session_id):
         return {
             "windows": [
                 {
