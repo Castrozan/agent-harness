@@ -29,6 +29,7 @@ REX_SUBMISSION_CALLS = [
 REX_CALL_COUNT_BEFORE_SUBMISSION = 4
 REX_CALL_COUNT_AFTER_CONTINUATION = 11
 SUBMISSION_CALL_PREFIXES = ("agent prompt", "send")
+AGENT_CALL_PREFIXES = ("agent wait", *SUBMISSION_CALL_PREFIXES)
 REX_EVENTS_WITHOUT_A_TURN_END = [
     rex_program_status_event("block:neighbour", "done"),
     rex_program_status_event(REX_BLOCK_IDENTIFIER, "done", "background-task"),
@@ -37,55 +38,54 @@ REX_EVENTS_WITHOUT_A_TURN_END = [
 
 
 @pytest.mark.parametrize(
-    ("environment", "expected_calls"),
+    ("environment", "expected_call_count", "expected_agent_calls"),
     [
         pytest.param(
-            {}, [*HERDR_COMPACTION_CALLS, HERDR_CONTINUATION_CALL], id="continues"
+            {},
+            3,
+            [*HERDR_COMPACTION_CALLS, HERDR_CONTINUATION_CALL],
+            id="herdr",
         ),
         pytest.param(
             {"HERDR_PROMPT_WAIT_EXIT_STATUS": "1"},
+            4,
             [*HERDR_COMPACTION_CALLS, TURN_END_WAIT_CALL, HERDR_CONTINUATION_CALL],
-            id="continues-when-compaction-never-starts",
+            id="herdr-compaction-never-starts",
         ),
         pytest.param(
             {"CLAWDE_AGENT_NAME": "steward"},
+            3,
             [*HERDR_COMPACTION_CALLS, HERDR_CONTINUATION_CALL],
             id="clawde-owned",
         ),
+        pytest.param(
+            rex_environment(),
+            REX_CALL_COUNT_AFTER_CONTINUATION,
+            REX_SUBMISSION_CALLS,
+            id="rex",
+        ),
+        pytest.param(
+            rex_environment(
+                events=[rex_program_status_event(REX_BLOCK_IDENTIFIER, "error")]
+            ),
+            REX_CALL_COUNT_AFTER_CONTINUATION,
+            REX_SUBMISSION_CALLS,
+            id="rex-turn-errors",
+        ),
     ],
 )
-def test_herdr_compacts_after_the_turn_then_continues(
-    tmp_path, environment, expected_calls
+def test_compacts_after_the_turn_then_continues(
+    tmp_path, environment, expected_call_count, expected_agent_calls
 ):
     result = run_command(tmp_path, ["compact"], environment)
 
     assert result.returncode == 0
     assert "queued" in result.stdout
-    assert deferred_pane_manager_calls(tmp_path, len(expected_calls)) == expected_calls
-
-
-@pytest.mark.parametrize(
-    "environment",
-    [
-        pytest.param(rex_environment(), id="continues"),
-        pytest.param(
-            rex_environment(
-                events=[rex_program_status_event(REX_BLOCK_IDENTIFIER, "error")]
-            ),
-            id="continues-when-the-turn-errors",
-        ),
-    ],
-)
-def test_rex_compacts_after_the_turn_then_continues(tmp_path, environment):
-    result = run_command(tmp_path, ["compact"], environment)
-
-    assert result.returncode == 0
-    assert "queued" in result.stdout
-    calls = deferred_pane_manager_calls(tmp_path, REX_CALL_COUNT_AFTER_CONTINUATION)
-    assert len(calls) == REX_CALL_COUNT_AFTER_CONTINUATION
+    calls = deferred_pane_manager_calls(tmp_path, expected_call_count)
+    assert len(calls) == expected_call_count
     assert [
-        call for call in calls if call.startswith(SUBMISSION_CALL_PREFIXES)
-    ] == REX_SUBMISSION_CALLS
+        call for call in calls if call.startswith(AGENT_CALL_PREFIXES)
+    ] == expected_agent_calls
 
 
 @pytest.mark.parametrize(
