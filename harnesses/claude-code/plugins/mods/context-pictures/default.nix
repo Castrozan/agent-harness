@@ -4,13 +4,27 @@ let
 
   pxpipe = import ./pxpipe-package.nix { inherit pkgs lib; };
 
-  pageProfiles.claude-opus-5-6 = {
-    stripCols = 260;
+  largeLetterPages = {
+    stripCols = 173;
     style = {
-      cellWBonus = 1;
+      font = "jetbrains-mono-14";
       cellHBonus = 4;
+      aa = true;
     };
     historyStyle = { };
+  };
+
+  pageProfiles = {
+    claude-opus-5-6 = {
+      stripCols = 260;
+      style = {
+        cellWBonus = 1;
+        cellHBonus = 4;
+      };
+      historyStyle = { };
+    };
+    claude-opus-5-5 = largeLetterPages;
+    claude-fable-5-2 = largeLetterPages;
   };
 
   pictureService = pkgs.writeShellScript "context-picture-service" ''

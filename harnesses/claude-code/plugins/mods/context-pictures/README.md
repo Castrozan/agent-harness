@@ -1,7 +1,8 @@
 # context-pictures: old context as pictures inside `claude`
 
 Every `claude` session sends its older context to Anthropic as picture pages, which cost fewer input tokens than the
-same text. There is nothing to start or choose.
+same text. There is nothing to start or choose. Each model has its own page profile, because models differ in the
+smallest letters they read reliably: Opus 5.6 gets small letters, Opus 5.5 and Fable 5.2 get larger ones.
 
 The mod hands each request body to one local picture service, which renders it with
 [pxpipe](https://github.com/teamchong/pxpipe), and Claude Code then sends the result to Anthropic itself. No custom API
