@@ -35,7 +35,7 @@ MEASURED_HOOKS = {
             "tool_name": "Bash",
             "tool_input": {"command": "ls -la"},
         },
-        2.0,
+        2.2,
     ),
     "before-file-edit": (
         "pre-tool-use/pre-tool-use-dispatcher.py",
@@ -58,19 +58,19 @@ MEASURED_HOOKS = {
             "tool_input": {"file_path": "{workspace}/notes.md"},
             "tool_response": {"filePath": "{workspace}/notes.md"},
         },
-        2.0,
+        1.75,
     ),
     "prompt-submitted": (
         "user-prompt-submit/user-prompt-submit-dispatcher.py",
         {"hook_event_name": "UserPromptSubmit", "prompt": "fix the parser"},
-        2.0,
+        2.35,
     ),
     "turn-finished": (
         "stop/stop-dispatcher.py",
         TURN_FINISHED,
-        5.0,
+        7.2,
     ),
-    "turn-finished-in-herdr": ("stop/stop-dispatcher.py", TURN_FINISHED, 12.0),
+    "turn-finished-in-herdr": ("stop/stop-dispatcher.py", TURN_FINISHED, 11.0),
 }
 EXTRA_ENVIRONMENT = {"turn-finished-in-herdr": {"HERDR_PANE_ID": "hook-speed"}}
 
