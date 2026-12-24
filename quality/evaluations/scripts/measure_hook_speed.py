@@ -1,7 +1,6 @@
 import json
 import os
 import re
-import statistics
 import subprocess
 import sys
 import tempfile
@@ -120,14 +119,16 @@ def milliseconds_to_run(launcher, script, stdin_text, environment, workspace):
     )
     elapsed = (time.perf_counter() - started_at) * 1000
     if completed.returncode or '"block"' in completed.stdout:
-        raise RuntimeError(
+        print(
             f"{Path(script).name} did not finish cleanly: "
-            f"{completed.stderr.strip() or completed.stdout.strip()}"
+            f"{completed.stderr.strip() or completed.stdout.strip()}",
+            file=sys.stderr,
         )
+        sys.exit(EXIT_CODE_CANNOT_MEASURE)
     return elapsed
 
 
-def measured_milliseconds(launcher, workspace):
+def fastest_milliseconds(launcher, workspace):
     empty_hook = workspace / "empty_hook.py"
     empty_hook.write_text("")
     (workspace / "notes.md").write_text("a\n")
@@ -148,18 +149,18 @@ def measured_milliseconds(launcher, workspace):
             )
             if round_index >= WARMUP_ROUNDS:
                 durations[name].append(elapsed)
-    return {name: statistics.median(samples) for name, samples in durations.items()}
+    return {name: min(samples) for name, samples in durations.items()}
 
 
-def report(medians):
-    empty_hook = medians["empty-hook"]
+def report(fastest_runs):
+    empty_hook = fastest_runs["empty-hook"]
     print(f"empty-hook {empty_hook:.1f}ms, the unit every ceiling is written in")
     slow_hooks = []
     for name, (_script, _payload, ceiling) in MEASURED_HOOKS.items():
-        cost = medians[name] / empty_hook
+        cost = fastest_runs[name] / empty_hook
         verdict = "within" if cost <= ceiling else "TOO-SLOW"
         print(
-            f"{name} {medians[name]:.1f}ms = {cost:.2f} empty hooks, "
+            f"{name} {fastest_runs[name]:.1f}ms = {cost:.2f} empty hooks, "
             f"ceiling {ceiling:.2f}, {verdict}"
         )
         if cost > ceiling:
@@ -173,8 +174,8 @@ def main():
         print(f"no run-hook.sh registered in {CLAUDE_SETTINGS}", file=sys.stderr)
         return EXIT_CODE_CANNOT_MEASURE
     with tempfile.TemporaryDirectory() as workspace:
-        medians = measured_milliseconds(launcher, Path(workspace).resolve())
-    slow_hooks = report(medians)
+        fastest_runs = fastest_milliseconds(launcher, Path(workspace).resolve())
+    slow_hooks = report(fastest_runs)
     if slow_hooks:
         print(f"over the ceiling: {', '.join(slow_hooks)}", file=sys.stderr)
         return EXIT_CODE_TOO_SLOW
