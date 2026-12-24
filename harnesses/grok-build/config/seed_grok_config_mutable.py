@@ -49,30 +49,31 @@ def read_secret_file(secret_file_path: str) -> str:
         time.sleep(min(secret_file_retry_seconds, remaining_seconds))
 
 
+def authorize_mcp_server(server_config: object, token_file: str) -> bool:
+    if not isinstance(server_config, dict):
+        return False
+    token = read_secret_file(token_file)
+    if not token:
+        return False
+    server_config["headers"] = {
+        **(server_config.get("headers") or {}),
+        "Authorization": f"Bearer {token}",
+    }
+    return True
+
+
 def inject_mcp_server_bearer_token_files(
     config_data: dict, raw_token_files: str
 ) -> bool:
-    if not raw_token_files:
-        return False
-    server_name_to_token_file = json.loads(raw_token_files)
-    if not server_name_to_token_file:
-        return False
     mcp_servers = config_data.get("mcp_servers")
     if not isinstance(mcp_servers, dict):
         return False
-    injected_any = False
-    for server_name, token_file in server_name_to_token_file.items():
-        server_config = mcp_servers.get(server_name)
-        if not isinstance(server_config, dict):
-            continue
-        token = read_secret_file(token_file)
-        if not token:
-            continue
-        headers = dict(server_config.get("headers") or {})
-        headers["Authorization"] = f"Bearer {token}"
-        server_config["headers"] = headers
-        injected_any = True
-    return injected_any
+    token_file_by_server_name = json.loads(raw_token_files or "{}")
+    authorized_servers = [
+        authorize_mcp_server(mcp_servers.get(server_name), token_file)
+        for server_name, token_file in token_file_by_server_name.items()
+    ]
+    return any(authorized_servers)
 
 
 def seed_config(

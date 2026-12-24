@@ -22,9 +22,14 @@ CLAUDE_TOOL_NAMES_BY_GROK_TOOL_NAME = {
     "spawn_subagent": ("Agent",),
     "task": ("Agent",),
 }
-_GROK_FILE_PATH_ALIAS_TOOLS = frozenset(
-    {"search_replace", "hashline_edit", "StrReplace", "write", "read_file"}
-)
+_GROK_FILE_PATH_ALIAS = {"file_path": "path"}
+_GROK_INPUT_ALIASES_BY_TOOL_NAME = {
+    "search_replace": _GROK_FILE_PATH_ALIAS,
+    "hashline_edit": _GROK_FILE_PATH_ALIAS,
+    "StrReplace": _GROK_FILE_PATH_ALIAS,
+    "read_file": _GROK_FILE_PATH_ALIAS,
+    "write": {**_GROK_FILE_PATH_ALIAS, "content": "contents"},
+}
 
 
 def matchable_tool_names(tool_name: str):
@@ -38,25 +43,22 @@ def matchable_tool_names(tool_name: str):
 def normalize_grok_tool_payload(hook_input: dict) -> dict:
     if not isinstance(hook_input, dict):
         return hook_input
-    tool_name = hook_input.get("tool_name")
     tool_input = hook_input.get("tool_input")
-    if tool_name not in _GROK_FILE_PATH_ALIAS_TOOLS or not isinstance(tool_input, dict):
+    if not isinstance(tool_input, dict):
         return hook_input
-    updated_tool_input = dict(tool_input)
-    changed = False
-    if "file_path" not in updated_tool_input and "path" in updated_tool_input:
-        updated_tool_input["file_path"] = updated_tool_input["path"]
-        changed = True
-    if (
-        tool_name == "write"
-        and "content" not in updated_tool_input
-        and "contents" in updated_tool_input
-    ):
-        updated_tool_input["content"] = updated_tool_input["contents"]
-        changed = True
-    if not changed:
+    canonical_inputs = _canonical_grok_inputs(hook_input.get("tool_name"), tool_input)
+    if not canonical_inputs:
         return hook_input
-    return {**hook_input, "tool_input": updated_tool_input}
+    return {**hook_input, "tool_input": {**tool_input, **canonical_inputs}}
+
+
+def _canonical_grok_inputs(tool_name, tool_input: dict) -> dict:
+    aliases = _GROK_INPUT_ALIASES_BY_TOOL_NAME.get(tool_name, {})
+    return {
+        canonical_name: tool_input[alias]
+        for canonical_name, alias in aliases.items()
+        if canonical_name not in tool_input and alias in tool_input
+    }
 
 
 def script_argument_of_shell_interpreter_invocation(command_argument_vector):

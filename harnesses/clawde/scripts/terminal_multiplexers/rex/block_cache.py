@@ -138,21 +138,14 @@ class RexTerminalBlockCache:
     def _reload_the_structure(
         self, every_block_is_stale: bool, block_ids_needing_a_whole_read: set[str]
     ) -> None:
-        window_label_by_terminal_block = self._read_terminal_blocks_of_every_session()
-        with self._state_changed:
-            known_blocks = dict(self._blocks_by_block_id)
+        window_labels = self._read_terminal_blocks_of_every_session()
+        reusable_blocks = self._blocks_known_except(block_ids_needing_a_whole_read)
+        if every_block_is_stale:
+            reusable_blocks = {}
         current_blocks = {}
-        for (
-            session_id,
-            block_id,
-        ), window_label in window_label_by_terminal_block.items():
-            block = known_blocks.get(block_id)
-            if (
-                block is None
-                or block.session_id != session_id
-                or every_block_is_stale
-                or block_id in block_ids_needing_a_whole_read
-            ):
+        for (session_id, block_id), window_label in window_labels.items():
+            block = reusable_blocks.get(block_id)
+            if block is None or block.session_id != session_id:
                 block = RexTerminalBlock(session_id, block_id, window_label)
                 self._read_the_whole_block_state(block)
             block.window_label = window_label
@@ -160,6 +153,16 @@ class RexTerminalBlockCache:
         with self._state_changed:
             self._blocks_by_block_id = current_blocks
             self._state_changed.notify_all()
+
+    def _blocks_known_except(
+        self, excluded_block_ids: set[str]
+    ) -> dict[str, RexTerminalBlock]:
+        with self._state_changed:
+            return {
+                block_id: block
+                for block_id, block in self._blocks_by_block_id.items()
+                if block_id not in excluded_block_ids
+            }
 
     @staticmethod
     def _read_terminal_blocks_of_every_session() -> dict[tuple[str, str], str | None]:

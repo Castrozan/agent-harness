@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-HOOKS_ROOT = Path(__file__).resolve().parents[3]
+HOOKS_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(HOOKS_ROOT / "common"))
 
 from codex_tool_payload import normalize_grok_tool_payload  # noqa: E402
@@ -123,17 +123,17 @@ def test_grok_tool_names_match_canonical_claude_matchers(
 
 def test_grok_file_tool_payload_normalizes_path_and_contents():
     edit_payload = normalize_grok_tool_payload(
-        {"tool_name": "search_replace", "tool_input": {"path": "/tmp/demo.nix"}}
+        {"tool_name": "search_replace", "tool_input": {"path": "/project/demo.nix"}}
     )
-    assert edit_payload["tool_input"]["file_path"] == "/tmp/demo.nix"
+    assert edit_payload["tool_input"]["file_path"] == "/project/demo.nix"
 
     write_payload = normalize_grok_tool_payload(
         {
             "tool_name": "write",
-            "tool_input": {"path": "/tmp/demo.py", "contents": "x = 1\n"},
+            "tool_input": {"path": "/project/demo.py", "contents": "x = 1\n"},
         }
     )
-    assert write_payload["tool_input"]["file_path"] == "/tmp/demo.py"
+    assert write_payload["tool_input"]["file_path"] == "/project/demo.py"
     assert write_payload["tool_input"]["content"] == "x = 1\n"
 
 

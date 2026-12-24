@@ -5,7 +5,7 @@ import sys
 import time
 
 from . import rex_block
-from .harness import codex_session_identifier_from_command_words
+from .codex_command_line import codex_session_identifier_from_command_words
 from .processes import process_lineage
 from .rex_pane_presentation import present_as, presentation_in_active_window
 from .rex_program_rest import root_program_state, wait_until_program_rests

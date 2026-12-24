@@ -1,5 +1,6 @@
 from unittest.mock import patch
 
+import pytest
 import session_context_hyprland
 
 
@@ -18,18 +19,6 @@ class TestSummarizeWorkspaceWindows:
     def test_empty_client_list(self):
         assert session_context_hyprland.summarize_workspace_windows([], 1) == []
 
-    def test_single_vscode_window(self):
-        clients = [
-            make_hyprland_client(1, "code", "flake.nix - dotfiles - Visual Studio Code")
-        ]
-        result = session_context_hyprland.summarize_workspace_windows(clients, 1)
-        assert result == ["code: dotfiles"]
-
-    def test_single_terminal(self):
-        clients = [make_hyprland_client(1, "org.wezfurlong.wezterm", "fish")]
-        result = session_context_hyprland.summarize_workspace_windows(clients, 1)
-        assert result == ["wezterm"]
-
     def test_multiple_terminals_counted(self):
         clients = [
             make_hyprland_client(1, "org.wezfurlong.wezterm", "fish", address="0xaaa"),
@@ -37,16 +26,6 @@ class TestSummarizeWorkspaceWindows:
         ]
         result = session_context_hyprland.summarize_workspace_windows(clients, 1)
         assert result == ["wezterm (x2)"]
-
-    def test_browser_shows_short_class_and_title(self):
-        clients = [make_hyprland_client(1, "brave-browser", "YouTube Music - Brave")]
-        result = session_context_hyprland.summarize_workspace_windows(clients, 1)
-        assert result == ["brave: YouTube Music - Brave"]
-
-    def test_chrome_global_browser(self):
-        clients = [make_hyprland_client(1, "chrome-global", "Google Docs - Chrome")]
-        result = session_context_hyprland.summarize_workspace_windows(clients, 1)
-        assert result == ["chrome: Google Docs - Chrome"]
 
     def test_filters_to_correct_workspace(self):
         clients = [
@@ -59,11 +38,6 @@ class TestSummarizeWorkspaceWindows:
         ]
         result = session_context_hyprland.summarize_workspace_windows(clients, 2)
         assert result == ["code: proj-b"]
-
-    def test_unknown_class_shown_as_is(self):
-        clients = [make_hyprland_client(1, "pavucontrol", "Volume Control")]
-        result = session_context_hyprland.summarize_workspace_windows(clients, 1)
-        assert result == ["pavucontrol"]
 
     def test_mixed_workspace_with_vscode_browser_and_terminals(self):
         clients = [
@@ -80,10 +54,23 @@ class TestSummarizeWorkspaceWindows:
         assert "brave: YouTube Music - Brave" in result
         assert "wezterm" in result
 
-    def test_kitty_terminal_counted(self):
-        clients = [make_hyprland_client(1, "kitty", "bash")]
+    @pytest.mark.parametrize(
+        ("window_class", "window_title", "summary"),
+        [
+            ("code", "flake.nix - dotfiles - Visual Studio Code", "code: dotfiles"),
+            ("org.wezfurlong.wezterm", "fish", "wezterm"),
+            ("kitty", "bash", "wezterm"),
+            ("brave-browser", "YouTube Music - Brave", "brave: YouTube Music - Brave"),
+            ("chrome-global", "Google Docs - Chrome", "chrome: Google Docs - Chrome"),
+            ("pavucontrol", "Volume Control", "pavucontrol"),
+        ],
+    )
+    def test_a_single_window_is_summarized_by_its_class(
+        self, window_class, window_title, summary
+    ):
+        clients = [make_hyprland_client(1, window_class, window_title)]
         result = session_context_hyprland.summarize_workspace_windows(clients, 1)
-        assert result == ["wezterm"]
+        assert result == [summary]
 
 
 class TestDetectHyprlandWorkspaceContext:

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-HOOKS_ROOT = Path(__file__).resolve().parents[3]
+HOOKS_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(HOOKS_ROOT / "common"))
 
 from hook_dispatch import (  # noqa: E402

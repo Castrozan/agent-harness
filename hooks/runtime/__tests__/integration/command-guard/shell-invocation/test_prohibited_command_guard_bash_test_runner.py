@@ -43,120 +43,25 @@ class TestBashTestRunnerBlocking:
         assert "repository/verification/run.sh" in message
         assert "ci" in message.lower()
 
-    def test_allows_targeted_test_file_command(
-        self, invoke_prohibited_command_guard_hook
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "pytest agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py",
+            'pytest agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py -k "$TEST_FILTER"',
+            "scripts/contests/run.sh",
+            "scripts/__fixtures__/run.sh",
+            "cd __tests__; ../scripts/__fixtures__/run.sh",
+            "scripts/__tools__/run.sh",
+            "scripts/__testimonials__/run.sh",
+            'TEST_FILTER="$(printf targeted)"; pytest agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py -k "$TEST_FILTER"',
+            'cd __tests__; pytest ../agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py -k "$(printf targeted)"',
+        ],
+    )
+    def test_allows_targeted_tests_and_unrelated_run_scripts(
+        self, command, invoke_prohibited_command_guard_hook
     ):
         result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {
-                    "command": "pytest agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py"
-                },
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_targeted_test_file_command_with_filter(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {
-                    "command": 'pytest agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py -k "$TEST_FILTER"'
-                },
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_non_test_run_script_command(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {"command": "scripts/contests/run.sh"},
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_fixture_run_script_command(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {"command": "scripts/__fixtures__/run.sh"},
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_fixture_run_script_command_after_directory_change(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {
-                    "command": "cd __tests__; ../scripts/__fixtures__/run.sh"
-                },
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_non_test_double_underscore_run_script_command(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {"command": "scripts/__tools__/run.sh"},
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_non_testimonials_run_script_command(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {"command": "scripts/__testimonials__/run.sh"},
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_targeted_test_file_command_with_constructed_filter(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {
-                    "command": 'TEST_FILTER="$(printf targeted)"; pytest agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py -k "$TEST_FILTER"'
-                },
-            }
-        )
-        assert result.returncode == 0
-        assert result.stdout == ""
-
-    def test_allows_targeted_test_file_command_after_directory_change(
-        self, invoke_prohibited_command_guard_hook
-    ):
-        result = invoke_prohibited_command_guard_hook(
-            {
-                "tool_name": "Bash",
-                "tool_input": {
-                    "command": 'cd __tests__; pytest ../agent-harness/hooks/runtime/__tests__/unit/test_codex_prohibited_command_guard.py -k "$(printf targeted)"'
-                },
-            }
+            {"tool_name": "Bash", "tool_input": {"command": command}}
         )
         assert result.returncode == 0
         assert result.stdout == ""
