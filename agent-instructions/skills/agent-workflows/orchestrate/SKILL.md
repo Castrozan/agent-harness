@@ -100,8 +100,8 @@ work when two corrections have not moved it;
 other, and removing only what is yours, such as a worktree or a scratch file. Give the peer the smallest increment that
 produces inspectable evidence, because a turn you cannot check is a turn you cannot correct.
 
-A sub-session you orchestrate owns its whole goal and plans its own steps, so it gets no increments or corrections from
-this loop; [decisions](references/decisions.md) owns what it hears from you.
+This loop does not apply to a sub-session you orchestrate; [decisions](references/decisions.md) owns its brief and what
+it hears from you.
 
 ### Dispatch discipline
 
