@@ -22,8 +22,12 @@ from hook_dispatch import HandlerResult  # noqa: E402
 
 COMPUTER_USE_TOOL_NAME_PREFIX = re.compile(r".*desktop[-_]computer[-_]use[-_]+")
 CHROME_CONSENT_WINDOW_TITLE = "Allow remote debugging?"
-CONSENT_CLICK_ACTION = "left_click"
+CONSENT_CLICK_ACTION = "click"
+CONSENT_CLICK_BUTTONS = (None, "left")
+CONSENT_CLICK_COUNTS = (None, 1)
 CONSENT_CLICK_FOCUS_STRATEGY = "none"
+STEP_SEQUENCE_ACTION = "run_steps"
+WEB_ADDRESS = re.compile(r"\s*https?:", re.IGNORECASE)
 WINDOW_DISCOVERY_ACTION = "list_windows"
 APPLICATION_INPUT_KEYS = ("target_app", "bundle_id", "app")
 WINDOW_INPUT_KEYS = ("target_window_id", "window_id")
@@ -115,6 +119,10 @@ def names_browser_application(tool_input) -> bool:
     )
 
 
+def opens_web_address(tool_input) -> bool:
+    return bool(WEB_ADDRESS.match(str(tool_input.get("path", ""))))
+
+
 def targets_browser(tool_input, window_identifier, desktop_windows) -> bool:
     for desktop_window in desktop_windows:
         if desktop_window.identifier == window_identifier:
@@ -123,9 +131,12 @@ def targets_browser(tool_input, window_identifier, desktop_windows) -> bool:
 
 
 def is_chrome_consent_click(action, tool_input, desktop_windows) -> bool:
-    if action != CONSENT_CLICK_ACTION:
-        return False
-    if tool_input.get("focus_strategy") != CONSENT_CLICK_FOCUS_STRATEGY:
+    if (
+        action != CONSENT_CLICK_ACTION
+        or tool_input.get("button") not in CONSENT_CLICK_BUTTONS
+        or tool_input.get("count") not in CONSENT_CLICK_COUNTS
+        or tool_input.get("focus_strategy") != CONSENT_CLICK_FOCUS_STRATEGY
+    ):
         return False
     return any(
         is_browser_name(desktop_window.owner_name)
@@ -134,7 +145,25 @@ def is_chrome_consent_click(action, tool_input, desktop_windows) -> bool:
     )
 
 
+def step_calls(tool_input):
+    steps = tool_input.get("steps")
+    if not isinstance(steps, list):
+        return []
+    return [
+        (step.get("tool"), step.get("args") or {})
+        for step in steps
+        if isinstance(step, dict) and isinstance(step.get("args") or {}, dict)
+    ]
+
+
 def drives_browser(action, tool_input) -> bool:
+    if action == STEP_SEQUENCE_ACTION and any(
+        drives_browser(step_action, step_input)
+        for step_action, step_input in step_calls(tool_input)
+    ):
+        return True
+    if opens_web_address(tool_input):
+        return True
     window_identifier = requested_window_identifier(tool_input)
     if window_identifier is None and not names_browser_application(tool_input):
         return False

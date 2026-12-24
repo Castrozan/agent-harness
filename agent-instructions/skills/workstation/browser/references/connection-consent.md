@@ -12,7 +12,7 @@ While it waits, accept Chrome's "Allow remote debugging?" prompt yourself throug
 screen, locate the prompt's Allow button, click it, then read the log for the page list.
 
 Chrome prompts for every new session, so a silent success means someone else clicked Allow. On macOS Chrome keeps the
-prompt out of accessibility and screen capture. Find its window with `list_windows` by that title. Then `left_click`
+prompt out of accessibility and screen capture. Find its window with `list_windows` by that title. Then `click`
 Allow with `focus_strategy` none at 64 points left of the window's right edge and 32 above its bottom edge. Read
 [scoped native consent](#scoped-native-consent) for the Hyprland native helper alternative.
 

@@ -3,10 +3,6 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@zavora-ai/computer-use-mcp": "7.4.0"
-  },
-  "overrides": {
-    "@modelcontextprotocol/client": "^2.3.1",
-    "@modelcontextprotocol/server": "^2.3.0"
+    "@zavora-ai/computer-use-mcp": "8.0.1"
   }
 }

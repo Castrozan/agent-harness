@@ -43,15 +43,27 @@ def computer_use_handler():
 @pytest.mark.parametrize(
     "action,tool_input",
     [
-        ("left_click", {"coordinate": [1, 1], "target_app": "com.google.Chrome"}),
+        ("click", {"coordinate": [1, 1], "target_app": "com.google.Chrome"}),
         ("key", {"text": "cmd+l", "target_app": "Google Chrome"}),
         ("screenshot", {"target_app": "com.apple.Safari"}),
         ("activate_app", {"bundle_id": "com.google.Chrome"}),
         ("activate_app", {"app": "com.brave.Browser"}),
         ("open_application", {"bundle_id": "org.mozilla.firefox"}),
-        ("left_click", {"coordinate": [1, 1], "target_window_id": 100}),
+        ("click", {"coordinate": [1, 1], "target_window_id": 100}),
         ("activate_window", {"window_id": 100}),
         ("find_element", {"label": "Catálogo", "target_window_id": 100}),
+        ("open_application", {"path": "https://example.com"}),
+        ("run_steps", {"target_app": "com.google.Chrome", "steps": [{"tool": "key"}]}),
+        (
+            "run_steps",
+            {
+                "target_window_id": 200,
+                "steps": [
+                    {"tool": "wait", "args": {"duration": 1}},
+                    {"tool": "click_element", "args": {"window_id": 100}},
+                ],
+            },
+        ),
     ],
 )
 def test_denies_computer_use_that_targets_a_browser(
@@ -63,15 +75,20 @@ def test_denies_computer_use_that_targets_a_browser(
 @pytest.mark.parametrize(
     "action,tool_input",
     [
-        ("left_click", {"coordinate": [1, 1], "target_window_id": 200}),
+        ("click", {"coordinate": [1, 1], "target_window_id": 200}),
         (
-            "left_click",
+            "click",
             {"coordinate": [1, 1], "target_app": "com.fortinet.FortiClient"},
         ),
         ("open_application", {"bundle_id": "com.fortinet.FortiClient"}),
         ("screenshot", {}),
         ("list_windows", {"bundle_id": "com.google.Chrome"}),
-        ("left_click", {"coordinate": [1, 1], "target_window_id": 999}),
+        ("click", {"coordinate": [1, 1], "target_window_id": 999}),
+        ("open_application", {"path": "/Users/someone/report.pdf"}),
+        (
+            "run_steps",
+            {"steps": [{"tool": "click_element", "args": {"window_id": 200}}]},
+        ),
     ],
 )
 def test_allows_computer_use_that_does_not_target_a_browser(
@@ -86,7 +103,7 @@ def test_window_identifier_takes_precedence_over_a_named_browser(desktop_windows
         "target_app": "com.google.Chrome",
         "target_window_id": 200,
     }
-    assert decide("left_click", tool_input) is None
+    assert decide("click", tool_input) is None
 
 
 @pytest.mark.parametrize(
@@ -95,23 +112,27 @@ def test_window_identifier_takes_precedence_over_a_named_browser(desktop_windows
 def test_allows_the_consent_click_while_the_prompt_is_open(desktop_windows, target):
     desktop_windows(CHROME_PAGE, CHROME_CONSENT)
     assert (
-        decide("left_click", {"coordinate": [1, 1], "focus_strategy": "none", **target})
+        decide("click", {"coordinate": [1, 1], "focus_strategy": "none", **target})
         is None
     )
 
 
 @pytest.mark.parametrize(
-    "action,focus_strategy",
-    [("left_click", "strict"), ("left_click", None), ("double_click", "none")],
+    "action,click_shape",
+    [
+        ("click", {"focus_strategy": "strict"}),
+        ("click", {}),
+        ("click", {"focus_strategy": "none", "count": 2}),
+        ("click", {"focus_strategy": "none", "button": "right"}),
+        ("key", {"focus_strategy": "none"}),
+    ],
 )
 def test_consent_exemption_requires_the_exact_click_shape(
-    desktop_windows, action, focus_strategy
+    desktop_windows, action, click_shape
 ):
     desktop_windows(CHROME_PAGE, CHROME_CONSENT)
     tool_input = {"coordinate": [1, 1], "target_app": "com.google.Chrome"}
-    if focus_strategy:
-        tool_input["focus_strategy"] = focus_strategy
-    assert decide(action, tool_input).decision == "deny"
+    assert decide(action, tool_input | click_shape).decision == "deny"
 
 
 def test_denies_a_consent_shaped_click_when_no_prompt_is_open(desktop_windows):
@@ -120,7 +141,7 @@ def test_denies_a_consent_shaped_click_when_no_prompt_is_open(desktop_windows):
         "focus_strategy": "none",
         "target_app": "com.google.Chrome",
     }
-    assert decide("left_click", tool_input).decision == "deny"
+    assert decide("click", tool_input).decision == "deny"
 
 
 def test_named_browser_is_still_denied_when_window_lookup_fails(monkeypatch):
@@ -132,9 +153,9 @@ def test_dispatcher_routes_only_computer_use_tool_names_to_the_guard():
     handler = computer_use_handler()
     assert isinstance(handler, HookHandler)
     for tool_name in [
-        "mcp__plugin_dotfiles_desktop-computer-use__left_click",
-        "mcp__desktop-computer-use__left_click",
-        "desktop-computer-use_left_click",
+        "mcp__plugin_dotfiles_desktop-computer-use__click",
+        "mcp__desktop-computer-use__click",
+        "desktop-computer-use_click",
     ]:
         assert handler_matches_tool(handler, tool_name)
     for tool_name in ["Bash", "mcp__codex__codex", "Read"]:

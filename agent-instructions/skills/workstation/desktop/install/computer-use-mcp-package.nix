@@ -1,16 +1,10 @@
 { pkgs }:
 let
-  nodeArchitecture =
-    {
-      aarch64-darwin = "arm64";
-      x86_64-darwin = "x64";
-    }
-    .${pkgs.stdenv.hostPlatform.system};
   protocolTestPython = pkgs.python312.withPackages (packages: [ packages.mcp ]);
 in
 pkgs.buildNpmPackage {
   pname = "desktop-computer-use";
-  version = "7.4.0";
+  version = "8.0.1";
   nodejs = pkgs.nodejs_22;
   src = pkgs.lib.fileset.toSource {
     root = ./.;
@@ -19,11 +13,8 @@ pkgs.buildNpmPackage {
       ./package-lock.json
     ];
   };
-  npmDepsHash = "sha256-yC/afqcT9NO63cYe6sybxjKDN1CHVFA+vABGRtwRxkg=";
-  npmFlags = [
-    "--ignore-scripts"
-    "--omit=optional"
-  ];
+  npmDepsHash = "sha256-lUIHOKVRO0o3DFZNDLdPcWSeUeJW62ySJs9oxmtVufc=";
+  npmFlags = [ "--ignore-scripts" ];
   dontNpmBuild = true;
   dontNpmInstall = true;
   nativeBuildInputs = [ pkgs.makeWrapper ];
@@ -31,18 +22,23 @@ pkgs.buildNpmPackage {
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/lib/desktop-computer-use"
+    rm -r node_modules/{.bin,@anthropic-ai,playwright,playwright-core}
     cp -R node_modules "$out/lib/desktop-computer-use/"
-    find "$out/lib/desktop-computer-use/node_modules/@zavora-ai/computer-use-mcp" -maxdepth 1 -name '*.node' ! -name 'computer-use-napi.darwin-${nodeArchitecture}.node' -delete
     makeWrapper ${pkgs.nodejs_22}/bin/node "$out/bin/desktop-computer-use" \
       --add-flags "$out/lib/desktop-computer-use/node_modules/@zavora-ai/computer-use-mcp/dist/server.js" \
-      --set COMPUTER_USE_PROFILE ax
+      --set COMPUTER_USE_PROFILE ax \
+      --set COMPUTER_USE_STATUS_CARD false \
+      --set COMPUTER_USE_AUTH_HANDOFF off \
+      --set COMPUTER_USE_TAKEOVER false \
+      --set COMPUTER_USE_KEEP_AWAKE false \
+      --set COMPUTER_USE_USER_IDLE_MS 0
     runHook postInstall
   '';
 
   doInstallCheck = true;
   installCheckPhase = ''
     ${pkgs.nodejs_22}/bin/node --input-type=module -e 'import {loadNative} from "'$out'/lib/desktop-computer-use/node_modules/@zavora-ai/computer-use-mcp/dist/native.js"; if (typeof loadNative().takeScreenshot !== "function") process.exit(1);'
-    ${protocolTestPython}/bin/python3 ${./__tests__/mcp-smoke.py} "$out/bin/desktop-computer-use" doctor screenshot get_ui_tree left_click type
+    ${protocolTestPython}/bin/python3 ${./__tests__/mcp-smoke.py} "$out/bin/desktop-computer-use" doctor screenshot get_ui_tree click click_element run_steps type
   '';
 
   meta = {
