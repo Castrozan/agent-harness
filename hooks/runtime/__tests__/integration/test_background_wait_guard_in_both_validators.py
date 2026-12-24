@@ -90,7 +90,7 @@ class TestBackgroundedBash:
         )
 
         assert "(sleep-paced-loop on forge-merge-request)" in result.reason
-        assert "auto-merge" in result.reason
+        assert "change-watcher" in result.reason
 
 
 class TestMonitor:

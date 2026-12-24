@@ -44,17 +44,20 @@ def arguments():
     return parser.parse_args()
 
 
+def collect_verdict(context, run, directory, timeout, stop_at_manual_job=False):
+    if context.provider == "gitlab":
+        return watch_gitlab(context, run, directory, timeout, stop_at_manual_job)
+    target = [str(run), "--repo", context.url]
+    watcher_status = wait_for_run(target, directory, timeout)
+    return retain_result(target, directory, watcher_status)
+
+
 def watch(run, repository=None, timeout=3600, provider=None):
     directory = Path(tempfile.mkdtemp(prefix=f"ci-watcher-{run}-"))
     print(f"Watching run {run}; report directory: {directory}", flush=True)
     try:
         context = resolve_repository(repository=repository, provider=provider)
-        if context.provider == "gitlab":
-            result, status = watch_gitlab(context, run, directory, timeout)
-        else:
-            target = [str(run), "--repo", context.url]
-            watcher_status = wait_for_run(target, directory, timeout)
-            result, status = retain_result(target, directory, watcher_status)
+        result, status = collect_verdict(context, run, directory, timeout)
         result.update({"provider": context.provider, "repository": context.url})
     except KeyboardInterrupt:
         result, status = {"outcome": "interrupted"}, 130

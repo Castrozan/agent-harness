@@ -1,6 +1,6 @@
 ---
 name: ci-watcher
-description: Wait for hosted CI results without repeated agent polling. Use after a push or when asked to watch a run and collect its failures.
+description: Wait for hosted CI results, or a whole pipeline, merge and deploy chain, without repeated agent polling. Use after a push, to merge once green, or when asked to watch a run and collect its failures.
 ---
 
 ### Execution
@@ -11,6 +11,12 @@ reading its log repeatedly recreates the model loop it replaces.
 
 Pass the full repository URL when known. Numeric run identifiers are scoped to the provider and repository. For an
 implicit target, use the upstream guidance in the [forge skill](../forge/SKILL.md).
+
+### Following a change
+
+To carry a pull or merge request past its first run, start one background `change-watcher <number>` instead of a wait
+per stage. It follows the request's runs, its merge and the merged commit's runs, and wakes you once: at the end, or at
+the first point that needs a person. Pass `--merge` only when you are already authorized to merge that request.
 
 ### Result
 
