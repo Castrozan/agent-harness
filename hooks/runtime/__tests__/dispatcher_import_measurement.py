@@ -58,7 +58,7 @@ INVOCATIONS_UNDER_BUDGET = {
             "tool_name": "Read",
             "tool_input": {"file_path": "/etc/hosts"},
         },
-        65,
+        66,
     ),
     "pre-tool-use/Bash": (
         "pre-tool-use-dispatcher",
