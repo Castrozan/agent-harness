@@ -5,6 +5,7 @@ description: Read-only codebase search that returns the conclusion, not the file
 claudecode:
   disallowedTools: Write, Edit, NotebookEdit
   model: haiku
+  effort: low
   skills: explore
 codexcli:
   model_reasoning_effort: low

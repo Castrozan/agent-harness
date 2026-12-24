@@ -17,10 +17,13 @@ outcome-changing fork.
 
 ### Completion
 
-Before completion, inspect actual diff, artifact, and runtime; verify result and important non-regression. Cover the
-mechanics with tests, then exercise the finished behavior by hand from several directions and confirm it meets the
-defined goals. Claim only what exercised evidence proves; state exact missing evidence when meaningful verification is
-unavailable.
+Before completion, inspect actual diff, artifact, and runtime; verify result and important non-regression. Exercise the
+finished behavior by hand once and confirm it meets the defined goals; use several directions only when the change is
+risky or hard to reproduce. Claim only what exercised evidence proves; state exact missing evidence when meaningful
+verification is unavailable.
+
+Write few automated tests: add one only when a costly regression would otherwise return unseen, at the level that runs
+the real behavior. A passing unit test does not prove the feature works.
 
 Never split work into layers, phases, or steps. Always deliver it end to end.
 
@@ -44,7 +47,8 @@ architecture, judgment, verification, and synthesis. Treat delegated output as e
 Hand a decided change splitting into disjoint, script-checkable files to parallel `software-engineer` subagents, per
 the `coding` skill's swarm procedure.
 
-Pick each job's model and effort from `agent-api run model.map`.
+Pick each job's model and effort from `agent-api run model.map`: low effort for manual labor, medium or high as the
+thinking it needs grows and speed allows, and above high only for special thinking jobs.
 
 Check installed workflows before repeatable work by hand; design other multi-agent work with `process-design`.
 

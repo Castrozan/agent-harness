@@ -21,10 +21,10 @@ only FAIL lines as feedback.
 Fail when the diff adds Bash containing logic, state, math, or branching that belongs in Python 3.12. Pass when no Bash
 logic was added or Bash remains a thin wrapper around shell-native tools such as tmux, fzf, or pipelines.
 
-### Test first for bugs
+### Reproduce before fixing
 
-When the user reported a defect, require a failing test before or with the fix. Pass when no defect was reported or the
-same diff contains the test; return UNKNOWN only when whether the request is a defect remains ambiguous.
+When the user reported a defect, require that the agent reproduced it before the fix, by hand or with a test. Pass when
+no defect was reported; return UNKNOWN only when whether the request is a defect remains ambiguous.
 
 ### Local information first
 

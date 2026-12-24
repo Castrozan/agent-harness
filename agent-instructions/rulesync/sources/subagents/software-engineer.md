@@ -5,6 +5,7 @@ description: Writes code for an already-decided design inside the files the plan
 claudecode:
   tools: Read, Edit, Write, Grep, Glob, Bash
   model: sonnet
+  effort: medium
   skills: coding
 codexcli:
   model_reasoning_effort: medium
