@@ -110,7 +110,5 @@ def test_a_session_without_a_servant_gets_nothing(monkeypatch, peer_directory):
     ids=["missing", "slow", "failing", "garbled", "wrong-shape"],
 )
 def test_an_unavailable_directory_stays_silent(monkeypatch, outcome):
-    monkeypatch.setattr(
-        named_servant_peer_handler.subprocess, "run", Mock(side_effect=[outcome])
-    )
+    monkeypatch.setattr(subprocess, "run", Mock(side_effect=[outcome]))
     assert context_for("give it to Medea") == ""

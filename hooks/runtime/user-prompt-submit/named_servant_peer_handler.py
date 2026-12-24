@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import unicodedata
 from collections import Counter
 
@@ -35,6 +34,8 @@ def prompt_names_any_servant(searchable_prompt: str) -> bool:
 
 
 def live_peer_directory() -> dict:
+    import subprocess
+
     try:
         completed = subprocess.run(
             PEER_DIRECTORY_COMMAND,
