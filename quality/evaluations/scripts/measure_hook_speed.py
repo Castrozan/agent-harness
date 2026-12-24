@@ -140,7 +140,11 @@ def measured_milliseconds(launcher, workspace):
     for round_index in range(WARMUP_ROUNDS + MEASURED_ROUNDS):
         for name, (script, stdin_text) in invocations.items():
             elapsed = milliseconds_to_run(
-                launcher, script, stdin_text, environment, workspace
+                launcher,
+                script,
+                stdin_text,
+                environment | EXTRA_ENVIRONMENT.get(name, {}),
+                workspace,
             )
             if round_index >= WARMUP_ROUNDS:
                 durations[name].append(elapsed)
