@@ -61,7 +61,7 @@ def test_an_orchestrated_declaration_raises_the_ceiling(
             }
         )
     )
-    assert "32 agent() calls" in result.additional_context
+    assert "64 agent() calls" in result.additional_context
     assert "400000 Opus-equivalent output tokens" in result.additional_context
     assert result.updated_input["description"].startswith("orchestrated:")
 
@@ -75,7 +75,7 @@ def test_non_interactive_runs_get_the_orchestrated_ceiling(monkeypatch, tmp_path
     result = workflow_budget_guard_handler.handle(
         workflow_hook_input({"script": COUNTING_WORKFLOW_SCRIPT})
     )
-    assert "32 agent() calls" in result.additional_context
+    assert "64 agent() calls" in result.additional_context
 
 
 def test_inlines_a_script_path_and_keeps_the_resume_id(

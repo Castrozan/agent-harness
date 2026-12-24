@@ -14,6 +14,10 @@ Haiku engineers refactored 48 functions across 46 files in 19 minutes for about 
 several times more and bloats its context. A change touching one or two files, a shared interface, or an open design
 choice stays with the lead.
 
+Reading jobs follow the same rule. Checking eight saved-link cards against their sources took eight Sonnet agents under
+three minutes and $1.38. One agent at the same medium effort took four to seven minutes and $0.28 to $0.46, over three
+runs. Swarm reading only when that time matters or the material overflows one context.
+
 ### Brief once
 
 Write one brief file every worker reads, then give each worker only its batch. State the objective and the exact
