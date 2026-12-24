@@ -1,0 +1,23 @@
+<Application>: <the question this drawing answers>
+
+  [Who or what starts it]
+        │ 1 <verb + what is passed>
+        ▼
+  ┏━ <Part>  (<process | service | module | page>)
+  ┃  <what it is responsible for, one line>
+  ┃  ── 2 <verb + what> ──▶ [External system]
+  ┃  ── 3 <verb + what> ──▶ (Stored state: where it lives)
+  ┃  ◀─ 4 <verb + what> ─── [Another source of input]
+  ┃  ✗ 5 <what fails> → <what the code does then>
+  ┗━
+        │ 6 <verb + what is passed>
+        ▼
+  ┏━ <Next part>  (<kind>)
+  ┃  <what it is responsible for, one line>
+  ┃  ── 7 <verb + what> ──▶ <Part drawn elsewhere>
+  ┗━
+
+┏ part of the application   [ ] outside it   ( ) stored state   ✗ failure
+Runs on: <machine, supervisor, or host application>
+Left out: <parts not drawn, or nothing>
+Checked in code: 1 <file:line>  2 <file:line>  3 <file:line>  4 <file:line>  5 <file:line>  6 <file:line>  7 <file:line>
