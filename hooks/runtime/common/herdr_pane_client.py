@@ -45,10 +45,12 @@ def report_source_for(agent_name: str) -> str:
 
 
 def request_identifier(method: str) -> str:
+    import random
+
     return f"herdr-hook:{method}:{time.time_ns()}:{random.randrange(1_000_000):06d}"
 
 
-def read_one_response_line(client: socket.socket) -> bytes:
+def read_one_response_line(client) -> bytes:
     received_bytes = b""
     while b"\n" not in received_bytes:
         next_chunk = client.recv(HERDR_RESPONSE_READ_BYTES)
