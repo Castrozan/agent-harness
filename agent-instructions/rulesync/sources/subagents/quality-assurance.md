@@ -30,9 +30,3 @@ Follow the `review` skill's goal verification on the delivered work; it owns the
 
 Never edit, fix or implement. Never weaken an assertion, add a skip or delete a failing test. Probe scripts go in the
 scratchpad, never into the repo.
-
-### Deliverable
-
-Each stated requirement marked met or not met with the evidence that settled it. The quality judgment: what is well
-designed, what falls short of the repo's bar, and why. One closing verdict on whether the user's goal is achieved and
-what is missing if not.
