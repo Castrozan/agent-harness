@@ -1,4 +1,9 @@
 set -euo pipefail
 
-herdr agent wait "$1" --until idle --until "done" --timeout 3600000 >/dev/null
-exec herdr agent prompt "$1" "/compact"
+wait_until_agent_rests() {
+	herdr agent wait "$1" --until idle --until "done" --timeout 3600000 >/dev/null
+}
+
+wait_until_agent_rests "$1"
+herdr agent prompt "$1" "/compact" --wait --until idle --until "done" --timeout 3600000 >/dev/null || wait_until_agent_rests "$1"
+exec herdr agent prompt "$1" "Compaction ended. Continue from where you left off."

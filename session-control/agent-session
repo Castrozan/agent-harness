@@ -25,7 +25,7 @@ if [[ "$operation" == "print-target" ]]; then
 fi
 if [[ "$operation" == "compact" ]]; then
 	launch-command-detached-into-new-session /dev/null agent-session-compact-when-idle "$HERDR_PANE_ID" >/dev/null
-	echo "Compaction is queued and starts when this turn ends."
+	echo "Compaction is queued: it starts when this turn ends, then a new turn continues the work."
 	exit 0
 fi
 if [[ "$operation" == "restart" ]]; then

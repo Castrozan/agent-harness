@@ -21,10 +21,13 @@ the turn resumes after restart with the continuation prompt.
 
 ### Compact
 
-Run `agent-session compact` when asked to compact your own session. Persist the state you must recover first, because
-only the compaction summary survives. The harness rejects or merely queues its compact command during a turn, so the
-command returns at once and submits compaction after the turn ends: finish the reply and stop, since compaction cannot
-start while the turn keeps working. Clawde-managed sessions may compact, because the process survives.
+Run `agent-session compact` to compact your own session and keep working. Persist the state you must recover first,
+because only the compaction summary survives. The harness rejects or merely queues its compact command during a turn, so
+the command returns at once and submits compaction after the turn ends: finish the reply and stop, since compaction
+cannot start while the turn keeps working. Clawde-managed sessions may compact, because the process survives.
+
+A continuation prompt then opens a new turn, so never ask the human to resume you. It arrives even when compaction
+fails or never starts, so it does not prove the context shrank.
 
 ### Restart refuses what it cannot preserve
 

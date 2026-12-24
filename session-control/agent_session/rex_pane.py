@@ -8,16 +8,14 @@ from . import rex_block
 from .codex_command_line import codex_session_identifier_from_command_words
 from .processes import process_lineage
 from .rex_pane_presentation import present_as, presentation_in_active_window
-from .rex_program_rest import root_program_state, wait_until_program_rests
+from .rex_program_rest import root_program_state
 from .rex_resume_command import (
     restorable_resume_record,
     resume_command_opening_with,
 )
 
 CODEX_PROGRAM_NAME = "codex"
-COMPACT_COMMAND = "/compact"
 CONTINUATION_PROMPT = "This session was restarted. Continue from where you left off."
-PROGRAM_REST_DEADLINE_SECONDS = 3600
 PREVIOUS_AGENT_EXIT_DEADLINE_SECONDS = 30
 PREVIOUS_AGENT_EXIT_POLL_SECONDS = 0.1
 PYTHON_ISOLATION_FLAGS = ("-E", "-s", "-B")
@@ -125,9 +123,12 @@ def compact(block_identifier: str) -> None:
             "turn cannot be detected; nothing was queued."
         )
     _launch_orphaned(
-        _own_command_line("submit-when-resting", block_identifier, COMPACT_COMMAND)
+        _own_command_line("compact-when-resting-then-continue", block_identifier)
     )
-    print("Compaction is queued and starts when this turn ends.")
+    print(
+        "Compaction is queued: it starts when this turn ends, then a new turn "
+        "continues the work."
+    )
 
 
 def restart(block_identifier: str) -> None:
@@ -155,11 +156,6 @@ def restart(block_identifier: str) -> None:
     except (rex_block.RexCommandFailed, OSError, subprocess.SubprocessError):
         rex_block.close_block(replacement_block_identifier)
         raise
-
-
-def submit_when_resting(block_identifier: str, text: str) -> None:
-    if wait_until_program_rests(block_identifier, PROGRAM_REST_DEADLINE_SECONDS):
-        rex_block.submit_text(block_identifier, text)
 
 
 def _process_is_running(process_identifier: int) -> bool:

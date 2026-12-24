@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from agent_session import rex_pane
+from agent_session import rex_compaction, rex_pane
 from agent_session.rex_block import RexCommandFailed
 
 USAGE = "usage: agent-session-rex-pane print-target | exit | compact | restart"
@@ -23,8 +23,8 @@ def _run_enclosing_pane_operation(operation: str) -> int:
 
 def _dispatch(arguments: list[str]) -> int:
     match arguments:
-        case ["submit-when-resting", block_identifier, text]:
-            rex_pane.submit_when_resting(block_identifier, text)
+        case ["compact-when-resting-then-continue", block_identifier]:
+            rex_compaction.compact_when_resting_then_continue(block_identifier)
         case ["run-after-exit", process_identifier, "--", _, *_] if (
             process_identifier.isdigit()
         ):

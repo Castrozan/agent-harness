@@ -32,6 +32,9 @@ fi
 if [ "${1:-} ${2:-}" = 'agent wait' ]; then
   exit "${HERDR_WAIT_EXIT_STATUS:-0}"
 fi
+if [ "${1:-} ${2:-} ${5:-}" = 'agent prompt --wait' ]; then
+  exit "${HERDR_PROMPT_WAIT_EXIT_STATUS:-0}"
+fi
 printf '%s\\n' "$@"
 """
 REX_STUB = """#!/bin/sh
