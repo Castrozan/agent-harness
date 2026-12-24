@@ -88,13 +88,15 @@ A session whose heartbeat is blocked only on cards you escalated to Lucas waits 
 stays silent for it until a card is answered or the heartbeat changes. Send it no status check by hand either; the
 answer's notice wakes it.
 
-Leave stage waits to the session that owns the change. For a change you own, start one background `change-watcher`, per
-the [CI watcher](../../../development/ci-watcher/SKILL.md), never one wait per stage: each stage wakes your whole
-context to start the next.
-
 Message a sub-session only through `orchestrator`, whose notices queue until it is idle; never loop on `a2a send`,
 which interrupts a busy peer mid-turn. Name a session that times out twice running in your round. Restart the watch
 the moment its monitor expires, because a dead watch cannot fire.
+
+### Stage waits
+
+Leave stage waits to the session that owns the change. For a change you own, start one background `change-watcher`, per
+the [CI watcher](../../../development/ci-watcher/SKILL.md), never one wait per stage: each stage wakes your whole
+context to start the next.
 
 ### Status from heartbeats
 
