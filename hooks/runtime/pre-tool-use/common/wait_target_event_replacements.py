@@ -97,8 +97,9 @@ EVENT_REPLACEMENT_BY_WAIT_TARGET = {
         "line; if your own command writes it, background that command instead."
     ),
     "forge-merge-request": (
-        "background `ci-watcher <pipeline-id>` for its pipeline and read the state "
-        "once after it notifies; set auto-merge when the wait is for the merge."
+        "background one `change-watcher <number>`: it follows the request's runs, its "
+        "merge and the runs after it, and notifies once. Add `--merge` only when "
+        "authorized to merge."
     ),
     "remote-endpoint": (
         "read it once when the result is due, or background one `curl --retry <n> "
