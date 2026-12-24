@@ -3,6 +3,8 @@ import subprocess
 
 REX_COMMAND_LINE = ("rex", "--autostart=false")
 REX_COMMAND_TIMEOUT_SECONDS = 30
+BRACKETED_PASTE_START = "\x1b[200~"
+BRACKETED_PASTE_END = "\x1b[201~"
 
 
 class RexCommandFailed(Exception):
