@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { userInfo } from 'node:os'
 
@@ -12,6 +12,8 @@ const IDLE_EXIT_MILLISECONDS = 10 * 60_000
 const START_DEADLINE_MILLISECONDS = 8_000
 const START_POLL_MILLISECONDS = 40
 const MAXIMUM_LOG_BYTES = 5_000_000
+const MAXIMUM_ANSWER_BYTES = 4_000_000
+const PART_LIFETIME_MILLISECONDS = 30_000
 
 const serviceVersion = createHash('sha256')
   .update(`${import.meta.path}${process.env.PXPIPE_SOURCE_DIRECTORY}${process.env.PXPIPE_GPT_PROFILES}`)
@@ -21,6 +23,8 @@ const runDirectory = `/tmp/context-pictures-${userInfo().uid}`
 const socketPath = `${runDirectory}/${serviceVersion}.sock`
 const processIdPath = `${runDirectory}/${serviceVersion}.pid`
 const logPath = `${runDirectory}/requests.jsonl`
+
+const waitingParts = new Map<string, string>()
 
 function prepareRunDirectory(): void {
   mkdirSync(runDirectory, { recursive: true, mode: 0o700 })
@@ -53,6 +57,35 @@ async function recordRejection(request: Request): Promise<Response> {
   return new Response(null, { status: 204 })
 }
 
+function escapeNonAscii(json: string): string {
+  return json.replace(
+    /[\u0080-\uffff]/g,
+    (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`,
+  )
+}
+
+function answerWithPictures(body: string): Response {
+  if (Buffer.byteLength(body) <= MAXIMUM_ANSWER_BYTES) return new Response(body)
+  const singleByteBody = escapeNonAscii(body)
+  const answerPath = `/parts/${randomUUID()}`
+  const partPaths: string[] = []
+  for (let start = 0; start < singleByteBody.length; start += MAXIMUM_ANSWER_BYTES) {
+    const partPath = `${answerPath}/${partPaths.length}`
+    waitingParts.set(partPath, singleByteBody.slice(start, start + MAXIMUM_ANSWER_BYTES))
+    partPaths.push(partPath)
+  }
+  setTimeout(() => {
+    for (const partPath of partPaths) waitingParts.delete(partPath)
+  }, PART_LIFETIME_MILLISECONDS)
+  return new Response(null, { headers: { 'x-part-paths': partPaths.join(' ') } })
+}
+
+function answerWithPart(partPath: string): Response {
+  const part = waitingParts.get(partPath)
+  waitingParts.delete(partPath)
+  return new Response(part ?? null, { status: part === undefined ? 404 : 200 })
+}
+
 async function pictureRequest(request: Request): Promise<Response> {
   const startedAt = performance.now()
   const body = await request.bytes()
@@ -75,10 +108,11 @@ async function pictureRequest(request: Request): Promise<Response> {
   })
   if (!result.applied) return new Response(null, { status: 204 })
   const picturedTurns = result.info.collapsedTurns ?? 0
-  if (picturedTurns === 0) return new Response(result.body)
-  const pictured = JSON.parse(new TextDecoder().decode(result.body))
+  const picturedBody = new TextDecoder().decode(result.body)
+  if (picturedTurns === 0) return answerWithPictures(picturedBody)
+  const pictured = JSON.parse(picturedBody)
   pictured.messages = keepToolChanges(messages, pictured.messages, picturedTurns)
-  return Response.json(pictured)
+  return answerWithPictures(JSON.stringify(pictured))
 }
 
 function stopUnresponsiveService(): void {
@@ -101,8 +135,10 @@ async function serve(): Promise<void> {
     fetch(request) {
       clearTimeout(idleExit)
       idleExit = setTimeout(() => process.exit(0), IDLE_EXIT_MILLISECONDS)
+      const { pathname } = new URL(request.url)
+      if (pathname.startsWith('/parts/')) return answerWithPart(pathname)
       if (request.method !== 'POST') return new Response(null, { status: 204 })
-      return new URL(request.url).pathname === '/rejected'
+      return pathname === '/rejected'
         ? recordRejection(request)
         : pictureRequest(request)
     },

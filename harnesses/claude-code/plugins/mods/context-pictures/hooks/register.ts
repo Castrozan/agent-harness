@@ -1,4 +1,4 @@
-import type { EngineInterface, Register } from 'claude-code'
+import type { EngineInterface, HttpResponse, Register } from 'claude-code'
 
 const PICTURE_SERVICE_COMMAND = '@pictureService@'
 const MESSAGES_PATH = /\/v1\/messages(\?|$)/
@@ -24,6 +24,26 @@ function startPictureService($: EngineInterface): Promise<void> {
       pendingStart = undefined
     })
   return pendingStart
+}
+
+async function readPicturedBody(
+  $: EngineInterface,
+  response: HttpResponse,
+): Promise<string | undefined> {
+  if (response.status !== 200) return undefined
+  const partPaths = response.headers['x-part-paths']?.split(' ')
+  if (!partPaths) return response.text
+  const parts = await Promise.all(
+    partPaths.map((partPath) =>
+      $.http.fetch(`http://context-pictures${partPath}`, {
+        socketPath,
+        timeoutMs: PICTURE_TIMEOUT_MILLISECONDS,
+      }),
+    ),
+  )
+  return parts.every((part) => part.status === 200)
+    ? parts.map((part) => part.text).join('')
+    : undefined
 }
 
 export const register: Register = (on) => {
@@ -52,7 +72,7 @@ export const register: Register = (on) => {
         socketPath,
         timeoutMs: PICTURE_TIMEOUT_MILLISECONDS,
       })
-      if (response.status === 200) picturedBody = response.text
+      picturedBody = await readPicturedBody($, response)
     } catch {
       socketPath = undefined
       void startPictureService($)
