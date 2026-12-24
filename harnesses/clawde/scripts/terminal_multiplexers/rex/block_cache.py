@@ -149,6 +149,7 @@ class RexTerminalBlockCache:
             block = known_blocks.get(block_id)
             if (
                 block is None
+                or block.session_id != session_id
                 or every_block_is_stale
                 or block_id in block_ids_needing_a_whole_read
             ):
