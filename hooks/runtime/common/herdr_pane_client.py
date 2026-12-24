@@ -66,6 +66,8 @@ def ask_herdr(method: str, request_parameters: dict) -> dict | None:
         "method": method,
         "params": request_parameters,
     }
+    import socket
+
     client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     client.settimeout(HERDR_SOCKET_TIMEOUT_SECONDS)
     try:
