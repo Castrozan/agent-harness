@@ -18,8 +18,8 @@ first whenever a test, build, or probe can decide, so reviewers judge only what 
 ### Instruction
 
 Give each reviewer one lens, the artifact, and the acceptance criteria, never the maker's reasoning. Ask only for
-correctness and requirement gaps, filter findings against the user's goal, return any BLOCK to the maker, and cap the
-loop at two rounds with escalation to the human or a shipped quality warning as the fallback.
+correctness and requirement gaps, filter findings against the user's goal, and return any BLOCK to the maker. The
+`review` skill's "Who reviews" section owns the round cap and what happens after it.
 
 ### Pitfalls
 
