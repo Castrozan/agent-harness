@@ -22,6 +22,7 @@ class FakeRexServer:
         resume_command=None,
     ):
         self.blocks[block_id] = {
+            "session_id": "session:fake",
             "window_label": window_label,
             "record": None
             if application is None
