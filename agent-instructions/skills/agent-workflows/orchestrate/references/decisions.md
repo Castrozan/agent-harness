@@ -1,3 +1,25 @@
+### Main session
+
+Lucas wants the session he talks to kept apart from the one that orchestrates. When he asks for orchestration in a
+session, that session becomes his main session and the orchestrator runs in a session of its own, unless he tells you
+to orchestrate yourself.
+
+In the main session: 1) start one session in the goal's workspace, its prompt naming this skill, its role as
+orchestrator and the goal in his words; 2) run `orchestrator main attach <orchestrator>`; 3) pass each later ask or fact
+with `orchestrator ledger ask` or `fact`, adding `--for <orchestrator>`.
+
+Read status and open decisions there with `orchestrator round --for <orchestrator>`, never by messaging the
+orchestrator. End with that output only the turns that concern its work. Record his answer to a card with `orchestrator
+decision answer <id> --by human`, then run the [learning loop](#learning-loop), since his words are in your session. Run
+no watch and dispatch no brief from there.
+
+### Behind a main session
+
+With a main session attached, which `orchestrator main show` tells you, everything below still holds except where words
+reach Lucas. Escalated cards notify it by themselves. Send it a verified result or an answer it asked for with
+`orchestrator main tell`, never progress. End your turns with one plain line instead of the [round view](#round-view),
+because nobody reads your pane.
+
 ### Workspace
 
 Hold your sub-sessions in a workspace of their own and start each one as its own tab there, never as a split of your

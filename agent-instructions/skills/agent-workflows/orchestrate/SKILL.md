@@ -130,10 +130,11 @@ commit, or a diff and read that yourself; read the pane itself when you need wha
 
 ### Decisions travel as cards
 
-When you orchestrate sub-sessions, read [decisions](references/decisions.md) first. It owns their workspace, briefs,
-what you send them, what Lucas gives you, the event loop, their status from heartbeats, the round view, deciding as
-Lucas, releasing a session Lucas takes over, and learning from his corrections. A pane question or a scraped answer
-arrives without the context a decision card or a heartbeat carries.
+When Lucas asks for orchestration or you orchestrate sub-sessions, read [decisions](references/decisions.md) first. It
+owns the split between his main session and the orchestrator. It also owns the sub-sessions' workspace, briefs, what you
+send them, what Lucas gives you, the event loop, their status from heartbeats, the round view, deciding as Lucas,
+releasing a session Lucas takes over, and learning from his corrections. A pane question or a scraped answer arrives
+without the context a decision card or a heartbeat carries.
 
 ### A2a sender identity
 
