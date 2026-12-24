@@ -78,15 +78,26 @@ class FakeRexServer:
     def run(self, arguments):
         self.invocations.append(arguments)
         if arguments == ["ls", "--json"]:
-            return self._answer({"sessions": [{"session_id": "session:fake"}]})
+            session_ids = sorted(
+                {block["session_id"] for block in self.blocks.values()}
+            )
+            return self._answer(
+                {"sessions": [{"session_id": session_id} for session_id in session_ids]}
+            )
         if arguments[:2] == ["send-key", "-b"]:
             self.terminal_input.append(("key", arguments[3]))
             if arguments[3] == "enter" and self.on_enter:
                 self.on_enter()
             return self._answer({})
-        method, request = arguments[4], json.loads(arguments[5])
+        session_id, method, request = (
+            arguments[3],
+            arguments[4],
+            json.loads(arguments[5]),
+        )
         if method == "session.view":
-            return self._answer(self._session_view())
+            return self._answer(self._session_view(session_id))
+        if self.blocks[request["block_id"]]["session_id"] != session_id:
+            return subprocess.CompletedProcess(["rex"], 3, "", "block not found")
         if method == "block.event":
             self.terminal_input.append(("paste", request["event"]["payload"]["text"]))
             return self._answer({})
