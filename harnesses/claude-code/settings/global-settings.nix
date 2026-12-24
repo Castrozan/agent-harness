@@ -76,7 +76,7 @@ let
     includeCoAuthoredBy = false;
     includeGitInstructions = false;
     showTurnDuration = true;
-    awaySummaryEnabled = true;
+    awaySummaryEnabled = false;
     teammateMode = "in-process";
     deniedMcpServers = [
       { serverName = "claude.ai Gmail"; }
