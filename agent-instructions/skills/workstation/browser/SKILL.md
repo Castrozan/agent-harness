@@ -5,8 +5,9 @@ description: "Read websites and search YouTube, TikTok, Reddit, LinkedIn or Inst
 
 ### Strategy
 
-Read websites and social platforms with [OpenCLI](references/opencli.md) first. Use managed Chrome DevTools for
-interactive tasks, the user's own session, or a page OpenCLI cannot read.
+Read websites and search social platforms with [OpenCLI](references/opencli.md) first; built-in web search omits their
+lengths, counts and transcripts. Use managed Chrome DevTools for interactive tasks, the user's own session, or a page
+OpenCLI cannot read.
 
 Keep the requested tool and mode throughout recovery. Never open a visible window, replace a user's tab or borrow
 another worker. Reuse the task's own page and worker when available. Use native desktop input only for consent or window
