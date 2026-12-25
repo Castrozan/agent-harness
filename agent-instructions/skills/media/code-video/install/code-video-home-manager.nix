@@ -4,12 +4,13 @@ let
     url = "https://registry.npmjs.org/three/-/three-0.188.0.tgz";
     hash = "sha256-nmdQn2XXbx8PEFrIsIIivZrUuhRgfC/2mPSQTGRknPQ=";
   };
-  fonts = pkgs.linkFarm "code-video-fonts" {
-    "Anton-Regular.ttf" = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/anton/Anton-Regular.ttf";
-      hash = "sha256-pLo6kjUOuwMdoMtHYwrEnrJlCCyhvARQRC9Kg6uUfKs=";
-    };
+  antonFont = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/anton/Anton-Regular.ttf";
+    hash = "sha256-pLo6kjUOuwMdoMtHYwrEnrJlCCyhvARQRC9Kg6uUfKs=";
   };
+  fonts = pkgs.runCommand "code-video-fonts" { } ''
+    install -Dm444 ${antonFont} $out/Anton-Regular.ttf
+  '';
   chromeExecutable =
     if pkgs.stdenv.isDarwin then
       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
