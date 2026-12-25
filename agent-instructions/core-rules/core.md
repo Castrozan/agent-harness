@@ -82,8 +82,9 @@ FIXME notes; use names and structure for explanation. Preserve existing comments
 or vendored code is not owned code; leave its body and its comments alone. Required syntax directives are not
 explanatory comments.
 
-In a file already full of comments, add only a few, far sparser than the code around them, so the file thins out toward
-none. Being asked to match its style does not raise that amount.
+A file already full of comments is the exception: comment what you add there too, but only its one or two least obvious
+points, at most a quarter as densely as the file, so it thins out toward none. Being asked to match its style does not
+raise that amount.
 
 Use complete descriptive domain names; never abbreviate merely for length.
 
