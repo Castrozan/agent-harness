@@ -11,7 +11,8 @@ the installed command differs, trust `hex --help`.
 ### Configuration
 
 `machine-configuration/voice/` in the dotfiles owns Hex's settings, model and Labs, with separate macOS and Linux
-modules. Change them there and rebuild, because `hex settings set` and `hex labs on` create drift. Vocabulary is Hex's own data; edit it with `hex vocabulary`.
+modules. Change them there and rebuild, because `hex settings set` and `hex labs on` create drift. Vocabulary is Hex's
+own data; edit it with `hex vocabulary`.
 
 ### Privacy
 
