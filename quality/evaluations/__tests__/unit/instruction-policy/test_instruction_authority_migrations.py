@@ -33,7 +33,7 @@ CORE_COMPLEMENT_REQUIREMENTS = {
         "#evidence)",
         "#autonomy)",
     ),
-    INSTRUCTION_DIRECTORY / "skills" / "development" / "review" / "SKILL.md": (
+    INSTRUCTION_DIRECTORY / "skills/development/review/references/dotfiles-change.md": (
         "#evidence)",
         "#completion)",
         "#coding)",
