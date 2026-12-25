@@ -25,11 +25,15 @@ DOTFILES_COPY_PATH_PATTERN = r"(?:^|[\s/])castrozan/\.?dotfiles(?:/|$)"
 DOTFILES_COPY_REASON = "castrozan/.dotfiles must not live on disk; write outside it."
 
 
+def _patch_text(tool_input) -> str:
+    if isinstance(tool_input, str):
+        return tool_input
+    return tool_input.get("patch_text") or ""
+
+
 def _written_path(tool_name: str, tool_input) -> str:
     if tool_name == "apply_patch":
-        if isinstance(tool_input, str):
-            return tool_input
-        return tool_input.get("patch_text", "") or ""
+        return _patch_text(tool_input)
     if tool_name not in ("Write", "Edit", "NotebookEdit"):
         return ""
     return tool_input.get("notebook_path") or tool_input.get("file_path") or ""
