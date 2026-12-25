@@ -8,6 +8,7 @@ from .terminal_block import RexTerminalBlock
 
 PROGRAM_STATES_THAT_CONFIRM_A_DELIVERED_PROMPT = frozenset({"working", "blocked"})
 PROMPT_DELIVERY_OBSERVATION_SECONDS = 2.0
+IMMEDIATE_SUBMIT_KEYS = {"claude": "ctrl+enter"}
 CAPTURE_TAIL_BYTE_BUDGET = 65536
 CURSOR_FORWARD_SEQUENCE_PATTERN = re.compile(r"\x1b\[(\d*)C")
 
