@@ -168,6 +168,10 @@ inferred preference>`, or with `--outcome no-change --reason <why>`; a flagged c
 closes as no-change. When `orchestrator learn stats` shows one escalation reason recurring, name the missing directive
 in your next round so Lucas can settle it once.
 
+When a command or a push could break the directive, write its law as well: `fleet-kernel enact --help` shows the format
+and `fleet-kernel enact <file>` lists the past commands or commits it would have refused. Show Lucas that list, then run
+it again with `--live`. Superseding the directive ends its law.
+
 ### Round view
 
 Lucas reads only your latest turn end and never scrolls back. End every turn by running `orchestrator round` and
