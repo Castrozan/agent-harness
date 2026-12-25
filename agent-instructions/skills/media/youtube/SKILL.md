@@ -1,12 +1,12 @@
 ---
 name: youtube
-description: Search YouTube through yt-dlp and manage playlists through the YouTube Data API v3. Use for CLI-based video search or playlist changes.
+description: Create and edit YouTube playlists with youtube-cli through the YouTube Data API v3. Use for playlist changes only; search, read and transcribe YouTube through the browser skill's OpenCLI.
 ---
 
 ### Overview
 
-youtube-cli is an agent-optimized CLI for YouTube. Search via yt-dlp (no auth needed). Playlist management via YouTube
-Data API v3 (requires OAuth2). All commands output JSON. Run `youtube-cli --help` for all available commands.
+Use `youtube-cli` for playlist changes. Search YouTube, read a video and get its transcript as
+[OpenCLI](../../workstation/browser/references/opencli.md#reading-a-site) describes.
 
 ### Setup trap
 
