@@ -40,6 +40,7 @@ in
     inputs.read-it-later.homeManagerModules.default
     ./skills/knowledge/todo/install/todo-home-manager.nix
     ../knowledge-search/knowledge-search-home-manager.nix
+    ../memory-system/memory-system-home-manager.nix
     ../model-sheet/model-sheet-home-manager.nix
   ];
 
