@@ -65,15 +65,38 @@ class ChangeWatch:
                 return runs
             self._pause()
 
-    def _merge(self, change):
+    def _refused_merge(self, change, error):
+        current = self._read(self.changes.read)
+        if current.state == "merged" or current.head != change.head:
+            return None
+        reason = (error.stderr or error.stdout or "").strip()
+        return {"outcome": "needs a person", "merge_error": reason[-500:]}
+
+    def _merge_when_allowed(self, change):
+        if not self.may_merge:
+            return None
+        if change.needs_a_person:
+            return {"outcome": "needs a person"}
         try:
             self.changes.merge(change)
         except subprocess.CalledProcessError as error:
-            current = self._read(self.changes.read)
-            if current.state != "merged" and current.head == change.head:
-                reason = (error.stderr or error.stdout or "").strip()
-                return {"outcome": "needs a person", "merge_error": reason[-500:]}
+            return self._refused_merge(change, error)
         return None
+
+    def _merge_or_pause(self, change):
+        stopped = self._merge_when_allowed(change)
+        if not stopped:
+            self._pause()
+        return stopped
+
+    def _check_head(self, change):
+        runs = self._runs_once_they_appear(lambda: self.changes.read().head_runs)
+        failure = self._failed_run(runs)
+        if self._read(self.changes.read).head != change.head:
+            return None, None
+        if failure:
+            return None, {"outcome": "failed before merge", **failure}
+        return change.head, None
 
     def _until_merged(self):
         passed_head = None
@@ -82,25 +105,11 @@ class ChangeWatch:
             if change.state != "open":
                 return change, None
             if change.head != passed_head:
-                runs = self._runs_once_they_appear(
-                    lambda: self.changes.read().head_runs
-                )
-                failure = self._failed_run(runs)
-                if self._read(self.changes.read).head != change.head:
-                    continue
-                if failure:
-                    return change, {"outcome": "failed before merge", **failure}
-                passed_head = change.head
-                continue
-            if self.may_merge:
-                stopped = (
-                    {"outcome": "needs a person"}
-                    if change.needs_a_person
-                    else self._merge(change)
-                )
-                if stopped:
-                    return change, stopped
-            self._pause()
+                passed_head, stopped = self._check_head(change)
+            else:
+                stopped = self._merge_or_pause(change)
+            if stopped:
+                return change, stopped
 
     def follow(self):
         change, stopped = self._until_merged()
