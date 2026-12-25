@@ -16,8 +16,8 @@ artifact URLs direct.
 ### Artifact links
 
 Link the full direct URL for every merge request, pull request, CI run, report, or artifact the user must inspect.
-Publish local artifacts to an authorized remote before returning. Put each link on the Done line, and never substitute a
-local path, commit SHA, issue or ticket key, change description, or another shorthand reference.
+Publish local artifacts to an authorized remote before returning. Put each link on the Done or Doing line, and never
+substitute a local path, commit SHA, issue or ticket key, change description, or another shorthand reference.
 
 ### Supervised session
 
