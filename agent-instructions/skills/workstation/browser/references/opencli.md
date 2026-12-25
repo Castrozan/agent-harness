@@ -22,8 +22,8 @@ invocation, otherwise each invocation starts a new browser and loses its live pa
 for syntax. The runner owns startup, exclusive access, bounded execution and cleanup after success or failure.
 
 Run browser-backed jobs headless. Choose a named profile with an existing login when the task needs authentication.
-If initial sign-in requires a headed job, report the missing login. Concurrent jobs fail without interrupting the
-current owner. Retry after the owner finishes; never kill another job or substitute the user's shared browser.
+If initial sign-in requires a headed job, report the missing login. Concurrent jobs queue for the current owner and fail
+once their wait expires; never kill another job or substitute the user's shared browser.
 
 ### Reusable site work
 
