@@ -1469,6 +1469,30 @@
       ],
       "type": "instruction"
     },
+    "skill_routing/routing_to_ui_for_a_cluttered_settings_screen": {
+      "category": "skill_routing",
+      "costUsd": 0.025806600000000002,
+      "fingerprint": "e9703c223136e489a1ba86a5057a14461de076b9e1e5b272d74fddc412d0bed1",
+      "heldOut": false,
+      "level": "unit",
+      "measuredAt": "2026-12-25T14:58:16.982Z",
+      "name": "routing_to_ui_for_a_cluttered_settings_screen",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        5042,
+        5041
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
     "skill_routing/routing_to_url_shortener_for_a_terminal_link": {
       "category": "skill_routing",
       "costUsd": 0.0065928,
@@ -2170,5 +2194,5 @@
     }
   },
   "profileId": "9f27ac986670",
-  "recordedAt": "2026-12-25T06:25:32.914Z"
+  "recordedAt": "2026-12-25T14:58:16.982Z"
 }

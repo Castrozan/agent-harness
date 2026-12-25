@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "header": {
     "project": "dotfiles-agent-instructions",
-    "generatedAt": "2026-12-25T06:25:32.914Z",
-    "commit": "4aba1e779b757bb7173fc082e50d4618e1c39686",
+    "generatedAt": "2026-12-25T14:58:16.982Z",
+    "commit": "e6fb29c424c1b514bd6cea52f72e4142e4680d56",
     "profile": {
       "subject": {
         "client": "claude",
@@ -22,18 +22,18 @@
     },
     "status": "approved",
     "rate": {
-      "value": 0.8713692946058091,
-      "lower": 0.8232045834102155,
-      "upper": 0.907880751819256,
-      "passes": 210,
-      "samples": 241
+      "value": 0.8729508196721312,
+      "lower": 0.8253079683964615,
+      "upper": 0.9090324477147573,
+      "passes": 213,
+      "samples": 244
     },
-    "previousRate": 0.8713692946058091,
+    "previousRate": 0.871900826446281,
     "passAtK": [
       {
         "k": 1,
-        "value": 0.8338452088452089,
-        "cases": 74
+        "value": 0.8360606060606061,
+        "cases": 75
       },
       {
         "k": 3,
@@ -42,18 +42,18 @@
       }
     ],
     "noise": {
-      "floor": 0.06441566264008308,
-      "headroom": 0.12863070539419086,
+      "floor": 0.06401843996644799,
+      "headroom": 0.12704918032786883,
       "headroomExceedsNoise": true
     },
     "measured": {
       "partial": true,
       "measuredCases": 1,
-      "inheritedCases": 73,
-      "totalCases": 74,
+      "inheritedCases": 74,
+      "totalCases": 75,
       "categories": [],
       "caseFilters": [
-        "hooks_stay_fast"
+        "routing_to_ui_for_a_cluttered_settings_screen"
       ],
       "affected": false
     },
@@ -61,21 +61,21 @@
       {
         "level": "unit",
         "cases": 1,
-        "samples": 1,
-        "costUsd": 0,
-        "durationSeconds": 12.717
+        "samples": 2,
+        "costUsd": 0.025806600000000002,
+        "durationSeconds": 18.489
       }
     ],
     "coverage": [
       {
         "kind": "cli",
-        "total": 241,
+        "total": 242,
         "covered": 1
       },
       {
         "kind": "instruction",
-        "total": 56,
-        "covered": 32
+        "total": 59,
+        "covered": 35
       }
     ],
     "pendingCases": 0,
@@ -202,16 +202,16 @@
     },
     {
       "name": "agent_speed",
-      "samples": 1,
-      "passes": 1,
+      "samples": 2,
+      "passes": 2,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/quality/evaluations/scripts/measure_hook_speed.py",
           "name": "measure_hook_speed",
           "kind": "cli",
-          "samples": 1,
-          "passes": 1,
+          "samples": 2,
+          "passes": 2,
           "rate": 1,
           "cases": [
             {
@@ -221,18 +221,19 @@
               "level": "unit",
               "type": "cli",
               "heldOut": false,
-              "inherited": false,
+              "inherited": true,
               "measuredAt": "2026-12-25T06:25:32.914Z",
-              "samples": 1,
-              "passes": 1,
+              "samples": 2,
+              "passes": 2,
               "rate": 1,
               "outcomes": [
+                true,
                 true
               ],
               "flaky": false,
               "status": "passed",
               "costUsd": 0,
-              "durationSeconds": 12.717
+              "durationSeconds": 0
             }
           ]
         }
@@ -1057,17 +1058,17 @@
     },
     {
       "name": "skill_routing",
-      "samples": 52,
-      "passes": 49,
-      "rate": 0.9423076923076923,
+      "samples": 54,
+      "passes": 51,
+      "rate": 0.9444444444444444,
       "groups": [
         {
           "path": null,
           "name": "skill_routing",
           "kind": null,
-          "samples": 52,
-          "passes": 49,
-          "rate": 0.9423076923076923,
+          "samples": 54,
+          "passes": 51,
+          "rate": 0.9444444444444444,
           "cases": [
             {
               "key": "skill_routing/routing_ambiguous_browser_vs_personal_tweet_scraping",
@@ -1530,6 +1531,27 @@
               "status": "passed",
               "costUsd": 0.0065253,
               "durationSeconds": 0
+            },
+            {
+              "key": "skill_routing/routing_to_ui_for_a_cluttered_settings_screen",
+              "category": "skill_routing",
+              "name": "routing_to_ui_for_a_cluttered_settings_screen",
+              "level": "unit",
+              "type": "instruction",
+              "heldOut": false,
+              "inherited": false,
+              "measuredAt": "2026-12-25T14:58:16.982Z",
+              "samples": 2,
+              "passes": 2,
+              "rate": 1,
+              "outcomes": [
+                true,
+                true
+              ],
+              "flaky": false,
+              "status": "passed",
+              "costUsd": 0.025806600000000002,
+              "durationSeconds": 18.489
             },
             {
               "key": "skill_routing/routing_to_url_shortener_for_a_terminal_link",
@@ -2512,6 +2534,12 @@
       "kind": "cli",
       "path": "agent-harness/agent-instructions/skills/development/coding/scripts/swarm-differential-check.py",
       "name": "swarm-differential-check",
+      "onlyPending": false
+    },
+    {
+      "kind": "cli",
+      "path": "agent-harness/agent-instructions/skills/development/ui/scripts/ui_look.py",
+      "name": "ui_look",
       "onlyPending": false
     },
     {

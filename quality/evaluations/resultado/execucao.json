@@ -1,7 +1,7 @@
 {
   "project": "dotfiles-agent-instructions",
-  "startedAt": "2026-12-25T06:25:20.195Z",
-  "finishedAt": "2026-12-25T06:25:32.914Z",
+  "startedAt": "2026-12-25T14:58:05.372Z",
+  "finishedAt": "2026-12-25T14:58:16.982Z",
   "profile": {
     "subject": {
       "client": "claude",
@@ -19,7 +19,7 @@
     }
   },
   "profileId": "9f27ac986670",
-  "commit": "4aba1e779b757bb7173fc082e50d4618e1c39686",
+  "commit": "e6fb29c424c1b514bd6cea52f72e4142e4680d56",
   "instrument": {
     "agentEvals": "0.1.0",
     "measurementContract": 1,
@@ -32,7 +32,7 @@
   "selection": {
     "categories": [],
     "cases": [
-      "hooks_stay_fast"
+      "routing_to_ui_for_a_cluttered_settings_screen"
     ],
     "affected": false,
     "partial": true
@@ -42,40 +42,61 @@
   "instructionFingerprints": {},
   "cases": [
     {
-      "caseKey": "agent_speed/hooks_stay_fast",
-      "category": "agent_speed",
-      "name": "hooks_stay_fast",
+      "caseKey": "skill_routing/routing_to_ui_for_a_cluttered_settings_screen",
+      "category": "skill_routing",
+      "name": "routing_to_ui_for_a_cluttered_settings_screen",
       "level": "unit",
-      "type": "cli",
-      "fingerprint": "c7e71389f2e8595ea96963b4c50fc33f60b25e38de40815b70aeab5e87bfe627",
+      "type": "instruction",
+      "prompt": "The settings screen feels cluttered and nobody finds the save button. Rework how it is arranged.",
+      "expected": [],
+      "fingerprint": "e9703c223136e489a1ba86a5057a14461de076b9e1e5b272d74fddc412d0bed1",
       "heldOut": false,
       "samples": [
         {
-          "caseKey": "agent_speed/hooks_stay_fast",
+          "caseKey": "skill_routing/routing_to_ui_for_a_cluttered_settings_screen",
           "repetition": 1,
           "passed": true,
           "assertions": [
             {
-              "kind": "exitCode",
+              "kind": "equals",
               "passed": true,
-              "message": "Código de saída 0."
-            },
-            {
-              "kind": "notContains",
-              "passed": true,
-              "message": "Não contém \"over the ceiling\"."
+              "message": "A saída é igual a uma das opções."
             }
           ],
-          "output": "empty-hook 20.0ms, the unit every ceiling is written in\nbefore-shell-command 39.7ms = 1.99 empty hooks, ceiling 2.20, within\nbefore-file-edit 35.4ms = 1.77 empty hooks, ceiling 2.00, within\nafter-file-edit 31.5ms = 1.58 empty hooks, ceiling 1.75, within\nprompt-submitted 42.2ms = 2.11 empty hooks, ceiling 2.35, within\nturn-finished 130.5ms = 6.54 empty hooks, ceiling 7.20, within\nturn-finished-in-herdr 199.0ms = 9.97 empty hooks, ceiling 11.00, within\n",
+          "output": "ui",
           "tokenUsage": {
-            "input": 0,
-            "output": 0,
-            "cacheRead": 0,
-            "cacheWrite": 0,
+            "input": 1197,
+            "output": 20,
+            "cacheRead": 658,
+            "cacheWrite": 3167,
             "reasoning": 0
           },
           "toolOutputCharacters": 0,
-          "durationMs": 12717
+          "costUsd": 0.012905300000000001,
+          "durationMs": 9275
+        },
+        {
+          "caseKey": "skill_routing/routing_to_ui_for_a_cluttered_settings_screen",
+          "repetition": 2,
+          "passed": true,
+          "assertions": [
+            {
+              "kind": "equals",
+              "passed": true,
+              "message": "A saída é igual a uma das opções."
+            }
+          ],
+          "output": "ui",
+          "tokenUsage": {
+            "input": 1197,
+            "output": 20,
+            "cacheRead": 658,
+            "cacheWrite": 3166,
+            "reasoning": 0
+          },
+          "toolOutputCharacters": 0,
+          "costUsd": 0.012901300000000001,
+          "durationMs": 9214
         }
       ]
     }
