@@ -118,15 +118,19 @@ def _advice(file_path: Path, findings: list[ShapeFinding]) -> str:
     )
 
 
+def _advice_for(session_id: str, file_path: Path) -> str | None:
+    analyze = analyzer_for(str(file_path))
+    if analyze is None or not _is_owned_source(file_path):
+        return None
+    fresh = _unreported(session_id, file_path, introduced_findings(file_path, analyze))
+    return _advice(file_path, fresh) if fresh else None
+
+
 def handle(hook_input: dict) -> HandlerResult | None:
     session_id = hook_input.get("session_id", "")
-    advice = []
-    for changed_path in collect_changed_file_paths(hook_input):
-        file_path, analyze = Path(changed_path), analyzer_for(changed_path)
-        if analyze is None or not _is_owned_source(file_path):
-            continue
-        introduced = introduced_findings(file_path, analyze)
-        fresh = _unreported(session_id, file_path, introduced)
-        if fresh:
-            advice.append(_advice(file_path, fresh))
-    return HandlerResult(additional_context="\n\n".join(advice)) if advice else None
+    advice = [
+        _advice_for(session_id, Path(changed_path))
+        for changed_path in collect_changed_file_paths(hook_input)
+    ]
+    combined = "\n\n".join(filter(None, advice))
+    return HandlerResult(additional_context=combined) if combined else None
