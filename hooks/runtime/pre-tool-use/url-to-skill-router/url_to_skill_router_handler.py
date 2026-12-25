@@ -25,7 +25,19 @@ TWITTER_HOSTS = {
     "mobile.twitter.com",
 }
 
-REDIRECT_MESSAGE = (
+OPENCLI_SITE_BY_DOMAIN = {
+    "facebook.com": "facebook",
+    "instagram.com": "instagram",
+    "linkedin.com": "linkedin",
+    "reddit.com": "reddit",
+    "threads.com": "threads",
+    "threads.net": "threads",
+    "tiktok.com": "tiktok",
+    "youtu.be": "youtube",
+    "youtube.com": "youtube",
+}
+
+TWITTER_REDIRECT_MESSAGE = (
     "BLOCKED: x.com/twitter.com URLs cannot be fetched with WebFetch or browser tools. "
     "Use the fxtwitter API instead: "
     "curl -sL 'https://api.fxtwitter.com/{user}/status/{tweet_id}' "
@@ -44,17 +56,32 @@ def extract_url_from_tool_input(tool_input):
     return ""
 
 
-def is_twitter_url(url):
+def hostname_of(url):
     try:
-        parsed = urlparse(url)
-        return parsed.hostname in TWITTER_HOSTS
-    except Exception:
-        return False
+        return urlparse(url).hostname or ""
+    except ValueError:
+        return ""
+
+
+def opencli_site_for(hostname):
+    registered_domain = ".".join(hostname.split(".")[-2:])
+    return OPENCLI_SITE_BY_DOMAIN.get(registered_domain)
+
+
+def opencli_redirect_message(site):
+    return (
+        f"BLOCKED: {site} pages cannot be read with WebFetch. "
+        f"Read them with OpenCLI: `opencli {site} --help` lists the commands. "
+        "Invoke Skill(skill='browser') for its limits and logins."
+    )
 
 
 def handle(hook_input):
     tool_input = hook_input.get("tool_input", {}) or {}
-    url = extract_url_from_tool_input(tool_input)
-    if not url or not is_twitter_url(url):
-        return None
-    return HandlerResult(decision="deny", reason=REDIRECT_MESSAGE)
+    hostname = hostname_of(extract_url_from_tool_input(tool_input))
+    if hostname in TWITTER_HOSTS:
+        return HandlerResult(decision="deny", reason=TWITTER_REDIRECT_MESSAGE)
+    site = opencli_site_for(hostname)
+    if site:
+        return HandlerResult(decision="deny", reason=opencli_redirect_message(site))
+    return None
