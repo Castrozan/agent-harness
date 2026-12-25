@@ -38,10 +38,10 @@ Give each outside trigger one color and keep it along that trigger's path. Put t
 main work in the middle with a heavy border, and what stores state or keeps it alive underneath. Use outlines only,
 never a filled background.
 
-Draw three to eight parts, using the full width and at most 30 rows. Give each box a plain name and one short line saying
-what it does, in words a newcomer knows. Leave out file names, paths, line numbers and lists of what was dropped. Merge
-parts that only matter together. In a timeline, show the failure and the recovery as states, and say when the example
-is invented.
+Draw three to eight parts, using the full width and at most 30 rows. Give each box a plain name and one short line
+saying what it does, in words a newcomer knows. Leave out file names, paths, line numbers and lists of what was dropped.
+Merge parts that only matter together. In a timeline, show the failure and the recovery as states, and say when the
+example is invented.
 
 ### Send it unchanged
 
