@@ -46,6 +46,7 @@ def github_run(monkeypatch, tmp_path):
         "resolve_repository",
         lambda **options: Repository("github", "github.com", "owner/repository"),
     )
+    monkeypatch.setattr(ci_watcher, "slower_than_usual", lambda *arguments: [])
     monkeypatch.setattr(ci_watcher.subprocess, "Popen", start)
     monkeypatch.setattr(ci_watcher.subprocess, "run", finish)
     return result, process, calls

@@ -44,37 +44,32 @@ def test_collects_one_terminal_verdict_and_all_job_logs(
 
 
 @pytest.mark.parametrize(
-    "interruption,status,outcome",
+    "waits,status,outcome,kills",
     [
-        (KeyboardInterrupt(), 130, "interrupted"),
-        (subprocess.TimeoutExpired("gh", 10), 124, "timeout"),
+        ([KeyboardInterrupt(), 0], 130, "interrupted", 0),
+        ([subprocess.TimeoutExpired("gh", 10), 0], 124, "timeout", 0),
+        (
+            [
+                subprocess.TimeoutExpired("gh", 10),
+                subprocess.TimeoutExpired("gh", 5),
+                0,
+            ],
+            124,
+            "timeout",
+            1,
+        ),
     ],
 )
 def test_interruption_stops_only_the_local_watcher(
-    github_run, tmp_path, interruption, status, outcome
+    github_run, tmp_path, waits, status, outcome, kills
 ):
     _, process, calls = github_run
-    process.wait.side_effect = [interruption, 0]
-
+    process.wait.side_effect = waits
     assert ci_watcher.watch(42, timeout=10) == status
-
     process.terminate.assert_called_once_with()
-    process.kill.assert_not_called()
+    assert process.kill.call_count == kills
     assert len(calls) == 1
     assert json.loads((tmp_path / "result.json").read_text())["outcome"] == outcome
-
-
-def test_timeout_reaps_a_watcher_that_ignores_termination(github_run):
-    _, process, _ = github_run
-    process.wait.side_effect = [
-        subprocess.TimeoutExpired("gh", 10),
-        subprocess.TimeoutExpired("gh", 5),
-        0,
-    ]
-
-    assert ci_watcher.watch(42, timeout=10) == 124
-
-    process.kill.assert_called_once_with()
 
 
 def test_missing_log_evidence_is_a_watcher_error(github_run, monkeypatch, tmp_path):

@@ -20,6 +20,7 @@ class ChangeWatch:
         self.deadline = time.monotonic() + timeout
         self.may_merge = may_merge
         self.failures = ConsecutiveTransientFailures()
+        self.slower_jobs = []
 
     def _remaining(self):
         remaining = self.deadline - time.monotonic()
@@ -58,6 +59,7 @@ class ChangeWatch:
                     "conclusion": result["conclusion"],
                     "logs": str(directory),
                 }
+            self.slower_jobs.extend(result.get("slower_than_usual", []))
         return None
 
     def _runs_once_they_appear(self, read_runs):
@@ -114,6 +116,9 @@ class ChangeWatch:
             if stopped:
                 return change, stopped
 
+    def _slowdown(self):
+        return {"slower_than_usual": self.slower_jobs} if self.slower_jobs else {}
+
     def follow(self):
         change, stopped = self._until_merged()
         summary = {"url": change.url, "merge_status": change.merge_status}
@@ -129,4 +134,4 @@ class ChangeWatch:
         if failure:
             return {**summary, "outcome": "failed after merge", **failure}, 1
         outcome = "merged and passed" if runs else "merged, no run followed"
-        return {**summary, "outcome": outcome}, 0
+        return {**summary, "outcome": outcome, **self._slowdown()}, 0

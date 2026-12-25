@@ -18,6 +18,12 @@ the first point that needs a person. Pass `--merge` only when you are already au
 Read the returned verdict and retained logs before deciding whether fixes are needed. A watcher error or timeout is not
 a CI verdict. A completed run covers only that run and attempt; other required workflows retain their own verdicts.
 
+### Slowdown
+
+A passed GitHub run may carry `slower_than_usual`, which names each job that took at least twice its usual time. If
+your change caused it, fix it per [speed](speed.md) or tell Lucas what the added time buys. Otherwise report it with the
+cause `ci-audit` shows. The run still passed.
+
 ### Authority
 
 Watching does not authorize rerunning, cancelling, or changing CI. Stopping the watcher leaves the remote run intact.

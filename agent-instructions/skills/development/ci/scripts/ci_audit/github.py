@@ -6,9 +6,10 @@ import tempfile
 
 
 class GitHubActions:
-    def __init__(self, hostname, project):
+    def __init__(self, hostname, project, read_timeout=120):
         self.hostname = hostname
         self.project = project
+        self.read_timeout = read_timeout
 
     def _read(self, path, *options):
         completed = subprocess.run(
@@ -22,7 +23,7 @@ class GitHubActions:
             ],
             capture_output=True,
             text=True,
-            timeout=120,
+            timeout=self.read_timeout,
         )
         if completed.returncode:
             raise RuntimeError(f"gh could not read {path}: {completed.stderr.strip()}")
@@ -48,13 +49,22 @@ class GitHubActions:
             query += f"&branch={branch}"
         runs = json.loads(self._read(f"actions/workflows/{name}/runs?{query}"))
         with ThreadPoolExecutor(6) as executor:
-            jobs = list(executor.map(self._jobs, runs["workflow_runs"]))
+            jobs = list(executor.map(self.jobs, runs["workflow_runs"]))
         return [
             {**run, "jobs": found}
             for run, found in zip(runs["workflow_runs"], jobs, strict=True)
         ]
 
-    def _jobs(self, run):
+    def run(self, run_identifier):
+        return json.loads(self._read(f"actions/runs/{run_identifier}"))
+
+    def successful_runs(self, workflow_identifier, event):
+        query = f"status=success&event={event}&per_page=100"
+        return json.loads(
+            self._read(f"actions/workflows/{workflow_identifier}/runs?{query}")
+        )["workflow_runs"]
+
+    def jobs(self, run):
         path = f"actions/runs/{run['id']}/attempts/{run['run_attempt']}/jobs"
         return json.loads(self._read(f"{path}?per_page=100"))["jobs"]
 

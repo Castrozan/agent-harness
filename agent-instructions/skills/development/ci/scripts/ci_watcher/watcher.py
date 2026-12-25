@@ -8,6 +8,7 @@ import tempfile
 from forge.repository import resolve_repository
 from ci_watcher.github import watch_github
 from ci_watcher.gitlab import watch_gitlab
+from ci_watcher.slowdown import slower_than_usual
 
 
 def positive_integer(value):
@@ -48,7 +49,11 @@ def collect_verdict(context, run, directory, timeout, stop_at_manual_job=False):
     if context.provider == "gitlab":
         return watch_gitlab(context, run, directory, timeout, stop_at_manual_job)
     target = [str(run), "--repo", context.url]
-    return watch_github(target, directory, timeout)
+    result, status = watch_github(target, directory, timeout)
+    slower = slower_than_usual(context, run) if status == 0 else []
+    if slower:
+        result["slower_than_usual"] = slower
+    return result, status
 
 
 def watch(run, repository=None, timeout=3600, provider=None):
@@ -76,7 +81,14 @@ def watch(run, repository=None, timeout=3600, provider=None):
         json.dumps(
             {
                 key: result[key]
-                for key in ("outcome", "url", "report_directory", "exit_code", "error")
+                for key in (
+                    "outcome",
+                    "url",
+                    "slower_than_usual",
+                    "report_directory",
+                    "exit_code",
+                    "error",
+                )
                 if key in result
             }
         ),
