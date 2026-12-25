@@ -119,6 +119,10 @@ The same kernel judges each shell command by the programs it would start, never 
 their examples live in `machine-configuration/development/fleet-kernel/kernel/command/`; a wrong refusal is a missing
 example there, not something to phrase around.
 
+A refusal that quotes Lucas comes from a law tied to one of his directives; `fleet-kernel laws` lists them and
+`fleet-kernel enact --help` shows how to write one. When he asked for exactly this, pass his real words the way the
+refusal shows; never invent them.
+
 ### Worktrees
 
 This checkout keeps many sibling worktrees live at once. Search them before declaring an expected edit missing, because
