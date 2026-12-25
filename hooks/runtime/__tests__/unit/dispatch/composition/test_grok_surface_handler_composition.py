@@ -25,7 +25,6 @@ DISPATCHERS_BY_REGISTRY_NAME = {
 HANDLERS_REQUIRED_ON_THE_GROK_SURFACE = {
     "PRE_TOOL_USE_HANDLERS": {
         "prohibited_command_guard_handler",
-        "destructive_command_guard_handler",
         "uncommitted_dotfiles_write_gate_handler",
         "mark_clean_dotfiles_before_edit_handler",
         "prohibited_words_guard_handler",

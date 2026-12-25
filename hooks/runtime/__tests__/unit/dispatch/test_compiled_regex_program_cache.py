@@ -8,8 +8,10 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import compiled_regex_program_cache
+from background_daemon_spawner_detectors import (
+    KNOWN_DAEMON_OR_SERVICE_SPAWNING_COMMAND_PATTERNS,
+)
 from compiled_regex_program_cache import CompiledRegexProgramCache
-from prohibited_command_patterns import PROHIBITED_BASH_COMMAND_PATTERNS
 
 
 def warmed_cache(cache_path, patterns):
@@ -22,7 +24,7 @@ def warmed_cache(cache_path, patterns):
 
 @pytest.fixture(scope="module")
 def cached_and_fresh_rule_programs(tmp_path_factory):
-    patterns = [rule[0] for rule in PROHIBITED_BASH_COMMAND_PATTERNS]
+    patterns = KNOWN_DAEMON_OR_SERVICE_SPAWNING_COMMAND_PATTERNS
     reader = warmed_cache(
         tmp_path_factory.mktemp("rules") / "programs.marshal", patterns
     )
