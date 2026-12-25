@@ -1,6 +1,4 @@
-import json
-
-import pytest
+import os
 
 from codex_guard_test_support import (
     permission_decision_of,
@@ -8,138 +6,25 @@ from codex_guard_test_support import (
 )
 
 
-def run_command_guard(tmp_path, payload):
-    return run_codex_pre_tool_use_dispatcher(tmp_path, payload)
-
-
-def test_command_guard_blocks_codex_shell_git_add_all(tmp_path):
-    result = run_command_guard(
-        tmp_path,
-        {"tool_name": "shell", "tool_input": {"command": ["git", "add", "-A"]}},
+def test_the_kernel_judges_the_script_inside_a_codex_shell_command(tmp_path):
+    script = "echo staging\ngit add -A"
+    judged_script = tmp_path / "judged"
+    kernel = tmp_path / "fleet-kernel-unwrapped"
+    kernel.write_text(
+        f'#!/bin/sh\ncat > "{judged_script}"\necho refused\nexit 1\n', encoding="utf-8"
     )
-    assert result.returncode == 0
-    blocked = json.loads(result.stdout)
-    assert blocked["hookSpecificOutput"]["permissionDecision"] == "deny"
-    assert "BLOCKED" in blocked["systemMessage"]
+    kernel.chmod(0o755)
 
-
-def test_command_guard_blocks_git_add_all_inside_a_shell_wrapper(tmp_path):
-    result = run_command_guard(
+    result = run_codex_pre_tool_use_dispatcher(
         tmp_path,
+        {"tool_name": "shell", "tool_input": {"command": ["bash", "-lc", script]}},
         {
-            "tool_name": "shell",
-            "tool_input": {"command": ["bash", "-lc", "echo staging\ngit add -A"]},
+            **os.environ,
+            "HOME": str(tmp_path),
+            "TMPDIR": str(tmp_path),
+            "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}",
         },
     )
-    assert result.returncode == 0
-    blocked = json.loads(result.stdout)
-    assert blocked["hookSpecificOutput"]["permissionDecision"] == "deny"
 
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        ["./repository/verification/run.sh", "--quick"],
-        ["bash", "-lc", "./repository/verification/run.sh --quick"],
-        ["bash", "-lc", "./repository/verification/'run.sh' --quick"],
-        ["bash", "-lc", "./repository/verification/$'run.sh' --quick"],
-        [
-            "bash",
-            "-lc",
-            "cd repository/verification; ./`printf run`.`printf sh` --quick",
-        ],
-        [
-            "bash",
-            "-lc",
-            "directory=repository/verification; runner=run.sh; ./$directory/$runner --quick",
-        ],
-        [
-            "bash",
-            "-lc",
-            "directory=repository/verification; runner=run; extension=sh; ./$directory/$runner.$extension --quick",
-        ],
-        [
-            "bash",
-            "-lc",
-            "directory='repository/verification'; runner=run; extension=sh; ./$directory/$runner.$extension --quick",
-        ],
-    ],
-)
-def test_command_guard_blocks_codex_test_runner_invocations(tmp_path, command):
-    result = run_command_guard(
-        tmp_path,
-        {"tool_name": "shell", "tool_input": {"command": command}},
-    )
-    assert result.returncode == 0
-    blocked = json.loads(result.stdout)
-    assert blocked["hookSpecificOutput"]["permissionDecision"] == "deny"
-    assert "repository/verification/run.sh" in blocked["systemMessage"]
-
-
-def test_command_guard_allows_codex_read_only_shell(tmp_path):
-    result = run_command_guard(
-        tmp_path,
-        {"tool_name": "shell", "tool_input": {"command": ["cat", "README.md"]}},
-    )
-    assert result.returncode == 0
-    assert permission_decision_of(result) is None
-
-
-def test_command_guard_allows_a_shell_wrapper_that_only_mentions_the_pattern(tmp_path):
-    result = run_command_guard(
-        tmp_path,
-        {
-            "tool_name": "shell",
-            "tool_input": {"command": ["bash", "-lc", "echo 'git add -A is banned'"]},
-        },
-    )
-    assert result.returncode == 0
-    assert permission_decision_of(result) is None
-
-
-@pytest.mark.parametrize(
-    "command",
-    [
-        ["pytest", "agent-harness/quality/evaluations/__tests__/unit"],
-        ["pytest", "agent-harness/quality/evaluations/__tests__/unit/"],
-        ["pytest", "agent-harness/quality/evaluations/integration"],
-        ["pytest", "agent-harness/quality/evaluations"],
-        ["pytest"],
-        ["pytest", "."],
-        ["nix", "flake", "check"],
-    ],
-)
-def test_command_guard_blocks_codex_ci_owned_suite_runs(tmp_path, command):
-    result = run_command_guard(
-        tmp_path,
-        {"tool_name": "shell", "tool_input": {"command": command}},
-    )
-    assert result.returncode == 0
-    blocked = json.loads(result.stdout)
-    assert blocked["hookSpecificOutput"]["permissionDecision"] == "deny"
-
-
-def test_command_guard_allows_codex_info_flags(tmp_path):
-    result = run_command_guard(
-        tmp_path,
-        {"tool_name": "shell", "tool_input": {"command": ["pytest", "--version"]}},
-    )
-    assert result.returncode == 0
-    assert permission_decision_of(result) is None
-
-
-def test_command_guard_allows_codex_targeted_test_file(tmp_path):
-    result = run_command_guard(
-        tmp_path,
-        {
-            "tool_name": "shell",
-            "tool_input": {
-                "command": [
-                    "pytest",
-                    "agent-harness/quality/evaluations/__tests__/unit/baseline/test_run_evals_baseline.py",
-                ]
-            },
-        },
-    )
-    assert result.returncode == 0
-    assert permission_decision_of(result) is None
+    assert permission_decision_of(result) == "deny"
+    assert judged_script.read_text(encoding="utf-8") == script
