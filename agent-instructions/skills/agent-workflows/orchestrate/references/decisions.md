@@ -10,8 +10,8 @@ with `orchestrator ledger ask` or `fact`, adding `--for <orchestrator>`.
 
 Read status and open decisions there with `orchestrator round --for <orchestrator>`, never by messaging the
 orchestrator. End with that output only the turns that concern its work. Record his answer to a card with `orchestrator
-decision answer <id> --by human`, then run the [learning loop](#learning-loop), since his words are in your session. Run
-no watch and dispatch no brief from there.
+decision answer`, signed as [deciding as Lucas](#deciding-as-lucas) says, then run the [learning loop](#learning-loop),
+since his words are in your session. Run no watch and dispatch no brief from there.
 
 ### Behind a main session
 
