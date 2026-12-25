@@ -133,8 +133,9 @@ status flags it: stale, silent since dispatch, or a pane idle, blocked or gone w
 ### Deciding as Lucas
 
 For every card, read `orchestrator user list`, the active directives of the user model in `USER.md`. When an active
-directive covers the card, answer it `--by orchestrator --directive <id>`; the command refuses human-only and
-irreversible cards.
+directive covers the card, answer it `--by orchestrator --directive <id>`. A human-only, irreversible or escalated card
+also needs words of Lucas that release it, such as "decide" or a standing order; quote them verbatim with
+`--human-said`, or the command refuses.
 
 Otherwise escalate with `orchestrator decision escalate <id> --reason <reason> --missing <what USER.md would need>`,
 which keeps the card for investigation and puts it in the round view below. Never put a card in a question tool or its
