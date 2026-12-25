@@ -85,6 +85,7 @@ def _quote_state_after_character(
     return open_quote_character
 
 
+@functools.cache
 def quote_state_by_offset(command_text):
     quote_states = [UNQUOTED_STATE] * len(command_text)
     open_quote_character = UNQUOTED_STATE
