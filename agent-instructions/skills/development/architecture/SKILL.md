@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: 'Draw how an application works. Use for its architecture, any "what happens when" or "how does X work" question about its behavior, choosing a structure, moving a boundary, or reviewing a design.'
+description: 'Show or draw the architecture of an application. Use for its architecture, any "what happens when" or "how does X work" question about its behavior, choosing a structure, moving a boundary, or reviewing a design.'
 ---
 
 ### Decide state and failure before the happy path
@@ -12,9 +12,9 @@ exist means rewriting the callers.
 ### Diagram on request or to settle something
 
 When asked to show how an existing application or part of it is built or works, open the
-[drawing rules](references/application-diagram.md) before exploring the code. Answer with the
-[building](assets/building.py) for its architecture or the [timeline](assets/timeline.py) for what happens over time; a
-Mermaid chart or a map of modules is the wrong answer.
+[drawing rules](references/application-diagram.md) before exploring the code. Answer with the printed output of a script
+you write in the shape of the [building](assets/building.py) for its architecture or the [timeline](assets/timeline.py)
+for what happens over time. Boxes typed by hand, a Mermaid chart, a file tree or a map of modules are the wrong answer.
 
 Otherwise draw only when it decides an argument: a sequence diagram for ordering and failure across components, a
 component or class diagram for dependency direction, a state diagram for a lifecycle with illegal transitions. Draw it

@@ -26,10 +26,11 @@ arrow with a specific verb and what is passed, never "uses" or "calls".
 
 ### Draw with the helper
 
-Read the matching example first, then write your own throwaway script in its shape against
+Never type boxes or arrows yourself. Read the matching example, then write a throwaway script in its shape against
 [Drawing](../scripts/terminal_drawing.py). Run `python3 scripts/terminal_width.py` from this skill for the columns that
-fit, and run your script with `PYTHONPATH` set to this skill's `scripts` directory. When the helper refuses a drawing,
-move or shorten the parts it names; never pad or repair the output by hand.
+fit. Run your script with `PYTHONPATH` set to this skill's `scripts` directory; pass it with `python3 -c` when the
+sandbox forbids writing files. When the helper refuses a drawing, move or shorten the parts it names; never pad or
+repair the output by hand.
 
 Give each outside trigger one color and keep it along that trigger's path. Put triggers at the top, the part doing the
 main work in the middle with a heavy border, and what stores state or keeps it alive underneath. Use outlines only,
