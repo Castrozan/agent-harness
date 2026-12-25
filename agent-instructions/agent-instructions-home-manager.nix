@@ -50,17 +50,19 @@ in
     reasoningEffort = subagentPin role "model_reasoning_effort";
   }) subagentJobs;
 
-  programs.orchestrator.userModelPath = "~/.dotfiles/private-configuration/agent-harness/user-model/USER.md";
+  programs = {
+    orchestrator.userModelPath = "~/.dotfiles/private-configuration/agent-harness/user-model/USER.md";
 
-  programs.memory-system = {
-    knowledgeFolder = "${config.home.homeDirectory}/.dotfiles";
-    ignoredKnowledgeFiles = [ "HEARTBEAT.md" ];
-  };
+    memory-system = {
+      knowledgeFolder = "${config.home.homeDirectory}/.dotfiles";
+      ignoredKnowledgeFiles = [ "HEARTBEAT.md" ];
+    };
 
-  programs.ril = {
-    forgePythonPath = ./skills/development/forge/scripts;
-    machineName = hostname;
-    repositoryName = ".dotfiles";
+    ril = {
+      forgePythonPath = ./skills/development/forge/scripts;
+      machineName = hostname;
+      repositoryName = ".dotfiles";
+    };
   };
 
   home.packages = codingSkillInstall.packages;
