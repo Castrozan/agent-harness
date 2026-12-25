@@ -113,8 +113,9 @@ def _advice(file_path: Path, findings: list[ShapeFinding]) -> str:
     )
     return (
         f"This edit made code harder to read:\n{listed}\n"
-        "Simplify it now with early returns, flatter conditions or well-named "
-        "functions. Leave it when splitting would only hide the logic."
+        "Before you finish, restructure what this edit added: early returns, flat "
+        "conditions, or functions named for what they do. If it is clearer as it "
+        "stands, say why in your reply."
     )
 
 
