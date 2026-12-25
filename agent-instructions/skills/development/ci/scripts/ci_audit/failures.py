@@ -8,6 +8,10 @@ FAILED_CHECK = [
     re.compile(r"\bFAIL \[[^]]*\](?: \([^)]*\))? (.{1,120})"),
     re.compile(r"^\S+ --- FAIL: (\S+)", re.MULTILINE),
     re.compile(r"\btest (\S+) \.\.\. FAILED"),
+    re.compile(
+        r"Cannot build '/nix/store/[a-z0-9]{32}-(.+?)\.drv'\.\n.*Reason: builder failed"
+    ),
+    re.compile(r"(\S+: not formatted)$", re.MULTILINE),
     re.compile(r"##\[error\](?!Process completed with exit code)(.{1,160})"),
 ]
 
