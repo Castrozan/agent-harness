@@ -2,6 +2,12 @@
 let
   wellputSource = import ./wellput-plugin/upstream.nix { inherit pkgs; };
   evaluationDirectory = ../quality/evaluations;
+  projectionModules = pkgs.lib.fileset.toSource {
+    root = evaluationDirectory;
+    fileset = pkgs.lib.fileset.fileFilter (file: file.hasExt "py") (
+      evaluationDirectory + "/instructions"
+    );
+  };
   python = pkgs.python312.withPackages (
     import (evaluationDirectory + "/instructions/python-packages.nix")
   );
