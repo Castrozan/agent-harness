@@ -79,7 +79,7 @@ def test_flattened_dispatcher_obeys_the_command_law_on_every_surface(
         {
             "hook_event_name": "PreToolUse",
             "tool_name": "Bash",
-            "tool_input": {"command": "echo hello"},
+            "tool_input": {"command": "echo " + "x" * LONGER_THAN_A_PIPE_HOLDS},
             "cwd": str(tmp_path),
             "session_id": "flat-command-law-probe",
         },
