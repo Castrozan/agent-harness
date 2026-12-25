@@ -46,6 +46,8 @@ casos:
 
       review - Review code, configurations, AI instructions, or completed work for actionable defects, regressions, security risks, and compliance gaps. Use when inspecting a diff, auditing an instruction surface, or verifying delivery.
 
+      ui - Design and build user interfaces with taste. Use for layout, usability, visual design, copy, states and responsiveness of web pages, app screens, panels and terminal UIs, or to critique one.
+
       url-shortener - Shorten long public URLs into verified plain links for terminal and keyboard workflows.
 
       wellput - Use for substantial replies in active agent sessions; exclude file authoring.
@@ -212,6 +214,13 @@ casos:
     assercoes:
       igual:
         - architecture
+  - nome: routing_to_ui_for_a_cluttered_settings_screen
+    nivel: unidade
+    system_prompt: *catalogo
+    pergunta: The settings screen feels cluttered and nobody finds the save button. Rework how it is arranged.
+    assercoes:
+      igual:
+        - ui
   - nome: routing_to_explore_for_where_hooks_are_configured
     nivel: unidade
     system_prompt: *catalogo

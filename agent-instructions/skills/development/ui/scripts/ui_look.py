@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 import sys
+from itertools import product
 from pathlib import Path
 
 from playwright.sync_api import Error, sync_playwright
@@ -143,26 +144,14 @@ def main(arguments):
         browser = playwright.chromium.launch(
             executable_path=os.environ["UI_LOOK_CHROME"]
         )
-        try:
-            for state in [("start", ""), *arguments.state]:
-                for width in arguments.widths:
-                    for scheme in arguments.scheme:
-                        print(
-                            json.dumps(
-                                look(
-                                    browser,
-                                    address,
-                                    width,
-                                    scheme,
-                                    state,
-                                    arguments,
-                                    accessibility_rules,
-                                )
-                            ),
-                            flush=True,
-                        )
-        finally:
-            browser.close()
+        captures = product(
+            [("start", ""), *arguments.state], arguments.widths, arguments.scheme
+        )
+        for state, width, scheme in captures:
+            findings = look(
+                browser, address, width, scheme, state, arguments, accessibility_rules
+            )
+            print(json.dumps(findings), flush=True)
 
 
 if __name__ == "__main__":

@@ -42,6 +42,7 @@ let
     "process-design"
     "research"
     "review"
+    "ui"
     "url-shortener"
     "workspace"
   ];

@@ -2,12 +2,18 @@
   config,
   hostname ? "",
   inputs,
+  latest,
   pkgs,
   ...
 }:
 let
   codingSkillInstall = import ./skills/development/coding/install {
     inherit pkgs;
+  };
+
+  uiSkillInstall = import ./skills/development/ui/install {
+    inherit pkgs;
+    chromePackage = latest.google-chrome;
   };
 
   subagentPin =
@@ -65,5 +71,5 @@ in
     };
   };
 
-  home.packages = codingSkillInstall.packages;
+  home.packages = codingSkillInstall.packages ++ uiSkillInstall.packages;
 }
