@@ -130,7 +130,7 @@ def test_an_agent_moved_to_another_rex_session_stays_identified_and_reachable(
     multiplexer.submit_prompt("block:live", "peer work")
 
     assert identifiers["block:live"] == "session-uuid"
-    assert rex.terminal_input == [("paste", "peer work"), ("key", "enter")]
+    assert rex.terminal_input == [("paste", "peer work"), ("key", "ctrl+enter")]
 
 
 @pytest.mark.parametrize("agent_takes_the_prompt", [True, False])
@@ -155,4 +155,4 @@ def test_rex_prompt_delivery_is_confirmed_only_by_the_turn_it_starts(
         with pytest.raises(RuntimeError, match="agent_prompt_stalled"):
             multiplexer.submit_prompt("block:live", "peer work")
 
-    assert rex.terminal_input == [("paste", "peer work"), ("key", "enter")]
+    assert rex.terminal_input == [("paste", "peer work"), ("key", "ctrl+enter")]

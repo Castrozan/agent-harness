@@ -23,6 +23,9 @@ observed after its delivery ends. Cancelling any of them interrupts the turn onc
 holding unsent text and a blocked target still refuse with 502 before any input. Notifications keep waiting for an idle
 target with no unfinished task.
 
+In Rex, a prompt for Claude Code is submitted with Ctrl+Enter, so a busy session reads it during the current turn
+instead of queueing it. Codex and OpenCode receive Enter.
+
 ## Explicit recovery
 
 Read `a2a inbox PANE_ID` and correlate the exact ID with independently checked recipient evidence. An uncertain message

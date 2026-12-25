@@ -86,7 +86,7 @@ class FakeRexServer:
             )
         if arguments[:2] == ["send-key", "-b"]:
             self.terminal_input.append(("key", arguments[3]))
-            if arguments[3] == "enter" and self.on_enter:
+            if arguments[3] in {"enter", "ctrl+enter"} and self.on_enter:
                 self.on_enter()
             return self._answer({})
         session_id, method, request = (
