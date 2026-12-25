@@ -19,6 +19,16 @@ malformed, duplicate, repeated, concurrent or failure input, or a caller of a ch
 Check a small finite input space exhaustively in one test, not by examples or sampling. Delete a hand-written case only
 while a deterministic check or pinned example still runs it; a generator may never draw it.
 
+### User interface states
+
+To test a web interface, mount the real application root in the repository's existing test runner. Fake only the
+network, behind one fake server. Each test names the server state it needs: loading, live, failed, signed out or
+reconnecting. Act by accessible name and wait for a state change, never for a fixed time. Run these tests after each
+interface edit. The cockpit's `tests/flows` in `lucaszanoni-web` is the worked example.
+
+A simulated page has no layout or styling, so a page hidden by CSS still passes. Keep the real browser tests, and look
+at the rendered page after a visual change.
+
 ### Execution
 
 Run the focused reproducer first, then the relevant build, static checks, integration tests, runtime probes, or broader
