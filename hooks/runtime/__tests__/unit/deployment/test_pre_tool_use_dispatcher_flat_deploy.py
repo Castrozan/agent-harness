@@ -63,27 +63,27 @@ def test_pre_tool_use_dispatcher_enforces_prohibited_words_through_the_fold(tmp_
 
 
 @pytest.mark.parametrize("surface", ["claude", "codex", "opencode", "pi"])
-@pytest.mark.parametrize(
-    "command, denied",
-    [("pytest -q tests/test_example.py", False), ("pytest -q", True)],
-)
-def test_flattened_dispatcher_loads_pytest_collection_helpers(
-    tmp_path, surface, command, denied
+@pytest.mark.parametrize("kernel_exit_status, denied", [(0, False), (1, True)])
+def test_flattened_dispatcher_obeys_the_command_law_on_every_surface(
+    tmp_path, surface, kernel_exit_status, denied
 ):
     runtime_directory = tmp_path / "hooks"
     runtime_directory.mkdir()
     flatten_into_single_runtime_directory(runtime_directory)
+    kernel = tmp_path / "fleet-kernel-unwrapped"
+    kernel.write_text(f"#!/bin/sh\necho refused\nexit {kernel_exit_status}\n")
+    kernel.chmod(0o755)
     completed = run_flattened_hook(
         runtime_directory,
         "pre-tool-use-dispatcher.py",
         {
             "hook_event_name": "PreToolUse",
             "tool_name": "Bash",
-            "tool_input": {"command": command},
+            "tool_input": {"command": "echo hello"},
             "cwd": str(tmp_path),
-            "session_id": "flat-pytest-probe",
+            "session_id": "flat-command-law-probe",
         },
-        {"HOME": str(tmp_path), "TMPDIR": str(tmp_path)},
+        {"HOME": str(tmp_path), "TMPDIR": str(tmp_path), "PATH": str(tmp_path)},
         extra_arguments=(f"--surface={surface}",),
     )
     assert completed.returncode == 0
