@@ -38,7 +38,7 @@ def test_pre_tool_use_dispatcher_blocks_without_an_event_name(tmp_path):
     blocked = run_flattened_hook(
         runtime_directory,
         "pre-tool-use-dispatcher.py",
-        {"tool_name": "Bash", "tool_input": {"command": "git add -A"}},
+        {"tool_name": "Skill", "tool_input": {"skill": "claude-api"}},
         {"HOME": str(tmp_path), "TMPDIR": str(tmp_path)},
     )
     assert blocked.returncode == 0
