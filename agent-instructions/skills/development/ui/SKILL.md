@@ -78,5 +78,6 @@ page and open the screenshots it saves, including each panel, form and error sta
 measurements catch overflow, contrast and small targets; only your eyes catch emphasis, order and alignment. For native
 and terminal interfaces, take the screenshot with the tool that controls them.
 
-For each screenshot name the first thing you notice and compare it with what the person came for. Fix the worst
-difference and look again. Report which widths and states you saw and which you did not.
+Open at least the narrowest and widest screenshot of every state. In each, note to yourself the first thing you notice,
+compare it with what the person came for, fix the worst difference and look again. Then use the main action once from
+start to finish. Report which widths, states and actions you exercised and which you did not.

@@ -83,7 +83,8 @@ def parse_arguments(arguments):
         action="append",
         default=[],
         metavar="NAME=JAVASCRIPT",
-        help="also capture the page after running this script, such as one that opens a dialog; repeatable",
+        help="also capture the page half a second after this script finishes, such as one that opens a dialog; "
+        "await anything slower inside it, because a timer it leaves running is not waited for; repeatable",
     )
     parser.add_argument(
         "--full-page",
