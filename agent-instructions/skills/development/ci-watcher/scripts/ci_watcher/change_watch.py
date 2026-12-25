@@ -1,0 +1,120 @@
+import subprocess
+import time
+
+from ci_watcher.transient_failures import ConsecutiveTransientFailures
+from ci_watcher.watcher import collect_verdict
+
+READ_INTERVAL_SECONDS = 30
+RUN_APPEARANCE_SECONDS = 120
+
+
+class ChangeWatch:
+    def __init__(self, repository, changes, directory, timeout, may_merge):
+        self.repository = repository
+        self.changes = changes
+        self.directory = directory
+        self.timeout = timeout
+        self.deadline = time.monotonic() + timeout
+        self.may_merge = may_merge
+        self.failures = ConsecutiveTransientFailures()
+
+    def _remaining(self):
+        remaining = self.deadline - time.monotonic()
+        if remaining <= 0:
+            raise subprocess.TimeoutExpired("change-watcher", self.timeout)
+        return remaining
+
+    def _pause(self):
+        time.sleep(min(READ_INTERVAL_SECONDS, self._remaining()))
+
+    def _read(self, reader, *values):
+        while True:
+            try:
+                answer = reader(*values)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+                self.failures.record(f"reading the change failed: {error}")
+                self._pause()
+                continue
+            self.failures.reset()
+            return answer
+
+    def _failed_run(self, runs):
+        for run in runs:
+            directory = self.directory / str(run)
+            directory.mkdir(exist_ok=True)
+            result, status = collect_verdict(
+                self.repository,
+                run,
+                directory,
+                self._remaining(),
+                stop_at_manual_job=True,
+            )
+            if status:
+                return {
+                    "run_url": result["url"],
+                    "conclusion": result["conclusion"],
+                    "logs": str(directory),
+                }
+        return None
+
+    def _runs_once_they_appear(self, read_runs):
+        appearance_deadline = time.monotonic() + RUN_APPEARANCE_SECONDS
+        while True:
+            runs = self._read(read_runs)
+            if runs or time.monotonic() >= appearance_deadline:
+                return runs
+            self._pause()
+
+    def _merge(self, change):
+        try:
+            self.changes.merge(change)
+        except subprocess.CalledProcessError as error:
+            current = self._read(self.changes.read)
+            if current.state != "merged" and current.head == change.head:
+                reason = (error.stderr or error.stdout or "").strip()
+                return {"outcome": "needs a person", "merge_error": reason[-500:]}
+        return None
+
+    def _until_merged(self):
+        passed_head = None
+        while True:
+            change = self._read(self.changes.read)
+            if change.state != "open":
+                return change, None
+            if change.head != passed_head:
+                runs = self._runs_once_they_appear(
+                    lambda: self.changes.read().head_runs
+                )
+                failure = self._failed_run(runs)
+                if self._read(self.changes.read).head != change.head:
+                    continue
+                if failure:
+                    return change, {"outcome": "failed before merge", **failure}
+                passed_head = change.head
+                continue
+            if self.may_merge:
+                stopped = (
+                    {"outcome": "needs a person"}
+                    if change.needs_a_person
+                    else self._merge(change)
+                )
+                if stopped:
+                    return change, stopped
+            self._pause()
+
+    def follow(self):
+        change, stopped = self._until_merged()
+        summary = {"url": change.url, "merge_status": change.merge_status}
+        if stopped:
+            return {**summary, **stopped}, 1
+        if change.state != "merged":
+            return {**summary, "outcome": f"{change.state} without merging"}, 1
+        summary.update(merged_commit=change.merged_commit)
+        runs = self._runs_once_they_appear(
+            lambda: self.changes.runs_after_merge(change)
+        )
+        failure = self._failed_run(runs)
+        if failure:
+            return {**summary, "outcome": "failed after merge", **failure}, 1
+        outcome = "merged and passed" if runs else "merged, no run followed"
+        return {**summary, "outcome": outcome}, 0

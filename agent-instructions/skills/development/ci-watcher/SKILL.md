@@ -1,6 +1,6 @@
 ---
 name: ci-watcher
-description: Wait for hosted CI results, or a whole pipeline, merge and deploy chain, without repeated agent polling. Use after a push, to merge once green, or when asked to watch a run and collect its failures.
+description: Wait for hosted CI results, or a whole pipeline, merge and deploy chain, without repeated polling. Use after a push, to merge once green, or when asked to watch a run and collect its failures.
 ---
 
 ### Execution

@@ -3,10 +3,11 @@ import subprocess
 
 import pytest
 
-from ci_watcher import change
+from ci_watcher import change_watch
+from ci_watcher.change_requests import Change
 from forge.repository import Repository
 
-OPEN = change.Change(
+OPEN = Change(
     state="open",
     head="reviewed",
     url="change/7",
@@ -38,7 +39,7 @@ class RecordedChanges:
 
 @pytest.fixture
 def follow(monkeypatch, tmp_path):
-    monkeypatch.setattr(change.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(change_watch.time, "sleep", lambda seconds: None)
 
     def run(changes, failing=(), during_run=None, may_merge=True):
         watched = []
@@ -53,9 +54,9 @@ def follow(monkeypatch, tmp_path):
                 "conclusion": "failed" if failed else "success",
             }, int(failed)
 
-        monkeypatch.setattr(change, "collect_verdict", verdict)
+        monkeypatch.setattr(change_watch, "collect_verdict", verdict)
         repository = Repository("gitlab", "gitlab.example", "group/project")
-        result, status = change.ChangeWatch(
+        result, status = change_watch.ChangeWatch(
             repository, changes, tmp_path, 60, may_merge
         ).follow()
         return result, status, watched
@@ -121,7 +122,7 @@ def test_without_permission_it_never_merges(follow, monkeypatch):
     def closed_by_someone(seconds):
         changes.current = replace(OPEN, state="closed")
 
-    monkeypatch.setattr(change.time, "sleep", closed_by_someone)
+    monkeypatch.setattr(change_watch.time, "sleep", closed_by_someone)
     result, status, _ = follow(changes, may_merge=False)
     assert (result["outcome"], status) == ("closed without merging", 1)
     assert changes.merged_heads == []
