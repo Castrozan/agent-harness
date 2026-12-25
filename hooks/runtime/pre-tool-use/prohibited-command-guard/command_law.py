@@ -1,4 +1,3 @@
-import shutil
 import subprocess
 
 FLEET_KERNEL_COMMAND = "fleet-kernel"
