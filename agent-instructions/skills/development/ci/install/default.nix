@@ -26,5 +26,7 @@ in
       pkgs.actionlint
       pkgs.zizmor
     ])
+    pkgs.actionlint
+    pkgs.zizmor
   ];
 }
