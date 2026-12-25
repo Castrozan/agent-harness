@@ -108,6 +108,11 @@ one; 2) run the verification [testing](#testing) requires; 3) push; 4) when CI i
 SHA in the background and accept only terminal success. A CI run reports all its failures, so fix the whole batch before
 pushing again.
 
+### Refused pushes
+
+The pre-push hook runs `fleet-kernel`, which refuses a push to `main` here or in `agent-harness` when it adds a failure
+`main` lacks. It names each one; fix those and push again. `fleet-kernel log` lists past answers.
+
 ### Worktrees
 
 This checkout keeps many sibling worktrees live at once. Search them before declaring an expected edit missing, because
