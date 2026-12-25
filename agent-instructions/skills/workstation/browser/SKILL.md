@@ -5,10 +5,12 @@ description: "Control browser pages and Electron apps through Chrome DevTools CL
 
 ### Strategy
 
-Use managed Chrome DevTools for interactive tasks. Keep the requested tool and mode throughout recovery. Never open a
-visible window, replace a user's tab or borrow another worker. Reuse the task's own page and worker when available.
-Use native desktop input only for consent or window selection. Use [OpenCLI](references/opencli.md) only for
-repeatable site adapters when an isolated profile fits.
+Read websites and social platforms with [OpenCLI](references/opencli.md) first. Use managed Chrome DevTools for
+interactive tasks, the user's own session, or a page OpenCLI cannot read.
+
+Keep the requested tool and mode throughout recovery. Never open a visible window, replace a user's tab or borrow
+another worker. Reuse the task's own page and worker when available. Use native desktop input only for consent or window
+selection.
 
 ### Open a task page
 
