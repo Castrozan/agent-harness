@@ -141,7 +141,8 @@ Otherwise escalate with `orchestrator decision escalate <id> --reason <reason> -
 which keeps the card for investigation and puts it in the round view below. Never put a card in a question tool or its
 preview: the dialog refuses long previews and can hide your reply.
 
-Take Lucas's typed answer and record it `--by human`. When he asks for more on a card, print the part he needs from
+Record `--by human` only when Lucas himself named the option. When his words left the pick to you, the decision is yours:
+sign it `--by orchestrator` and quote them. When he asks for more on a card, print the part he needs from
 `orchestrator decision show` or its details file in a fence. When Lucas countermands anything done under a decision,
 record it with `orchestrator decision override` so the sub-session reworks it.
 
