@@ -73,34 +73,37 @@ in
         EOF
       '';
 
-  interactiveSessionPluginConfigs."airquote@inline".options.dictionary = lib.concatStringsSep ", " (
-    [
-      "Claude Code"
-      "Codex"
-      "OpenCode"
-      "herdr"
-      "clawde"
-      "Nix"
-      "nixpkgs"
-      "NixOS"
-      "nix-darwin"
-      "home-manager"
-      "agenix"
-      "flake"
-      "dotfiles"
-      "worktree"
-      "kira"
-      "chise"
-      "rin"
-      "Todoist"
-      "Obsidian"
-      "Quickshell"
-      "Neovim"
-      "LazyVim"
-      "Cache Tax"
-      "crayon"
-      "Airquote"
-    ]
-    ++ privateDictationTerms
-  );
+  interactiveSessionPluginConfigs."airquote@inline".options = {
+    instructions = "chise and kira are the speaker's computers. Speech recognition often mishears chise as GC, cheese, Chisa, Xiz or X. When the sentence is about a computer, write chise.";
+    dictionary = lib.concatStringsSep ", " (
+      [
+        "Claude Code"
+        "Codex"
+        "OpenCode"
+        "herdr"
+        "clawde"
+        "Nix"
+        "nixpkgs"
+        "NixOS"
+        "nix-darwin"
+        "home-manager"
+        "agenix"
+        "flake"
+        "dotfiles"
+        "worktree"
+        "kira"
+        "chise"
+        "rin"
+        "Todoist"
+        "Obsidian"
+        "Quickshell"
+        "Neovim"
+        "LazyVim"
+        "Cache Tax"
+        "crayon"
+        "Airquote"
+      ]
+      ++ privateDictationTerms
+    );
+  };
 }
