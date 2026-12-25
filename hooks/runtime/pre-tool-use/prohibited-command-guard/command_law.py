@@ -32,13 +32,22 @@ def _judged_without_loading_subprocess(
         finally:
             os.close(request_reader)
             os.close(answer_writer)
-        request_stream.write(request.encode("utf-8", errors="replace"))
-        request_stream.close()
+        _send_until_the_kernel_stops_reading(request_stream, request)
         if not select.select([answer_stream], [], [], JUDGING_TIMEOUT_SECONDS)[0]:
             os.kill(kernel, KILL_SIGNAL)
         answer = answer_stream.read()
         _, wait_status = os.waitpid(kernel, 0)
     return os.waitstatus_to_exitcode(wait_status), answer
+
+
+def _send_until_the_kernel_stops_reading(
+    request_stream: io.BufferedWriter, request: str
+) -> None:
+    try:
+        with request_stream:
+            request_stream.write(request.encode("utf-8", errors="replace"))
+    except BrokenPipeError:
+        pass
 
 
 def _started_kernel(
