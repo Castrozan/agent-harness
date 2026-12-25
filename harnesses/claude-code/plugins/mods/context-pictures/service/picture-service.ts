@@ -8,6 +8,8 @@ const { transformAnthropicMessages } = await import(
   `${process.env.PXPIPE_SOURCE_DIRECTORY}/core/library.ts`
 )
 
+const MEASURED_CHARACTERS_PER_TOKEN = 2.5
+const SMALLEST_PICTURED_TOOL_RESULT_CHARACTERS = 2_000
 const IDLE_EXIT_MILLISECONDS = 10 * 60_000
 const START_DEADLINE_MILLISECONDS = 8_000
 const START_POLL_MILLISECONDS = 40
@@ -95,7 +97,14 @@ async function pictureRequest(request: Request): Promise<Response> {
     record({ model, applied: false, reason: 'repeats_stored_prefix', bytesIn: body.length })
     return new Response(null, { status: 204 })
   }
-  const result = await transformAnthropicMessages({ body, model })
+  const result = await transformAnthropicMessages({
+    body,
+    model,
+    options: {
+      charsPerToken: MEASURED_CHARACTERS_PER_TOKEN,
+      minToolResultChars: SMALLEST_PICTURED_TOOL_RESULT_CHARACTERS,
+    },
+  })
   record({
     model,
     thread: thread?.type,
