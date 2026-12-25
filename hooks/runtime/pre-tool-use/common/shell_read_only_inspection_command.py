@@ -85,8 +85,8 @@ def _segment_ends_at(command_text, offset, quote_states):
 
 def _segment_is_inert(command_text, segment_start, segment_end):
     return (
-        not offset_is_inside_command_substitution(command_text, segment_start)
-        and segment_is_read_only_inspection(command_text[segment_start:segment_end])
+        segment_is_read_only_inspection(command_text[segment_start:segment_end])
+        and not offset_is_inside_command_substitution(command_text, segment_start)
         and not pipeline_downstream_executes_its_input(command_text, segment_end)
     )
 
