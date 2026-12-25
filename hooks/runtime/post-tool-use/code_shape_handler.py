@@ -8,7 +8,10 @@ from pathlib import Path
 from changed_file_paths import collect_changed_file_paths
 from code_shape_analyzers import ShapeFinding, analyzer_for
 from hook_dispatch import HandlerResult
-from session_scoped_path_ledger import append_to_session_ledger, read_session_ledger
+from session_scoped_path_ledger import (
+    append_path_to_session_ledger,
+    read_session_ledger,
+)
 
 REPORTED_LEDGER_NAME = "code-shape-reported"
 GIT_TIMEOUT_SECONDS = 5
@@ -99,7 +102,7 @@ def _unreported(
         source_line = source_lines[finding.line - 1].strip()
         entry = f"{file_path}\t{finding.rule}\t{finding.score}\t{source_line}"
         if entry not in reported:
-            append_to_session_ledger(REPORTED_LEDGER_NAME, session_id, entry)
+            append_path_to_session_ledger(REPORTED_LEDGER_NAME, session_id, entry)
             fresh.append(finding)
     return fresh
 
