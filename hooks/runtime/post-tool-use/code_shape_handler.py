@@ -7,6 +7,7 @@ from hook_dispatch import HandlerResult
 
 ANALYZED_EXTENSIONS = frozenset(
     {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
+    | {".sh", ".bash", ".nix", ".lua", ".rs", ".java", ".swift"}
 )
 
 

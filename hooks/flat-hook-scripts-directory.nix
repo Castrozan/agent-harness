@@ -30,6 +30,7 @@ pkgs.runCommandLocal "agent-hook-scripts" { } ''
     --replace-fail "@hookPythonInterpreter@" "${hookPythonInterpreter}" \
     --replace-fail "@codeShapeRuff@" "${lib.getExe pkgs.ruff}" \
     --replace-fail "@codeShapeBiome@" "${lib.getExe pkgs.biome}" \
+    --replace-fail "@codeShapeAstGrep@" "${lib.getExe pkgs.ast-grep}" \
     --replace-fail "@wellputReplyHook@" "${wellputSource}/hooks/reply_hook.py"
   substituteInPlace "$out/servant_identity_handler.py" \
     --replace-fail "@servantsDomainDirectory@" "${servantsDomainDirectory}"

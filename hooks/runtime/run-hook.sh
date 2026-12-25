@@ -17,6 +17,7 @@ fi
 export DOTFILES_WELLPUT_HOOK="@wellputReplyHook@"
 export DOTFILES_CODE_SHAPE_RUFF="@codeShapeRuff@"
 export DOTFILES_CODE_SHAPE_BIOME="@codeShapeBiome@"
+export DOTFILES_CODE_SHAPE_AST_GREP="@codeShapeAstGrep@"
 
 readonly HOOK_BYTECODE_CACHE_DIRECTORY="${XDG_CACHE_HOME:-$HOME/.cache}/claude-code-hooks/pycache"
 

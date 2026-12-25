@@ -7,25 +7,18 @@ import subprocess
 from pathlib import Path
 from typing import NamedTuple
 
+JAVASCRIPT_EXTENSIONS = frozenset(
+    {".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"}
+)
 ANALYZER_TIMEOUT_SECONDS = 5
 MAXIMUM_NESTED_BLOCKS = 4
 MAXIMUM_COMPLEXITY = 10
 SCORE_PATTERN = re.compile(r"\((\d+) > \d+\)|complexity of (\d+)")
-BIOME_CONFIGURATION = {
-    "root": True,
-    "formatter": {"enabled": False},
-    "assist": {"enabled": False},
-    "linter": {
-        "rules": {
-            "recommended": False,
-            "complexity": {
-                "noExcessiveCognitiveComplexity": {
-                    "level": "error",
-                    "options": {"maxAllowedComplexity": MAXIMUM_COMPLEXITY},
-                }
-            },
-        }
-    },
+COGNITIVE_COMPLEXITY_RULES = {
+    "noExcessiveCognitiveComplexity": {
+        "level": "error",
+        "options": {"maxAllowedComplexity": MAXIMUM_COMPLEXITY},
+    }
 }
 
 
@@ -35,6 +28,7 @@ class ShapeFinding(NamedTuple):
     rule: str
     message: str
     score: int
+    source: str = ""
 
 
 def _score(message: str) -> int:
@@ -79,28 +73,49 @@ def _python_findings(directory: Path) -> list[ShapeFinding]:
     ]
 
 
-def _javascript_findings(directory: Path) -> list[ShapeFinding]:
-    (directory / "biome.json").write_text(json.dumps(BIOME_CONFIGURATION))
+def _biome_configuration(group: str, rules: dict) -> str:
+    return json.dumps(
+        {
+            "root": True,
+            "formatter": {"enabled": False},
+            "assist": {"enabled": False},
+            "linter": {"rules": {"recommended": False, group: rules}},
+        }
+    )
+
+
+def biome_findings(
+    directory: Path, group: str, rules: dict, target: str = "."
+) -> list[ShapeFinding]:
+    (directory / "biome.json").write_text(_biome_configuration(group, rules))
     command = [
         os.environ.get("DOTFILES_CODE_SHAPE_BIOME", "biome"),
         "lint",
         "--max-diagnostics=none",
         "--reporter=json",
-        ".",
+        target,
     ]
+    categories = {f"lint/{group}/{rule}" for rule in rules}
     return [
         ShapeFinding(
             entry["location"]["path"],
             entry["location"]["start"]["line"],
-            "noExcessiveCognitiveComplexity",
+            entry["category"].rpartition("/")[2],
             entry["message"],
             _score(entry["message"]),
         )
         for entry in _analyzer_report(command, directory)["diagnostics"]
-        if entry["category"] == "lint/complexity/noExcessiveCognitiveComplexity"
+        if entry["category"] in categories
     ]
 
 
-def analyzer_for(file_path: str):
-    extension = Path(file_path).suffix.lower()
-    return _python_findings if extension == ".py" else _javascript_findings
+def _javascript_findings(directory: Path) -> list[ShapeFinding]:
+    return biome_findings(directory, "complexity", COGNITIVE_COMPLEXITY_RULES)
+
+
+def shape_findings(directory: Path, extension: str) -> list[ShapeFinding]:
+    if extension == ".py":
+        return _python_findings(directory)
+    if extension in JAVASCRIPT_EXTENSIONS:
+        return _javascript_findings(directory)
+    return []
