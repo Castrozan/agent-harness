@@ -15,35 +15,47 @@ function reportFailure(reason) {
   });
 }
 
-function validateFilm(film) {
+function requirePositiveNumbers(film) {
   for (const name of ["width", "height", "fps", "duration"]) {
     if (!(film[name] > 0))
       throw new Error(`film.${name} must be a positive number`);
   }
+}
+
+function requireWholeFrames(film) {
   const frameCount = film.duration * film.fps;
-  if (Math.abs(frameCount - Math.round(frameCount)) > 1e-6) {
+  if (Math.abs(frameCount - Math.round(frameCount)) > 1e-6)
     throw new Error(
       `film.duration must hold a whole number of frames, not ${frameCount}`,
     );
-  }
-  for (const cut of film.cuts ?? []) {
-    if (!(cut > 0 && cut < film.duration))
-      throw new Error(`Cut ${cut} is outside the film`);
-  }
+}
+
+function requireCutsInside({ cuts = [], duration }) {
+  const outside = cuts.find((cut) => !(cut > 0 && cut < duration));
+  if (outside !== undefined)
+    throw new Error(`Cut ${outside} is outside the film`);
+}
+
+function validateFilm(film) {
+  requirePositiveNumbers(film);
+  requireWholeFrames(film);
+  requireCutsInside(film);
+}
+
+function wrapTail(interleaved, samples, channel, frameCount) {
+  for (let index = frameCount; index < samples.length; index += 1)
+    interleaved[((index - frameCount) % frameCount) * 2 + channel] +=
+      samples[index];
 }
 
 function interleave(buffer, film) {
   const frameCount = Math.round(film.duration * sampleRate);
   const interleaved = new Float32Array(frameCount * 2);
-  for (let channel = 0; channel < 2; channel += 1) {
+  for (const channel of [0, 1]) {
     const samples = buffer.getChannelData(channel);
     for (let index = 0; index < frameCount; index += 1)
       interleaved[index * 2 + channel] = samples[index];
-    if (!film.loop) continue;
-    for (let index = frameCount; index < samples.length; index += 1) {
-      interleaved[((index - frameCount) % frameCount) * 2 + channel] +=
-        samples[index];
-    }
+    if (film.loop) wrapTail(interleaved, samples, channel, frameCount);
   }
   return interleaved;
 }
@@ -59,37 +71,52 @@ async function renderScore(film) {
   await send("/score", interleave(await context.startRendering(), film));
 }
 
+function evenPixels(length) {
+  return Math.round(length / 2) * 2;
+}
+
+function planFilm(film, scale) {
+  const { fps, duration, loop = false, cuts = [], hits = [] } = film;
+  return {
+    width: evenPixels(film.width * scale),
+    height: evenPixels(film.height * scale),
+    totalFrames: Math.round(duration * fps),
+    fps,
+    duration,
+    loop,
+    cuts,
+    hits,
+  };
+}
+
+async function requestFrames(plan) {
+  const response = await fetch("/plan", {
+    method: "POST",
+    body: JSON.stringify(plan),
+  });
+  return response.json();
+}
+
+async function drawFrames(createFilm, stage, frames, samples) {
+  if (frames.length === 0) return;
+  const draw = await createFilm(stage.shot);
+  for (const frame of frames)
+    await send("/frame", stage.drawFrame(draw, frame, samples));
+}
+
 async function run() {
   const request = await (await fetch("/request")).json();
   const { film, createFilm } = await import("/project/film.js");
   validateFilm(film);
-  const width = Math.round((film.width * request.scale) / 2) * 2;
-  const height = Math.round((film.height * request.scale) / 2) * 2;
-  const totalFrames = Math.round(film.duration * film.fps);
-  const { shot, drawFrame, graphicsName } = createStage(film, width, height);
-  const plan = {
-    width,
-    height,
-    totalFrames,
-    graphicsName,
-    fps: film.fps,
-    duration: film.duration,
-    loop: film.loop ?? false,
-    cuts: film.cuts ?? [],
-    hits: film.hits ?? [],
-  };
-  const frames = await (
-    await fetch("/plan", { method: "POST", body: JSON.stringify(plan) })
-  ).json();
+  const plan = planFilm(film, request.scale);
+  const stage = createStage(film, plan.width, plan.height);
+  const frames = await requestFrames({
+    ...plan,
+    graphicsName: stage.graphicsName,
+  });
   if (request.score) await renderScore(film);
-  if (frames.length > 0) {
-    const draw = await createFilm(shot);
-    for (const frame of frames)
-      await send(
-        "/frame",
-        drawFrame(draw, frame, request.samples ?? film.samples ?? 32),
-      );
-  }
+  const samples = request.samples ?? film.samples ?? 32;
+  await drawFrames(createFilm, stage, frames, samples);
   await send("/finished", "");
 }
 

@@ -18,18 +18,20 @@ export function lensPoint(sample) {
   return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
 }
 
+function shotAround(film, moment) {
+  const boundaries = [0, ...(film.cuts ?? []), film.duration];
+  return {
+    start: boundaries.findLast((boundary) => boundary <= moment) ?? 0,
+    end: boundaries.find((boundary) => boundary > moment) ?? film.duration,
+  };
+}
+
 export function sampleTime(film, frame, sample, sampleCount) {
   const shutter = film.shutter ?? 0.5;
   const center = frame / film.fps;
   const offset = ((sample + 0.5) / sampleCount - 0.5) * (shutter / film.fps);
-  const boundaries = [0, ...(film.cuts ?? []), film.duration];
-  const halfFrame = 0.25 / film.fps;
-  const shotStart =
-    boundaries.findLast((boundary) => boundary <= center + halfFrame) ?? 0;
-  const shotEnd =
-    boundaries.find((boundary) => boundary > center + halfFrame) ??
-    film.duration;
   const time = center + offset;
   if (film.loop && time < 0) return film.duration + time;
-  return Math.min(Math.max(time, shotStart), shotEnd - 1e-6);
+  const shot = shotAround(film, center + 0.25 / film.fps);
+  return Math.min(Math.max(time, shot.start), shot.end - 1e-6);
 }

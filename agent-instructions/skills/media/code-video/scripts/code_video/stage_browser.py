@@ -1,25 +1,17 @@
 import json
-import mimetypes
 import os
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+
+from stage_requests import request_handler
 
 STAGE_DIRECTORY = Path(__file__).resolve().parent.parent / "stage"
 STALL_SECONDS = 180
-PAGE = """<!doctype html><meta charset="utf-8">
-<script type="importmap">{"imports":{
-"three":"/three/build/three.module.js",
-"three/addons/":"/three/examples/jsm/",
-"code-video/kit":"/stage/kit.js",
-"code-video/mixer":"/stage/mixer.js",
-"code-video/instruments":"/stage/instruments.js"}}</script>
-<script type="module" src="/stage/main.js"></script>"""
 
 
 class StageError(Exception):
@@ -61,73 +53,38 @@ class StageSession:
 
     def accept(self, path, body):
         self.last_activity = time.monotonic()
-        if path == "/plan":
-            self.plan = json.loads(body)
-            frames = self.choose_frames(self.plan)
-            self.expected = len(frames)
-            if frames:
-                self.sink = self.open_sink(self.plan)
-            print(f"{self.plan['graphicsName']}: {len(frames)} frames", file=sys.stderr)
-            return json.dumps(frames).encode()
-        if path == "/score":
-            self.score_path.write_bytes(body)
-        elif path == "/frame":
-            self.sink.stdin.write(body)
-            self.received += 1
-            if self.received % 60 == 0:
-                print(f"{self.received}/{self.expected} frames", file=sys.stderr)
-        elif path == "/failure":
-            self.fail(body.decode(errors="replace"))
-        elif path == "/finished":
-            self.ended.set()
-        return b""
+        receive = {
+            "/plan": self.receive_plan,
+            "/score": self.receive_score,
+            "/frame": self.receive_frame,
+            "/failure": self.receive_failure,
+            "/finished": self.receive_end,
+        }.get(path)
+        return (receive(body) if receive else None) or b""
 
+    def receive_plan(self, body):
+        self.plan = json.loads(body)
+        frames = self.choose_frames(self.plan)
+        self.expected = len(frames)
+        if frames:
+            self.sink = self.open_sink(self.plan)
+        print(f"{self.plan['graphicsName']}: {len(frames)} frames", file=sys.stderr)
+        return json.dumps(frames).encode()
 
-def request_handler(session):
-    class Handler(BaseHTTPRequestHandler):
-        protocol_version = "HTTP/1.1"
+    def receive_score(self, body):
+        self.score_path.write_bytes(body)
 
-        def answer(self, status, body=b"", content_type="application/octet-stream"):
-            self.send_response(status)
-            self.send_header("Content-Type", content_type)
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(body)
+    def receive_frame(self, body):
+        self.sink.stdin.write(body)
+        self.received += 1
+        if self.received % 60 == 0:
+            print(f"{self.received}/{self.expected} frames", file=sys.stderr)
 
-        def do_GET(self):
-            path = unquote(urlsplit(self.path).path)
-            if path == "/":
-                return self.answer(200, PAGE.encode(), "text/html")
-            if path == "/request":
-                return self.answer(200, json.dumps(session.request).encode())
-            if path == "/favicon.ico":
-                return self.answer(204)
-            file = session.resolve(path)
-            if file is None:
-                session.fail(f"The film asked for a missing file: {path}")
-                return self.answer(404)
-            content_type = (
-                "text/javascript"
-                if file.suffix in {".js", ".mjs"}
-                else mimetypes.guess_type(file.name)[0]
-            )
-            return self.answer(
-                200, file.read_bytes(), content_type or "application/octet-stream"
-            )
+    def receive_failure(self, body):
+        self.fail(body.decode(errors="replace"))
 
-        def do_POST(self):
-            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-            try:
-                self.answer(200, session.accept(urlsplit(self.path).path, body))
-            except Exception as error:
-                session.fail(f"{type(error).__name__}: {error}")
-                self.answer(500)
-
-        def log_message(self, *arguments):
-            return
-
-    return Handler
+    def receive_end(self, body):
+        self.ended.set()
 
 
 def chrome_command(address, profile):

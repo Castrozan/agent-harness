@@ -65,7 +65,7 @@ def draw_stills(options):
         str((options.out / f"still-{index + 1:03d}.png").resolve())
         for index in range(len(options.at))
     ]
-    print_result(stills=dict(zip(map(str, options.at), stills)))
+    print_result(stills=dict(zip(map(str, options.at), stills, strict=True)))
 
 
 def draw_sheet(options):

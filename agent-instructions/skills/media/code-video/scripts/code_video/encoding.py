@@ -20,12 +20,15 @@ COLOR_ARGUMENTS = [
     "tv",
 ]
 
+FFMPEG_TIMEOUT_SECONDS = 1800
+
 
 def run_ffmpeg(*arguments):
     finished = subprocess.run(
         [os.environ["CODE_VIDEO_FFMPEG"], "-hide_banner", "-nostdin", *arguments],
         capture_output=True,
         text=True,
+        timeout=FFMPEG_TIMEOUT_SECONDS,
     )
     if finished.returncode != 0:
         raise RuntimeError(f"ffmpeg failed: {finished.stderr[-1500:]}")

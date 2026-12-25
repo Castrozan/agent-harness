@@ -5,7 +5,7 @@ import os
 import re
 import subprocess
 
-from encoding import measure_loudness, run_ffmpeg
+from encoding import FFMPEG_TIMEOUT_SECONDS, measure_loudness, run_ffmpeg
 
 SAMPLE_RATE = 48000
 WINDOW_SECONDS = 0.04
@@ -27,6 +27,7 @@ def probe(path):
         capture_output=True,
         text=True,
         check=True,
+        timeout=FFMPEG_TIMEOUT_SECONDS,
     )
     return {
         stream["codec_type"]: stream
@@ -53,6 +54,7 @@ def read_mono(path):
         ],
         capture_output=True,
         check=True,
+        timeout=FFMPEG_TIMEOUT_SECONDS,
     )
     samples = array.array("f")
     samples.frombytes(finished.stdout[: len(finished.stdout) // 4 * 4])
@@ -97,14 +99,12 @@ def spans(report, name):
     durations = re.findall(rf"{name}_duration:\s*([0-9.]+)", report)
     return [
         {"start": float(start), "seconds": float(seconds)}
-        for start, seconds in zip(starts, durations)
+        for start, seconds in zip(starts, durations, strict=False)
     ]
 
 
-def inspect_film(path, plan):
-    streams = probe(path)
-    frame_count = int(streams["video"]["nb_read_packets"])
-    picture = run_ffmpeg(
+def detect_still_picture(path):
+    return run_ffmpeg(
         "-i",
         str(path),
         "-an",
@@ -114,8 +114,21 @@ def inspect_film(path, plan):
         "null",
         "-",
     )
+
+
+def loop_similarity(path, frame_count):
+    return {
+        "seam_ssim": frame_similarity(path, frame_count - 1, 0),
+        "neighbour_ssim": frame_similarity(path, 0, 1),
+    }
+
+
+def measure_film(path, plan):
+    streams = probe(path)
+    frame_count = int(streams["video"]["nb_read_packets"])
+    picture = detect_still_picture(path)
     loudness = measure_loudness("-i", str(path))
-    findings = []
+    samples = read_mono(path)
     report = {
         "size": f"{streams['video']['width']}x{streams['video']['height']}",
         "frames": frame_count,
@@ -124,29 +137,38 @@ def inspect_film(path, plan):
         "frozen": spans(picture, "lavfi.freezedetect.freeze"),
         "loudness_lufs": float(loudness["input_i"]),
         "true_peak_dbtp": float(loudness["input_tp"]),
-        "findings": findings,
+        "hit_rise_db": {f"{hit:.3f}": hit_rise(samples, hit) for hit in plan["hits"]},
     }
-    if frame_count != plan["totalFrames"]:
-        findings.append(f"{frame_count} frames instead of {plan['totalFrames']}")
-    if report["black"]:
-        findings.append("Black stretches: keep only the deliberate ones")
-    if report["frozen"]:
-        findings.append("Frozen stretches: something should move")
-    if report["true_peak_dbtp"] > -1:
-        findings.append("The sound peaks above -1 dBTP")
-    if abs(report["loudness_lufs"] + 14) > 2:
-        findings.append("Loudness is more than 2 LU from -14 LUFS")
-    samples = read_mono(path)
-    report["hit_rise_db"] = {
-        f"{hit:.3f}": hit_rise(samples, hit) for hit in plan["hits"]
-    }
-    weak = [hit for hit, rise in report["hit_rise_db"].items() if rise < 1]
-    if weak:
-        findings.append(f"No audible hit at {', '.join(weak)} s")
     if plan["loop"]:
-        seam = frame_similarity(path, frame_count - 1, 0)
-        neighbour = frame_similarity(path, 0, 1)
-        report["loop"] = {"seam_ssim": seam, "neighbour_ssim": neighbour}
-        if seam < neighbour - 0.05:
-            findings.append("The last frame does not lead into the first")
+        report["loop"] = loop_similarity(path, frame_count)
     return report
+
+
+def breaks_loop(report):
+    loop = report.get("loop")
+    return bool(loop) and loop["seam_ssim"] < loop["neighbour_ssim"] - 0.05
+
+
+def judge_film(report, plan):
+    weak = [hit for hit, rise in report["hit_rise_db"].items() if rise < 1]
+    verdicts = [
+        (
+            report["frames"] != plan["totalFrames"],
+            f"{report['frames']} frames instead of {plan['totalFrames']}",
+        ),
+        (report["black"], "Black stretches: keep only the deliberate ones"),
+        (report["frozen"], "Frozen stretches: something should move"),
+        (report["true_peak_dbtp"] > -1, "The sound peaks above -1 dBTP"),
+        (
+            abs(report["loudness_lufs"] + 14) > 2,
+            "Loudness is more than 2 LU from -14 LUFS",
+        ),
+        (weak, f"No audible hit at {', '.join(weak)} s"),
+        (breaks_loop(report), "The last frame does not lead into the first"),
+    ]
+    return [finding for found, finding in verdicts if found]
+
+
+def inspect_film(path, plan):
+    report = measure_film(path, plan)
+    return {**report, "findings": judge_film(report, plan)}
