@@ -5,16 +5,25 @@ description: Read Hex dictation history and meeting transcripts, transcribe audi
 
 ### Guide
 
-Read `~/.local/share/hex-agent-guide/SKILL.md` and follow it. The dotfiles install it from the pinned Hex release. Where
-the installed command differs, trust `hex --help`.
+Read `~/.local/share/hex-agent-guide/SKILL.md` for dictation, history, meetings, vocabulary and the app. Read
+`~/.local/share/hex-annotate-guide/SKILL.md` when a message names or attaches a `.hexannotation` capture. The dotfiles
+install both from the pinned Hex release. Where the installed command differs, trust `hex --help`.
+
+### Working with Lucas
+
+When he points at something he said, showed or discussed, look it up before asking him to repeat it: `hex history` for
+dictations, `hex annotate list` for screen captures, `hex meetings search` for calls. When dictation mishears a term,
+offer to add it to the vocabulary.
 
 ### Configuration
 
-`machine-configuration/voice/` in the dotfiles owns Hex's settings, model and Labs, with separate macOS and Linux
-modules. Change them there and rebuild, because `hex settings set` and `hex labs on` create drift. Vocabulary is Hex's
-own data; edit it with `hex vocabulary`.
+`machine-configuration/voice/` in the dotfiles owns Hex. `hex-settings.json` applies to every machine,
+`hex-darwin-settings.json` to macOS, and `hex-vocabulary.json` holds each term with its misheard spellings. Change them
+there and rebuild, because `hex settings set` and `hex labs on` create drift. Removing a term from the file leaves it in
+Hex, so also run `hex vocabulary remove`.
 
 ### Privacy
 
-Lucas keeps dictation history off, so an empty `hex history` is expected. Turn it on, or record his microphone or
-screen, only when he asks.
+History, captures and meetings hold private speech and other people's voices. Read only what the task needs, and keep
+their content out of commits, public repositories and outside services. Start a recording, or clear or delete any of
+them, only when he asks.
