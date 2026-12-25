@@ -27,8 +27,9 @@ eats the entire agent timeout budget and bricks the session.
 ### Rebuild contention
 
 A `rebuild` started during another makes the running job build once more when it finishes, so commit, then run `rebuild`
-and `rebuild wait`: the verdict covers your commit. All requests during one build share one extra build. Every rebuild
-builds the shared `main`, so rebuild yourself only when you need the result live to verify your own work.
+and `rebuild wait`: it ends with the build that covers your commit, even while later builds run. All requests during one
+build share one extra build. Every rebuild builds the shared `main`, so rebuild yourself only when you need the result
+live to verify your own work.
 
 `rebuild --foreground`, which the steward runs, takes the rebuild lock outside that job, so whichever of the two comes
 second fails with `LOCKED_BY_CONCURRENT_RUN` and the holder's name. Leave the change for the next rebuild.
