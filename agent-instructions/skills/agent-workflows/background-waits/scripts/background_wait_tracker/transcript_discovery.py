@@ -27,14 +27,15 @@ def transcripts_modified_within(transcripts_root, since_days):
 def transcript_launches_background_commands(transcript_path):
     if os.path.getsize(transcript_path) == 0:
         return False
-    with open(transcript_path, "rb") as transcript_file:
-        with mmap.mmap(
+    with (
+        open(transcript_path, "rb") as transcript_file,
+        mmap.mmap(
             transcript_file.fileno(), 0, access=mmap.ACCESS_READ
-        ) as transcript_bytes:
-            return any(
-                transcript_bytes.find(marker) != -1
-                for marker in BACKGROUND_LAUNCH_MARKERS
-            )
+        ) as transcript_bytes,
+    ):
+        return any(
+            transcript_bytes.find(marker) != -1 for marker in BACKGROUND_LAUNCH_MARKERS
+        )
 
 
 def recent_transcripts_launching_background_commands(transcripts_root, since_days):

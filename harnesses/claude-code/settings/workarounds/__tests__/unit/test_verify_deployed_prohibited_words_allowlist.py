@@ -114,48 +114,52 @@ command = "PROHIBITED_WORDS_ALLOWED=allowed command dispatcher"
 
 
 def test_verify_deployed_allowed_words_accepts_matching_values(tmp_path):
-    with patch(
-        "verify_deployed_prohibited_words_allowlist.load_machine_allowed_words",
-        return_value=["allowed"],
-    ):
-        with patch(
+    with (
+        patch(
+            "verify_deployed_prohibited_words_allowlist.load_machine_allowed_words",
+            return_value=["allowed"],
+        ),
+        patch(
             "verify_deployed_prohibited_words_allowlist.load_claude_allowed_words",
             return_value="allowed",
-        ) as load_claude_allowed_words:
-            with patch(
-                "verify_deployed_prohibited_words_allowlist.load_codex_allowed_words",
-                return_value="allowed",
-            ) as load_codex_allowed_words:
-                verify_deployed_prohibited_words_allowlist.verify_deployed_allowed_words(
-                    tmp_path,
-                    "test",
-                    tmp_path / "settings-source.json",
-                    tmp_path / "settings.json",
-                    tmp_path / "requirements.toml",
-                )
+        ) as load_claude_allowed_words,
+        patch(
+            "verify_deployed_prohibited_words_allowlist.load_codex_allowed_words",
+            return_value="allowed",
+        ) as load_codex_allowed_words,
+    ):
+        verify_deployed_prohibited_words_allowlist.verify_deployed_allowed_words(
+            tmp_path,
+            "test",
+            tmp_path / "settings-source.json",
+            tmp_path / "settings.json",
+            tmp_path / "requirements.toml",
+        )
 
     assert load_claude_allowed_words.call_count == 2
     load_codex_allowed_words.assert_called_once()
 
 
 def test_verify_deployed_allowed_words_rejects_a_mismatch(tmp_path):
-    with patch(
-        "verify_deployed_prohibited_words_allowlist.load_machine_allowed_words",
-        return_value=["allowed"],
-    ):
-        with patch(
+    with (
+        patch(
+            "verify_deployed_prohibited_words_allowlist.load_machine_allowed_words",
+            return_value=["allowed"],
+        ),
+        patch(
             "verify_deployed_prohibited_words_allowlist.load_claude_allowed_words",
             return_value="different",
-        ):
-            with patch(
-                "verify_deployed_prohibited_words_allowlist.load_codex_allowed_words",
-                return_value="allowed",
-            ):
-                with pytest.raises(RuntimeError, match="does not match"):
-                    verify_deployed_prohibited_words_allowlist.verify_deployed_allowed_words(
-                        tmp_path,
-                        "test",
-                        tmp_path / "settings.json",
-                        tmp_path / "settings.json",
-                        tmp_path / "requirements.toml",
-                    )
+        ),
+        patch(
+            "verify_deployed_prohibited_words_allowlist.load_codex_allowed_words",
+            return_value="allowed",
+        ),
+        pytest.raises(RuntimeError, match="does not match"),
+    ):
+        verify_deployed_prohibited_words_allowlist.verify_deployed_allowed_words(
+            tmp_path,
+            "test",
+            tmp_path / "settings.json",
+            tmp_path / "settings.json",
+            tmp_path / "requirements.toml",
+        )

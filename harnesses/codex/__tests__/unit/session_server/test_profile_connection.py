@@ -44,22 +44,24 @@ def test_profile_connection_relays_large_responses_and_routes_runtime_writes(
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        with profile_connection_path(server_path, profile_path) as client_path:
-            with unix_connect(
+        with (
+            profile_connection_path(server_path, profile_path) as client_path,
+            unix_connect(
                 str(client_path), uri="ws://localhost", max_size=2 * 1024 * 1024
-            ) as client:
-                client.send('{"id":1,"method":"probe","params":{}}')
-                response = client.recv(timeout=1)
-                assert isinstance(response, str)
-                value = json.loads(response)["result"]["value"]
-                assert len(value) > 1024 * 1024
-                assert value.endswith("👻")
-                client.send(
-                    '{"id":2,"method":"config/batchWrite","params":{"edits":[{"keyPath":"model_reasoning_effort","value":"medium","mergeStrategy":"upsert"}]}}'
-                )
-                assert json.loads(client.recv(timeout=1))["result"]["filePath"] == str(
-                    profile_path
-                )
+            ) as client,
+        ):
+            client.send('{"id":1,"method":"probe","params":{}}')
+            response = client.recv(timeout=1)
+            assert isinstance(response, str)
+            value = json.loads(response)["result"]["value"]
+            assert len(value) > 1024 * 1024
+            assert value.endswith("👻")
+            client.send(
+                '{"id":2,"method":"config/batchWrite","params":{"edits":[{"keyPath":"model_reasoning_effort","value":"medium","mergeStrategy":"upsert"}]}}'
+            )
+            assert json.loads(client.recv(timeout=1))["result"]["filePath"] == str(
+                profile_path
+            )
         assert received[1]["params"]["edits"] == []
         assert (
             tomllib.loads(profile_path.read_text())["model_reasoning_effort"]

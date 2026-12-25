@@ -13,9 +13,12 @@ def _session_start_module_paths():
 def _module_imports_future_annotations(module_source: str) -> bool:
     parsed_module = ast.parse(module_source)
     for statement in parsed_module.body:
-        if isinstance(statement, ast.ImportFrom) and statement.module == "__future__":
-            if any(alias.name == "annotations" for alias in statement.names):
-                return True
+        if (
+            isinstance(statement, ast.ImportFrom)
+            and statement.module == "__future__"
+            and any(alias.name == "annotations" for alias in statement.names)
+        ):
+            return True
     return False
 
 

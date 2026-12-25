@@ -11,6 +11,28 @@ from native_hook_fixtures import generate_hook_plugin
 from native_tool_outcomes import verify_native_tool_outcomes
 
 
+def wait_for_two_stops(record):
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline:
+        payloads = json.loads(record.read_text())
+        stops = [
+            item["payload"]
+            for item in payloads
+            if item["dispatcher"] == "stop-dispatcher.py"
+        ]
+        if len(stops) == 2:
+            break
+        time.sleep(0.05)
+    assert len(stops) == 2, payloads
+    return stops, payloads
+
+
+def make_directories_removable(root):
+    for directory in root.rglob("*"):
+        if directory.is_dir() and not directory.is_symlink():
+            directory.chmod(0o755)
+
+
 def main():
     executable = Path(sys.argv[1])
     sources = Path(sys.argv[2])
@@ -102,18 +124,7 @@ def main():
                         "NATIVE_SESSION_CONTEXT" in json.dumps(request)
                         for request in model.requests
                     )
-                    deadline = time.monotonic() + 5
-                    while time.monotonic() < deadline:
-                        payloads = json.loads(record.read_text())
-                        stops = [
-                            item["payload"]
-                            for item in payloads
-                            if item["dispatcher"] == "stop-dispatcher.py"
-                        ]
-                        if len(stops) == 2:
-                            break
-                        time.sleep(0.05)
-                    assert len(stops) == 2, payloads
+                    stops, payloads = wait_for_two_stops(record)
                     assert stops[1]["stop_hook_active"] is True, stops
                     assert any(
                         "NATIVE_REPLY_CORRECTION" in json.dumps(request)
@@ -140,9 +151,7 @@ def main():
                         item["payload"].get("source") == "compact" for item in payloads
                     ), payloads
             finally:
-                for directory in root.rglob("*"):
-                    if directory.is_dir() and not directory.is_symlink():
-                        directory.chmod(0o755)
+                make_directories_removable(root)
     print(
         "Verified V2 plugin load, input rewrite, post-tool context, startup injection, shell denial, bounded reply correction and compaction"
     )
