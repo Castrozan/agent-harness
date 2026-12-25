@@ -64,6 +64,7 @@ let
       "avatar@avatar" = true;
     };
     skillOverrides = lib.genAttrs neverUsedSkills (_: "off");
+    skillListingBudgetFraction = 0.015;
     language = "english";
     cleanupPeriodDays = 3650;
     spinnerTipsEnabled = false;
