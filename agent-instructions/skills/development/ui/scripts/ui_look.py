@@ -69,7 +69,7 @@ def parse_arguments(arguments):
         description="Screenshot a web page at several widths in a private headless Chrome and measure "
         "sideways scroll, cut off text and WCAG A and AA violations.",
     )
-    parser.add_argument("page", help="URL or path of an HTML file")
+    parser.add_argument("page", type=page_address, help="URL or path of an HTML file")
     parser.add_argument(
         "--output", required=True, type=Path, help="directory for the screenshots"
     )
@@ -99,8 +99,8 @@ def page_address(page):
     return path.resolve().as_uri() if path.is_file() else page
 
 
-def look(browser, address, width, scheme, state, arguments, accessibility_rules):
-    name, script = state
+def look(browser, view, arguments, accessibility_rules):
+    (name, script), width, scheme = view
     height = 812 if width < 600 else 900
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -113,7 +113,7 @@ def look(browser, address, width, scheme, state, arguments, accessibility_rules)
         page = context.new_page()
         console_errors = []
         page.on("pageerror", lambda error: console_errors.append(str(error)))
-        page.goto(address, wait_until="load")
+        page.goto(arguments.page, wait_until="load")
         page.wait_for_timeout(1000)
         if script:
             page.evaluate(f"async () => {{ {script} }}")
@@ -140,7 +140,6 @@ def main(arguments):
     arguments.output = arguments.output.expanduser().resolve()
     arguments.output.mkdir(parents=True, exist_ok=True)
     accessibility_rules = Path(os.environ["UI_LOOK_AXE_SCRIPT"]).read_text()
-    address = page_address(arguments.page)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             executable_path=os.environ["UI_LOOK_CHROME"]
@@ -148,10 +147,8 @@ def main(arguments):
         captures = product(
             [("start", ""), *arguments.state], arguments.widths, arguments.scheme
         )
-        for state, width, scheme in captures:
-            findings = look(
-                browser, address, width, scheme, state, arguments, accessibility_rules
-            )
+        for view in captures:
+            findings = look(browser, view, arguments, accessibility_rules)
             print(json.dumps(findings), flush=True)
 
 

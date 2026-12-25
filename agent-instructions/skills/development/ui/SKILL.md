@@ -23,16 +23,16 @@ primary action.
 
 ### Delete before polishing
 
-After the first working version, remove what the person would not miss: counts nobody acts on, text that repeats its
-heading or button, filters for a list short enough to scan, cards around single items, and any label describing how the
-thing was built. Then do it once more.
+After the first working version, remove what the person would not miss, then do it once more. Usual finds are counts
+nobody acts on, text that repeats its heading or button, and filters for a list short enough to scan. Cards around
+single items and labels describing how the thing was built go too.
 
 ### Refuse the default look
 
-Generated interfaces converge, so treat these as defaults to justify, not choices: tiles of big numbers above a table; a
-grid of identical rounded cards; a coloured stripe on one edge; small capitals above headings; purple gradients; cream
-paper with a serif and terracotta; near-black with one neon accent; monospace as a technical costume; emoji as icons;
-arrows after link text.
+Generated interfaces converge, so justify each of these before using it. In layout: tiles of big numbers above a table,
+a grid of identical rounded cards, a coloured stripe on one edge, small capitals above headings. In colour: purple
+gradients, cream paper with a serif and terracotta, near-black with one neon accent. In detail: monospace as a technical
+costume, emoji as icons, arrows after link text.
 
 Take colour, type and density from the subject instead, and make one deliberate choice this screen would lose if it
 belonged to another product. A tool used all day earns density and quiet; a page read once earns more character.
