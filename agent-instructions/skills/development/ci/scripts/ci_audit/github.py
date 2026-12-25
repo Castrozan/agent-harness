@@ -30,11 +30,15 @@ class GitHubActions:
 
     def workflow_paths(self):
         listing = json.loads(self._read("actions/workflows?per_page=100"))
+        default_branch_files = {
+            entry["path"]
+            for entry in json.loads(self._read("contents/.github/workflows"))
+        }
         return [
             workflow["path"]
             for workflow in listing["workflows"]
             if workflow["state"] == "active"
-            and workflow["path"].startswith(".github/workflows/")
+            and workflow["path"] in default_branch_files
         ]
 
     def completed_runs(self, workflow_path, count, branch=None):

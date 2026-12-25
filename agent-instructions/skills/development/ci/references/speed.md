@@ -6,6 +6,9 @@ leaves some commits without a verdict; do it only when nobody needs one per comm
 GitHub's Mac machines are scarce. GitHub cancels a job that never gets one, which looks like a failure but says nothing
 about the code. Ask before moving a Mac job to Linux, naming what only the Mac proves.
 
+When a push to the default branch keeps losing its Mac jobs this way, `mac-ci-fallback` retries them and then runs them
+on Lucas's own Mac. It refuses pull requests, whose code he has not accepted.
+
 ### Setup
 
 A pull request restores caches from its own branch and its base branch, never from a sibling, so let the default branch

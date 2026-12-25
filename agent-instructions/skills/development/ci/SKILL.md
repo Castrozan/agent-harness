@@ -1,6 +1,6 @@
 ---
 name: ci
-description: Diagnose, speed up, secure, write or watch CI in any repository. Load before investigating slow, red or flaky checks, GitHub Actions or pipelines, editing workflow files, caching or runners, or waiting after a push.
+description: Set up, diagnose, speed up, secure or watch CI in any repository. Load before investigating slow, red or flaky checks, adding tests to CI, editing GitHub Actions, caching or runners, or waiting after a push.
 ---
 
 ### Platform

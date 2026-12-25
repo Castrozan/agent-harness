@@ -23,6 +23,13 @@ def dispatch(event, payload):
     )
 
 
+GATED_FILE_BY_SKILL = {
+    "instructions": "AGENTS.md",
+    "humanize": "README.md",
+    "ci": ".github/workflows/check.yml",
+}
+
+
 @pytest.fixture
 def skill_read_environment(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
@@ -30,12 +37,9 @@ def skill_read_environment(tmp_path, monkeypatch):
         "AGENT_SKILL_LOADED_MARKER_STATE_DIRECTORY", str(tmp_path / "markers")
     )
     monkeypatch.setenv("CLAUDE_CODE_WORKSPACE_STATE_FILE", os.devnull)
-    for skill in ("instructions", "humanize"):
-        path = (
-            tmp_path
-            / ".local/share/agent-plugins/dotfiles/plugin/skills"
-            / skill
-            / "SKILL.md"
+    for skill in GATED_FILE_BY_SKILL:
+        path = tmp_path.joinpath(
+            ".local/share/agent-plugins/dotfiles/plugin/skills", skill, "SKILL.md"
         )
         path.parent.mkdir(parents=True)
         path.write_text(f"---\nname: {skill}\n---\nApply the {skill} standards.\n")
@@ -47,7 +51,7 @@ def skill_read_environment(tmp_path, monkeypatch):
 
 
 def edit_payload(skill, session="authoring-session"):
-    target = "AGENTS.md" if skill == "instructions" else "README.md"
+    target = GATED_FILE_BY_SKILL[skill]
     return {
         "session_id": session,
         "tool_name": "apply_patch",
@@ -70,7 +74,7 @@ def read_payload(home, skill="instructions", session="authoring-session"):
     }
 
 
-@pytest.mark.parametrize("skill", ["instructions", "humanize"])
+@pytest.mark.parametrize("skill", GATED_FILE_BY_SKILL)
 def test_codex_skill_read_opens_only_its_session_and_skill_gate(
     skill_read_environment, skill
 ):
@@ -158,7 +162,7 @@ def test_codex_does_not_record_reads_without_a_session(skill_read_environment, s
 
 
 def test_codex_denial_explains_the_supported_load_command(skill_read_environment):
-    for skill in ("instructions", "humanize"):
+    for skill in GATED_FILE_BY_SKILL:
         result = dispatch("PreToolUse", edit_payload(skill))
         assert_blocked(result)
         assert (
