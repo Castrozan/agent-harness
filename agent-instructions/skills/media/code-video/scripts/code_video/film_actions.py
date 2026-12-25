@@ -46,7 +46,9 @@ def sheet_frames(plan, options):
 
 
 def create_project(options):
-    shutil.copytree(STARTER_DIRECTORY, options.project, copy_function=shutil.copyfile)
+    options.project.mkdir(parents=True)
+    for starter_file in STARTER_DIRECTORY.iterdir():
+        shutil.copyfile(starter_file, options.project / starter_file.name)
     print_result(project=str(options.project.resolve()))
 
 
