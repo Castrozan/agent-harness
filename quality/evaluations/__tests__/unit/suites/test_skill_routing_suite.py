@@ -10,6 +10,7 @@ from instructions.instruction_surface_scanner import (
 SKILLS_DEPLOYED_AS_THEIR_OWN_PLUGIN = {"avatar"}
 DEPLOYED_SKILLS_WITHOUT_A_SAME_NAMED_SOURCE = {
     "all-skills",
+    "memory-system",
     "wellput",
 } | SKILLS_DEPLOYED_AS_THEIR_OWN_PLUGIN
 MINIMUM_CATALOG_SKILLS = 10
