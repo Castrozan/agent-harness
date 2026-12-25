@@ -14,7 +14,7 @@ casos:
 
       architecture - Show, draw or explain how an application is built, or decide boundaries, dependency direction and deployment shape. Use for an app's architecture, choosing a structure, moving a boundary, or reviewing a design.
 
-      browser - Control browser pages and Electron apps through Chrome DevTools CLI or eligible OpenCLI workflows. Not for desktop capture, media, or other GUI.
+      browser - Read websites and social platforms (YouTube, TikTok, Reddit, LinkedIn, Instagram) through OpenCLI, or control browser pages and Electron apps through Chrome DevTools CLI. Not for desktop capture, media, or other GUI.
 
       coding - Implement and evolve code safely. Use for coding, fixes, tests, implicit state machine audits, commits, Git history and archaeology, or parallel branch work.
 
