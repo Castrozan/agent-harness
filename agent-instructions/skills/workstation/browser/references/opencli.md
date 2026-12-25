@@ -13,9 +13,11 @@ with `yt-dlp --flat-playlist -J "ytsearchN:QUERY"` and read a video's details wi
 
 ### Blocked sites
 
-An authentication error means the profile lacks that login: report which site needs one. Reddit, Google search and
-Medium refuse the headless browser, and their adapters report it as a generic request failure. Report the block; never
-disguise the browser or retry in a loop.
+An authentication error means the profile lacks that login. Read X through the `twitter` skill instead. LinkedIn and
+Instagram stay unreadable until Lucas chooses to sign in: report the limit without asking him to.
+
+Reddit, Google search and Medium refuse the headless browser, and their adapters report it as a generic request
+failure. Report the block; never disguise the browser or retry in a loop.
 
 ### Workflow ownership
 
