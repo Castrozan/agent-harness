@@ -1,10 +1,9 @@
 ### Pick the one question
 
-Open the [template](../assets/application-diagram.txt) first; the drawing keeps its shape, marks and closing lines.
-
-Answer the request with one drawing. For a whole application, draw the parts that run and what passes between them,
-which is a C4 container view. For "how does X work" or "what happens when", draw only the parts X crosses, in the order
-it crosses them, which is a C4 dynamic view. Ask nothing; state the question you chose in the title.
+Answer the request with one drawing. For an application's architecture, draw the [building](../assets/building.py): the
+parts that run and what passes between them, which is a C4 container view. For "what happens when" or "how does X work",
+draw the [timeline](../assets/timeline.py): one lane per actor, time running right, which is a C4 dynamic view. Ask
+nothing.
 
 ### Draw what runs, not how files are arranged
 
@@ -25,18 +24,30 @@ name, a README or a manifest is not evidence.
 Remove what you could not find in code, or label it `unverified` when the drawing makes no sense without it. Label each
 arrow with a specific verb and what is passed, never "uses" or "calls".
 
-### Fit one screen
+### Draw with the helper
 
-Fill the template in a fenced `text` block, at most 100 columns and 45 lines, with three to eight parts. Boxes stay open
-on the right so nothing can misalign. Run parts down the page in the order of the main path, and write side connections
-inside the part that acts. Merge parts that only matter together, and name what you dropped under `Left out`.
+Read the matching example first, then write your own throwaway script in its shape against
+[Drawing](../scripts/terminal_drawing.py). Run `python3 scripts/terminal_width.py` from this skill for the columns that
+fit, and run your script with `PYTHONPATH` set to this skill's `scripts` directory. When the helper refuses a drawing,
+move or shorten the parts it names; never pad or repair the output by hand.
 
-Name each part by what it does, followed by its name in the code when that differs. Explain any term a newcomer to the
-application would not know in the part's own line.
+Give each outside trigger one color and keep it along that trigger's path. Put triggers at the top, the part doing the
+main work in the middle with a heavy border, and what stores state or keeps it alive underneath. Use outlines only,
+never a filled background.
+
+Draw three to eight parts, using the full width and at most 30 rows. Give each box a plain name and one short line saying
+what it does, in words a newcomer knows. Leave out file names, paths, line numbers and lists of what was dropped. Merge
+parts that only matter together. In a timeline, show the failure and the recovery as states, and say when the example
+is invented.
+
+### Send it unchanged
+
+Print the drawing with a shell command, then paste that output into the reply character for character, including its
+color tags and trailing spaces. Add no code fence of your own: the helper prints one where color tags do not render.
 
 ### Correct it before sending
 
-Look for these four errors, which survive a first draft, by reopening the code behind each number: 1) one arrow covers
+Look for these four errors, which survive a first draft, by reopening the code behind each arrow: 1) one arrow covers
 several targets, but only some are started or called there, so split it and find who really starts each part; 2) the
 cited function is called only from tests, so find the caller that runs in production; 3) the step happens only under a
 setting, platform or mode, so write that condition on its line; 4) the failure line stops at the retry, so say what
