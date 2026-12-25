@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import re
 
 SHELL_SEGMENT_SEPARATOR_CHARACTERS = frozenset(";\n|&()`")
