@@ -16,9 +16,10 @@ SHAPE_ADVICE = (
 ADVICE_BY_RULE = {
     COMMENT_RULE: (
         "This edit added comments:",
-        "Before you finish, remove them. Delete what the code already says, fix the "
-        "code a comment excuses, and carry a reason in a name, a test or the commit "
-        "message. Keep comments you only moved and comments a tool reads.",
+        "Delete every one of them in your next edit, even if the rest of the file is "
+        "commented. If one holds a reason the code cannot show, move it to a name, a "
+        "test or the commit message. Keep only a comment the user asked for, one you "
+        "moved, or one a tool reads, and name each comment you keep in your reply.",
     ),
     CYCLE_RULE: (
         "This edit made files import each other in a circle:",
