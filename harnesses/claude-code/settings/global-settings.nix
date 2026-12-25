@@ -65,6 +65,7 @@ let
     };
     skillOverrides = lib.genAttrs neverUsedSkills (_: "off");
     language = "english";
+    cleanupPeriodDays = 3650;
     spinnerTipsEnabled = false;
     promptSuggestionEnabled = false;
     spinnerVerbs = {
