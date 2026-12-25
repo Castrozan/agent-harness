@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 from forge.repository import resolve_repository
-from ci_watcher.github import wait_for_run, retain_result
+from ci_watcher.github import watch_github
 from ci_watcher.gitlab import watch_gitlab
 
 
@@ -48,8 +48,7 @@ def collect_verdict(context, run, directory, timeout, stop_at_manual_job=False):
     if context.provider == "gitlab":
         return watch_gitlab(context, run, directory, timeout, stop_at_manual_job)
     target = [str(run), "--repo", context.url]
-    watcher_status = wait_for_run(target, directory, timeout)
-    return retain_result(target, directory, watcher_status)
+    return watch_github(target, directory, timeout)
 
 
 def watch(run, repository=None, timeout=3600, provider=None):

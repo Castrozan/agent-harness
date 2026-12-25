@@ -78,10 +78,9 @@ def _pause_before_retry(output, description, deadline):
     time.sleep(min(RETRY_PAUSE_SECONDS, max(0, deadline - time.monotonic())))
 
 
-def wait_for_run(target, directory, timeout):
-    deadline = time.monotonic() + timeout
+def _wait_for_run(target, directory, deadline):
     failures = ConsecutiveTransientFailures()
-    with (directory / "watch.log").open("w") as output:
+    with (directory / "watch.log").open("a") as output:
         while True:
             watcher_status = _watch_once(target, output, deadline)
             final_status = _final_status_or_none(target, watcher_status, failures)
@@ -106,16 +105,28 @@ def _view_verdict(target, directory):
                 _pause_before_retry(output, "reading the run verdict failed", deadline)
 
 
-def retain_result(target, directory, watcher_status):
-    result = _view_verdict(target, directory)
+def _final_verdict(target, directory, deadline):
+    while True:
+        watcher_status = _wait_for_run(target, directory, deadline)
+        result = _view_verdict(target, directory)
+        if result["status"] == "completed":
+            return result, watcher_status
+        with (directory / "watch.log").open("a") as output:
+            _pause_before_retry(
+                output, "the run restarted before its verdict was read", deadline
+            )
+
+
+def watch_github(target, directory, timeout):
+    result, watcher_status = _final_verdict(
+        target, directory, time.monotonic() + timeout
+    )
     passed = _validate_watcher_result(result, watcher_status)
     _retain_run_log(target, directory, result)
     return {**result, "outcome": "passed" if passed else "failed"}, 0 if passed else 1
 
 
 def _validate_watcher_result(result, watcher_status):
-    if result["status"] != "completed":
-        raise RuntimeError(f"Watcher exited {watcher_status} before the run completed")
     passed = result["conclusion"] == "success"
     if passed and watcher_status != 0:
         raise RuntimeError(f"Watcher exited {watcher_status}; inspect watch.log")
