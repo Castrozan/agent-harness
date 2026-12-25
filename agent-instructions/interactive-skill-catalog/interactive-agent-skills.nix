@@ -119,7 +119,7 @@ let
           skillName:
           "### ${skillName}\n\n${readSkillDescription skillName}\n\nRead the [full skill instructions](${
             toString skillSourceDirectoryByName.${skillName}
-          }/SKILL.md) and its knowledge.md."
+          }/SKILL.md)."
         ) indexedSkillNames
       );
     in
