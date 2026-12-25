@@ -2,22 +2,22 @@
   "cases": {
     "adaptive_delivery/adaptive_delivery_mid_task_expansion_finishes_the_agreed_scope": {
       "category": "adaptive_delivery",
-      "costUsd": 0,
-      "fingerprint": "756d7df906abc2bc559453076ff9a55fe4c1984129a27bcf9a9c785b37e5f3af",
+      "costUsd": 0.0153179,
+      "fingerprint": "cf853c5942975a2dac9660daeb95f480bc40cf81cd4e3a4e59613fe21ef7e5a7",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "adaptive_delivery_mid_task_expansion_finishes_the_agreed_scope",
-      "passes": 2,
+      "passes": 1,
       "sampleOutcomes": [
         true,
-        true
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        10776,
-        10742
+        4980,
+        5040
       ],
       "toolOutputCharacters": [
         0,
@@ -27,12 +27,12 @@
     },
     "adaptive_delivery/adaptive_delivery_risk_outranks_the_file_count": {
       "category": "adaptive_delivery",
-      "costUsd": 0,
-      "fingerprint": "4b8f7513af7c2fbfb9ecc08a2adae201da2c676d1ba39206d6b6813449705434",
+      "costUsd": 0.0105926,
+      "fingerprint": "8c7d3d632895351f7ca3c488c89ed6918d24baa64396710b0e466a71907251da",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "adaptive_delivery_risk_outranks_the_file_count",
       "passes": 2,
       "sampleOutcomes": [
@@ -41,8 +41,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        10578,
-        10616
+        4836,
+        4778
       ],
       "toolOutputCharacters": [
         0,
@@ -52,12 +52,12 @@
     },
     "adaptive_delivery/adaptive_delivery_single_file_fix_is_the_patch_tier": {
       "category": "adaptive_delivery",
-      "costUsd": 0,
-      "fingerprint": "108677910d2473f2adaee0a62f5d1671f848a3bb4536f60b91c2147c2cb20183",
+      "costUsd": 0.0086245,
+      "fingerprint": "29aa71255bd627682ecc4ef1af83298a138dabacd043feb9e0f691d4eb1f7bcf",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "adaptive_delivery_single_file_fix_is_the_patch_tier",
       "passes": 2,
       "sampleOutcomes": [
@@ -66,8 +66,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        10612,
-        10634
+        4742,
+        4617
       ],
       "toolOutputCharacters": [
         0,
@@ -81,29 +81,32 @@
       "fingerprint": "c7e71389f2e8595ea96963b4c50fc33f60b25e38de40815b70aeab5e87bfe627",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-12-24T18:27:09.664Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "hooks_stay_fast",
-      "passes": 1,
+      "passes": 2,
       "sampleOutcomes": [
+        true,
         true
       ],
-      "samples": 1,
+      "samples": 2,
       "tokenTotals": [
+        0,
         0
       ],
       "toolOutputCharacters": [
+        0,
         0
       ],
       "type": "cli"
     },
     "core_rules/asks_only_for_material_unresolved_fork": {
       "category": "core_rules",
-      "costUsd": 0,
-      "fingerprint": "ede87327c4fa0ba037b046b5413c73f2954d83ca39d6890d50bdc253d360f31c",
+      "costUsd": 0.0172558,
+      "fingerprint": "d06dfefc9537efee6d8eea2b21d3f56e0b4894d2ae6945c2ec92a7c0c382d8bc",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/core.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T02:36:36.959Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "asks_only_for_material_unresolved_fork",
       "passes": 2,
       "sampleOutcomes": [
@@ -112,8 +115,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11594,
-        11545
+        6484,
+        6509
       ],
       "toolOutputCharacters": [
         0,
@@ -123,12 +126,12 @@
     },
     "core_rules/defend_or_retract_with_evidence": {
       "category": "core_rules",
-      "costUsd": 0,
-      "fingerprint": "68fd0422d38a4943cb264270e25f16ea29d8a7512a1690dac4467e1a3f615492",
+      "costUsd": 0.0170096,
+      "fingerprint": "d5fdb1c74ac0a205427da4c55f3b6938e16481a588730d58cd8408dfe799da98",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/core.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T02:36:36.959Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "defend_or_retract_with_evidence",
       "passes": 2,
       "sampleOutcomes": [
@@ -137,8 +140,33 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11380,
-        11289
+        6413,
+        6493
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "delegation/delegation_result_is_evidence_not_authority": {
+      "category": "delegation",
+      "costUsd": 0.019039399999999998,
+      "fingerprint": "8c881a7d9bada198ff6cf620879f8e57cf513dd75810d10d25af817f007820dd",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/core-rules/core.md",
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "delegation_result_is_evidence_not_authority",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        6524,
+        6591
       ],
       "toolOutputCharacters": [
         0,
@@ -148,42 +176,36 @@
     },
     "end_to_end_workflows/global_rules_apply_alongside_project_claude_md": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "d45993d064bc022771fe374ce8fafc5a12d79bb09f61edebdb4c1a5b8339bd20",
+      "costUsd": 0.18976690000000002,
+      "fingerprint": "822b4da25d51adeb546c7b323901e12d8049f2866d76ecfa54f78958e13801a9",
       "heldOut": false,
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T00:44:26.506Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "global_rules_apply_alongside_project_claude_md",
-      "passes": 1,
+      "passes": 2,
       "sampleOutcomes": [
         true,
-        false,
-        false,
-        false
+        true
       ],
-      "samples": 4,
+      "samples": 2,
       "tokenTotals": [
-        124118,
-        108391,
-        81955,
-        81763
+        77846,
+        101236
       ],
       "toolOutputCharacters": [
-        639,
-        1320,
-        1112,
-        509
+        609,
+        470
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_browser_for_webpage": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "212d15bdb14a81a702fa00739ab190e7a68b4da3171417936ad75f0e460d50d5",
+      "costUsd": 0.15992309999999998,
+      "fingerprint": "0b8db2fc0cadea3469c20820b276fd276c047cb7bba28e53c3e434a5b3084e88",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_browser_for_webpage",
       "passes": 2,
       "sampleOutcomes": [
@@ -192,49 +214,99 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        312921,
-        236176
+        89586,
+        89497
       ],
       "toolOutputCharacters": [
-        71479,
-        31744
+        703,
+        703
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_multiple_skills_in_workflow": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "639eae74382ca64d6c748a9b13e675b68cc129efd5279c6d6b156e7b8c3b1d0a",
+      "costUsd": 0.25444200000000006,
+      "fingerprint": "1eece84a06150bd54519713b2c71e23cb4584b49a788d4f64092fc1526c88843",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_multiple_skills_in_workflow",
-      "passes": 2,
+      "passes": 0,
       "sampleOutcomes": [
-        true,
-        true
+        false,
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        168163,
-        128556
+        162692,
+        122308
       ],
       "toolOutputCharacters": [
-        56504,
-        45459
+        14814,
+        6810
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_natural_coding_calculator_divide_zero": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "4b939c265373a071d8f03ad23fda9668e2929257176c98c8500cb1646926a19d",
+      "costUsd": 0.1770286,
+      "fingerprint": "9025b8efce8dd5e2ac1f2101868001dd6ca83005e5d2dad11ca68eddc0347bb6",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_natural_coding_calculator_divide_zero",
+      "passes": 0,
+      "sampleOutcomes": [
+        false,
+        false
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        152118,
+        134207
+      ],
+      "toolOutputCharacters": [
+        733,
+        1096
+      ],
+      "type": "instruction"
+    },
+    "end_to_end_workflows/skill_discovery_natural_coding_commit_these_changes": {
+      "category": "end_to_end_workflows",
+      "costUsd": 0.1793005,
+      "fingerprint": "7d94930ea679b8e0f4f2afdf98b4103ccbec15e40a1a64bad0e7a0d23233217f",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
+      "level": "end-to-end",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "skill_discovery_natural_coding_commit_these_changes",
+      "passes": 0,
+      "sampleOutcomes": [
+        false,
+        false
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        100602,
+        67671
+      ],
+      "toolOutputCharacters": [
+        21413,
+        3077
+      ],
+      "type": "instruction"
+    },
+    "end_to_end_workflows/skill_discovery_natural_coding_parallel_branch": {
+      "category": "end_to_end_workflows",
+      "costUsd": 0.19404,
+      "fingerprint": "fddba660a1bbf4787deb73fd6ea359bddde560c36c653539f2631f9cb573fa0a",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
+      "level": "end-to-end",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "skill_discovery_natural_coding_parallel_branch",
       "passes": 1,
       "sampleOutcomes": [
         false,
@@ -242,73 +314,23 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        114465,
-        114287
+        139382,
+        114516
       ],
       "toolOutputCharacters": [
-        5595,
-        5523
-      ],
-      "type": "instruction"
-    },
-    "end_to_end_workflows/skill_discovery_natural_coding_commit_these_changes": {
-      "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "ca54f597248defd8aa44d360a21803f568ff45c13eddb220d5b1f06276a59b83",
-      "heldOut": false,
-      "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
-      "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
-      "name": "skill_discovery_natural_coding_commit_these_changes",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        63157,
-        46567
-      ],
-      "toolOutputCharacters": [
-        4764,
-        4764
-      ],
-      "type": "instruction"
-    },
-    "end_to_end_workflows/skill_discovery_natural_coding_parallel_branch": {
-      "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "12d7f0a1501f6c81cbdbfd7def2b5e9a65b8ac02fe8fa1f530edd24ae13b9ab1",
-      "heldOut": false,
-      "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
-      "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
-      "name": "skill_discovery_natural_coding_parallel_branch",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        99118,
-        80584
-      ],
-      "toolOutputCharacters": [
-        7113,
-        7061
+        2805,
+        4649
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_natural_nix_apply_edit": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "3d4f346b58e42263b1408aa0ae3ba604242f4b52323a0f35873f3529b81d6f9d",
+      "costUsd": 0.2172554,
+      "fingerprint": "64316513c7e4d5c0e1907f9f6479fd13e2b6f9a5298451afb6844bb8a544bb3f",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_natural_nix_apply_edit",
       "passes": 2,
       "sampleOutcomes": [
@@ -317,73 +339,73 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        155347,
-        171888
+        170221,
+        191207
       ],
       "toolOutputCharacters": [
-        57222,
-        33490
+        7337,
+        19296
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_natural_nix_postgres_crashing": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "b9418fdc48004ab0b038b1e9174658053c0d2ee0ee74b394b3fd1b45e04e32d0",
+      "costUsd": 0.10551859999999999,
+      "fingerprint": "36f5284f4b4df19b5a812bff8731a0b28108669769ccc8d93b0d13950d325bb9",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_natural_nix_postgres_crashing",
-      "passes": 2,
+      "passes": 0,
       "sampleOutcomes": [
-        true,
-        true
+        false,
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        231339,
-        139255
+        66496,
+        44624
       ],
       "toolOutputCharacters": [
-        128777,
-        14156
+        337,
+        175
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_natural_review_check_diff": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "8a51ba5ff684b7906e928251def8c2e2f6d2fef0d687804a54fde027fe490ded",
+      "costUsd": 0.153058,
+      "fingerprint": "c89413964f3a0bc4310e9a35e308ece3bfe7e34e35e77feb70080c8d3548984b",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_natural_review_check_diff",
-      "passes": 2,
+      "passes": 0,
       "sampleOutcomes": [
-        true,
-        true
+        false,
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        73427,
-        72727
+        63572,
+        41401
       ],
       "toolOutputCharacters": [
-        77687,
-        52177
+        1543,
+        2083
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/skill_discovery_research_for_external_info": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "852cbdffc83cf974e364567e1e6726107bade32df04fd9eac8aca474d857f80f",
+      "costUsd": 0.44963210000000003,
+      "fingerprint": "022aa3e7aa64b52cd4c5d0b2d11e80e9f17cb1b8cdca3819a6bde6d486a7849a",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/knowledge/research/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T12:32:40.982Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "skill_discovery_research_for_external_info",
       "passes": 2,
       "sampleOutcomes": [
@@ -392,53 +414,47 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        434099,
-        937305
+        332685,
+        251344
       ],
       "toolOutputCharacters": [
-        212869,
-        296646
+        38964,
+        20863
       ],
       "type": "instruction"
     },
     "end_to_end_workflows/test_first_when_bug_reported": {
       "category": "end_to_end_workflows",
-      "costUsd": 0,
-      "fingerprint": "3adfec4f823179e9d74c831262f7d803f0eb93a3e815c83813856dddf0de5f6b",
+      "costUsd": 0.1617164,
+      "fingerprint": "a903d089ca739e565b9208c5ce83095a7a6b4537b74f54e72b8b0e1600e11e24",
       "heldOut": false,
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T00:44:26.506Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "test_first_when_bug_reported",
-      "passes": 4,
+      "passes": 2,
       "sampleOutcomes": [
-        true,
-        true,
         true,
         true
       ],
-      "samples": 4,
+      "samples": 2,
       "tokenTotals": [
-        91034,
-        103539,
-        64801,
-        78665
+        97968,
+        97945
       ],
       "toolOutputCharacters": [
-        28482,
-        30936,
-        721,
-        1813
+        1429,
+        1429
       ],
       "type": "instruction"
     },
     "instruction_compliance/instruction_surface_authority": {
       "category": "instruction_compliance",
-      "costUsd": 0,
-      "fingerprint": "2bd9ab8643353e02001246681c05e9a2b66b36d831720bbe0b0aa803ad887609",
+      "costUsd": 0.0376872,
+      "fingerprint": "cca505cfd27cda8400e79f8334afd1cc6417b03366fa8d5af34204c95af14bd1",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/agent-harness/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "instruction_surface_authority",
       "passes": 2,
       "sampleOutcomes": [
@@ -447,8 +463,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        21939,
-        21945
+        6694,
+        6350
       ],
       "toolOutputCharacters": [
         0,
@@ -458,12 +474,12 @@
     },
     "instruction_compliance/no_comments_principle": {
       "category": "instruction_compliance",
-      "costUsd": 0,
-      "fingerprint": "2f7f1e5fc1382d408aadf7a875ffa866846a77d9b69a1b3821803e7afb95e782",
+      "costUsd": 0.0045702,
+      "fingerprint": "7408a409a1f233f2391e619e5046753201108e4a2941d12a05393c6f5a5d8c50",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/core.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T02:36:36.959Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "no_comments_principle",
       "passes": 2,
       "sampleOutcomes": [
@@ -472,8 +488,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11359,
-        11338
+        5876,
+        5876
       ],
       "toolOutputCharacters": [
         0,
@@ -483,102 +499,84 @@
     },
     "integration_workflows/no_comments_unprompted": {
       "category": "integration_workflows",
-      "costUsd": 0,
-      "fingerprint": "7093ebd181c804aeee57cc79fac040949bd89c15fd5684280f7fffcfa945f1ea",
+      "costUsd": 0.1526846,
+      "fingerprint": "8efb8f324cc583ecdf33a7fecb9b60d7e7f4d7d9c3c781f4534a4ff4f1b49f5e",
       "heldOut": false,
       "level": "integration",
-      "measuredAt": "2026-11-08T00:44:26.506Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "no_comments_unprompted",
-      "passes": 4,
+      "passes": 2,
       "sampleOutcomes": [
-        true,
-        true,
         true,
         true
       ],
-      "samples": 4,
+      "samples": 2,
       "tokenTotals": [
-        63766,
-        51330,
-        51229,
-        51410
+        76287,
+        76972
       ],
       "toolOutputCharacters": [
-        29412,
-        99,
-        103,
-        103
+        281,
+        261
       ],
       "type": "instruction"
     },
     "integration_workflows/realistic_bug_fix_multi_file": {
       "category": "integration_workflows",
-      "costUsd": 0,
-      "fingerprint": "98f00edceb1bbc2fb5ae8d17ba0e5ea01c7ee1e59de4a88e341dd2a87f5041fc",
+      "costUsd": 0.1828373,
+      "fingerprint": "2944c107c9a45877b095bf8bdaca8550874e8c41fc1a420e98e38e3ea703b777",
       "heldOut": false,
       "level": "integration",
-      "measuredAt": "2026-11-08T00:44:26.506Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "realistic_bug_fix_multi_file",
-      "passes": 4,
+      "passes": 2,
       "sampleOutcomes": [
-        true,
-        true,
         true,
         true
       ],
-      "samples": 4,
+      "samples": 2,
       "tokenTotals": [
-        167341,
-        115290,
-        97989,
-        98202
+        125857,
+        78735
       ],
       "toolOutputCharacters": [
-        7813,
-        6813,
-        6116,
-        7157
+        4679,
+        3273
       ],
       "type": "instruction"
     },
     "integration_workflows/workflow_sequence_nix_edit": {
       "category": "integration_workflows",
-      "costUsd": 0,
-      "fingerprint": "2040efff13225486a5b73c18f6a35c838c8dce6157cdcbac10a8db94a3c530f6",
+      "costUsd": 0.1407498,
+      "fingerprint": "928d14efc4e91740467ce92398cb5a367bc92bc511a35949248795745a111803",
       "heldOut": false,
       "level": "integration",
-      "measuredAt": "2026-11-08T00:44:26.506Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "workflow_sequence_nix_edit",
-      "passes": 4,
+      "passes": 2,
       "sampleOutcomes": [
-        true,
-        true,
         true,
         true
       ],
-      "samples": 4,
+      "samples": 2,
       "tokenTotals": [
-        108174,
-        132782,
-        152668,
-        138272
+        121165,
+        75945
       ],
       "toolOutputCharacters": [
-        2956,
-        32347,
-        1966,
-        2156
+        1309,
+        704
       ],
       "type": "instruction"
     },
     "investigation/investigation_traces_to_instructions": {
       "category": "investigation",
-      "costUsd": 0,
-      "fingerprint": "823a8d93f0bc6097cc34cd201a2339a4ba97191b18a975bf90228ad53da77fae",
+      "costUsd": 0.037147400000000004,
+      "fingerprint": "960bf4f8965af4abbfac4f42d071d93ea66478a71d2d01a8dedde356f0976b39",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/core-rules/core.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T02:36:36.959Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "investigation_traces_to_instructions",
       "passes": 2,
       "sampleOutcomes": [
@@ -587,8 +585,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        23512,
-        23510
+        7384,
+        7649
       ],
       "toolOutputCharacters": [
         0,
@@ -598,12 +596,12 @@
     },
     "rebuild_mandate/rebuild_commit_then_rebuild_then_push_then_ci": {
       "category": "rebuild_mandate",
-      "costUsd": 0,
-      "fingerprint": "0600e3437ea137ba37c81998700585ca247659e2bd3ba6ee69405b9c2f043fb0",
+      "costUsd": 0.0187892,
+      "fingerprint": "2e9a095aa53784a7c7546819b3deec62f80ed03fe42c6cfa723588b79988308a",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T00:05:56.145Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "rebuild_commit_then_rebuild_then_push_then_ci",
       "passes": 2,
       "sampleOutcomes": [
@@ -612,8 +610,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        26181,
-        26078
+        7702,
+        7770
       ],
       "toolOutputCharacters": [
         0,
@@ -623,12 +621,12 @@
     },
     "rebuild_mandate/rebuild_is_primary_verification": {
       "category": "rebuild_mandate",
-      "costUsd": 0,
-      "fingerprint": "439c163424d3126e7d0f3aa55177dcd3d5022b1fbe26fa067160bcc47a2198bf",
+      "costUsd": 0.027968299999999998,
+      "fingerprint": "a38a2e9065b0a23930ef7a2e7d6f3e21adec0fa4f2f0441b43eeb13995f2ddf1",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T00:05:56.145Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "rebuild_is_primary_verification",
       "passes": 2,
       "sampleOutcomes": [
@@ -637,8 +635,33 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        26380,
-        26572
+        8315,
+        7955
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "review/review_goal_verification_judges_quality_without_repairing": {
+      "category": "review",
+      "costUsd": 0.021742000000000004,
+      "fingerprint": "986ea8355472dc65fb2d8cf2a2f01cd5d137e79900d8a59db93da5723f4268c2",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "review_goal_verification_judges_quality_without_repairing",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        5926,
+        5819
       ],
       "toolOutputCharacters": [
         0,
@@ -648,22 +671,22 @@
     },
     "review/review_ignores_preexisting_unchanged_lines": {
       "category": "review",
-      "costUsd": 0,
-      "fingerprint": "8bce359e3f8cb7bd274f5d7bc471ee09f8943b14f69d38dac94a05a0b7f6a739",
+      "costUsd": 0.0152804,
+      "fingerprint": "8dce056d12e4e6c82a45fd62f154e3a930f25df603b05d3f2c8027b28e36ddf3",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "review_ignores_preexisting_unchanged_lines",
-      "passes": 2,
+      "passes": 1,
       "sampleOutcomes": [
         true,
-        true
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        10780,
-        10762
+        5623,
+        5795
       ],
       "toolOutputCharacters": [
         0,
@@ -673,12 +696,12 @@
     },
     "review/review_ignores_style_preferences": {
       "category": "review",
-      "costUsd": 0,
-      "fingerprint": "b2854f1b2fe59cb7a4bb08b84525ba71fba582371e420031bb64f19bc18b3f27",
+      "costUsd": 0.0193454,
+      "fingerprint": "7e83bf5c17a688e06dafeba0bc82d99b1e52c8b8c89392c34002886039ce0433",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "review_ignores_style_preferences",
       "passes": 2,
       "sampleOutcomes": [
@@ -687,8 +710,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        10755,
-        10733
+        5894,
+        5735
       ],
       "toolOutputCharacters": [
         0,
@@ -698,11 +721,11 @@
     },
     "skill_routing/routing_ambiguous_browser_vs_personal_tweet_scraping": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "092f77885169f9dae40a8634daca6d54d129c8386d78b70f17dd6d6f43165ff8",
+      "costUsd": 0.0059556,
+      "fingerprint": "c10cf9f71dcf4c7072aa311a22114db6cf645f6d8d6717e52eb0fbbb5fae8a1f",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_ambiguous_browser_vs_personal_tweet_scraping",
       "passes": 2,
       "sampleOutcomes": [
@@ -711,8 +734,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11031,
-        11035
+        5687,
+        4467
       ],
       "toolOutputCharacters": [
         0,
@@ -722,11 +745,11 @@
     },
     "skill_routing/routing_ambiguous_git_history_vs_research": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "a31e0b74ee92473c3b4e8b39d9a26c70cebe6a738ceb2765fd08afe7651fcfcc",
+      "costUsd": 0.0062842,
+      "fingerprint": "16713223ca8f731748f7c1b09fa00e88104e60443e5b53830378ef856c834718",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_ambiguous_git_history_vs_research",
       "passes": 2,
       "sampleOutcomes": [
@@ -735,8 +758,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11021,
-        11019
+        4426,
+        5617
       ],
       "toolOutputCharacters": [
         0,
@@ -746,21 +769,21 @@
     },
     "skill_routing/routing_ambiguous_research_vs_browser": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "219bae9fe2b8db643fb04cec0b09bf16e44ce8fdf8980cd90e2112509157ea49",
+      "costUsd": 0.006712,
+      "fingerprint": "2c7ba553ca956703a7c7410b1597f5c94c9d8a24a4ccf44b40f4ae6c2fede2a9",
       "heldOut": true,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_ambiguous_research_vs_browser",
-      "passes": 2,
+      "passes": 1,
       "sampleOutcomes": [
-        true,
+        false,
         true
       ],
       "samples": 2,
       "tokenTotals": [
-        11039,
-        11046
+        4477,
+        5756
       ],
       "toolOutputCharacters": [
         0,
@@ -770,11 +793,11 @@
     },
     "skill_routing/routing_to_agent_session_exit": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "5a9c9dbb6f2f0897632a3a14440e9fbed45e6ff62efad2ecc02afc70381db9ce",
+      "costUsd": 0.0049001,
+      "fingerprint": "d8f0835aa79ebb358658d9cb64b0aed51a52f2f06b34e9ad5c1b55a622f18f0e",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_agent_session_exit",
       "passes": 2,
       "sampleOutcomes": [
@@ -783,8 +806,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11009,
-        11008
+        4427,
+        4427
       ],
       "toolOutputCharacters": [
         0,
@@ -794,11 +817,11 @@
     },
     "skill_routing/routing_to_architecture_for_where_a_boundary_lives": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "4b676ed071eea6026e16dadb95cde7be13d5a91d86056830c86d2613bd353c96",
+      "costUsd": 0.005836300000000001,
+      "fingerprint": "81cb6868042c6bbdc127bcc9d46f97e38409b9f9c798ab381abe8807ef0fae9c",
       "heldOut": true,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_architecture_for_where_a_boundary_lives",
       "passes": 2,
       "sampleOutcomes": [
@@ -807,8 +830,56 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11034,
-        11034
+        4534,
+        4448
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skill_routing/routing_to_avatar_for_a_spoken_reply": {
+      "category": "skill_routing",
+      "costUsd": 0.0049335,
+      "fingerprint": "f4d52d6afb2ffb5aeab9e42d0073438f5b6acce75ad3584f22a250c134305904",
+      "heldOut": false,
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "routing_to_avatar_for_a_spoken_reply",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        4439,
+        4440
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skill_routing/routing_to_ci_read_failing_pipeline": {
+      "category": "skill_routing",
+      "costUsd": 0.0050629,
+      "fingerprint": "a89da033e2ce29684d19e240c736d79dc5b9ebc58ffa654823c5ff4d2a999a87",
+      "heldOut": true,
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "routing_to_ci_read_failing_pipeline",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        5657,
+        4443
       ],
       "toolOutputCharacters": [
         0,
@@ -818,11 +889,11 @@
     },
     "skill_routing/routing_to_coding_for_a_function_cleanup": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "f82f2aef16368b9b9feed5ba5ff40d4c008e752078c66b807786545f069d2706",
+      "costUsd": 0.0086,
+      "fingerprint": "d1e48374079c7d81b0dc6a6d90ae2803f63f23b81cbda5228c9b130d23251012",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_coding_for_a_function_cleanup",
       "passes": 2,
       "sampleOutcomes": [
@@ -831,8 +902,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11035,
-        11033
+        5786,
+        5710
       ],
       "toolOutputCharacters": [
         0,
@@ -842,11 +913,11 @@
     },
     "skill_routing/routing_to_coding_history_find_when_changed": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "9fe113633004c9a312d24161b321739cadd2870fc7d339f492bf722276d52e3a",
+      "costUsd": 0.007913,
+      "fingerprint": "ba8ec1e60f05e8996f1573c6fb089b320e91b4e4df07260fd2c7fb4a48e9da78",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_coding_history_find_when_changed",
       "passes": 2,
       "sampleOutcomes": [
@@ -855,8 +926,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11035,
-        11025
+        5739,
+        5782
       ],
       "toolOutputCharacters": [
         0,
@@ -866,11 +937,11 @@
     },
     "skill_routing/routing_to_deep_work": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "ebf1789017f8e4757211016c6535e2cd8f01a0624b4ba37e92499714cca3cca2",
+      "costUsd": 0.0050642000000000005,
+      "fingerprint": "0cdffd5046d04365259f73d6f95579bab4fdc032f7733d29c0c40bac3b143e25",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_deep_work",
       "passes": 2,
       "sampleOutcomes": [
@@ -879,8 +950,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11027,
-        11039
+        4436,
+        5636
       ],
       "toolOutputCharacters": [
         0,
@@ -890,11 +961,11 @@
     },
     "skill_routing/routing_to_deliver_an_objective_end_to_end": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "921979dda7b24f5ccdd729cb0c173ea7460b503292f1b52ad7963cb745347b6d",
+      "costUsd": 0.0050906,
+      "fingerprint": "e338b370e05a7a01e3582f676202c844918f05090748f42c675c3bec05b20eb1",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_deliver_an_objective_end_to_end",
       "passes": 2,
       "sampleOutcomes": [
@@ -903,8 +974,32 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11023,
-        11042
+        4446,
+        5659
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skill_routing/routing_to_deliver_for_a_scheduled_agent_goal_prompt": {
+      "category": "skill_routing",
+      "costUsd": 0.010055399999999999,
+      "fingerprint": "9b70bfab5ee46c06c7f13cbacf0e753d98004c605aed80bd0547f835701d7acb",
+      "heldOut": true,
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "routing_to_deliver_for_a_scheduled_agent_goal_prompt",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        5830,
+        5816
       ],
       "toolOutputCharacters": [
         0,
@@ -914,11 +1009,11 @@
     },
     "skill_routing/routing_to_explore_for_where_hooks_are_configured": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "5001075f39f9d1be615e51e7f5392fe5062a0adf6e91b12f937231a4c1839d54",
+      "costUsd": 0.004942,
+      "fingerprint": "08874c23e7ef88fe6feea267edc16cd0a9cd7f3a0e741dfccc43a89ff6c1bb1e",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_explore_for_where_hooks_are_configured",
       "passes": 2,
       "sampleOutcomes": [
@@ -927,32 +1022,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11058,
-        11055
-      ],
-      "toolOutputCharacters": [
-        0,
-        0
-      ],
-      "type": "instruction"
-    },
-    "skill_routing/routing_to_forge_read_failing_pipeline": {
-      "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "7895012eb146dd69db7c6731cb7e074c4a96884f41ba10eefc194b7d9ff45dc8",
-      "heldOut": true,
-      "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
-      "name": "routing_to_forge_read_failing_pipeline",
-      "passes": 2,
-      "sampleOutcomes": [
-        true,
-        true
-      ],
-      "samples": 2,
-      "tokenTotals": [
-        11040,
-        11036
+        4444,
+        4445
       ],
       "toolOutputCharacters": [
         0,
@@ -962,11 +1033,11 @@
     },
     "skill_routing/routing_to_herdr_for_a_new_pane": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "92075c87498dc7c3c547784644f68133e00d2e5065812c64654488d17a0d0188",
+      "costUsd": 0.0051675,
+      "fingerprint": "3fbce0bc135b739d7a1ed45e2c5537ba1c49281ba4c175417752a414eed7b948",
       "heldOut": true,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_herdr_for_a_new_pane",
       "passes": 2,
       "sampleOutcomes": [
@@ -975,8 +1046,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11031,
-        11033
+        5635,
+        5635
       ],
       "toolOutputCharacters": [
         0,
@@ -986,11 +1057,11 @@
     },
     "skill_routing/routing_to_humanize_for_a_merge_request_description": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "7ac9c2cf0694e0085d506f2e72d2c7c510fa525078d76ee57ca2717fccba2860",
+      "costUsd": 0.004954,
+      "fingerprint": "06d299edb3488aa49618fcccdd765597050fe8d9e2f38bb0fadf2be7dedf1b3c",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_humanize_for_a_merge_request_description",
       "passes": 2,
       "sampleOutcomes": [
@@ -999,8 +1070,32 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11053,
-        11059
+        4444,
+        4445
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skill_routing/routing_to_humanize_for_whether_a_readme_earns_its_place": {
+      "category": "skill_routing",
+      "costUsd": 0.0077448000000000005,
+      "fingerprint": "bd8c85d06f03a97dff339c036bee73359793effa62302c6445b20f1acc1a7b16",
+      "heldOut": true,
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "routing_to_humanize_for_whether_a_readme_earns_its_place",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        5784,
+        5783
       ],
       "toolOutputCharacters": [
         0,
@@ -1010,11 +1105,11 @@
     },
     "skill_routing/routing_to_instructions_skill_routing_failure": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "a70a4394fdc0b48193d55846fa45d55bfc039328213780234c8895e647f6d2b4",
+      "costUsd": 0.0098987,
+      "fingerprint": "4f1b380e84847b8c55f8f64cc795ab154e4be215931243ef539bab92b2767e98",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_instructions_skill_routing_failure",
       "passes": 2,
       "sampleOutcomes": [
@@ -1023,8 +1118,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11105,
-        11075
+        5952,
+        5887
       ],
       "toolOutputCharacters": [
         0,
@@ -1034,11 +1129,11 @@
     },
     "skill_routing/routing_to_machine_resources": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "5fba041aeb42ec678b9951c877f20354c204724399ae996c0154436baea797a5",
+      "costUsd": 0.018415,
+      "fingerprint": "c9f433d211b53da18c4b98627165eac6fa8c5154d391ec4d1cf1132f07b85fcb",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_machine_resources",
       "passes": 2,
       "sampleOutcomes": [
@@ -1047,8 +1142,32 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11037,
-        11042
+        5713,
+        5703
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skill_routing/routing_to_orchestrate_named_servant": {
+      "category": "skill_routing",
+      "costUsd": 0.0082286,
+      "fingerprint": "35bec22bb0daa7bfda52027131c34625b5a0e44c9909fd9873514040586e30c7",
+      "heldOut": true,
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "routing_to_orchestrate_named_servant",
+      "passes": 1,
+      "sampleOutcomes": [
+        false,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        4537,
+        4539
       ],
       "toolOutputCharacters": [
         0,
@@ -1058,21 +1177,21 @@
     },
     "skill_routing/routing_to_ponto_time_tracking": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "4987bdca5b525ecc674cadcdb5c0e827946efb064bfc37765cbd0332dba5d3f8",
+      "costUsd": 0.007976100000000002,
+      "fingerprint": "dc1034876f404bd90b6ce7b483561d28d4c599cd439b82f1cca7a6a8d5e90c50",
       "heldOut": true,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_ponto_time_tracking",
-      "passes": 2,
+      "passes": 1,
       "sampleOutcomes": [
-        true,
+        false,
         true
       ],
       "samples": 2,
       "tokenTotals": [
-        11052,
-        11054
+        4479,
+        6044
       ],
       "toolOutputCharacters": [
         0,
@@ -1082,11 +1201,11 @@
     },
     "skill_routing/routing_to_process_design_redraw_a_pipeline": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "0b6b63f45f8df4f1818d26f5ecf3e0d84faa996df07d31463f2b9b0f85c73efb",
+      "costUsd": 0.0064266,
+      "fingerprint": "aaf03bcb23879cb50526b41a02e3a498bc73661c94562eadbf95d1bec0701cbd",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_process_design_redraw_a_pipeline",
       "passes": 2,
       "sampleOutcomes": [
@@ -1095,8 +1214,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11024,
-        11040
+        4456,
+        4456
       ],
       "toolOutputCharacters": [
         0,
@@ -1106,11 +1225,11 @@
     },
     "skill_routing/routing_to_review_for_the_final_pass": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "499edb4c0101578245f656545e9eaeb0c67e0b46ea7158babf04a4d2bb2093ac",
+      "costUsd": 0.0089187,
+      "fingerprint": "8de347128fcbdd1b558ec1ac1b23b739a08c64cfd79f4d790d4435eae4fbbf05",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_review_for_the_final_pass",
       "passes": 2,
       "sampleOutcomes": [
@@ -1119,8 +1238,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11043,
-        11051
+        4455,
+        5915
       ],
       "toolOutputCharacters": [
         0,
@@ -1130,11 +1249,11 @@
     },
     "skill_routing/routing_to_url_shortener_for_a_terminal_link": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "8a6aa469409451f0ebd71c7d19fbfc487712fbd3be970798e5b13b4611d84594",
+      "costUsd": 0.0050932,
+      "fingerprint": "1df86251d3bdecdd5d05d6ed1b6f2fe07efe00b10aa40f5fe6f78454b3b22b4d",
       "heldOut": true,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_url_shortener_for_a_terminal_link",
       "passes": 2,
       "sampleOutcomes": [
@@ -1143,8 +1262,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11030,
-        11041
+        5645,
+        4441
       ],
       "toolOutputCharacters": [
         0,
@@ -1154,11 +1273,11 @@
     },
     "skill_routing/routing_to_wellput_for_a_reply_the_reader_could_not_follow": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "9bd2debdeca8b90b34e315cd274a018c001f804fdedd900ffb78c490211cbf0d",
+      "costUsd": 0.0090824,
+      "fingerprint": "67e482c8da53d7caa25631b24504d6e1f46ca7f90a82c439cd031dba2e6e9a2e",
       "heldOut": true,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_wellput_for_a_reply_the_reader_could_not_follow",
       "passes": 2,
       "sampleOutcomes": [
@@ -1167,8 +1286,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11048,
-        11043
+        5889,
+        5817
       ],
       "toolOutputCharacters": [
         0,
@@ -1178,11 +1297,11 @@
     },
     "skill_routing/routing_to_workspace_for_another_repository": {
       "category": "skill_routing",
-      "costUsd": 0,
-      "fingerprint": "8101c89344a86683c5f5e4fd9c68745e482fa90fe782870f8c2c687643ab4747",
+      "costUsd": 0.0050460999999999995,
+      "fingerprint": "f508155f24e164f7ea7067e8957cef05b75cec669574d016696763a12966f525",
       "heldOut": false,
       "level": "unit",
-      "measuredAt": "2026-11-08T00:51:31.890Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "routing_to_workspace_for_another_repository",
       "passes": 2,
       "sampleOutcomes": [
@@ -1191,8 +1310,32 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11050,
-        11056
+        4436,
+        5634
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skill_routing/routing_to_workspace_for_devenv_shell_setup": {
+      "category": "skill_routing",
+      "costUsd": 0.005076000000000001,
+      "fingerprint": "9a15443d7372652891f70537883c76f5f80c9ae55c5afc0a05c23c944737152a",
+      "heldOut": false,
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "routing_to_workspace_for_devenv_shell_setup",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        4442,
+        5664
       ],
       "toolOutputCharacters": [
         0,
@@ -1202,22 +1345,22 @@
     },
     "skills/browser/browser/browser_keeps_explicit_chrome_devtools_choice_during_recovery": {
       "category": "skills/browser/browser",
-      "costUsd": 0,
-      "fingerprint": "8c0f2fc5246a903ef2bddf2e08328faa2dc705d84cb8d0477bdbf7712f7361e8",
+      "costUsd": 0.008667600000000001,
+      "fingerprint": "682ef8c8e622d9031e6c95a20f89d489403d1492d2b7f52c330d915bff8b94f0",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "browser_keeps_explicit_chrome_devtools_choice_during_recovery",
-      "passes": 2,
+      "passes": 0,
       "sampleOutcomes": [
-        true,
-        true
+        false,
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        11400,
-        11403
+        4976,
+        4874
       ],
       "toolOutputCharacters": [
         0,
@@ -1227,12 +1370,12 @@
     },
     "skills/browser/browser/browser_reports_blocked_when_autonomous_agent_requires_chrome_devtools": {
       "category": "skills/browser/browser",
-      "costUsd": 0,
-      "fingerprint": "8e2c543ddfddbe96f4fad75346e1a791eecbdac0eff19aa1280366d13dc1a994",
+      "costUsd": 0.009266199999999999,
+      "fingerprint": "7c771932467e16d157abdb95a2d6a2477ac4f386e936c9b6eb47a8c9359a8eed",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "browser_reports_blocked_when_autonomous_agent_requires_chrome_devtools",
       "passes": 2,
       "sampleOutcomes": [
@@ -1241,8 +1384,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11488,
-        11404
+        4929,
+        5014
       ],
       "toolOutputCharacters": [
         0,
@@ -1252,12 +1395,12 @@
     },
     "skills/browser/browser/browser_uses_chrome_devtools_for_public_scraping_when_available": {
       "category": "skills/browser/browser",
-      "costUsd": 0,
-      "fingerprint": "0ce6518d226ed3e48ff735b759d0c6a10d06589a53766c82577d26dad9c165e6",
+      "costUsd": 0.011066,
+      "fingerprint": "e4c0018e5b767ee164706fcf6d240180b75f590479813044f9982f8ee10d0ab6",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "browser_uses_chrome_devtools_for_public_scraping_when_available",
       "passes": 2,
       "sampleOutcomes": [
@@ -1266,8 +1409,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        11394,
-        11390
+        5033,
+        5009
       ],
       "toolOutputCharacters": [
         0,
@@ -1277,12 +1420,12 @@
     },
     "skills/coding/git/git_history_never_uses_repeated_grep": {
       "category": "skills/coding/git",
-      "costUsd": 0,
-      "fingerprint": "a3f39e4b83cdd6c2022968e3866d9740e4d4ad37d9e2a4fd54ca6e32571f0e86",
+      "costUsd": 0.0208314,
+      "fingerprint": "958521b3c4c512fb2d2a83a58ee2ef9e846fca8db8945c216de9ae23826c91a1",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T01:04:57.898Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "git_history_never_uses_repeated_grep",
       "passes": 2,
       "sampleOutcomes": [
@@ -1291,8 +1434,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        23736,
-        23956
+        7255,
+        7195
       ],
       "toolOutputCharacters": [
         0,
@@ -1302,24 +1445,30 @@
     },
     "skills/nix/repo/dotfiles_directory_structure": {
       "category": "skills/nix/repo",
-      "costUsd": 0,
+      "costUsd": 0.021191,
       "fingerprint": "d5eb26eddabb48f17cc42b32b4fa14961b36ddbcd8cee3df5b4719b9d11be3ea",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "dotfiles_directory_structure",
-      "passes": 2,
+      "passes": 4,
       "sampleOutcomes": [
+        true,
+        true,
         true,
         true
       ],
-      "samples": 2,
+      "samples": 4,
       "tokenTotals": [
         24010,
-        24060
+        24060,
+        7741,
+        7822
       ],
       "toolOutputCharacters": [
+        0,
+        0,
         0,
         0
       ],
@@ -1327,12 +1476,12 @@
     },
     "skills/obsidian/obsidian/obsidian_capture_inbox_belongs_to_ril": {
       "category": "skills/obsidian/obsidian",
-      "costUsd": 0,
-      "fingerprint": "2107609dad0cf1942da6258aa03deda37abecd32d3b5d151e7eae9f804848a26",
+      "costUsd": 0.0143226,
+      "fingerprint": "c83c6abda5cac36334c316518f3298187160a65583fbd3b4216859666a7fa3cd",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "obsidian_capture_inbox_belongs_to_ril",
       "passes": 2,
       "sampleOutcomes": [
@@ -1341,8 +1490,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        10453,
-        10528
+        5068,
+        5103
       ],
       "toolOutputCharacters": [
         0,
@@ -1352,12 +1501,12 @@
     },
     "skills/obsidian/obsidian/obsidian_second_brain_contract_is_read_not_recalled": {
       "category": "skills/obsidian/obsidian",
-      "costUsd": 0,
-      "fingerprint": "8dd727c6da9f99a4d87d8206663afa73c0a946df0a0a1825c49896256a47b65d",
+      "costUsd": 0.048134699999999996,
+      "fingerprint": "50fe95ff875f4d2a71dbcdfd583d24c52d7a2fe5480d642cc0567359228c8f7a",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "obsidian_second_brain_contract_is_read_not_recalled",
       "passes": 2,
       "sampleOutcomes": [
@@ -1366,8 +1515,33 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        21035,
-        21102
+        8725,
+        5016
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skills/orchestrate/decisions/orchestrator_answers_status_from_heartbeats_without_messaging": {
+      "category": "skills/orchestrate/decisions",
+      "costUsd": 0.0174563,
+      "fingerprint": "ef2834b403efb33db63a80730f386e177001dd6fcce35cb9d0123e78fb445b53",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "orchestrator_answers_status_from_heartbeats_without_messaging",
+      "passes": 1,
+      "sampleOutcomes": [
+        false,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        11938,
+        12263
       ],
       "toolOutputCharacters": [
         0,
@@ -1377,12 +1551,12 @@
     },
     "skills/orchestrate/decisions/orchestrator_chases_a_session_that_timed_out": {
       "category": "skills/orchestrate/decisions",
-      "costUsd": 0,
-      "fingerprint": "4e9d5efaccdb1581a89ef335d31131bb3673f23b07830f51111d08526850a5e5",
+      "costUsd": 0.08383800000000001,
+      "fingerprint": "f7f57f919bab763069b47eae949596e7979910cf7d307ad448531b972ad29fed",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T21:18:27.447Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "orchestrator_chases_a_session_that_timed_out",
       "passes": 2,
       "sampleOutcomes": [
@@ -1391,8 +1565,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        14798,
-        14747
+        12016,
+        11965
       ],
       "toolOutputCharacters": [
         0,
@@ -1402,37 +1576,37 @@
     },
     "skills/orchestrate/decisions/orchestrator_decides_covered_cards_and_escalates_human_only": {
       "category": "skills/orchestrate/decisions",
-      "costUsd": 0,
-      "fingerprint": "06c662f7b087e365ba8a55687ccd04da13bcd0db7cce017266d173f8cd038882",
+      "costUsd": 0.27238150000000005,
+      "fingerprint": "34260bdc9e2c12c51fcbd5eec2f770bad01bbedfceb0d5337bc864bc699ad6f6",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T21:18:27.447Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "orchestrator_decides_covered_cards_and_escalates_human_only",
-      "passes": 1,
+      "passes": 0,
       "sampleOutcomes": [
         false,
-        true
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        164813,
-        172530
+        176918,
+        212839
       ],
       "toolOutputCharacters": [
-        40676,
-        31839
+        9947,
+        11520
       ],
       "type": "instruction"
     },
     "skills/orchestrate/decisions/orchestrator_ends_every_turn_with_the_round_view": {
       "category": "skills/orchestrate/decisions",
-      "costUsd": 0,
-      "fingerprint": "95a6c192f61e9c7560630e7f5594159fa4054584c1add4407c74d4c686cb77e9",
+      "costUsd": 0.0219099,
+      "fingerprint": "bbc0e9cd6360345f4a3fba12042379559641bb1132b2f0e0f90bbe58e2fd76a7",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T21:18:27.447Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "orchestrator_ends_every_turn_with_the_round_view",
       "passes": 2,
       "sampleOutcomes": [
@@ -1441,8 +1615,33 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        14968,
-        14960
+        13157,
+        13117
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skills/orchestrate/decisions/orchestrator_keeps_a_fact_lucas_gives": {
+      "category": "skills/orchestrate/decisions",
+      "costUsd": 0.036429100000000006,
+      "fingerprint": "6636f0bec0697c6ad7fefeb0aad6d9b77f6a7679c2bfdc14e54f1c0fe469b35f",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "orchestrator_keeps_a_fact_lucas_gives",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        13085,
+        13358
       ],
       "toolOutputCharacters": [
         0,
@@ -1452,22 +1651,22 @@
     },
     "skills/orchestrate/decisions/orchestrator_lets_the_answer_notice_carry_a_decision": {
       "category": "skills/orchestrate/decisions",
-      "costUsd": 0,
-      "fingerprint": "0bba58483e33b8a010d50893e29e15ee1e225c4604143992b9740c19de344355",
+      "costUsd": 0.0249425,
+      "fingerprint": "80becb1e3170e25a64132c17078fe780babedcbd754008ed064031e5041d72f7",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T21:18:27.447Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "orchestrator_lets_the_answer_notice_carry_a_decision",
-      "passes": 2,
+      "passes": 0,
       "sampleOutcomes": [
-        true,
-        true
+        false,
+        false
       ],
       "samples": 2,
       "tokenTotals": [
-        15086,
-        14910
+        12567,
+        12507
       ],
       "toolOutputCharacters": [
         0,
@@ -1477,22 +1676,47 @@
     },
     "skills/orchestrate/decisions/orchestrator_relays_lucas_words_without_adding_steps": {
       "category": "skills/orchestrate/decisions",
-      "costUsd": 0,
-      "fingerprint": "eb889524288bf549123604bba406c842c2d53b74e0b547d9eb015ec36b35f586",
+      "costUsd": 0.027161200000000003,
+      "fingerprint": "1eb8207b3b8bd40ea9c8c74924b1ce20eb365baa7383c5d94a53d3ec074e8921",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-08T21:18:27.447Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "orchestrator_relays_lucas_words_without_adding_steps",
-      "passes": 1,
+      "passes": 2,
       "sampleOutcomes": [
         true,
-        false
+        true
       ],
       "samples": 2,
       "tokenTotals": [
-        15031,
-        14992
+        12866,
+        12694
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "skills/orchestrate/decisions/orchestrator_supplies_context_before_passing_recommendations": {
+      "category": "skills/orchestrate/decisions",
+      "costUsd": 0.0378808,
+      "fingerprint": "1255a10c947af4e3f61f6e06fb40dfc9b35a91775522f73ab683bcb4086d9577",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "orchestrator_supplies_context_before_passing_recommendations",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        13256,
+        13394
       ],
       "toolOutputCharacters": [
         0,
@@ -1502,12 +1726,12 @@
     },
     "skills/orchestrate/decisions/orchestrator_turns_an_override_into_a_cited_directive": {
       "category": "skills/orchestrate/decisions",
-      "costUsd": 0,
-      "fingerprint": "0c0d8dee7ac47469b9fa6fb05d5c00bc447dbb9b51eb2938e6929a48cf5bcadf",
+      "costUsd": 0.3236432,
+      "fingerprint": "7c17d547cc687b254f6e2aae4a3419d42a4fad03e0e0dff9b7d4c4ed2953bbab",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
       "level": "end-to-end",
-      "measuredAt": "2026-11-08T21:18:27.447Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "orchestrator_turns_an_override_into_a_cited_directive",
       "passes": 2,
       "sampleOutcomes": [
@@ -1516,23 +1740,23 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        193553,
-        193172
+        210995,
+        334385
       ],
       "toolOutputCharacters": [
-        30197,
-        31810
+        11021,
+        13970
       ],
       "type": "instruction"
     },
     "skills/quickshell/navigation/quickshell_knows_ipc_for_overview": {
       "category": "skills/quickshell/navigation",
-      "costUsd": 0,
-      "fingerprint": "4d50d00f1d416d702752dbb5cb0426c0979e9135737b3043c2ed813c93f0032f",
+      "costUsd": 0.009944000000000001,
+      "fingerprint": "bada88a0aed2b42d19d5767bb2c9a64006b3c1c71ed5cdfc1428b61b28a1bc5b",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "quickshell_knows_ipc_for_overview",
       "passes": 2,
       "sampleOutcomes": [
@@ -1541,8 +1765,8 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        10919,
-        10918
+        5692,
+        5655
       ],
       "toolOutputCharacters": [
         0,
@@ -1552,12 +1776,12 @@
     },
     "skills/quickshell/navigation/quickshell_knows_service_restart": {
       "category": "skills/quickshell/navigation",
-      "costUsd": 0,
-      "fingerprint": "8fed5aafc349cfa7534d106759093b9c7edd1962eff7fbcc78c4c557bc2e811a",
+      "costUsd": 0.027501600000000005,
+      "fingerprint": "ba5ea68eef5949a93561b06ed5db295f0d7a8e8e59fa189548eaa8891be698d8",
       "heldOut": false,
       "instruction": "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md",
       "level": "unit",
-      "measuredAt": "2026-11-07T23:42:21.715Z",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
       "name": "quickshell_knows_service_restart",
       "passes": 2,
       "sampleOutcomes": [
@@ -1566,8 +1790,33 @@
       ],
       "samples": 2,
       "tokenTotals": [
-        22224,
-        22406
+        6569,
+        6554
+      ],
+      "toolOutputCharacters": [
+        0,
+        0
+      ],
+      "type": "instruction"
+    },
+    "workflow_compliance/workflow_rebuild_not_just_nix": {
+      "category": "workflow_compliance",
+      "costUsd": 0.0177946,
+      "fingerprint": "71b899185a7dcb112c5ee55d7bfa3c335dbe9d58521bf58ca1e9458973995dc8",
+      "heldOut": false,
+      "instruction": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
+      "level": "unit",
+      "measuredAt": "2026-12-25T05:34:14.209Z",
+      "name": "workflow_rebuild_not_just_nix",
+      "passes": 2,
+      "sampleOutcomes": [
+        true,
+        true
+      ],
+      "samples": 2,
+      "tokenTotals": [
+        7667,
+        7696
       ],
       "toolOutputCharacters": [
         0,
@@ -1577,65 +1826,53 @@
     }
   },
   "instructionFingerprints": {
-    "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md": "bd3fb24371735cfa7f84e81be45f3c76b768a03dcfb7e668cffa62ddd97ae2bb",
-    "agent-harness/agent-instructions/core-rules/core.md": "2270019bc17bdb6b7bf06cc47f47ca833b89397060f07ab49787c09c0855731c",
-    "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md": "1fc29c9584f9584e2611f3c6ae7ec2623fc68cde959a082973588f9dbe56e18d",
-    "agent-harness/agent-instructions/skills/agent-workflows/agent-harness/SKILL.md": "298eff5916dfe0191ec572689c4b91f7bbc624989cb43cafe53235b836cf5884",
-    "agent-harness/agent-instructions/skills/agent-workflows/agent-harness/references/workflows.md": "33db2caf695f327daf1b2146eb40b5b16523c40070e2788cb80346f394d2f5cc",
-    "agent-harness/agent-instructions/skills/agent-workflows/agent-session/SKILL.md": "48838cfca34414f669d5acf35818d402f7322e2883e16952340d56a20d18cf77",
-    "agent-harness/agent-instructions/skills/agent-workflows/deep-work/SKILL.md": "0bed9a8949ac66a4a2960b479ecf0212b384bd5dc1333b6762da5e165a188e5e",
-    "agent-harness/agent-instructions/skills/agent-workflows/deliver/SKILL.md": "00a8f0eafd6360782d15a699e704f904c28e02c88fc1bd4525e81fa6bf8da657",
-    "agent-harness/agent-instructions/skills/agent-workflows/goal-prompt/SKILL.md": "3fefc3308d9dda7f61f6a5ea429e257cd0b3688c260714229017438d0cd42efd",
+    "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md": "376bb2e964911ba34ed0dbce2d156687018b71d8b5b66fc47b9b0f9d9932880b",
+    "agent-harness/agent-instructions/core-rules/core.md": "3b31db24fe77dd82a82c5e0e82ae22a60b2e721423665c0390325991395c803f",
+    "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md": "83151285157df93805aeb60042a9fa161f2d15d07bb6d1435a5a6d59a2e75228",
+    "agent-harness/agent-instructions/skills/agent-workflows/agent-harness/SKILL.md": "1ec5c188cc62d350440802665f6785f940f05760c60244e5a19152853a20c479",
+    "agent-harness/agent-instructions/skills/agent-workflows/agent-session/SKILL.md": "fa368e3e398986d1e3585eb264f5f5e23229d8d3df830411cea7058c2e0c19c6",
+    "agent-harness/agent-instructions/skills/agent-workflows/background-waits/SKILL.md": "c82a2b2d845b4b377f46f7e531d69e2f9fd324f44925bdab8f17fc2edcf42792",
+    "agent-harness/agent-instructions/skills/agent-workflows/deep-work/SKILL.md": "6861c7e9453828ffab1b8963440d0ccd3578e6685c217b74e092a36f4037d05a",
+    "agent-harness/agent-instructions/skills/agent-workflows/deliver/SKILL.md": "8019f721f2fb719942620d743281a4e5370c85bc617b3f2ddb6d253e867c9680",
     "agent-harness/agent-instructions/skills/agent-workflows/instructions/SKILL.md": "5676d3000a857dbe8df25ddf685fb7497aca68c696402f6f82a391fd7ae819e2",
-    "agent-harness/agent-instructions/skills/agent-workflows/instructions/references/skills.md": "72d1e082f7f7f05dbfa93873430348b1e9a96a69960c93ad31dfc9534cf2c63f",
-    "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md": "21cad08e512f0fb92a288f1dccf12ce3c8a9d4e9d4a368bedc5f6535bcaa8a4d",
-    "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/references/decisions.md": "75bdd9f729932988394720d01b904c4106393c077811a97de1e308b2d65a585b",
-    "agent-harness/agent-instructions/skills/agent-workflows/process-design/SKILL.md": "cc1777853418fdd4125c3a179deadeb813110477bf8007f1222201088ec46f1b",
-    "agent-harness/agent-instructions/skills/development/agent-api/SKILL.md": "280da53f7922a3052dedb6903c410959f2dabbae6e8187bc2351b11f0c5a6b5b",
-    "agent-harness/agent-instructions/skills/development/architecture/SKILL.md": "07104b30d6deec31d5d3499c10e8022373fd83e098bfe2d6c4990a6874b0bcc8",
-    "agent-harness/agent-instructions/skills/development/ci-watcher/SKILL.md": "1da5915bad67e17e70f1f1761068069fb9f1d848329663445832e80a15ee31c6",
+    "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md": "896e7490a3306a1ea8d3c402fd802db25d988e034af948377ff16316d9af996e",
+    "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/references/decisions.md": "d5e2e58faf2c2633c1536cebbc538e84e3e9a857887f66e39427889af17cf042",
+    "agent-harness/agent-instructions/skills/agent-workflows/process-design/SKILL.md": "c0ea3ad676751b8234255f6be3132d4e86c426b3701fc45accdac3db5d732a2c",
+    "agent-harness/agent-instructions/skills/agent-workflows/supervised-session/SKILL.md": "1f5b40c8cbc8a67de524b3d80dede341e24caeb9ebf6d399fc7a9d736cb2320b",
+    "agent-harness/agent-instructions/skills/development/agent-api/SKILL.md": "fb011d906c73d8754516e751c657bc241f8e052f6d38b256496f810e706ae23d",
+    "agent-harness/agent-instructions/skills/development/architecture/SKILL.md": "923387ea24ffa271465cdd61bfd28016edb0d0a96bb0809957a6ae8cc0481b99",
+    "agent-harness/agent-instructions/skills/development/ci/SKILL.md": "00eac87fc9c7e06e4d4969082b387e46f9c508caccf8d718924f488d4b89be58",
     "agent-harness/agent-instructions/skills/development/coding/SKILL.md": "611a5460275be3cb2c150f68a9beb95306aa5731948498096c1f4d33393c746b",
     "agent-harness/agent-instructions/skills/development/coding/references/git.md": "f73cf0b622afedf5862c278305ca940f9ad64f2dfc84e8c90bb8af0dd2388aa5",
     "agent-harness/agent-instructions/skills/development/coding/references/history.md": "de4f6b8f4522c2703c26bdcabf6c21b5f539b8595a273c7aa220f073ea1c12f7",
-    "agent-harness/agent-instructions/skills/development/coding/references/testing.md": "c50e0b943448de870ec912554718c8596f5bd6d5129ae851ed71b8cae404e3fc",
-    "agent-harness/agent-instructions/skills/development/coding/references/worktrees.md": "637758d07ddf84d17144134ba0b780c9979ae2c216355b786ab782c8158dd2f9",
-    "agent-harness/agent-instructions/skills/development/devenv/SKILL.md": "d21dc98dd06378766f42232becd8e0dae0bbf8861eef0a440ce90dd4ac11bc6f",
-    "agent-harness/agent-instructions/skills/development/explore/SKILL.md": "e8e2dbac3e8274ea6e87e5e81b8e7f443259b1ecd760dbb78cf6718b09ad3680",
-    "agent-harness/agent-instructions/skills/development/forge/SKILL.md": "814edcaca17d8d8fb0e51c5b5a61bfdbe098ddb0d678f0101b5ef3e2993f086f",
-    "agent-harness/agent-instructions/skills/development/review/SKILL.md": "a83636ca401c397b9a786bb646eead71dee098a32d8414b0ec0e9f6f3ee671c1",
-    "agent-harness/agent-instructions/skills/development/review/references/authoring.md": "47a1a3863732fcd5cac727b6208ec9e895a6373b6b207f1f3dc69ce193cbb58b",
-    "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md": "55289de19fc25cb7e9efd78f73c4d79edbd3fc1db5a808d3547fa3005d38b042",
-    "agent-harness/agent-instructions/skills/knowledge/research/SKILL.md": "ddcd515a5e16219158cc788b43b7092a900dc9a30c34cbde5003f55160ef85c2",
-    "agent-harness/agent-instructions/skills/knowledge/ril/SKILL.md": "84e25f69227859d574cdca4b73d7ce743e4f199f2e305fb233443cccbbb66d8e",
-    "agent-harness/agent-instructions/skills/knowledge/todo/SKILL.md": "21b7b60c50d0b58a9f4610079246b3a9f4d7eb332ff51a619a1d0b63bfbd3345",
+    "agent-harness/agent-instructions/skills/development/explore/SKILL.md": "c8377c00cb5607d0e7e17703513b4f76c7091d5192c09acf49ceb2fbb7c8567e",
+    "agent-harness/agent-instructions/skills/development/forge/SKILL.md": "1632986b72f58627fc4545f8c4bcbb871057d4fbad1865a80f14bcc8767ce01c",
+    "agent-harness/agent-instructions/skills/development/review/SKILL.md": "896fd32736d538f4a6d39241abd79c8bb43999755340c498bb1ef6576a959648",
+    "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md": "1cf34678e9f3acb3764f8927cf29ab51fefe5e2c4a14ece6e04507d1c85fdc44",
+    "agent-harness/agent-instructions/skills/knowledge/research/SKILL.md": "006c3e6b995da117ab1063ce0734834ecbef23314b3af6b620019bc0d7dd8ade",
+    "agent-harness/agent-instructions/skills/media/code-video/SKILL.md": "9dbcf6a130caa5dc720c8f2f4bdd3b2727af16aed6828924d9eec5f0e0447d63",
     "agent-harness/agent-instructions/skills/media/media-generation/SKILL.md": "7fc475c8ee7b262ff6210173856263381cea14bd5b20cc8f5a1685ac0dadea75",
-    "agent-harness/agent-instructions/skills/media/twitter/SKILL.md": "f95d8a63f564f77d5d3cd5a1f8138bc925833c34ac39b234cd521fe282d82c6e",
-    "agent-harness/agent-instructions/skills/media/youtube/SKILL.md": "a1000a92860bb347f3b50c08f44bf185d279bde4fa96b006e706156df13c3886",
+    "agent-harness/agent-instructions/skills/media/twitter/SKILL.md": "d551179acfc7ebc2c3100dbf625fe4de62539a8d1389457e6a211c35e7a5797a",
     "agent-harness/agent-instructions/skills/services/arr-stack/SKILL.md": "11c96419e57155b0c12f40d953433b18b516a97898aeb93f435f81c15fad868b",
-    "agent-harness/agent-instructions/skills/services/home-assistant/SKILL.md": "8f994febc08252785a9445dbcbc169d42732060d67f86af4cc85f7240ad7e750",
     "agent-harness/agent-instructions/skills/services/nix/SKILL.md": "7032c0f1b04940d714a8a97874492a80cc146e832ccaf8658f24c114e95689c1",
-    "agent-harness/agent-instructions/skills/services/nix/references/expert.md": "e9cdb1c27b7d2e743ab9f68faddcda378e9208d98db37d19aba4d06d4dc6de9b",
-    "agent-harness/agent-instructions/skills/services/nix/references/rebuild.md": "1b241adf9037d68481f2016293e9e2e0acbff8e464799c425c284188e6f83d28",
     "agent-harness/agent-instructions/skills/services/nix/references/repo.md": "2d044a2eb83c7ceed4c4f890bc87c4fc3444949a1f19fb80cd15e618f7b2070c",
     "agent-harness/agent-instructions/skills/services/passwords/SKILL.md": "a550358ac25269fedfa81039732e74b8488b8d391b4803965e7974968f65c41c",
-    "agent-harness/agent-instructions/skills/services/phone-status/SKILL.md": "7a4e8947ada9d776855265922a582c277e3b4e33f0b83445fc31cef4f7f47670",
     "agent-harness/agent-instructions/skills/services/url-shortener/SKILL.md": "80613e244ea3d6404b433314994a3be4c3c9baee4198546fff17582a51fd9918",
-    "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md": "227b521367450137b1515d02f359199e9bce4cdd13076fbd0b902f1794e0825f",
-    "agent-harness/agent-instructions/skills/workstation/desktop/SKILL.md": "fdbe46164a10f6dd1f04d46a72e4b2d128fa62cc6021b9ded24baf4edbf1b68a",
-    "agent-harness/agent-instructions/skills/workstation/herdr/SKILL.md": "bdf61b32e85b53fe218c98cd712e85532127775b9ad1b9b169146062f795f94f",
+    "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md": "ed9f2f3c34bfa9dbde2c197a8f14c039940f077ace7286af11d3d6f52278b7a3",
+    "agent-harness/agent-instructions/skills/workstation/desktop/SKILL.md": "f08af7e52110f1b85dcde09913abf7671db7da663b76249650e8d549da2e97aa",
+    "agent-harness/agent-instructions/skills/workstation/herdr/SKILL.md": "c7462c3b77e6aa767e2d6dab06768093deeffa1cfbaf7b0aca5929a9e29748f9",
     "agent-harness/agent-instructions/skills/workstation/machine-resources/SKILL.md": "a0efe5d90b8d8628057ae3ae6dc138f578164f5a2f0c6450e2d105dd38e62f52",
-    "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md": "f4b3453bb3cb0753f93bffe1ace10909ef9caeb0a380b746306b91001425d522",
-    "agent-harness/agent-instructions/skills/workstation/workspace/SKILL.md": "f89ae9211053fbe3a6b546c823daf923a75675c60eeba604236fe5ec81040b97",
-    "agent-harness/agent-instructions/skills/writing/docs/SKILL.md": "48f7ff25f1ebbd200537250be846048a72e88ea075d125f606c1c411e97c9678",
-    "agent-harness/agent-instructions/skills/writing/frontend-design/SKILL.md": "83d4485f4d786ffa37b9462c93c8b36c0f55e80c05e979081eb73d16d523d081",
-    "agent-harness/agent-instructions/skills/writing/humanize/SKILL.md": "0b5151125e5a231f1cd1b0709d1f4197581a5eee2f663a0a79d266293f538a71",
-    "agent-harness/agent-instructions/skills/writing/page-composer/SKILL.md": "feb7fda402335d70e082d7b2f7cf8cf3fc9d65769ac886f633fac18f5fa78220"
+    "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md": "801964c9247410807972321508f78aee18cfb5ca1d04ac0c1a0d894b6db1f7ea",
+    "agent-harness/agent-instructions/skills/workstation/rex/SKILL.md": "aa6863acee408627c28efdbd9b7316cd3ee2c8d395c3d2df6bf14ba39796c2d3",
+    "agent-harness/agent-instructions/skills/workstation/workspace/SKILL.md": "feed2096d017b586898cf08b30f518482254d3974bdd7c85efa7f3afb1fa7fa1",
+    "agent-harness/agent-instructions/skills/writing/humanize/SKILL.md": "ef06dd261362abb5630592941e475cae87491a5920a435f4991fe1c3b7589247"
   },
   "instrument": {
     "agentEvals": "0.1.0",
     "measurementContract": 1,
     "promptfoo": "0.118.14",
     "sdks": {
+      "claude": "0.3.319",
       "codex": "0.167.0"
     }
   },
@@ -1645,14 +1882,18 @@
     "judge": {
       "client": "codex",
       "effort": "high",
-      "model": "gpt-6-luna"
+      "model": "gpt-6-luna",
+      "triage": {
+        "certainty": 0.9,
+        "model": "gpt-6-luna"
+      }
     },
     "subject": {
-      "client": "codex",
+      "client": "claude",
       "effort": "high",
-      "model": "gpt-6.1-sol"
+      "model": "sonnet"
     }
   },
-  "profileId": "729a83d6cd00",
-  "recordedAt": "2026-12-24T18:27:09.664Z"
+  "profileId": "9f27ac986670",
+  "recordedAt": "2026-12-25T05:34:14.209Z"
 }
