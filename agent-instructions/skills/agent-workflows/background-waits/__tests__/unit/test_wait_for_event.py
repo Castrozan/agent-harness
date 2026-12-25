@@ -3,6 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from wait_for_event.process_exit_wait import every_process_exits_within
 
 SCRIPTS_DIRECTORY = Path(__file__).resolve().parents[2] / "scripts"
@@ -25,9 +26,10 @@ def child_blocked_on_its_input():
     )
 
 
-def test_a_line_already_in_the_file_is_printed_at_once(tmp_path):
+@pytest.mark.parametrize("line_break", ["\n", ""])
+def test_a_line_already_in_the_file_is_printed(tmp_path, line_break):
     log_path = tmp_path / "rebuild.log"
-    log_path.write_text("building\nREBUILD_EXIT=0\n")
+    log_path.write_text("building\nREBUILD_EXIT=0" + line_break)
 
     waiter = start_wait_for_event("file", str(log_path), "--match", r"REBUILD_EXIT=\d")
     output, _ = waiter.communicate(timeout=20)
