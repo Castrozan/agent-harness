@@ -62,6 +62,9 @@ def test_pre_tool_use_dispatcher_enforces_prohibited_words_through_the_fold(tmp_
     )
 
 
+LONGER_THAN_A_PIPE_HOLDS = 300_000
+
+
 @pytest.mark.parametrize("surface", ["claude", "codex", "opencode", "pi"])
 @pytest.mark.parametrize("kernel_exit_status, denied", [(0, False), (1, True)])
 def test_flattened_dispatcher_obeys_the_command_law_on_every_surface(
