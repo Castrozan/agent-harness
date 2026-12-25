@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
 
 from code_shape_analyzers import ANALYZER_TIMEOUT_SECONDS, ShapeFinding
