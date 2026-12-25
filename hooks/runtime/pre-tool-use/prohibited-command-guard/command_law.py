@@ -1,6 +1,6 @@
 import subprocess
 
-FLEET_KERNEL_COMMAND = "fleet-kernel"
+FLEET_KERNEL_COMMAND = "fleet-kernel-unwrapped"
 REFUSED_EXIT_STATUS = 1
 JUDGING_TIMEOUT_SECONDS = 5
 
