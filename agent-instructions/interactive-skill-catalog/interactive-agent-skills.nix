@@ -36,6 +36,7 @@ let
     "humanize"
     "wellput"
     "instructions"
+    "memory-system"
     "orchestrate"
     "process-design"
     "research"
