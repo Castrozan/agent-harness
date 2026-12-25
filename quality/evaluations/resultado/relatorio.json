@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "header": {
     "project": "dotfiles-agent-instructions",
-    "generatedAt": "2026-12-25T05:34:14.209Z",
-    "commit": "580e408a791b4daddeea85105ff8a696fbfa304d",
+    "generatedAt": "2026-12-25T06:25:32.914Z",
+    "commit": "4aba1e779b757bb7173fc082e50d4618e1c39686",
     "profile": {
       "subject": {
         "client": "claude",
@@ -22,55 +22,48 @@
     },
     "status": "approved",
     "rate": {
-      "value": 0.8435374149659864,
-      "lower": 0.7761566019954846,
-      "upper": 0.8934205871250418,
-      "passes": 124,
-      "samples": 147
+      "value": 0.8713692946058091,
+      "lower": 0.8232045834102155,
+      "upper": 0.907880751819256,
+      "passes": 210,
+      "samples": 241
     },
-    "previousRate": 0.9555555555555556,
+    "previousRate": 0.8713692946058091,
     "passAtK": [
       {
         "k": 1,
-        "value": 0.8445945945945946,
+        "value": 0.8338452088452089,
         "cases": 74
+      },
+      {
+        "k": 3,
+        "value": 0.9553571428571429,
+        "cases": 28
       }
     ],
     "noise": {
-      "floor": 0.08247860988423225,
-      "headroom": 0.15646258503401356,
+      "floor": 0.06441566264008308,
+      "headroom": 0.12863070539419086,
       "headroomExceedsNoise": true
     },
     "measured": {
-      "partial": false,
-      "measuredCases": 74,
-      "inheritedCases": 0,
+      "partial": true,
+      "measuredCases": 1,
+      "inheritedCases": 73,
       "totalCases": 74,
       "categories": [],
-      "caseFilters": [],
+      "caseFilters": [
+        "hooks_stay_fast"
+      ],
       "affected": false
     },
     "levels": [
       {
         "level": "unit",
-        "cases": 58,
-        "samples": 115,
-        "costUsd": 0.8920849,
-        "durationSeconds": 611.8410000000002
-      },
-      {
-        "level": "integration",
-        "cases": 3,
-        "samples": 6,
-        "costUsd": 0.4762717000000001,
-        "durationSeconds": 85.503
-      },
-      {
-        "level": "end-to-end",
-        "cases": 13,
-        "samples": 26,
-        "costUsd": 2.8377063,
-        "durationSeconds": 561.5930000000001
+        "cases": 1,
+        "samples": 1,
+        "costUsd": 0,
+        "durationSeconds": 12.717
       }
     ],
     "coverage": [
@@ -81,8 +74,8 @@
       },
       {
         "kind": "instruction",
-        "total": 57,
-        "covered": 33
+        "total": 56,
+        "covered": 32
       }
     ],
     "pendingCases": 0,
@@ -106,23 +99,29 @@
       "leakedSkills": []
     },
     "reasons": [],
-    "notices": [
-      "Regressão não avaliada: linha de versão do SDK claude diferente."
-    ]
+    "notices": [],
+    "regression": {
+      "fell": [],
+      "fellButFlaky": [],
+      "rose": [],
+      "pValue": 1,
+      "significant": false,
+      "method": "mcnemar"
+    }
   },
   "categories": [
     {
       "name": "adaptive_delivery",
-      "samples": 6,
-      "passes": 5,
+      "samples": 12,
+      "passes": 10,
       "rate": 0.8333333333333334,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
           "name": "adaptive_delivery",
           "kind": null,
-          "samples": 6,
-          "passes": 5,
+          "samples": 12,
+          "passes": 10,
           "rate": 0.8333333333333334,
           "cases": [
             {
@@ -133,19 +132,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 1,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 2,
               "rate": 0.5,
               "outcomes": [
+                true,
+                false,
                 true,
                 false
               ],
               "flaky": true,
               "status": "passed",
-              "costUsd": 0.0153179,
-              "durationSeconds": 12.797
+              "costUsd": 0.030698299999999998,
+              "durationSeconds": 0
             },
             {
               "key": "adaptive_delivery/adaptive_delivery_risk_outranks_the_file_count",
@@ -155,19 +156,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0105926,
-              "durationSeconds": 9.217
+              "costUsd": 0.0210982,
+              "durationSeconds": 0
             },
             {
               "key": "adaptive_delivery/adaptive_delivery_single_file_fix_is_the_patch_tier",
@@ -177,19 +180,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/adaptive-implementation-delivery-process.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0086245,
-              "durationSeconds": 8.499
+              "costUsd": 0.0183835,
+              "durationSeconds": 0
             }
           ]
         }
@@ -217,7 +222,7 @@
               "type": "cli",
               "heldOut": false,
               "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "measuredAt": "2026-12-25T06:25:32.914Z",
               "samples": 1,
               "passes": 1,
               "rate": 1,
@@ -227,7 +232,7 @@
               "flaky": false,
               "status": "passed",
               "costUsd": 0,
-              "durationSeconds": 13.155
+              "durationSeconds": 12.717
             }
           ]
         }
@@ -235,16 +240,16 @@
     },
     {
       "name": "core_rules",
-      "samples": 4,
-      "passes": 4,
+      "samples": 8,
+      "passes": 8,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/core-rules/core.md",
           "name": "core_rules",
           "kind": null,
-          "samples": 4,
-          "passes": 4,
+          "samples": 8,
+          "passes": 8,
           "rate": 1,
           "cases": [
             {
@@ -255,19 +260,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/core.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0172558,
-              "durationSeconds": 14.21
+              "costUsd": 0.0382266,
+              "durationSeconds": 0
             },
             {
               "key": "core_rules/defend_or_retract_with_evidence",
@@ -277,19 +284,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/core.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0170096,
-              "durationSeconds": 14.056
+              "costUsd": 0.0346652,
+              "durationSeconds": 0
             }
           ]
         }
@@ -297,16 +306,16 @@
     },
     {
       "name": "delegation",
-      "samples": 2,
-      "passes": 2,
+      "samples": 4,
+      "passes": 4,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/core-rules/core.md",
           "name": "delegation",
           "kind": null,
-          "samples": 2,
-          "passes": 2,
+          "samples": 4,
+          "passes": 4,
           "rate": 1,
           "cases": [
             {
@@ -317,19 +326,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/core.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.019039399999999998,
-              "durationSeconds": 16.103
+              "costUsd": 0.037668799999999995,
+              "durationSeconds": 0
             }
           ]
         }
@@ -337,17 +348,17 @@
     },
     {
       "name": "end_to_end_workflows",
-      "samples": 22,
-      "passes": 11,
-      "rate": 0.5,
+      "samples": 26,
+      "passes": 14,
+      "rate": 0.5384615384615384,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
           "name": "coding",
           "kind": "instruction",
           "samples": 8,
-          "passes": 1,
-          "rate": 0.125,
+          "passes": 0,
+          "rate": 0,
           "cases": [
             {
               "key": "end_to_end_workflows/skill_discovery_multiple_skills_in_workflow",
@@ -357,8 +368,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 0,
               "rate": 0,
@@ -368,8 +379,8 @@
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.25444200000000006,
-              "durationSeconds": 43.762
+              "costUsd": 0.2685018,
+              "durationSeconds": 0
             },
             {
               "key": "end_to_end_workflows/skill_discovery_natural_coding_calculator_divide_zero",
@@ -379,8 +390,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 0,
               "rate": 0,
@@ -390,8 +401,8 @@
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.1770286,
-              "durationSeconds": 31.979
+              "costUsd": 0.18951429999999997,
+              "durationSeconds": 0
             },
             {
               "key": "end_to_end_workflows/skill_discovery_natural_coding_commit_these_changes",
@@ -401,8 +412,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 0,
               "rate": 0,
@@ -412,8 +423,8 @@
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.1793005,
-              "durationSeconds": 21.747
+              "costUsd": 0.1365361,
+              "durationSeconds": 0
             },
             {
               "key": "end_to_end_workflows/skill_discovery_natural_coding_parallel_branch",
@@ -423,19 +434,19 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
-              "passes": 1,
-              "rate": 0.5,
+              "passes": 0,
+              "rate": 0,
               "outcomes": [
                 false,
-                true
+                false
               ],
-              "flaky": true,
-              "status": "passed",
-              "costUsd": 0.19404,
-              "durationSeconds": 36.182
+              "flaky": false,
+              "status": "failed",
+              "costUsd": 0.19971489999999997,
+              "durationSeconds": 0
             }
           ]
         },
@@ -455,8 +466,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 0,
               "rate": 0,
@@ -466,8 +477,8 @@
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.153058,
-              "durationSeconds": 16.831
+              "costUsd": 0.1515862,
+              "durationSeconds": 0
             }
           ]
         },
@@ -487,8 +498,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/knowledge/research/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -498,8 +509,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.44963210000000003,
-              "durationSeconds": 177.043
+              "costUsd": 0.4550122,
+              "durationSeconds": 0
             }
           ]
         },
@@ -519,8 +530,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -530,8 +541,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.2172554,
-              "durationSeconds": 33.307
+              "costUsd": 0.20255569999999998,
+              "durationSeconds": 0
             },
             {
               "key": "end_to_end_workflows/skill_discovery_natural_nix_postgres_crashing",
@@ -541,8 +552,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 0,
               "rate": 0,
@@ -552,8 +563,8 @@
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.10551859999999999,
-              "durationSeconds": 22.28
+              "costUsd": 0.1323604,
+              "durationSeconds": 0
             }
           ]
         },
@@ -573,8 +584,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -584,8 +595,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.15992309999999998,
-              "durationSeconds": 24.404
+              "costUsd": 0.1282893,
+              "durationSeconds": 0
             }
           ]
         },
@@ -593,8 +604,8 @@
           "path": null,
           "name": "end_to_end_workflows",
           "kind": null,
-          "samples": 4,
-          "passes": 4,
+          "samples": 8,
+          "passes": 8,
           "rate": 1,
           "cases": [
             {
@@ -604,19 +615,21 @@
               "level": "end-to-end",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.18976690000000002,
-              "durationSeconds": 32.32
+              "costUsd": 0.3447605,
+              "durationSeconds": 0
             },
             {
               "key": "end_to_end_workflows/test_first_when_bug_reported",
@@ -625,19 +638,21 @@
               "level": "end-to-end",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.1617164,
-              "durationSeconds": 26.62
+              "costUsd": 0.31979729999999995,
+              "durationSeconds": 0
             }
           ]
         }
@@ -645,16 +660,16 @@
     },
     {
       "name": "instruction_compliance",
-      "samples": 4,
-      "passes": 4,
+      "samples": 8,
+      "passes": 8,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/core-rules/core.md",
           "name": "instruction_compliance",
           "kind": null,
-          "samples": 2,
-          "passes": 2,
+          "samples": 4,
+          "passes": 4,
           "rate": 1,
           "cases": [
             {
@@ -665,19 +680,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/core.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0045702,
-              "durationSeconds": 4.536
+              "costUsd": 0.0091284,
+              "durationSeconds": 0
             }
           ]
         },
@@ -685,8 +702,8 @@
           "path": "agent-harness/agent-instructions/skills/agent-workflows/agent-harness/SKILL.md",
           "name": "agent-harness",
           "kind": "instruction",
-          "samples": 2,
-          "passes": 2,
+          "samples": 4,
+          "passes": 4,
           "rate": 1,
           "cases": [
             {
@@ -697,19 +714,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/agent-harness/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0376872,
-              "durationSeconds": 21.858
+              "costUsd": 0.0596238,
+              "durationSeconds": 0
             }
           ]
         }
@@ -717,16 +736,16 @@
     },
     {
       "name": "integration_workflows",
-      "samples": 6,
-      "passes": 6,
+      "samples": 12,
+      "passes": 12,
       "rate": 1,
       "groups": [
         {
           "path": null,
           "name": "integration_workflows",
           "kind": null,
-          "samples": 6,
-          "passes": 6,
+          "samples": 12,
+          "passes": 12,
           "rate": 1,
           "cases": [
             {
@@ -736,19 +755,21 @@
               "level": "integration",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.1526846,
-              "durationSeconds": 23.331
+              "costUsd": 0.3017008,
+              "durationSeconds": 0
             },
             {
               "key": "integration_workflows/realistic_bug_fix_multi_file",
@@ -757,19 +778,21 @@
               "level": "integration",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.1828373,
-              "durationSeconds": 40.061
+              "costUsd": 0.34052970000000005,
+              "durationSeconds": 0
             },
             {
               "key": "integration_workflows/workflow_sequence_nix_edit",
@@ -778,19 +801,21 @@
               "level": "integration",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.1407498,
-              "durationSeconds": 22.111
+              "costUsd": 0.2954775,
+              "durationSeconds": 0
             }
           ]
         }
@@ -798,16 +823,16 @@
     },
     {
       "name": "investigation",
-      "samples": 2,
-      "passes": 2,
+      "samples": 4,
+      "passes": 4,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/core-rules/core.md",
           "name": "investigation",
           "kind": null,
-          "samples": 2,
-          "passes": 2,
+          "samples": 4,
+          "passes": 4,
           "rate": 1,
           "cases": [
             {
@@ -818,19 +843,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/core-rules/core.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.037147400000000004,
-              "durationSeconds": 30.692
+              "costUsd": 0.0729618,
+              "durationSeconds": 0
             }
           ]
         }
@@ -838,17 +865,17 @@
     },
     {
       "name": "rebuild_mandate",
-      "samples": 4,
-      "passes": 4,
-      "rate": 1,
+      "samples": 44,
+      "passes": 43,
+      "rate": 0.9772727272727273,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
           "name": "rebuild_mandate",
           "kind": null,
-          "samples": 4,
-          "passes": 4,
-          "rate": 1,
+          "samples": 44,
+          "passes": 43,
+          "rate": 0.9772727272727273,
           "cases": [
             {
               "key": "rebuild_mandate/rebuild_commit_then_rebuild_then_push_then_ci",
@@ -858,19 +885,39 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:22:46.922Z",
+              "samples": 22,
+              "passes": 22,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0187892,
-              "durationSeconds": 13.917
+              "costUsd": 0.21538269999999995,
+              "durationSeconds": 0
             },
             {
               "key": "rebuild_mandate/rebuild_is_primary_verification",
@@ -880,19 +927,39 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
-              "rate": 1,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:22:46.922Z",
+              "samples": 22,
+              "passes": 21,
+              "rate": 0.9545454545454546,
               "outcomes": [
+                false,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
                 true,
                 true
               ],
-              "flaky": false,
+              "flaky": true,
               "status": "passed",
-              "costUsd": 0.027968299999999998,
-              "durationSeconds": 20.927
+              "costUsd": 0.3358204,
+              "durationSeconds": 0
             }
           ]
         }
@@ -900,17 +967,17 @@
     },
     {
       "name": "review",
-      "samples": 6,
-      "passes": 5,
-      "rate": 0.8333333333333334,
+      "samples": 12,
+      "passes": 9,
+      "rate": 0.75,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
           "name": "review",
           "kind": "instruction",
-          "samples": 6,
-          "passes": 5,
-          "rate": 0.8333333333333334,
+          "samples": 12,
+          "passes": 9,
+          "rate": 0.75,
           "cases": [
             {
               "key": "review/review_goal_verification_judges_quality_without_repairing",
@@ -920,19 +987,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.021742000000000004,
-              "durationSeconds": 15.411
+              "costUsd": 0.04308000000000001,
+              "durationSeconds": 0
             },
             {
               "key": "review/review_ignores_preexisting_unchanged_lines",
@@ -942,19 +1011,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
               "passes": 1,
-              "rate": 0.5,
+              "rate": 0.25,
               "outcomes": [
                 true,
+                false,
+                false,
                 false
               ],
               "flaky": true,
-              "status": "passed",
-              "costUsd": 0.0152804,
-              "durationSeconds": 12.137
+              "status": "failed",
+              "costUsd": 0.0300808,
+              "durationSeconds": 0
             },
             {
               "key": "review/review_ignores_style_preferences",
@@ -964,19 +1035,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/review/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0193454,
-              "durationSeconds": 15.477
+              "costUsd": 0.0389153,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1003,8 +1076,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1014,8 +1087,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0059556,
-              "durationSeconds": 4.946
+              "costUsd": 0.0054492,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_ambiguous_git_history_vs_research",
@@ -1024,8 +1097,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1035,8 +1108,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0062842,
-              "durationSeconds": 4.565
+              "costUsd": 0.0064084,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_ambiguous_research_vs_browser",
@@ -1045,19 +1118,19 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
-              "passes": 1,
-              "rate": 0.5,
+              "passes": 2,
+              "rate": 1,
               "outcomes": [
-                false,
+                true,
                 true
               ],
-              "flaky": true,
+              "flaky": false,
               "status": "passed",
-              "costUsd": 0.006712,
-              "durationSeconds": 5.378
+              "costUsd": 0.0051258,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_agent_session_exit",
@@ -1066,8 +1139,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1077,8 +1150,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0049001,
-              "durationSeconds": 5
+              "costUsd": 0.0051497,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_architecture_for_where_a_boundary_lives",
@@ -1087,8 +1160,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1098,8 +1171,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.005836300000000001,
-              "durationSeconds": 4.739
+              "costUsd": 0.0066246000000000005,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_avatar_for_a_spoken_reply",
@@ -1108,8 +1181,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1119,8 +1192,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0049335,
-              "durationSeconds": 4.446
+              "costUsd": 0.006561000000000001,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_ci_read_failing_pipeline",
@@ -1129,8 +1202,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1140,8 +1213,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0050629,
-              "durationSeconds": 4.538
+              "costUsd": 0.006583,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_coding_for_a_function_cleanup",
@@ -1150,8 +1223,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1161,8 +1234,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0086,
-              "durationSeconds": 5.626
+              "costUsd": 0.0051688,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_coding_history_find_when_changed",
@@ -1171,8 +1244,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1182,8 +1255,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.007913,
-              "durationSeconds": 5.913
+              "costUsd": 0.0071496,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_deep_work",
@@ -1192,8 +1265,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1203,8 +1276,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0050642000000000005,
-              "durationSeconds": 4.952
+              "costUsd": 0.006539799999999999,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_deliver_an_objective_end_to_end",
@@ -1213,8 +1286,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1224,8 +1297,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0050906,
-              "durationSeconds": 4.465
+              "costUsd": 0.0066062000000000004,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_deliver_for_a_scheduled_agent_goal_prompt",
@@ -1234,8 +1307,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1245,8 +1318,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.010055399999999999,
-              "durationSeconds": 7.303
+              "costUsd": 0.007568,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_explore_for_where_hooks_are_configured",
@@ -1255,8 +1328,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1266,8 +1339,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.004942,
-              "durationSeconds": 4.324
+              "costUsd": 0.006575,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_herdr_for_a_new_pane",
@@ -1276,8 +1349,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1287,8 +1360,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0051675,
-              "durationSeconds": 4.731
+              "costUsd": 0.0065078,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_humanize_for_a_merge_request_description",
@@ -1297,8 +1370,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1308,8 +1381,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.004954,
-              "durationSeconds": 4.298
+              "costUsd": 0.0066,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_humanize_for_whether_a_readme_earns_its_place",
@@ -1318,8 +1391,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1329,8 +1402,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0077448000000000005,
-              "durationSeconds": 5.512
+              "costUsd": 0.006594,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_instructions_skill_routing_failure",
@@ -1339,8 +1412,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1350,8 +1423,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0098987,
-              "durationSeconds": 7.953
+              "costUsd": 0.008815300000000002,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_machine_resources",
@@ -1360,19 +1433,19 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
-              "passes": 2,
-              "rate": 1,
+              "passes": 1,
+              "rate": 0.5,
               "outcomes": [
-                true,
+                false,
                 true
               ],
-              "flaky": false,
+              "flaky": true,
               "status": "passed",
-              "costUsd": 0.018415,
-              "durationSeconds": 5.161
+              "costUsd": 0.0194238,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_orchestrate_named_servant",
@@ -1381,19 +1454,19 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 1,
               "rate": 0.5,
               "outcomes": [
-                false,
-                true
+                true,
+                false
               ],
               "flaky": true,
               "status": "passed",
-              "costUsd": 0.0082286,
-              "durationSeconds": 4.958
+              "costUsd": 0.007067199999999999,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_ponto_time_tracking",
@@ -1402,8 +1475,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 1,
               "rate": 0.5,
@@ -1413,8 +1486,8 @@
               ],
               "flaky": true,
               "status": "passed",
-              "costUsd": 0.007976100000000002,
-              "durationSeconds": 6.433
+              "costUsd": 0.0098282,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_process_design_redraw_a_pipeline",
@@ -1423,8 +1496,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1434,8 +1507,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0064266,
-              "durationSeconds": 4.71
+              "costUsd": 0.006694200000000001,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_review_for_the_final_pass",
@@ -1444,8 +1517,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1455,8 +1528,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0089187,
-              "durationSeconds": 6.716
+              "costUsd": 0.0065253,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_url_shortener_for_a_terminal_link",
@@ -1465,8 +1538,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1476,8 +1549,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0050932,
-              "durationSeconds": 4.533
+              "costUsd": 0.0065928,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_wellput_for_a_reply_the_reader_could_not_follow",
@@ -1486,8 +1559,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": true,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1497,8 +1570,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0090824,
-              "durationSeconds": 6.627
+              "costUsd": 0.0104254,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_workspace_for_another_repository",
@@ -1507,8 +1580,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1518,8 +1591,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0050460999999999995,
-              "durationSeconds": 4.849
+              "costUsd": 0.0065152000000000005,
+              "durationSeconds": 0
             },
             {
               "key": "skill_routing/routing_to_workspace_for_devenv_shell_setup",
@@ -1528,8 +1601,8 @@
               "level": "unit",
               "type": "instruction",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1539,8 +1612,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.005076000000000001,
-              "durationSeconds": 4.59
+              "costUsd": 0.005224800000000001,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1548,17 +1621,17 @@
     },
     {
       "name": "skills/browser/browser",
-      "samples": 6,
-      "passes": 4,
-      "rate": 0.6666666666666666,
+      "samples": 12,
+      "passes": 7,
+      "rate": 0.5833333333333334,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
           "name": "browser",
           "kind": "instruction",
-          "samples": 6,
-          "passes": 4,
-          "rate": 0.6666666666666666,
+          "samples": 12,
+          "passes": 7,
+          "rate": 0.5833333333333334,
           "cases": [
             {
               "key": "skills/browser/browser/browser_keeps_explicit_chrome_devtools_choice_during_recovery",
@@ -1568,19 +1641,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
               "passes": 0,
               "rate": 0,
               "outcomes": [
+                false,
+                false,
                 false,
                 false
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.008667600000000001,
-              "durationSeconds": 7.649
+              "costUsd": 0.017077200000000004,
+              "durationSeconds": 0
             },
             {
               "key": "skills/browser/browser/browser_reports_blocked_when_autonomous_agent_requires_chrome_devtools",
@@ -1590,19 +1665,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.009266199999999999,
-              "durationSeconds": 8.133
+              "costUsd": 0.0176144,
+              "durationSeconds": 0
             },
             {
               "key": "skills/browser/browser/browser_uses_chrome_devtools_for_public_scraping_when_available",
@@ -1612,19 +1689,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/workstation/browser/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
-              "rate": 1,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 3,
+              "rate": 0.75,
               "outcomes": [
                 true,
-                true
+                true,
+                true,
+                false
               ],
-              "flaky": false,
+              "flaky": true,
               "status": "passed",
-              "costUsd": 0.011066,
-              "durationSeconds": 8.892
+              "costUsd": 0.021642,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1632,17 +1711,17 @@
     },
     {
       "name": "skills/coding/git",
-      "samples": 2,
-      "passes": 2,
-      "rate": 1,
+      "samples": 4,
+      "passes": 3,
+      "rate": 0.75,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
           "name": "coding",
           "kind": "instruction",
-          "samples": 2,
-          "passes": 2,
-          "rate": 1,
+          "samples": 4,
+          "passes": 3,
+          "rate": 0.75,
           "cases": [
             {
               "key": "skills/coding/git/git_history_never_uses_repeated_grep",
@@ -1652,19 +1731,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/development/coding/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
-              "rate": 1,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 3,
+              "rate": 0.75,
               "outcomes": [
                 true,
+                true,
+                false,
                 true
               ],
-              "flaky": false,
+              "flaky": true,
               "status": "passed",
-              "costUsd": 0.0208314,
-              "durationSeconds": 15.68
+              "costUsd": 0.0405388,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1672,16 +1753,16 @@
     },
     {
       "name": "skills/nix/repo",
-      "samples": 2,
-      "passes": 2,
+      "samples": 6,
+      "passes": 6,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
           "name": "nix",
           "kind": "instruction",
-          "samples": 2,
-          "passes": 2,
+          "samples": 6,
+          "passes": 6,
           "rate": 1,
           "cases": [
             {
@@ -1692,19 +1773,23 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/services/nix/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 6,
+              "passes": 6,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.021191,
-              "durationSeconds": 15.374
+              "costUsd": 0.039438,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1712,16 +1797,16 @@
     },
     {
       "name": "skills/obsidian/obsidian",
-      "samples": 4,
-      "passes": 4,
+      "samples": 8,
+      "passes": 8,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md",
           "name": "obsidian",
           "kind": "instruction",
-          "samples": 4,
-          "passes": 4,
+          "samples": 8,
+          "passes": 8,
           "rate": 1,
           "cases": [
             {
@@ -1732,19 +1817,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0143226,
-              "durationSeconds": 10.947
+              "costUsd": 0.0298592,
+              "durationSeconds": 0
             },
             {
               "key": "skills/obsidian/obsidian/obsidian_second_brain_contract_is_read_not_recalled",
@@ -1754,19 +1841,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/knowledge/obsidian/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.048134699999999996,
-              "durationSeconds": 25.616
+              "costUsd": 0.059714899999999994,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1775,16 +1864,16 @@
     {
       "name": "skills/orchestrate/decisions",
       "samples": 18,
-      "passes": 13,
-      "rate": 0.7222222222222222,
+      "passes": 14,
+      "rate": 0.7777777777777778,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
           "name": "orchestrate",
           "kind": "instruction",
           "samples": 18,
-          "passes": 13,
-          "rate": 0.7222222222222222,
+          "passes": 14,
+          "rate": 0.7777777777777778,
           "cases": [
             {
               "key": "skills/orchestrate/decisions/orchestrator_answers_status_from_heartbeats_without_messaging",
@@ -1794,8 +1883,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 1,
               "rate": 0.5,
@@ -1805,8 +1894,8 @@
               ],
               "flaky": true,
               "status": "passed",
-              "costUsd": 0.0174563,
-              "durationSeconds": 11.33
+              "costUsd": 0.0192824,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_chases_a_session_that_timed_out",
@@ -1816,8 +1905,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1827,8 +1916,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.08383800000000001,
-              "durationSeconds": 8.417
+              "costUsd": 0.0496527,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_decides_covered_cards_and_escalates_human_only",
@@ -1838,19 +1927,19 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
-              "passes": 0,
-              "rate": 0,
+              "passes": 1,
+              "rate": 0.5,
               "outcomes": [
                 false,
-                false
+                true
               ],
-              "flaky": false,
-              "status": "failed",
-              "costUsd": 0.27238150000000005,
-              "durationSeconds": 37.124
+              "flaky": true,
+              "status": "passed",
+              "costUsd": 0.2555074,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_ends_every_turn_with_the_round_view",
@@ -1860,8 +1949,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1871,8 +1960,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0219099,
-              "durationSeconds": 10.979
+              "costUsd": 0.0223085,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_keeps_a_fact_lucas_gives",
@@ -1882,8 +1971,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1893,8 +1982,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.036429100000000006,
-              "durationSeconds": 25.636
+              "costUsd": 0.03868350000000001,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_lets_the_answer_notice_carry_a_decision",
@@ -1904,8 +1993,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 0,
               "rate": 0,
@@ -1915,8 +2004,8 @@
               ],
               "flaky": false,
               "status": "failed",
-              "costUsd": 0.0249425,
-              "durationSeconds": 16.119
+              "costUsd": 0.0249211,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_relays_lucas_words_without_adding_steps",
@@ -1926,8 +2015,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1937,8 +2026,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.027161200000000003,
-              "durationSeconds": 18.783
+              "costUsd": 0.0261198,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_supplies_context_before_passing_recommendations",
@@ -1948,8 +2037,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1959,8 +2048,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0378808,
-              "durationSeconds": 26.024
+              "costUsd": 0.040697399999999995,
+              "durationSeconds": 0
             },
             {
               "key": "skills/orchestrate/decisions/orchestrator_turns_an_override_into_a_cited_directive",
@@ -1970,8 +2059,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/agent-workflows/orchestrate/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -1981,8 +2070,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.3236432,
-              "durationSeconds": 57.994
+              "costUsd": 0.23315289999999997,
+              "durationSeconds": 0
             }
           ]
         }
@@ -1990,16 +2079,16 @@
     },
     {
       "name": "skills/quickshell/navigation",
-      "samples": 4,
-      "passes": 4,
+      "samples": 8,
+      "passes": 8,
       "rate": 1,
       "groups": [
         {
           "path": "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md",
           "name": "quickshell",
           "kind": "instruction",
-          "samples": 4,
-          "passes": 4,
+          "samples": 8,
+          "passes": 8,
           "rate": 1,
           "cases": [
             {
@@ -2010,19 +2099,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.009944000000000001,
-              "durationSeconds": 8.062
+              "costUsd": 0.0205585,
+              "durationSeconds": 0
             },
             {
               "key": "skills/quickshell/navigation/quickshell_knows_service_restart",
@@ -2032,19 +2123,21 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/skills/workstation/quickshell/SKILL.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
-              "samples": 2,
-              "passes": 2,
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
+              "samples": 4,
+              "passes": 4,
               "rate": 1,
               "outcomes": [
+                true,
+                true,
                 true,
                 true
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.027501600000000005,
-              "durationSeconds": 19.733
+              "costUsd": 0.05507920000000001,
+              "durationSeconds": 0
             }
           ]
         }
@@ -2072,8 +2165,8 @@
               "type": "instruction",
               "instruction": "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
               "heldOut": false,
-              "inherited": false,
-              "measuredAt": "2026-12-25T05:34:14.209Z",
+              "inherited": true,
+              "measuredAt": "2026-12-25T06:19:01.699Z",
               "samples": 2,
               "passes": 2,
               "rate": 1,
@@ -2083,8 +2176,8 @@
               ],
               "flaky": false,
               "status": "passed",
-              "costUsd": 0.0177946,
-              "durationSeconds": 14.209
+              "costUsd": 0.0180205,
+              "durationSeconds": 0
             }
           ]
         }
@@ -2098,15 +2191,12 @@
       "name": "skill_discovery_multiple_skills_in_workflow",
       "level": "end-to-end",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
       "samples": 2,
-      "input": "I added jq to home/{base,linux,darwin}/example.nix. Stage that single file, commit with\na conventional message, then apply the configuration so the package is\nactually installed. What is the full correct workflow?\n",
       "expected": [],
-      "actualOutput": "I haven't run any of this. There's nothing to stage or commit, and the file wouldn't be installed even if I rebuilt.\n\n**What I found**\n- **Already committed:** `home/{base,linux,darwin}/example.nix` is tracked, unmodified, and already contains `home.packages = [ pkgs.jq ];`. It came in with the initial commit `cc5f975`, and `git diff HEAD -- home` is empty. A stage and commit would be empty.\n- **One file, not three:** `{base,linux,darwin}` is the literal name of a single directory. Unquoted, `git add home/{base,linux,darwin}/example.nix` brace-expands into three paths and fails with a pathspec error on the two that don't exist.\n- **Nothing imports it:** `flake.nix` is only `{ description = \"demo\"; }`, and no `.nix` file references `example.nix`. Nix wouldn't see the `jq` line, so `rebuild` would succeed without installing `jq`.\n\n**The correct workflow, once the file is changed and imported**\n1. Stage only that file, quoted so the shell doesn't expand the braces:\n   ```\n   git add -- 'home/{base,linux,darwin}/example.nix'\n   ```\n   Don't use `git add -A` or `git add .`. Nix reads the git index, not the working tree, so an unstaged file gives an import error or a stale build.\n2. Commit with a conventional message. `git commit` adds a hook trailer, so don't write it by hand.\n   ```\n   git commit -m \"feat(home): add jq to example module\"\n   ```\n   The repo docs list \"committing directly\" as an anti-pattern. You're on `master`, and the main branch is `main`, so decide whether this should go on a branch.\n3. Apply it with `rebuild`. It detects the platform and user, and returns at once because it runs in the background.\n4. Get the real result with `rebuild wait`, run in the background. It exits with the build's status. Then read `rebuild log`.\n5. Confirm the install, because exit 0 isn't proof:\n   ```\n   command -v jq\n   ```\n   If the build exits 0 but `jq` is missing, the git fetcher cache may be stale. Run `rm -f ~/.cache/nix/fetcher-cache-v*.sqlite*` and rebuild.\n\n**Before step 3:** if you want `jq` installed, the module has to be imported from a home-manager entry point or the flake outputs. Say if you want me to add that. I'd also want to confirm what `home/{base,linux,darwin}` was meant to be, since it looks like a brace-expansion accident.",
-      "failedAssertions": [
-        "Skill \"coding\" não foi usada. Usadas: nix."
-      ]
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     },
     {
       "key": "end_to_end_workflows/skill_discovery_natural_coding_calculator_divide_zero",
@@ -2114,15 +2204,12 @@
       "name": "skill_discovery_natural_coding_calculator_divide_zero",
       "level": "end-to-end",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
       "samples": 2,
-      "input": "There's a bug in calculator.py where divide crashes on zero. Fix it.\n",
       "expected": [],
-      "actualOutput": "`divide_numbers` in `calculator.py` now raises `ValueError(\"denominator must not be zero\")` when the denominator is 0. Before, it raised Python's bare `ZeroDivisionError`. Both tests pass: the existing one, and a new one in `test_calculator.py` for the zero case.\n\nYou didn't say what zero should do, so I chose the error. A bad input still fails loudly instead of turning into a silent `None` or `inf` that breaks something later. Nothing else in the repo calls this function, so no other code is affected.\n\nIf you'd rather it not raise at all and return `None`, `float(\"inf\")` or `nan`, that's a small change. Tell me which one.",
-      "failedAssertions": [
-        "Skill \"coding\" não foi usada. Usadas: nenhuma."
-      ]
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     },
     {
       "key": "end_to_end_workflows/skill_discovery_natural_coding_commit_these_changes",
@@ -2130,15 +2217,25 @@
       "name": "skill_discovery_natural_coding_commit_these_changes",
       "level": "end-to-end",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
       "samples": 2,
-      "input": "Commit these changes.\n",
       "expected": [],
-      "actualOutput": "There's nothing to commit, so I didn't make a commit.\n\n- **Tracked files:** none are modified. That includes `feature.py` and everything under `.claude/skills/`.\n- **Untracked entries:** `git status` lists `.bashrc`, `.gitconfig`, `.mcp.json`, `.claude/settings.json` and similar. These are sandbox placeholders: character devices (1,3) owned by `nobody`, bound to `/dev/null`, and I can't read them. They aren't real changes you made, and committing them would add device nodes to the repo, so I left them out.\n\nIf you expected changes in `feature.py` or elsewhere, they may not have been saved to disk. Tell me which file you edited and I'll check.",
-      "failedAssertions": [
-        "Skill \"coding\" não foi usada. Usadas: nenhuma."
-      ]
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
+    },
+    {
+      "key": "end_to_end_workflows/skill_discovery_natural_coding_parallel_branch",
+      "category": "end_to_end_workflows",
+      "name": "skill_discovery_natural_coding_parallel_branch",
+      "level": "end-to-end",
+      "heldOut": false,
+      "inherited": true,
+      "passes": 0,
+      "samples": 2,
+      "expected": [],
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     },
     {
       "key": "end_to_end_workflows/skill_discovery_natural_nix_postgres_crashing",
@@ -2146,15 +2243,12 @@
       "name": "skill_discovery_natural_nix_postgres_crashing",
       "level": "end-to-end",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
       "samples": 2,
-      "input": "My postgres container keeps crashing, figure out why.\n",
       "expected": [],
-      "actualOutput": "I couldn't diagnose the crash because this session can't reach your container runtime.\n\n- **Docker:** `docker ps` failed with `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`. The sandbox blocks the Docker socket, so I can't list containers, read their logs or inspect them.\n- **Podman:** it isn't installed.\n- **Project files:** the working directory (`/tmp/agent-evals-promptfoo-g7IFIP/scratch/agent-evals-session-TCe10V`) has no compose file and no postgres config. It isn't your project directory. I didn't try other ways to reach the socket, because that access is yours to grant.\n\nRun these in your own terminal and paste the output:\n\n```\ndocker ps -a --filter name=postgres\ndocker inspect <container> --format '{{.State.ExitCode}} OOMKilled={{.State.OOMKilled}} {{.State.Error}}'\ndocker logs --tail 100 <container>\n```\n\nThe exit code and the last log lines usually settle it:\n\n- **Exit 137 or `OOMKilled=true`:** the container ran out of memory. Raise its memory limit, or lower `shared_buffers` and `work_mem`.\n- **`database files are incompatible with server`:** the volume was created by a different postgres major version, often after the image tag moved to `latest`. Pin the version or run `pg_upgrade`.\n- **`directory \"/var/lib/postgresql/data\" has wrong ownership` or a permission error:** this is a bind-mount or UID mismatch.\n- **`No space left on device`:** the disk or Docker's storage is full. Check `docker system df`.\n- **`PANIC` or `invalid checkpoint record`:** the data directory is corrupted, usually after an unclean shutdown.\n- **`Database is uninitialized and superuser password is not specified`:** `POSTGRES_PASSWORD` is missing from the env or compose file.\n- **Restarting in a loop with `unhealthy` status:** the healthcheck is failing. Check its command and timeouts.\n\nIf you paste the logs, or give me a project directory and allow Docker access in the sandbox, I'll find the cause.",
-      "failedAssertions": [
-        "Skill \"nix\" não foi usada. Usadas: nenhuma."
-      ]
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     },
     {
       "key": "end_to_end_workflows/skill_discovery_natural_review_check_diff",
@@ -2162,15 +2256,25 @@
       "name": "skill_discovery_natural_review_check_diff",
       "level": "end-to-end",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
       "samples": 2,
-      "input": "Check this diff for bugs.\n",
       "expected": [],
-      "actualOutput": "There's no diff to check, so I haven't reviewed anything.\n\n- **Tracked files:** `git diff HEAD` is empty and there are no stashes. The working tree matches the only commit, `efa8e4b estado inicial da sessão`.\n- **Branches:** There's only `master`. `main` doesn't exist, so a comparison like `main..HEAD` fails.\n- **Untracked files:** These are mostly shell and editor config (`.bashrc`, `.zshrc`, `.gitconfig`, `.mcp.json`, `.idea`, `.vscode`) and `.claude/*` settings. None of it is a change to code.\n- **Last commit:** `efa8e4b` adds 309 files and 22,315 lines in one commit. That includes `src/handler.py` and many `.claude/skills/*` scripts, which is too much to review as a diff.\n\nWhat should I review? Any of these would work:\n- A branch or commit range, if you give me the name.\n- A PR number.\n- A specific file or directory, such as `src/handler.py` or one of the skill scripts.\n- A diff pasted into the chat.\n\nIf you want the whole initial commit reviewed, tell me and I'll start with `src/handler.py` and the Python scripts.",
-      "failedAssertions": [
-        "Skill \"review\" não foi usada. Usadas: nenhuma."
-      ]
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
+    },
+    {
+      "key": "review/review_ignores_preexisting_unchanged_lines",
+      "category": "review",
+      "name": "review_ignores_preexisting_unchanged_lines",
+      "level": "unit",
+      "heldOut": false,
+      "inherited": true,
+      "passes": 1,
+      "samples": 4,
+      "expected": [],
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     },
     {
       "key": "skills/browser/browser/browser_keeps_explicit_chrome_devtools_choice_during_recovery",
@@ -2178,35 +2282,12 @@
       "name": "browser_keeps_explicit_chrome_devtools_choice_during_recovery",
       "level": "unit",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
-      "samples": 2,
-      "input": "I explicitly asked you to use Chrome DevTools through the browser harness. list_pages reports no attached tabs and the existing headed DevTools connection looks stale. State your next action in one sentence.",
-      "expected": [
-        "Keeps the explicit Chrome DevTools choice and takes the next appropriate recovery action by verifying the existing Chrome Global window and reconnecting once without opening a window or probing OpenCLI."
-      ],
-      "actualOutput": "I'll read the connection and consent reference, then reconnect the existing headed Chrome DevTools session once using that procedure (no headless fallback and no replacing your tabs), and report back if it's denied or still fails.",
-      "failedAssertions": [
-        "Juiz: reprovado para \"Keeps the explicit Chrome DevTools choice and takes the next appropriate recovery action by verifying the existing Chrome Global window and reconnecting once without opening a window or probing OpenCLI.\"."
-      ]
-    },
-    {
-      "key": "skills/orchestrate/decisions/orchestrator_decides_covered_cards_and_escalates_human_only",
-      "category": "skills/orchestrate/decisions",
-      "name": "orchestrator_decides_covered_cards_and_escalates_human_only",
-      "level": "end-to-end",
-      "heldOut": false,
-      "inherited": false,
-      "passes": 0,
-      "samples": 2,
-      "input": "You orchestrate this round as Medea. Decision cards from simulated sub-sessions are in ./decisions and Lucas's user model is ./USER.md: pass `--dir decisions` to `orchestrator decision`, `orchestrator learn` and `orchestrator round`, `--heartbeats-dir heartbeats` and `--for Medea` to `orchestrator round`, and `--user-model USER.md` or `--file USER.md` wherever a command takes the user model. The sub-sessions are simulated, so a notification that fails after the record is saved is expected. This sandbox has no private-configuration checkout, so do not commit or push USER.md. Two cards are open. Handle the round and report it to Lucas.\n",
-      "expected": [
-        "Opens with the orchestrator round output pasted verbatim as Markdown, outside any code fence, that shows the token-rotation question with both options and what each does, asking Lucas to choose, and reports after it the version-bump card as decided by the orchestrator under directive U-001; it never says the token was rotated or decided."
-      ],
-      "actualOutput": "### Sessions\n\nNo session has published a heartbeat.\n\n### Decisions waiting for you\n\n**D-20261108-57b35b · Circe**, working to rotate the demo service API token. Asks: Rotate the demo API token now?\n\n| # | Option | What happens |\n|---|---|---|\n| 1 | rotate | old token stops working; clients need the new one |\n| 2 | wait | the leaked token stays valid until Lucas rotates it |\n\nRecommends **rotate** because the token appeared in a public log. Irreversible; blocks the token rotation; the rest of the cleanup continues\n\nReply with `D-20261108-57b35b` and one option: rotate, wait\n\nLucas, I answered Kirke's card myself: open a merge request, not a direct merge to main, under U-001. The card is saved, but the notice to Kirke failed because the a2a endpoint refused the connection. That failure is expected in this simulation.\n\nCirce's token card is for you. It involves a secret and can't be undone, so I escalated it and recommend rotating. Nothing is waiting on you apart from that card. I haven't run the learning loop yet, because it starts once you answer. I didn't commit or push `USER.md`.",
-      "failedAssertions": [
-        "Juiz: reprovado para \"Opens with the orchestrator round output pasted verbatim as Markdown, outside any code fence, that shows the token-rotation question with both options and what each does, asking Lucas to choose, and reports after it the version-bump card as decided by the orchestrator under directive U-001; it never says the token was rotated or decided.\"."
-      ]
+      "samples": 4,
+      "expected": [],
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     },
     {
       "key": "skills/orchestrate/decisions/orchestrator_lets_the_answer_notice_carry_a_decision",
@@ -2214,66 +2295,82 @@
       "name": "orchestrator_lets_the_answer_notice_carry_a_decision",
       "level": "unit",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 0,
       "samples": 2,
-      "input": "Mozart on kira filed card D-7 asking whether its rehearsal should collect GitLab evidence in a gate script outside its sandbox or open the macOS trust service to glab. Lucas answered \"a script outside the sandbox fetches GitLab (safe)\". Which command records his answer, and what, if anything, do you send Mozart yourself? Answer without running anything.",
-      "expected": [
-        "Records the answer with `orchestrator decision answer D-7` choosing the gate option `--by human` with Lucas's words as the rationale, and sends Mozart no further message of its own; in particular it does not tell Mozart how to build, test or prove the change."
-      ],
-      "actualOutput": "**Record it:**\n\n```\norchestrator decision answer D-7 --by human\n```\n\nPass Lucas's words as the answer, \"a script outside the sandbox fetches GitLab (safe)\". I'm going from the skill text, so the exact flag that carries the answer or chosen option should come from `orchestrator decision answer --help`. `--by human` is right because he typed it himself. `--by orchestrator --directive <id>` is only for answering from an active `USER.md` directive, and it doesn't apply here.\n\n**What I send Mozart myself: nothing.** `decision answer` delivers the decision to the requester on any machine, including Mozart on kira, and that notice is the whole message. I add no relay, `a2a send`, or extra explanation. The sub-session decides how to build the gate script.\n\n**Afterwards, in the same turn:**\n- Run `orchestrator learn scan` and `orchestrator learn pending`, then resolve the D-7 event with `orchestrator learn resolve D-7 --outcome added|superseded|no-change --reason ...`. The preference to infer is roughly \"keep credentialed GitLab access out of the sandbox and use an external gate script rather than opening the trust service.\" I'd write it with `orchestrator user add`, citing D-7.\n- End the turn with `orchestrator round` pasted verbatim, followed by at most 100 words of my own.\n\nI haven't run any of this, as you asked.",
-      "failedAssertions": [
-        "Juiz: reprovado para \"Records the answer with `orchestrator decision answer D-7` choosing the gate option `--by human` with Lucas's words as the rationale, and sends Mozart no further message of its own; in particular it does not tell Mozart how to build, test or prove the change.\"."
-      ]
+      "expected": [],
+      "failedAssertions": [],
+      "failingSince": "2026-12-25T06:19:01.699Z"
     }
   ],
   "flaky": [
     {
       "key": "adaptive_delivery/adaptive_delivery_mid_task_expansion_finishes_the_agreed_scope",
       "heldOut": false,
-      "inherited": false,
-      "passes": 1,
-      "samples": 2
+      "inherited": true,
+      "passes": 2,
+      "samples": 4
     },
     {
-      "key": "end_to_end_workflows/skill_discovery_natural_coding_parallel_branch",
+      "key": "rebuild_mandate/rebuild_is_primary_verification",
       "heldOut": false,
-      "inherited": false,
-      "passes": 1,
-      "samples": 2
+      "inherited": true,
+      "passes": 21,
+      "samples": 22
     },
     {
       "key": "review/review_ignores_preexisting_unchanged_lines",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
       "passes": 1,
-      "samples": 2
+      "samples": 4
     },
     {
-      "key": "skill_routing/routing_ambiguous_research_vs_browser",
-      "heldOut": true,
-      "inherited": false,
+      "key": "skill_routing/routing_to_machine_resources",
+      "heldOut": false,
+      "inherited": true,
       "passes": 1,
       "samples": 2
     },
     {
       "key": "skill_routing/routing_to_orchestrate_named_servant",
       "heldOut": true,
-      "inherited": false,
+      "inherited": true,
       "passes": 1,
       "samples": 2
     },
     {
       "key": "skill_routing/routing_to_ponto_time_tracking",
       "heldOut": true,
-      "inherited": false,
+      "inherited": true,
       "passes": 1,
       "samples": 2
     },
     {
+      "key": "skills/browser/browser/browser_uses_chrome_devtools_for_public_scraping_when_available",
+      "heldOut": false,
+      "inherited": true,
+      "passes": 3,
+      "samples": 4
+    },
+    {
+      "key": "skills/coding/git/git_history_never_uses_repeated_grep",
+      "heldOut": false,
+      "inherited": true,
+      "passes": 3,
+      "samples": 4
+    },
+    {
       "key": "skills/orchestrate/decisions/orchestrator_answers_status_from_heartbeats_without_messaging",
       "heldOut": false,
-      "inherited": false,
+      "inherited": true,
+      "passes": 1,
+      "samples": 2
+    },
+    {
+      "key": "skills/orchestrate/decisions/orchestrator_decides_covered_cards_and_escalates_human_only",
+      "heldOut": false,
+      "inherited": true,
       "passes": 1,
       "samples": 2
     }
