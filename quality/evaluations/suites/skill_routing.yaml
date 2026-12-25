@@ -8,7 +8,7 @@ casos:
 
       all-skills - Route requests for these indexed capabilities to all-skills, then load the nested skill it names: arr-stack, background-waits, desktop, home-assistant, machine-resources, media-generation, obsidian, passwords, quickshell, rex, ril, supervised-session, twitter
 
-      agent-api - Make videos, promos, short films and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, run jobs on other compute hosts, and read or set directives. Use for any request to make a video.
+      agent-api - Make videos, promos and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, compute jobs on other hosts, and directives. Use for any request to make a video.
 
       agent-session - Restart, compact, or exit the current Claude Code, Codex, or OpenCode session from inside it. Use to apply a configuration change, resume work without waiting for input, compact context, or end a finished session.
 

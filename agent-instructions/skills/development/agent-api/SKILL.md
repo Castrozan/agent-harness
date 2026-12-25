@@ -1,6 +1,6 @@
 ---
 name: agent-api
-description: Make videos, promos, short films and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, run jobs on other compute hosts, and read or set directives. Use for any request to make a video.
+description: Make videos, promos and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, compute jobs on other hosts, and directives. Use for any request to make a video.
 ---
 
 ### Consumer boundary
