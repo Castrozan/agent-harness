@@ -78,9 +78,12 @@ documentation and types before assuming it lacks a capability.
 ### Coding
 
 When creating or changing owned code, add no comments, docstrings, section banners, commented-out code, TODO notes, or
-FIXME notes; use names and structure for explanation. Preserve existing comments unless the task removes them; never use
-them to permit new ones. Generated or vendored code is not owned code; leave its body and its comments alone. Required
-syntax directives are not explanatory comments.
+FIXME notes; use names and structure for explanation. Preserve existing comments unless the task removes them. Generated
+or vendored code is not owned code; leave its body and its comments alone. Required syntax directives are not
+explanatory comments.
+
+In a file already full of comments, add only a few, far sparser than the code around them, so the file thins out toward
+none. Being asked to match its style does not raise that amount.
 
 Use complete descriptive domain names; never abbreviate merely for length.
 

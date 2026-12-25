@@ -16,8 +16,7 @@ SHAPE_ADVICE = (
 ADVICE_BY_RULE = {
     COMMENT_RULE: (
         "This edit added comments:",
-        "Delete every one of them in your next edit, even if the rest of the file is "
-        "commented. If one holds a reason the code cannot show, move it to a name, a "
+        "Delete every one of them in your next edit. If one holds a reason the code cannot show, move it to a name, a "
         "test or the commit message. Keep only a comment the user asked for, one you "
         "moved, or one a tool reads, and name each comment you keep in your reply.",
     ),
@@ -29,6 +28,19 @@ ADVICE_BY_RULE = {
 }
 
 
+def _advice_for_rule(rule: str, allowed_comments: int) -> tuple[str, str]:
+    if rule == COMMENT_RULE and allowed_comments:
+        return (
+            "This edit added more comments than this file should gain:",
+            f"The file is already commented and is being thinned out, so keep at most "
+            f"{allowed_comments} of the comments you added, even if asked to match its "
+            "style. Keep those giving a reason the code cannot show, and delete the rest "
+            "in your next edit. Leave the older comments alone. A comment the user asked "
+            "for by name, one you moved, or one a tool reads does not count.",
+        )
+    return ADVICE_BY_RULE.get(rule, SHAPE_ADVICE)
+
+
 def _listed(file_path: Path, findings: list[ShapeFinding]) -> str:
     lines = [
         f"- {file_path}:{finding.line} {finding.message}"
@@ -38,10 +50,12 @@ def _listed(file_path: Path, findings: list[ShapeFinding]) -> str:
     return "\n".join(lines + [f"- and {unlisted} more"] * bool(unlisted))
 
 
-def advice_text(file_path: Path, findings: list[ShapeFinding]) -> str:
+def advice_text(
+    file_path: Path, findings: list[ShapeFinding], allowed_comments: int
+) -> str:
     findings_by_advice: dict[tuple[str, str], list[ShapeFinding]] = {}
     for finding in findings:
-        advice = ADVICE_BY_RULE.get(finding.rule, SHAPE_ADVICE)
+        advice = _advice_for_rule(finding.rule, allowed_comments)
         findings_by_advice.setdefault(advice, []).append(finding)
     return "\n\n".join(
         f"{problem}\n{_listed(file_path, listed)}\n{remedy}"

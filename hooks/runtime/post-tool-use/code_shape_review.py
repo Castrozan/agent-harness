@@ -3,10 +3,15 @@ from __future__ import annotations
 import tempfile
 from collections import defaultdict
 from pathlib import Path
+from typing import NamedTuple
 
 from code_shape_advice import advice_text
 from code_shape_analyzers import JAVASCRIPT_EXTENSIONS, ShapeFinding, shape_findings
-from code_shape_comments import comment_findings
+from code_shape_comments import (
+    COMMENT_RULE,
+    allowed_new_comments,
+    comment_findings,
+)
 from code_shape_cycles import import_cycles_before_and_after
 from code_shape_git import committed_contents, run_git
 from session_scoped_path_ledger import (
@@ -71,14 +76,35 @@ def _findings_in_isolation(file_name: str, contents: bytes) -> list[ShapeFinding
         return comment_findings(directory) + shape_findings(directory, extension)
 
 
-def introduced_findings(file_path: Path) -> list[ShapeFinding]:
+class IntroducedShape(NamedTuple):
+    findings: list[ShapeFinding]
+    allowed_comments: int
+
+
+def _comment_count(findings: list[ShapeFinding]) -> int:
+    return sum(finding.rule == COMMENT_RULE for finding in findings)
+
+
+def _without_allowed_comments(
+    findings: list[ShapeFinding], allowed_comments: int
+) -> list[ShapeFinding]:
+    if _comment_count(findings) > allowed_comments:
+        return findings
+    return [finding for finding in findings if finding.rule != COMMENT_RULE]
+
+
+def introduced_shape(file_path: Path) -> IntroducedShape:
     committed, current = committed_contents(file_path), file_path.read_bytes()
     before = _findings_in_isolation(file_path.name, committed)
     after = _findings_in_isolation(file_path.name, current)
+    allowed_comments = allowed_new_comments(committed, current, _comment_count(before))
     if file_path.suffix.lower() in JAVASCRIPT_EXTENSIONS:
         cycles_before, cycles_after = import_cycles_before_and_after(file_path)
         before, after = before + cycles_before, after + cycles_after
-    return _worsened(_with_source(before, committed), _with_source(after, current))
+    worsened = _worsened(_with_source(before, committed), _with_source(after, current))
+    return IntroducedShape(
+        _without_allowed_comments(worsened, allowed_comments), allowed_comments
+    )
 
 
 def _unreported(
@@ -98,5 +124,6 @@ def _unreported(
 def advice_for(session_id: str, file_path: Path) -> str | None:
     if not _is_owned_source(file_path):
         return None
-    fresh = _unreported(session_id, file_path, introduced_findings(file_path))
-    return advice_text(file_path, fresh) if fresh else None
+    introduced = introduced_shape(file_path)
+    fresh = _unreported(session_id, file_path, introduced.findings)
+    return advice_text(file_path, fresh, introduced.allowed_comments) if fresh else None
