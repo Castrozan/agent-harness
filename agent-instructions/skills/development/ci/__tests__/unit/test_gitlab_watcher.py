@@ -112,7 +112,7 @@ def test_skipped_unstarted_job_has_no_trace_request(pipeline, tmp_path):
     "error,status,outcome",
     [
         (KeyboardInterrupt(), 130, "interrupted"),
-        (subprocess.TimeoutExpired("glab", 1), 124, "timeout"),
+        (subprocess.TimeoutExpired("glab", 1), 2, "error"),
         (subprocess.CalledProcessError(1, ["glab", "api"]), 2, "error"),
         (ValueError("invalid metadata"), 2, "error"),
     ],

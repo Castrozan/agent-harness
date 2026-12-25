@@ -1,5 +1,8 @@
+import subprocess
+
 CONSECUTIVE_TRANSIENT_FAILURE_LIMIT = 5
 RETRY_PAUSE_SECONDS = 15
+REMOTE_READ_FAILURES = (subprocess.CalledProcessError, subprocess.TimeoutExpired)
 
 
 class ConsecutiveTransientFailures:

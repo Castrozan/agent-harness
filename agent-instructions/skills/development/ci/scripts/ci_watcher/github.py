@@ -3,6 +3,7 @@ import subprocess
 import time
 
 from ci_watcher.transient_failures import (
+    REMOTE_READ_FAILURES,
     RETRY_PAUSE_SECONDS,
     ConsecutiveTransientFailures,
 )
@@ -62,7 +63,7 @@ def _final_status_or_none(target, watcher_status, failures):
         return 0
     try:
         conclusion = _completed_run_conclusion(target)
-    except subprocess.CalledProcessError as error:
+    except REMOTE_READ_FAILURES as error:
         failures.record(f"reading the run status failed: {error}")
         return None
     if conclusion is None:
@@ -100,7 +101,7 @@ def _view_verdict(target, directory):
         while True:
             try:
                 return _view_run(target, RUN_VERDICT_FIELDS)
-            except subprocess.CalledProcessError as error:
+            except REMOTE_READ_FAILURES as error:
                 failures.record(f"reading the run verdict failed: {error}")
                 _pause_before_retry(output, "reading the run verdict failed", deadline)
 

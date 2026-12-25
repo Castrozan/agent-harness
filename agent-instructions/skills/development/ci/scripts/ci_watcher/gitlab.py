@@ -9,6 +9,7 @@ from forge.native import (
     remaining_timeout,
 )
 from ci_watcher.transient_failures import (
+    REMOTE_READ_FAILURES,
     RETRY_PAUSE_SECONDS,
     ConsecutiveTransientFailures,
 )
@@ -57,7 +58,7 @@ def _pipeline_and_jobs(repository, run, deadline):
 def _pipeline_snapshot_or_none(repository, run, deadline, failures, progress):
     try:
         snapshot = _pipeline_and_jobs(repository, run, deadline)
-    except subprocess.CalledProcessError as error:
+    except REMOTE_READ_FAILURES as error:
         failures.record(f"reading pipeline {run} failed: {error}")
         progress.write("reading the pipeline failed; retrying\n")
         progress.flush()

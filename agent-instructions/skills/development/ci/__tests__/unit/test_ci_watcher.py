@@ -91,6 +91,7 @@ def test_collects_one_terminal_verdict_and_all_job_logs(
         ([1], ["completed"], "passed", 0, 1),
         ([1] * 8 + [0], ["in_progress"] * 8, "passed", 0, 9),
         ([1] * 5, ["unreachable"] * 5, "error", 2, 5),
+        ([1, 0], ["hung"], "passed", 0, 2),
     ],
 )
 def test_a_dropped_watch_restarts_until_the_status_read_fails_five_in_a_row(
@@ -115,6 +116,8 @@ def test_a_dropped_watch_restarts_until_the_status_read_fails_five_in_a_row(
             run_status = next(statuses)
             if run_status == "unreachable":
                 raise subprocess.CalledProcessError(1, command)
+            if run_status == "hung":
+                raise subprocess.TimeoutExpired(command, options["timeout"])
             conclusion = "success" if run_status == "completed" else ""
             return subprocess.CompletedProcess(
                 command, 0, json.dumps({"status": run_status, "conclusion": conclusion})

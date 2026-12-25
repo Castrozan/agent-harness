@@ -1,7 +1,10 @@
 import subprocess
 import time
 
-from ci_watcher.transient_failures import ConsecutiveTransientFailures
+from ci_watcher.transient_failures import (
+    REMOTE_READ_FAILURES,
+    ConsecutiveTransientFailures,
+)
 from ci_watcher.watcher import collect_verdict
 
 READ_INTERVAL_SECONDS = 30
@@ -31,7 +34,7 @@ class ChangeWatch:
         while True:
             try:
                 answer = reader(*values)
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            except REMOTE_READ_FAILURES as error:
                 self.failures.record(f"reading the change failed: {error}")
                 self._pause()
                 continue
