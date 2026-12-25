@@ -10,6 +10,7 @@ from code_shape_analyzers import ANALYZER_TIMEOUT_SECONDS, ShapeFinding
 
 COMMENT_RULE = "comment"
 MAXIMUM_QUOTED_CHARACTERS = 80
+COMMENT_THINNING_FACTOR = 4
 COMMENT_KINDS_BY_LANGUAGE = {
     "Python": ("comment",),
     "Bash": ("comment",),
