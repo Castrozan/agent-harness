@@ -7,13 +7,10 @@ JUDGING_TIMEOUT_SECONDS = 5
 
 
 def broken_law(command: str, directory: str, may_destroy: bool) -> str:
-    fleet_kernel = shutil.which(FLEET_KERNEL_COMMAND)
-    if fleet_kernel is None:
-        return ""
     restrictions = [] if may_destroy else ["--no-destruction"]
     try:
         judged = subprocess.run(
-            [fleet_kernel, "command", directory, *restrictions],
+            [FLEET_KERNEL_COMMAND, "command", directory, *restrictions],
             input=command,
             capture_output=True,
             encoding="utf-8",
