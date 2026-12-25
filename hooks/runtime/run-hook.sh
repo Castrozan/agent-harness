@@ -15,6 +15,8 @@ if [[ ! -f "$HOOK_SCRIPT" ]]; then
 fi
 
 export DOTFILES_WELLPUT_HOOK="@wellputReplyHook@"
+export DOTFILES_CODE_SHAPE_RUFF="@codeShapeRuff@"
+export DOTFILES_CODE_SHAPE_BIOME="@codeShapeBiome@"
 
 readonly HOOK_BYTECODE_CACHE_DIRECTORY="${XDG_CACHE_HOME:-$HOME/.cache}/claude-code-hooks/pycache"
 

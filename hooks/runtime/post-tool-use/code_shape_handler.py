@@ -13,7 +13,7 @@ from session_scoped_path_ledger import append_to_session_ledger, read_session_le
 REPORTED_LEDGER_NAME = "code-shape-reported"
 GIT_TIMEOUT_SECONDS = 5
 NOT_IGNORED_EXIT_CODE = 1
-UNOWNED_DIRECTORY_NAMES = frozenset({"node_modules", "vendor", "dist", "build"})
+UNOWNED_DIRECTORY_NAMES = frozenset({"node_modules", "vendor"})
 
 
 def _git(file_path: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:

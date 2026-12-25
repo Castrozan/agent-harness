@@ -28,6 +28,8 @@ pkgs.runCommandLocal "agent-hook-scripts" { } ''
   patchShebangs "$out/run-hook.sh"
   substituteInPlace "$out/run-hook.sh" \
     --replace-fail "@hookPythonInterpreter@" "${hookPythonInterpreter}" \
+    --replace-fail "@codeShapeRuff@" "${lib.getExe pkgs.ruff}" \
+    --replace-fail "@codeShapeBiome@" "${lib.getExe pkgs.biome}" \
     --replace-fail "@wellputReplyHook@" "${wellputSource}/hooks/reply_hook.py"
   substituteInPlace "$out/servant_identity_handler.py" \
     --replace-fail "@servantsDomainDirectory@" "${servantsDomainDirectory}"

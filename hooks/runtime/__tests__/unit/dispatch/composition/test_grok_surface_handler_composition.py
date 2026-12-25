@@ -44,6 +44,7 @@ HANDLERS_REQUIRED_ON_THE_GROK_SURFACE = {
         "record_changed_nix_file_handler",
         "record_dotfiles_write_handler",
         "commit_dotfiles_edit_handler",
+        "code_shape_handler",
         "record_skill_invocation_handler",
         "line_count_limit_guard_handler",
     },
