@@ -113,11 +113,7 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher="Write|Edit",
     ),
     HookHandler(
-        handler_module_name="documentation_authoring_router_handler",
-        tool_matcher="Write|Edit",
-    ),
-    HookHandler(
-        handler_module_name="ci_workflow_authoring_router_handler",
+        handler_module_name="skill_gated_file_router_handler",
         tool_matcher="Write|Edit",
     ),
     HookHandler(

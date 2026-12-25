@@ -45,9 +45,7 @@ def test_tool_specific_handlers_carry_their_matchers():
         handlers["agent_instruction_file_authoring_router_handler"].tool_matcher
         == "Write|Edit"
     )
-    assert (
-        handlers["documentation_authoring_router_handler"].tool_matcher == "Write|Edit"
-    )
+    assert handlers["skill_gated_file_router_handler"].tool_matcher == "Write|Edit"
     assert handlers["directory_entry_guard_handler"].tool_matcher == "Write|Edit"
 
 

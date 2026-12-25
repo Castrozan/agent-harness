@@ -7,8 +7,6 @@ import subprocess
 from pathlib import Path
 from typing import NamedTuple
 
-from code_shape_languages import PYTHON_EXTENSIONS
-
 ANALYZER_TIMEOUT_SECONDS = 5
 MAXIMUM_NESTED_BLOCKS = 4
 MAXIMUM_COMPLEXITY = 10
@@ -105,4 +103,4 @@ def _javascript_findings(directory: Path) -> list[ShapeFinding]:
 
 def analyzer_for(file_path: str):
     extension = Path(file_path).suffix.lower()
-    return _python_findings if extension in PYTHON_EXTENSIONS else _javascript_findings
+    return _python_findings if extension == ".py" else _javascript_findings

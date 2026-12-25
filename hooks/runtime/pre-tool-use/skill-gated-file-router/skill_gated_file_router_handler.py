@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 
 _MODULE_DIRECTORY = os.path.dirname(os.path.realpath(__file__))
@@ -44,34 +45,52 @@ DOCUMENTATION_AUTHORING_DIRECTIVE = (
     "Then re-attempt this edit applying those standards."
 )
 
+CI_WORKFLOW_PATH_PATTERN = re.compile(
+    r"/\.github/(workflows|actions)/.*\.ya?ml$|/\.gitlab-ci\.yml$"
+)
 
-def has_loaded_humanize_skill_this_session(session_id):
-    return skill_loaded_marker.has_skill_loaded("humanize", session_id)
-
-
-def is_vendored_tree_path(path_parts):
-    return any(part.lower() in VENDORED_TREE_DIRECTORY_PARTS for part in path_parts)
+CI_WORKFLOW_AUTHORING_DIRECTIVE = (
+    "BLOCKED: this file defines CI, so load the ci skill into this session before "
+    "editing it. Use Skill(skill='dotfiles:ci') where supported; on Codex, run a "
+    "standalone cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/ci/SKILL.md "
+    "and read its complete output. Then re-attempt this edit applying it."
+)
 
 
 def is_documentation_file(file_path):
-    if not file_path:
+    path_parts = list(map(str.lower, path_components(file_path)))
+    if not file_path.lower().endswith(".md"):
         return False
-    path_parts = path_components(file_path)
-    if is_vendored_tree_path(path_parts):
+    if VENDORED_TREE_DIRECTORY_PARTS.intersection(path_parts):
         return False
-    if os.path.splitext(file_path)[1].lower() != ".md":
+    return (
+        path_parts[-1] == DOCUMENTATION_FILENAME_ALWAYS_A_DOCUMENT
+        or not DOCUMENTATION_DIRECTORY_PARTS.isdisjoint(path_parts)
+    )
+
+
+def is_ci_workflow_file(file_path):
+    rooted_path = "/" + "/".join(path_components(file_path))
+    return CI_WORKFLOW_PATH_PATTERN.search(rooted_path) is not None
+
+
+SKILL_GATES = (
+    ("humanize", is_documentation_file, DOCUMENTATION_AUTHORING_DIRECTIVE),
+    ("ci", is_ci_workflow_file, CI_WORKFLOW_AUTHORING_DIRECTIVE),
+)
+
+
+def _requires_unloaded_skill(gate, edited_paths, session_id):
+    skill_name, is_gated_file, _ = gate
+    if not any(map(is_gated_file, edited_paths)):
         return False
-    if os.path.basename(file_path).lower() == DOCUMENTATION_FILENAME_ALWAYS_A_DOCUMENT:
-        return True
-    return any(part.lower() in DOCUMENTATION_DIRECTORY_PARTS for part in path_parts)
+    return not skill_loaded_marker.has_skill_loaded(skill_name, session_id)
 
 
 def handle(hook_input):
     edited_paths = collect_changed_file_paths(hook_input)
-    if not any(is_documentation_file(path) for path in edited_paths):
-        return None
-
-    if has_loaded_humanize_skill_this_session(hook_input.get("session_id", "")):
-        return None
-
-    return HandlerResult(decision="deny", reason=DOCUMENTATION_AUTHORING_DIRECTIVE)
+    session_id = hook_input.get("session_id", "")
+    for gate in SKILL_GATES:
+        if _requires_unloaded_skill(gate, edited_paths, session_id):
+            return HandlerResult(decision="deny", reason=gate[-1])
+    return None

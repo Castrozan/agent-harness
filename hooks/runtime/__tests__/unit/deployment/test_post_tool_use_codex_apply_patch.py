@@ -92,8 +92,8 @@ def test_nothing_is_recorded_when_the_nix_file_is_outside_the_dotfiles_repo(tmp_
 
 
 def test_nothing_is_recorded_when_no_nix_file_changed(tmp_path):
-    make_dotfiles_repository_holding(tmp_path, "app/main.py")
-    patch = "*** Begin Patch\n*** Update File: app/main.py\n*** End Patch"
+    make_dotfiles_repository_holding(tmp_path, "app/notes.txt")
+    patch = "*** Begin Patch\n*** Update File: app/notes.txt\n*** End Patch"
     result = run_codex_post_tool_use_dispatcher(
         tmp_path, apply_patch_payload(patch, tmp_path)
     )

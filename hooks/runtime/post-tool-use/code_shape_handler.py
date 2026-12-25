@@ -3,8 +3,11 @@ from __future__ import annotations
 import os
 
 from changed_file_paths import collect_changed_file_paths
-from code_shape_languages import ANALYZED_EXTENSIONS
 from hook_dispatch import HandlerResult
+
+ANALYZED_EXTENSIONS = frozenset(
+    {".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"}
+)
 
 
 def _is_analyzed(file_path: str) -> bool:
