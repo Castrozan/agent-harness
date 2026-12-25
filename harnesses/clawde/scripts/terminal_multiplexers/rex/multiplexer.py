@@ -84,7 +84,8 @@ class RexMultiplexer(TerminalMultiplexer):
             is None
         ):
             raise RuntimeError("rex_paste_failed")
-        if command.run_rex_command(["send-key", "-b", pane_id, "enter"]).returncode:
+        submit_key = IMMEDIATE_SUBMIT_KEYS.get(block.harness(), "enter")
+        if command.run_rex_command(["send-key", "-b", pane_id, submit_key]).returncode:
             raise RuntimeError("rex_enter_failed")
         if not self._blocks.wait_for_program_state(
             pane_id,
