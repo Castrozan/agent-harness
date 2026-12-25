@@ -19,53 +19,6 @@ PINNED_WELLPUT_SOURCE_EXPRESSION = (
 )
 PINNED_WELLPUT_SOURCE_EVALUATION_TIMEOUT_SECONDS = 300
 
-HUMANIZE_SKILL_PATH = (
-    REPO_ROOT
-    / "agent-harness"
-    / "agent-instructions"
-    / "skills"
-    / "writing"
-    / "humanize"
-    / "SKILL.md"
-)
-MAXIMUM_ALWAYS_INJECTED_INTERACTIVE_POLICY_BYTES = 5500
-MAXIMUM_ON_DEMAND_HUMANIZE_PACKAGE_BYTES = 19000
-
-INTERACTIVE_POLICY_SOURCE = "agent-instructions/interactive-communication.md"
-ON_DEMAND_HUMANIZE_SOURCES = ("agent-instructions/skills/writing/humanize/SKILL.md",)
-INTERACTIVE_GENERATOR_PATHS = (
-    REPO_ROOT
-    / "agent-harness"
-    / "harnesses"
-    / "claude-code"
-    / "launch"
-    / "interactive-session-instructions.nix",
-    REPO_ROOT
-    / "agent-harness"
-    / "harnesses"
-    / "codex"
-    / "interactive-instructions.nix",
-    REPO_ROOT
-    / "agent-harness"
-    / "harnesses"
-    / "opencode"
-    / "instructions"
-    / "interactive-instructions.nix",
-    REPO_ROOT / "agent-harness" / "harnesses" / "pi" / "interactive-instructions.nix",
-)
-INTERACTIVE_LAUNCH_SOURCES = (
-    REPO_ROOT
-    / "agent-harness/harnesses/claude-code/scripts/launch-interactive-claude.sh",
-    REPO_ROOT / "agent-harness" / "harnesses" / "codex" / "scripts" / "codex",
-    REPO_ROOT / "agent-harness/harnesses/opencode/scripts/launch_opencode.sh",
-    REPO_ROOT
-    / "agent-harness"
-    / "harnesses"
-    / "pi"
-    / "scripts"
-    / "launch-pi-with-the-interactive-reply-rules.sh",
-)
-
 
 @cache
 def pinned_wellput_reply_format_configuration() -> dict:
