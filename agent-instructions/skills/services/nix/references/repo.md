@@ -76,6 +76,14 @@ pkgs: stable (check flake.nix for version) unstable: nixos-unstable latest: same
 update dependencies/nixpkgs-latest but done daily. DO NOT UPDATE THE FLAKES MANUALLY unless user specifically requests
 it.
 
+### Hand-pinned versions
+
+Bump a version and hash pinned in a package file with `nix-update` from nixpkgs, not by hand. Most package files are not
+flake outputs, so point it at a scratch file that imports the package.
+
+`nix-update` exits 0 without changing anything on packages built by `fetchPrebuiltBinary`; bump those by hand.
+`ekapkgs-update` is a wider updater built for Ekapkgs, untried here.
+
 ### Anti patterns
 
 Reject: config in home.nix (goes in module), packages via specialArgsBase (use inputs), secrets without pathExists
