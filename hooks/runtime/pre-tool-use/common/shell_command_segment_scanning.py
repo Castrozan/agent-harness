@@ -101,7 +101,7 @@ def quote_state_by_offset(command_text):
             command_text, quote_states, scan_index, open_quote_character
         )
         scan_index += 1
-    return quote_states
+    return tuple(quote_states)
 
 
 def offset_separates_segments(command_text, offset, quote_states=None):
