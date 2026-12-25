@@ -78,6 +78,20 @@ def _comment_finding(match: dict) -> ShapeFinding:
     )
 
 
+def _line_counts(contents: bytes) -> Counter[bytes]:
+    return Counter(filter(None, map(bytes.strip, contents.splitlines())))
+
+
+def allowed_new_comments(
+    committed: bytes, current: bytes, committed_comments: int
+) -> int:
+    committed_lines = _line_counts(committed)
+    added_lines = (_line_counts(current) - committed_lines).total()
+    return (added_lines * committed_comments) // (
+        COMMENT_THINNING_FACTOR * max(1, committed_lines.total())
+    )
+
+
 def comment_findings(directory: Path) -> list[ShapeFinding]:
     completed = subprocess.run(
         [
