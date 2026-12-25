@@ -3,6 +3,17 @@
 Use OpenCLI for site commands under the [browser strategy](../SKILL.md#strategy). Its isolated profiles carry their
 own logins, separate from Chrome Global accounts.
 
+### Reading a site
+
+List a site's commands with `opencli SITE --help`. Read a page whose site has no adapter with `opencli web read`. Get
+YouTube transcripts from `yt-dlp` subtitles: `opencli youtube transcript` returns empty captions.
+
+### Blocked sites
+
+An authentication error means the profile lacks that login: report which site needs one. Reddit, Google search and
+Medium refuse the headless browser, and their adapters report it as a generic request failure. Report the block; never
+disguise the browser or retry in a loop.
+
 ### Workflow ownership
 
 Use `opencli` for site adapters and capability discovery. Public adapters run without a browser; browser-backed adapters
