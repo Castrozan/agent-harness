@@ -71,7 +71,7 @@ let
         );
       }
       ''
-        python ${evaluationDirectory}/instructions/instruction_projection.py "$manifestFile" "$out"
+        python ${projectionModules}/instructions/instruction_projection.py "$manifestFile" "$out"
       '';
 in
 {
