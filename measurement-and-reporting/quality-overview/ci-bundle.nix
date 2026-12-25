@@ -17,6 +17,7 @@ let
     homeDirectory = "/var/empty/verdr-ci";
     chromePackage = pkgs.google-chrome;
     componentSkillSourceDirectoryByName = {
+      hex = "${dependencies.hex}/skills/hex";
       home-assistant = dependencies.home-assistant.skill;
       memory-system = ../../../repository/verification/nix-checks/memory-system-stub/skill;
       ril = ../../../repository/verification/nix-checks/read-it-later-stub/skill;
