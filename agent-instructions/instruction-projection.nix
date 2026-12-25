@@ -60,7 +60,7 @@ let
     pkgs.runCommandLocal name
       {
         nativeBuildInputs = [ python ];
-        PYTHONPATH = evaluationDirectory;
+        PYTHONPATH = projectionModules;
         manifestFile = pkgs.writeText "${name}-manifest.json" (
           builtins.toJSON (
             checkoutRevisionIndependentManifest manifest
