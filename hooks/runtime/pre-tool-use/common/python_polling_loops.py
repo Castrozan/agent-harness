@@ -15,14 +15,18 @@ PYTHON_INTERPRETER_PATTERN = re.compile(r"python(?:3(?:\.\d+)?)?")
 SHORTEST_POLLING_SLEEP_SECONDS = 1.0
 
 
+def _called_name(call):
+    return getattr(call.func, "attr", None) or getattr(call.func, "id", None)
+
+
 def _sleep_calls_inside(loop):
     import ast
 
     for node in ast.walk(loop):
-        if isinstance(node, ast.Call) and len(node.args) == 1:
-            name = getattr(node.func, "attr", None) or getattr(node.func, "id", None)
-            if name == "sleep":
-                yield node.args[0]
+        if not isinstance(node, ast.Call) or len(node.args) != 1:
+            continue
+        if _called_name(node) == "sleep":
+            yield node.args[0]
 
 
 def _constant_seconds(duration):

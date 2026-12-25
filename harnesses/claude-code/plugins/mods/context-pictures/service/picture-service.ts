@@ -88,12 +88,14 @@ function answerWithPart(partPath: string): Response {
   return new Response(part ?? null, { status: part === undefined ? 404 : 200 })
 }
 
+const repeatsStoredPrefix = (thread?: { type: string }, tools?: unknown): boolean =>
+  thread?.type === 'continue' && tools !== undefined
+
 async function pictureRequest(request: Request): Promise<Response> {
   const startedAt = performance.now()
   const body = await request.bytes()
   const { model, thread, tools, messages } = JSON.parse(new TextDecoder().decode(body))
-  const repeatsStoredPrefix = thread?.type === 'continue' && tools !== undefined
-  if (repeatsStoredPrefix) {
+  if (repeatsStoredPrefix(thread, tools)) {
     record({ model, applied: false, reason: 'repeats_stored_prefix', bytesIn: body.length })
     return new Response(null, { status: 204 })
   }

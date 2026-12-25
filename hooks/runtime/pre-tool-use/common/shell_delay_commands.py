@@ -70,15 +70,16 @@ class _DelayScan:
             self.record_delay(duration_word_seconds(read_timeout))
             return
         words = _words_after_leading_keywords(words)
-        if not words:
-            return
+        if words:
+            self._read_loop_keyword_or_command(words)
+
+    def _read_loop_keyword_or_command(self, words):
         if words[0] == LOOP_CLOSING_KEYWORD:
             self._close_loop()
-            return
-        if words[0] in ITERATION_LOOP_KEYWORDS:
+        elif words[0] in ITERATION_LOOP_KEYWORDS:
             self.open_loops.append(ShellLoop(polls=_iterates_a_counter(words)))
-            return
-        self._read_condition_or_command(words)
+        else:
+            self._read_condition_or_command(words)
 
     def _read_condition_or_command(self, words):
         if words[0] in CONDITION_LOOP_KEYWORDS:

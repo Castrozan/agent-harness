@@ -21,6 +21,22 @@ class DrawingError(Exception):
     pass
 
 
+def _style_runs(row):
+    runs = []
+    for character, *style in row:
+        if runs and (character == " " or runs[-1][1] == style):
+            runs[-1][0] += character
+        else:
+            runs.append([character, style])
+    return runs
+
+
+def _tag(words, color, bold):
+    color_attribute = f" {color}" if color else ""
+    bold_attribute = " b" if bold else ""
+    return f"<t{color_attribute}{bold_attribute}>{words}</>"
+
+
 class Canvas:
     def __init__(self):
         self.cells = {}
@@ -71,17 +87,7 @@ class Canvas:
     def _tagged(self, row):
         if not row:
             return "<t> </>"
-        runs = []
-        for character, color, bold in row:
-            if runs and (character == " " or runs[-1][1:] == [color, bold]):
-                runs[-1][0] += character
-            else:
-                runs.append([character, color, bold])
-        tagged = ""
-        for words, color, bold in runs:
-            attributes = (f" {color}" if color else "") + (" b" if bold else "")
-            tagged += f"<t{attributes}>{words}</>"
-        return tagged
+        return "".join(_tag(words, *style) for words, style in _style_runs(row))
 
     def _require_width(self, rows):
         widest, available = max(map(len, rows)), usable_columns()

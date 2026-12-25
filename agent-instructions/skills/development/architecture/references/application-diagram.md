@@ -1,3 +1,7 @@
+---
+name: application-diagram
+---
+
 ### Pick the one question
 
 Answer the request with one drawing. For an application's architecture, draw the [building](../assets/building.py): the

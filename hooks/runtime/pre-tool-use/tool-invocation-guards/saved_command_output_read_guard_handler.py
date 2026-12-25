@@ -36,23 +36,30 @@ def denial_message(character_limit):
     )
 
 
-def handle(hook_input):
-    tool_input = hook_input.get("tool_input") or {}
+def requested_slice(tool_input):
+    offset = tool_input.get("offset") or 1
+    line_count = tool_input.get("limit") or DEFAULT_READ_LINE_COUNT
+    return int(offset), int(line_count)
+
+
+def exceeded_character_limit(tool_input):
     path = tool_input.get("file_path") or ""
     declared_limit = os.environ.get(OUTPUT_LIMIT_VARIABLE, "")
     if not declared_limit.isdigit() or not SAVED_COMMAND_OUTPUT_PATH.search(path):
         return None
     character_limit = int(declared_limit)
+    offset, line_count = requested_slice(tool_input)
+    if requested_slice_exceeds(path, offset, line_count, character_limit):
+        return character_limit
+    return None
+
+
+def handle(hook_input):
     try:
-        exceeds_limit = requested_slice_exceeds(
-            path,
-            int(tool_input.get("offset") or 1),
-            int(tool_input.get("limit") or DEFAULT_READ_LINE_COUNT),
-            character_limit,
-        )
+        character_limit = exceeded_character_limit(hook_input.get("tool_input") or {})
     except (OSError, ValueError):
         return None
-    if not exceeds_limit:
+    if character_limit is None:
         return None
     message = denial_message(character_limit)
     return HandlerResult(decision="deny", reason=message, system_message=message)

@@ -26,13 +26,10 @@ function startPictureService($: EngineInterface): Promise<void> {
   return pendingStart
 }
 
-async function readPicturedBody(
+async function fetchParts(
   $: EngineInterface,
-  response: HttpResponse,
+  partPaths: string[],
 ): Promise<string | undefined> {
-  if (response.status !== 200) return undefined
-  const partPaths = response.headers['x-part-paths']?.split(' ')
-  if (!partPaths) return response.text
   const parts = await Promise.all(
     partPaths.map((partPath) =>
       $.http.fetch(`http://context-pictures${partPath}`, {
@@ -46,6 +43,49 @@ async function readPicturedBody(
     : undefined
 }
 
+async function readPicturedBody(
+  $: EngineInterface,
+  response: HttpResponse,
+): Promise<string | undefined> {
+  if (response.status !== 200) return undefined
+  const partPaths = response.headers['x-part-paths']
+  return partPaths ? fetchParts($, partPaths.split(' ')) : response.text
+}
+
+async function pictureBody($: EngineInterface, body: string): Promise<string | undefined> {
+  if (!socketPath) await startPictureService($)
+  if (!socketPath) return undefined
+  try {
+    const response = await $.http.fetch('http://context-pictures/', {
+      method: 'POST',
+      body,
+      socketPath,
+      timeoutMs: PICTURE_TIMEOUT_MILLISECONDS,
+    })
+    return await readPicturedBody($, response)
+  } catch {
+    socketPath = undefined
+    void startPictureService($)
+    return undefined
+  }
+}
+
+const isMessagesRequest = (url: string, body: unknown): body is string =>
+  typeof body === 'string' && MESSAGES_PATH.test(url)
+
+const isRejected = (response?: HttpResponse): response is HttpResponse =>
+  response !== undefined && REJECTED_REQUEST_STATUSES.includes(response.status)
+
+function reportRejection($: EngineInterface, status: number): void {
+  void $.http
+    .fetch('http://context-pictures/rejected', {
+      method: 'POST',
+      body: JSON.stringify({ status }),
+      socketPath,
+    })
+    .catch(() => undefined)
+}
+
 export const register: Register = (on) => {
   on('session.start', async ($, e, next) => {
     void startPictureService($)
@@ -54,42 +94,13 @@ export const register: Register = (on) => {
 
   on('http.fetch', async ($, e, next) => {
     const body = e.init?.body
-    if (
-      next.origin.plugin !== 'engine' ||
-      typeof body !== 'string' ||
-      !MESSAGES_PATH.test(e.url)
-    ) {
-      return next(e)
-    }
-    if (!socketPath) await startPictureService($)
-    if (!socketPath) return next(e)
-
-    let picturedBody: string | undefined
-    try {
-      const response = await $.http.fetch('http://context-pictures/', {
-        method: 'POST',
-        body,
-        socketPath,
-        timeoutMs: PICTURE_TIMEOUT_MILLISECONDS,
-      })
-      picturedBody = await readPicturedBody($, response)
-    } catch {
-      socketPath = undefined
-      void startPictureService($)
-    }
+    const isPicturable = next.origin.plugin === 'engine' && isMessagesRequest(e.url, body)
+    const picturedBody = isPicturable ? await pictureBody($, body) : undefined
     if (!picturedBody) return next(e)
 
     const answer = await next({ ...e, init: { ...e.init, body: picturedBody } })
-    const isRejected =
-      answer.value !== undefined && REJECTED_REQUEST_STATUSES.includes(answer.value.status)
-    if (!isRejected) return answer
-    void $.http
-      .fetch('http://context-pictures/rejected', {
-        method: 'POST',
-        body: JSON.stringify({ status: answer.value.status }),
-        socketPath,
-      })
-      .catch(() => undefined)
+    if (!isRejected(answer.value)) return answer
+    reportRejection($, answer.value.status)
     return next(e)
   }).catch((_$, e, next) => next(e))
 }

@@ -27,22 +27,29 @@ PEER_EVENT_STREAM_PATTERN = re.compile(r"\borchestrator\s+watch\b")
 DelayWait = namedtuple("DelayWait", "rule_name target_name")
 
 
-def delay_wait_in(command_string):
-    shell_text = shell_text_outside_data_heredoc_bodies(command_string)
-    waiting_delays = [
+def _waiting_delays(shell_text):
+    return [
         delay for delay in delays_in_shell_text(shell_text) if not delay.paces_input
     ]
-    python_program_polls = any(
+
+
+def _python_program_polls(command_string):
+    return any(
         python_program_polling_sleeps(program)
         for program in python_programs_in_heredocs(command_string)
     )
-    if not waiting_delays and not python_program_polls:
-        return None
-    sleeps_in_a_loop = python_program_polls or any(
+
+
+def delay_wait_in(command_string):
+    shell_text = shell_text_outside_data_heredoc_bodies(command_string)
+    waiting_delays = _waiting_delays(shell_text)
+    if _python_program_polls(command_string) or any(
         delay.loop is not None for delay in waiting_delays
-    )
-    rule_name = SLEEP_PACED_LOOP_RULE if sleeps_in_a_loop else FIXED_DELAY_RULE
-    return DelayWait(rule_name, waited_target(shell_text))
+    ):
+        return DelayWait(SLEEP_PACED_LOOP_RULE, waited_target(shell_text))
+    if waiting_delays:
+        return DelayWait(FIXED_DELAY_RULE, waited_target(shell_text))
+    return None
 
 
 def command_streams_peer_events(command_string):
