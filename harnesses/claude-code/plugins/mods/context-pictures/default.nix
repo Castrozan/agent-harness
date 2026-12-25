@@ -25,7 +25,6 @@ let
     };
     claude-opus-5-5 = largeLetterPages;
     claude-fable-5-2 = largeLetterPages;
-    claude-sonnet-5-5 = largeLetterPages;
   };
 
   pictureService = pkgs.writeShellScript "context-picture-service" ''
