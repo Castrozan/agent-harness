@@ -184,9 +184,9 @@ graduated into `agent-harness/agent-instructions/core-rules/core.md`, where the 
 anchoring, and the rule that landing a change on a repo the user owns is part of the task, and `<session-resilience>`
 carries the knowledge-versus-work-state split and the capture path.
 
-`knowledge-search`, built from `agent-harness/knowledge-search/`, is that adopted search: a second tool beside grep over
-this checkout's markdown. It refuses an untyped query, so QMD's expansion and reranking models never load, indexes an
-edited file before answering, and runs at most two searches at once. A fact still lives only in its owner file.
+The [memory-system](https://github.com/Castrozan/memory-system) app is that adopted search and owns every other memory
+job too: past sessions, standing directives, lessons and outdated facts. Its repository holds the code, the skill and
+the session-start guidance; this one only names the folder of facts. A fact still lives only in its owner file.
 
 ## Migration
 

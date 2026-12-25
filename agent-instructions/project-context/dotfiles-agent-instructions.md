@@ -10,7 +10,7 @@ services, host and user settings, dotfiles, secrets, packaged scripts and agent 
 
 Hand changes on the running machine are drift that rebuilds erase. Edit the owning module. Before guessing where
 something lives, load the `nix` skill for the repo map, host split, secrets, script packaging and placement rules.
-`knowledge-search` finds documented knowledge in this checkout's markdown by meaning, where grep needs exact wording.
+`memory-system recall` finds documented knowledge in this checkout's markdown by meaning, where grep needs exact wording.
 
 ### Repo local skills
 

@@ -1,4 +1,5 @@
 {
+  config,
   hostname ? "",
   inputs,
   pkgs,
@@ -40,7 +41,6 @@ in
     inputs.read-it-later.homeManagerModules.default
     inputs.memory-system.homeManagerModules.default
     ./skills/knowledge/todo/install/todo-home-manager.nix
-    ../knowledge-search/knowledge-search-home-manager.nix
     ../model-sheet/model-sheet-home-manager.nix
   ];
 
@@ -51,6 +51,11 @@ in
   }) subagentJobs;
 
   programs.orchestrator.userModelPath = "~/.dotfiles/private-configuration/agent-harness/user-model/USER.md";
+
+  programs.memory-system = {
+    knowledgeFolder = "${config.home.homeDirectory}/.dotfiles";
+    ignoredKnowledgeFiles = [ "HEARTBEAT.md" ];
+  };
 
   programs.ril = {
     forgePythonPath = ./skills/development/forge/scripts;

@@ -21,7 +21,7 @@ QUESTION_TOOL_MATCHER = "|".join(sorted(QUESTION_TOOL_NAMES))
 
 QUESTION_TOOL_BLOCK_MESSAGE = (
     "Question tools are blocked for every agent. Do not retry this call. "
-    "Read the user's decision model with `orchestrator user list`. When an active "
+    "Run `memory-system recall` with your question. When an active "
     "directive or the user's own words in this session settle this choice, act on it "
     "and cite the directive id. Otherwise end your turn with a reply that explains the "
     "answer you need: restate the choice, its options, and the facts separating them. "

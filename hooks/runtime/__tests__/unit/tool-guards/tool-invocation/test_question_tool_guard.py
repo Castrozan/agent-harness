@@ -35,7 +35,7 @@ def test_question_tools_are_denied_across_surfaces_and_other_tools_are_allowed()
         )
         assert result is not None
         assert result.decision == "deny"
-        assert "orchestrator user list" in result.reason
+        assert "memory-system recall" in result.reason
         assert "orchestrator user add" in result.reason
         assert "end your turn" in result.reason
         assert result.system_message == result.reason
@@ -49,7 +49,7 @@ def test_question_tools_are_denied_across_surfaces_and_other_tools_are_allowed()
             surface,
         )
         assert outcome.decision == "deny"
-        assert "orchestrator user list" in outcome.reason
+        assert "memory-system recall" in outcome.reason
     for tool_name in ["Bash", "Skill", "Agent", "Question", ""]:
         assert (
             question_tool_guard_handler.handle(
