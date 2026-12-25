@@ -1,6 +1,6 @@
 ---
 name: browser
-description: "Read websites and social platforms (YouTube, TikTok, Reddit, LinkedIn, Instagram) through OpenCLI, or control browser pages and Electron apps through Chrome DevTools CLI. Not for desktop capture, media, or other GUI."
+description: "Read websites and search YouTube, TikTok, Reddit, LinkedIn or Instagram through OpenCLI instead of built-in web search; control browser pages and Electron apps through Chrome DevTools CLI. Not for desktop capture, media, or other GUI."
 ---
 
 ### Strategy
