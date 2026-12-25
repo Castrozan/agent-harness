@@ -24,7 +24,7 @@ opencode:
 
 ### Job
 
-Follow the `review` skill's goal verification on the delivered work; it owns the method and the report.
+Follow the `review` skill on the delivered work; it owns the lenses and the report.
 
 ### Boundaries
 
