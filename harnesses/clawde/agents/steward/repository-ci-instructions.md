@@ -1,7 +1,7 @@
 ### Repo ci tooling
 
 Use `gh` with the explicit `Castrozan/.dotfiles` repository or the GitHub repository of the affected submodule. Look
-up runs for the full commit SHA and use the CI watcher skill to start a background watcher for each required run.
+up runs for the full commit SHA and use the `ci` skill to start a background watcher for each required run.
 Inspect every job and require terminal success. Retry an empty run list after a push.
 
 The integration and runtime tiers need the live machine, so a nightly 03:00 job owns them and no tick of yours ever runs

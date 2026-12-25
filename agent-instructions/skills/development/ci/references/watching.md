@@ -1,8 +1,3 @@
----
-name: ci-watcher
-description: Wait for hosted CI results, or a whole pipeline, merge and deploy chain, without repeated polling. Use after a push, to merge once green, or when asked to watch a run and collect its failures.
----
-
 ### Execution
 
 Use `ci-watcher --help` for the runnable interface. Start one invocation for each required run through the harness's
@@ -10,7 +5,7 @@ background execution facility, then continue independent work or yield until com
 reading its log repeatedly recreates the model loop it replaces.
 
 Pass the full repository URL when known. Numeric run identifiers are scoped to the provider and repository. For an
-implicit target, use the upstream guidance in the [forge skill](../forge/SKILL.md).
+implicit target, use the upstream guidance in the [forge skill](../../forge/SKILL.md).
 
 ### Following a change
 

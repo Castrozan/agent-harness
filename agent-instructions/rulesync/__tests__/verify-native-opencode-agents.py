@@ -15,6 +15,7 @@ COMMON_PERMISSIONS = dict.fromkeys(
 AGENT_PERMISSIONS = {
     "software-engineer": {"*": "deny", **COMMON_PERMISSIONS, "edit": "allow"},
     "quality-assurance": {"*": "deny", **COMMON_PERMISSIONS},
+    "ci-specialist": {"*": "deny", **COMMON_PERMISSIONS},
     "explore": {"*": "allow", "edit": "deny"},
 }
 
@@ -82,7 +83,7 @@ def verify_positive(executable, sources, root):
                 server, "software-engineer", "read", {"path": str(marker)}, True
             )
             assert "native-write-control" in json.dumps(result)
-            for name in ("quality-assurance", "explore"):
+            for name in ("quality-assurance", "ci-specialist", "explore"):
                 absent_marker = workspace / f"{name}-forbidden.txt"
                 verify_tool(
                     server,

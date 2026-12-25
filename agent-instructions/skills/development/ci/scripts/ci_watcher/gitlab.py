@@ -70,6 +70,29 @@ def _pause_until_next_read(deadline):
     time.sleep(min(RETRY_PAUSE_SECONDS, max(0, deadline - time.monotonic())))
 
 
+def _waiting_for_a_manual_job(result):
+    return {
+        **result,
+        "conclusion": "waiting for a manual job",
+        "outcome": "manual",
+    }, 1
+
+
+def _verdict_or_none(directory, pipeline, jobs, stop_at_manual_job):
+    result = pipeline_result(pipeline)
+    if stop_at_manual_job and pipeline["status"] == "manual":
+        return _waiting_for_a_manual_job(result)
+    if result["status"] == "completed":
+        return _complete_gitlab_watch(directory, jobs, result)
+    return None
+
+
+def _jobs_with_evidence(pipeline, jobs):
+    if pipeline_result(pipeline)["status"] == "completed":
+        return jobs
+    return [job for job in jobs if job["status"] == "failed"]
+
+
 def watch_gitlab(repository, run, directory, timeout, stop_at_manual_job=False):
     deadline = time.monotonic() + timeout
     retained_jobs = set()
@@ -85,38 +108,29 @@ def watch_gitlab(repository, run, directory, timeout, stop_at_manual_job=False):
                 _pause_until_next_read(deadline)
                 continue
             pipeline, jobs = snapshot
-            result = pipeline_result(pipeline)
             progress.write(f"{pipeline['status']}\n")
             progress.flush()
-            _retain_failed_job_traces(
-                repository, directory, jobs, deadline, retained_jobs
+            _retain_job_traces(
+                repository,
+                directory,
+                _jobs_with_evidence(pipeline, jobs),
+                deadline,
+                retained_jobs,
             )
-            if stop_at_manual_job and pipeline["status"] == "manual":
-                return {
-                    **result,
-                    "conclusion": "waiting for a manual job",
-                    "outcome": "manual",
-                }, 1
-            if result["status"] == "completed":
-                return _complete_gitlab_watch(
-                    repository, directory, jobs, result, deadline, retained_jobs
-                )
+            verdict = _verdict_or_none(directory, pipeline, jobs, stop_at_manual_job)
+            if verdict:
+                return verdict
             time.sleep(min(30, max(0, deadline - time.monotonic())))
 
 
-def _retain_failed_job_traces(repository, directory, jobs, deadline, retained_jobs):
+def _retain_job_traces(repository, directory, jobs, deadline, retained_jobs):
     for job in jobs:
-        if job["status"] == "failed" and job["id"] not in retained_jobs:
+        if job["id"] not in retained_jobs:
             retain_gitlab_trace(repository, directory, job, deadline)
             retained_jobs.add(job["id"])
 
 
-def _complete_gitlab_watch(
-    repository, directory, jobs, result, deadline, retained_jobs
-):
-    for job in jobs:
-        if job["id"] not in retained_jobs:
-            retain_gitlab_trace(repository, directory, job, deadline)
+def _complete_gitlab_watch(directory, jobs, result):
     _write_gitlab_run_log(directory, jobs)
     passed = result["conclusion"] == "success"
     return {

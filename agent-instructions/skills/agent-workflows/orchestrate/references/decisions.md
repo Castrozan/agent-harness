@@ -117,7 +117,7 @@ the moment its monitor expires, because a dead watch cannot fire.
 ### Stage waits
 
 Leave stage waits to the session that owns the change. For a change you own, start one background `change-watcher`, per
-the [CI watcher](../../../development/ci-watcher/SKILL.md), never one wait per stage: each stage wakes your whole
+the [CI watcher](../../../development/ci/references/watching.md), never one wait per stage: each stage wakes your whole
 context to start the next.
 
 ### Status from heartbeats

@@ -39,7 +39,7 @@ in
 
   clawdeAgentSkillSets.steward = [
     "coding"
-    "ci-watcher"
+    "ci"
     "nix"
     "deep-work"
     "workspace"

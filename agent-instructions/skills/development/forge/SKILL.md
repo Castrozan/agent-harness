@@ -26,8 +26,8 @@ configuration needs no new login flow.
 
 ### Continuous integration
 
-Use the [CI watcher](../ci-watcher/SKILL.md) for hosted verdicts and retained job evidence. A successful local build,
-missing pipeline, CLI error or unfinished run does not establish remote success.
+Use the [CI watcher](../ci/references/watching.md) for hosted verdicts and retained job evidence. A successful local
+build, missing pipeline, CLI error or unfinished run does not establish remote success.
 
 ### Personal repositories
 

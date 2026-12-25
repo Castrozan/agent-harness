@@ -25,6 +25,7 @@ FORK_AGENT_TYPE = "fork"
 CHEAP_MODEL_TIERS = frozenset({"haiku", "sonnet"})
 CHEAP_PINNED_AGENT_TYPES = frozenset(
     {
+        "dotfiles:ci-specialist",
         "dotfiles:explore",
         "dotfiles:quality-assurance",
         "dotfiles:software-engineer",
