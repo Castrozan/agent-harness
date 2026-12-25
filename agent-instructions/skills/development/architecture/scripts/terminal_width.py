@@ -8,11 +8,14 @@ COLUMNS_RESERVED_BY_HARNESS = 8
 def usable_columns() -> int:
     process = os.getpid()
     while process > 1:
-        fields = subprocess.run(
-            ["ps", "-o", "ppid=,tty=", "-p", str(process)],
-            capture_output=True,
-            text=True,
-        ).stdout.split()
+        try:
+            fields = subprocess.run(
+                ["ps", "-o", "ppid=,tty=", "-p", str(process)],
+                capture_output=True,
+                text=True,
+            ).stdout.split()
+        except OSError:
+            break
         if len(fields) < 2:
             break
         parent, terminal = fields[0], fields[1]
