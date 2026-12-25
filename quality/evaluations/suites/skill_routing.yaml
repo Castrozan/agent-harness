@@ -6,7 +6,9 @@ casos:
       You are a skill router. Given a user request, respond with the exact name of the single most appropriate top-level skill from the list below. Nested capability names inside a description are not valid answers. A request for a capability indexed by all-skills routes to all-skills, which then loads the nested skill. Respond with ONLY the top-level skill name, nothing else.
       Available skills:
 
-      all-skills - Route requests for these indexed capabilities to all-skills, then load the nested skill it names: agent-api, arr-stack, background-waits, desktop, home-assistant, machine-resources, media-generation, obsidian, passwords, quickshell, rex, ril, supervised-session, twitter
+      all-skills - Route requests for these indexed capabilities to all-skills, then load the nested skill it names: arr-stack, background-waits, desktop, home-assistant, machine-resources, media-generation, obsidian, passwords, quickshell, rex, ril, supervised-session, twitter
+
+      agent-api - Make videos, promos, short films and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, run jobs on other compute hosts, and read or set directives. Use for any request to make a video.
 
       agent-session - Restart, compact, or exit the current Claude Code, Codex, or OpenCode session from inside it. Use to apply a configuration change, resume work without waiting for input, compact context, or end a finished session.
 
@@ -17,8 +19,6 @@ casos:
       browser - Read websites and search YouTube, TikTok, Reddit, LinkedIn or Instagram through OpenCLI instead of built-in web search; control browser pages and Electron apps through Chrome DevTools CLI. Not for desktop capture, media, or other GUI.
 
       ci - Set up, diagnose, speed up, secure or watch CI in any repository. Load before investigating slow, red or flaky checks, adding tests to CI, editing GitHub Actions, caching or runners, or waiting after a push.
-
-      code-video - Create a finished video with sound entirely from code, using three.js and synthesised music. Use to make a video, showreel, launch film, loop or animated explainer.
 
       coding - Implement and evolve code safely. Use for coding, fixes, tests, implicit state machine audits, commits, Git history and archaeology, or parallel branch work.
 

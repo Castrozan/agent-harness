@@ -23,11 +23,11 @@ let
     ;
 
   defaultInteractiveSkillNames = [
+    "agent-api"
     "agent-session"
     "architecture"
     "browser"
     "ci"
-    "code-video"
     "coding"
     "forge"
     "deep-work"

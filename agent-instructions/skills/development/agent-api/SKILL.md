@@ -1,6 +1,6 @@
 ---
 name: agent-api
-description: Discover and use private APIs for web search, scraping, downloads, documents, audio and media generation, run jobs on other compute hosts, or read and set directives, through the agent-api capability gateway.
+description: Make videos, promos, short films and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, run jobs on other compute hosts, and read or set directives. Use for any request to make a video.
 ---
 
 ### Consumer boundary
@@ -8,6 +8,14 @@ description: Discover and use private APIs for web search, scraping, downloads, 
 Use `agent-api` for private provider capabilities. Choose from its live discovery and inspect the selected input schema;
 keep provider credentials and SDKs inside adapters. A configured account does not establish free quota or an authorized
 generation budget.
+
+### Films
+
+For any video, run the `film.guide` capability first, even when the request names a tool. Without input it lists the
+styles; choose the one the film needs, `story` for places, characters and 3D scenes and `motion` for type, shapes and
+diagrams, then run it again with that `style` and follow the returned guide with the `media-film` command.
+
+Use [media-generation](../../media/media-generation/SKILL.md) instead only for photographic footage or another voice.
 
 ### Directives
 

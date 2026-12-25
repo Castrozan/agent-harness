@@ -1,6 +1,6 @@
 ---
 name: media-generation
-description: Generate images, speech, narration and finished movies through the personal media API. Use for provider discovery, voice selection, expressive delivery, scene scripts and durable media jobs.
+description: Generate images, speech, narration and movies assembled from generated scenes through the personal media API. Films made from code belong to agent-api. Use for provider discovery, voice selection, expressive delivery, scene scripts and durable media jobs.
 ---
 
 ### Public boundary
