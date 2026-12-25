@@ -9,7 +9,7 @@ REFUSAL = "A law was broken.\nIt would run: anything"
 @pytest.fixture
 def judged_by_stub_kernel(tmp_path, monkeypatch, invoke_prohibited_command_guard_hook):
     def judge(exit_status):
-        kernel = tmp_path / "fleet-kernel"
+        kernel = tmp_path / "fleet-kernel-unwrapped"
         kernel.write_text(
             "#!/bin/sh\n"
             f'printf "%s\\n" "$@" > "{tmp_path}/arguments"\n'
