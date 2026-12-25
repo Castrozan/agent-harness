@@ -5,8 +5,11 @@ own logins, separate from Chrome Global accounts.
 
 ### Reading a site
 
-List a site's commands with `opencli SITE --help`. Read a page whose site has no adapter with `opencli web read`. Get
-YouTube transcripts from `yt-dlp` subtitles: `opencli youtube transcript` returns empty captions.
+List a site's commands with `opencli SITE --help`. Read a page whose site has no adapter with `opencli web read`.
+
+Get YouTube transcripts from `yt-dlp` subtitles: `opencli youtube transcript` returns empty captions. One OpenCLI job
+runs at a time per machine, and a Shorts production run holds that slot throughout. While it is held, search YouTube
+with `yt-dlp --flat-playlist -J "ytsearchN:QUERY"` and read a video's details with `yt-dlp -J URL`.
 
 ### Blocked sites
 
