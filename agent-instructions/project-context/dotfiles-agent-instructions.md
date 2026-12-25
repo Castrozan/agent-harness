@@ -113,6 +113,12 @@ pushing again.
 The pre-push hook runs `fleet-kernel`, which refuses a push to `main` here or in `agent-harness` when it adds a failure
 `main` lacks. It names each one; fix those and push again. `fleet-kernel log` lists past answers.
 
+### Refused commands
+
+The same kernel judges each shell command by the programs it would start, never by words it only mentions. Its laws and
+their examples live in `machine-configuration/development/fleet-kernel/kernel/command/`; a wrong refusal is a missing
+example there, not something to phrase around.
+
 ### Worktrees
 
 This checkout keeps many sibling worktrees live at once. Search them before declaring an expected edit missing, because
