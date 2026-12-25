@@ -12,8 +12,8 @@ generation budget.
 ### Films
 
 For any video, run the `film.guide` capability first, even when the request names a tool. Without input it lists the
-styles; choose the one the film needs, `story` for places, characters and 3D scenes and `motion` for type, shapes and
-diagrams, then run it again with that `style` and follow the returned guide with the `media-film` command.
+styles. Choose `story` for places, characters and 3D scenes, or `motion` for type, shapes and diagrams. Run it again
+with that `style` and follow the returned guide with the `media-film` command.
 
 Use [media-generation](../../media/media-generation/SKILL.md) instead only for photographic footage or another voice.
 
