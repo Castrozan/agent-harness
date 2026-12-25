@@ -16,6 +16,8 @@ casos:
 
       browser - Read websites and social platforms (YouTube, TikTok, Reddit, LinkedIn, Instagram) through OpenCLI, or control browser pages and Electron apps through Chrome DevTools CLI. Not for desktop capture, media, or other GUI.
 
+      code-video - Create a finished video with sound entirely from code, using three.js and synthesised music. Use to make a video, showreel, launch film, loop or animated explainer.
+
       coding - Implement and evolve code safely. Use for coding, fixes, tests, implicit state machine audits, commits, Git history and archaeology, or parallel branch work.
 
       deep-work - Persist task context to disk so big or compaction-prone work survives across sessions. Use for work over ~5 steps, spanning sessions, or when explicitly asked to preserve context; not for quick fixes.

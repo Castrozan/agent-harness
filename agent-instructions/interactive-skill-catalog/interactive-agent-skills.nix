@@ -26,6 +26,7 @@ let
     "agent-session"
     "architecture"
     "browser"
+    "code-video"
     "coding"
     "forge"
     "deep-work"
