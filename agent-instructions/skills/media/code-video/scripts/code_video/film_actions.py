@@ -97,6 +97,26 @@ def render_score(options):
     print_result(score=str(options.out.resolve()))
 
 
+def replace_score(options):
+    plan_path = options.film.with_suffix(".json")
+    drawn = json.loads(plan_path.read_text())
+    with tempfile.TemporaryDirectory(
+        prefix="code-video-", dir=options.film.parent
+    ) as directory:
+        score_path = Path(directory) / "score.f32"
+        rescored = Path(directory) / options.film.name
+        request = {"scale": 0.1, "samples": 1, "score": True}
+        plan = play(
+            StageSession(options.project, request, lambda plan: [], None, score_path)
+        )
+        if plan["totalFrames"] != drawn["totalFrames"]:
+            raise RuntimeError("The film's length changed, so render it again")
+        join_picture_and_score(options.film, score_path, rescored, 0, plan["duration"])
+        rescored.replace(options.film)
+    plan_path.write_text(json.dumps({**drawn, "hits": plan["hits"]}, indent=2))
+    print_result(film=str(options.film.resolve()))
+
+
 def render_film(options):
     started = time.monotonic()
     with tempfile.TemporaryDirectory(prefix="code-video-") as directory:

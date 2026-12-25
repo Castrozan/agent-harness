@@ -9,6 +9,7 @@ from film_actions import (
     draw_stills,
     render_film,
     render_score,
+    replace_score,
 )
 from stage_browser import StageError
 
@@ -67,6 +68,13 @@ def parse_arguments():
     add_drawing_options(render, scale=1, samples=None)
     add_range_options(render)
     render.set_defaults(action=render_film)
+
+    rescore = commands.add_parser(
+        "rescore", help="replace a complete film's sound without drawing it again"
+    )
+    rescore.add_argument("project", type=Path)
+    rescore.add_argument("--film", type=Path, required=True)
+    rescore.set_defaults(action=replace_score)
 
     check = commands.add_parser("check", help="measure a complete rendered film")
     check.add_argument("film", type=Path)

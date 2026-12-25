@@ -2,9 +2,13 @@ import json
 import os
 import re
 import subprocess
+import tempfile
+from pathlib import Path
 
 TARGET_LOUDNESS = -14
 TARGET_TRUE_PEAK = -1.5
+TRUE_PEAK_TOLERANCE = 0.3
+ENCODING_ATTEMPTS = 4
 COLOR_ARGUMENTS = [
     "-colorspace",
     "bt709",
@@ -90,12 +94,12 @@ def score_input(score_path):
     return ["-f", "f32le", "-ar", "48000", "-ac", "2", "-i", str(score_path)]
 
 
-def level_filter(score_path):
+def level_filter(score_path, true_peak=TARGET_TRUE_PEAK):
     measured = measure_loudness(*score_input(score_path))
     loudness = float(measured["input_i"])
     if loudness == float("-inf"):
         raise RuntimeError("The score is silent")
-    ceiling = 10 ** (TARGET_TRUE_PEAK / 20)
+    ceiling = 10 ** (true_peak / 20)
     return (
         f"volume={TARGET_LOUDNESS - loudness:.3f}dB,aresample=192000,"
         f"alimiter=limit={ceiling:.4f}:attack=2:release=60:level=disabled,"
@@ -113,26 +117,44 @@ def write_leveled_score(score_path, destination):
     )
 
 
+def encode_score(score_path, destination, start, seconds):
+    true_peak = TARGET_TRUE_PEAK
+    for _ in range(ENCODING_ATTEMPTS):
+        run_ffmpeg(
+            "-y",
+            *score_input(score_path),
+            "-af",
+            f"{level_filter(score_path, true_peak)},"
+            f"atrim=start={start}:duration={seconds},asetpts=PTS-STARTPTS",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "256k",
+            str(destination),
+        )
+        encoded = float(measure_loudness("-i", str(destination))["input_tp"])
+        if encoded <= TARGET_TRUE_PEAK + TRUE_PEAK_TOLERANCE:
+            return
+        true_peak -= encoded - TARGET_TRUE_PEAK
+
+
 def join_picture_and_score(picture, score_path, destination, start, seconds):
-    run_ffmpeg(
-        "-y",
-        "-i",
-        str(picture),
-        *score_input(score_path),
-        "-map",
-        "0:v",
-        "-map",
-        "1:a",
-        "-c:v",
-        "copy",
-        "-af",
-        f"{level_filter(score_path)},atrim=start={start}:duration={seconds},"
-        "asetpts=PTS-STARTPTS",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "256k",
-        "-movflags",
-        "+faststart",
-        str(destination),
-    )
+    with tempfile.TemporaryDirectory(prefix="code-video-") as directory:
+        encoded_score = Path(directory) / "score.m4a"
+        encode_score(score_path, encoded_score, start, seconds)
+        run_ffmpeg(
+            "-y",
+            "-i",
+            str(picture),
+            "-i",
+            str(encoded_score),
+            "-map",
+            "0:v",
+            "-map",
+            "1:a",
+            "-c",
+            "copy",
+            "-movflags",
+            "+faststart",
+            str(destination),
+        )

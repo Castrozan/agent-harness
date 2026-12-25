@@ -20,7 +20,8 @@ Work in this order: 1) Read the subject's real material, so every claim, number 
 [film craft](references/craft.md) and write its shot list beside the project before any scene code; 3) run `code-video
 new` and read the three starter files, which show the whole contract; 4) build one shot at a time and look at a `still`
 before starting the next; 5) write the score from the same `timeline.js`; 6) inspect, repair and repeat; 7) render at
-full quality in the background, run `check`, then look at frames taken from the delivered file.
+full quality in the background, run `check`, then look at frames taken from the delivered file. After a change to the
+sound alone, use `rescore`, which keeps the drawn frames.
 
 ### Contract
 
