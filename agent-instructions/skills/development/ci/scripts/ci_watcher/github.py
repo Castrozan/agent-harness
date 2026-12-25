@@ -122,6 +122,10 @@ def _validate_watcher_result(result, watcher_status):
     return passed
 
 
+def _some_job_never_started(result):
+    return any(job.get("steps") == [] for job in result["jobs"])
+
+
 def _retain_run_log(target, directory, result):
     with (directory / "run.log").open("w") as output:
         subprocess.run(
@@ -137,5 +141,5 @@ def _retain_run_log(target, directory, result):
             stdout=output,
             stderr=subprocess.STDOUT,
             timeout=120,
-            check=True,
+            check=not _some_job_never_started(result),
         )

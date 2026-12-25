@@ -1,6 +1,6 @@
 ---
 name: forge
-description: Manage pull requests, merge requests, reviews and hosted CI using the repository's Git hosting provider.
+description: Manage pull requests, merge requests and reviews using the repository's Git hosting provider.
 ---
 
 ### Repository context
