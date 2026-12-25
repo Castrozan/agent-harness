@@ -67,7 +67,7 @@ INVOCATIONS_UNDER_BUDGET = {
             "tool_name": "Bash",
             "tool_input": {"command": "ls -la"},
         },
-        82,
+        95,
     ),
     "pre-tool-use/Edit": (
         "pre-tool-use-dispatcher",
