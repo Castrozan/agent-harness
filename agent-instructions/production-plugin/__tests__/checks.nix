@@ -24,13 +24,6 @@ let
     inherit pkgs;
   };
   desktopPackages = (import ../../skills/workstation/desktop/install { inherit pkgs; }).packages;
-  skillCatalog = import ../../interactive-skill-catalog/interactive-agent-skills.nix {
-    inherit pkgs;
-    hostname = "test";
-    componentSkillSourceDirectoryByName = import ../../interactive-skill-catalog/component-skills.nix {
-      inherit inputs;
-    };
-  };
 in
 {
   production-plugin-desktop-platform =
