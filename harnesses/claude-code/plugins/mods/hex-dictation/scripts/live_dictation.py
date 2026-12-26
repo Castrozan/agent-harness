@@ -13,6 +13,7 @@ BYTES_PER_SAMPLE = 2
 BYTES_PER_SECOND = SAMPLES_PER_SECOND * BYTES_PER_SAMPLE
 NEW_AUDIO_WORTH_TRANSCRIBING = BYTES_PER_SECOND // 4
 LARGEST_SHARE_OF_TIME_TRANSCRIBING = 0.25
+LONGEST_REST_SECONDS = 2
 LONGEST_REVISED_AUDIO = 20 * BYTES_PER_SECOND
 SHORTEST_SETTLED_AUDIO = 8 * BYTES_PER_SECOND
 PAUSE_SEARCH_STEP = BYTES_PER_SECOND // 5
@@ -93,7 +94,10 @@ class LiveTranscript:
 
 
 def audio_until_next_pass(transcribing_seconds):
-    seconds_between_passes = transcribing_seconds / LARGEST_SHARE_OF_TIME_TRANSCRIBING
+    seconds_between_passes = min(
+        transcribing_seconds / LARGEST_SHARE_OF_TIME_TRANSCRIBING,
+        transcribing_seconds + LONGEST_REST_SECONDS,
+    )
     return max(NEW_AUDIO_WORTH_TRANSCRIBING, int(seconds_between_passes * BYTES_PER_SECOND))
 
 
