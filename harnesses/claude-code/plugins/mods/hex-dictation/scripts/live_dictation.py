@@ -56,6 +56,8 @@ class Microphone:
         with self.changed:
             self.changed.wait_for(lambda: self.ended or len(self.audio) >= length)
             whole_samples = len(self.audio) // BYTES_PER_SAMPLE * BYTES_PER_SAMPLE
+            if whole_samples == 0 and not self.stopped:
+                raise DictationFailure("the microphone gave no audio")
             return bytes(self.audio[:whole_samples]), self.ended
 
 
@@ -103,8 +105,6 @@ def dictate(microphone, hex_app, report):
     while not ended:
         audio, ended = microphone.wait_for_audio_beyond(heard_length + audio_until_next_pass(transcribing_seconds))
         heard_length = len(audio)
-        if not audio and not microphone.stopped:
-            raise DictationFailure("the microphone gave no audio")
         transcribing_started = time.monotonic()
         try:
             report({"text": transcript.text_of(audio, ended), "final": ended})

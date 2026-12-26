@@ -137,8 +137,16 @@ function noteEdit(voiceKey: VoiceKey, inputText: string): void {
   else forgetQuickRepeats(voiceKey)
 }
 
-function carriesFoldedRepeats(voiceKey: VoiceKey, inputText: string): boolean {
-  return voiceKey.phase !== 'idle' && REPEATS_FOLDED_INTO_ONE_EDIT.test(inputText)
+function withoutFoldedRepeats(voiceKey: VoiceKey, inputText: string): string {
+  return voiceKey.phase === 'idle' ? inputText : inputText.replace(REPEATS_FOLDED_INTO_ONE_EDIT, '')
+}
+
+async function takesPress($: EngineInterface, voiceKey: VoiceKey): Promise<boolean> {
+  const isQuickRepeat = await notePress($, voiceKey)
+  if (belongsToHeldKey(voiceKey, isQuickRepeat)) return true
+  if (!becomesHeld(voiceKey, isQuickRepeat)) return false
+  void dictate($, voiceKey)
+  return true
 }
 
 export const register: Register = (on) => {
@@ -151,16 +159,12 @@ export const register: Register = (on) => {
 
   on('prompt.edit', async (_$, e, next) => {
     noteEdit(voiceKey, e.inputText)
-    if (!carriesFoldedRepeats(voiceKey, e.inputText)) return next(e)
-    const inputText = e.inputText.replace(REPEATS_FOLDED_INTO_ONE_EDIT, '')
-    return inputText ? next({ ...e, inputText }) : { text: e.text, cursor: e.cursor }
+    const inputText = withoutFoldedRepeats(voiceKey, e.inputText)
+    const heldOnlyRepeats = inputText === '' && e.inputText !== ''
+    return heldOnlyRepeats ? { text: e.text, cursor: e.cursor } : next({ ...e, inputText })
   })
 
   on('ui.key', { component: 'Prompt', action: 'voice:pushToTalk' }, async ($, e, next) => {
-    const isQuickRepeat = await notePress($, voiceKey)
-    if (belongsToHeldKey(voiceKey, isQuickRepeat)) return {}
-    if (!becomesHeld(voiceKey, isQuickRepeat)) return next(e)
-    void dictate($, voiceKey)
-    return {}
+    return (await takesPress($, voiceKey)) ? {} : next(e)
   })
 }
