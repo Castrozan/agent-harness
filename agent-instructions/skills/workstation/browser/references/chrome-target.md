@@ -55,9 +55,10 @@ rendering or recording until the tab is visible.
 
 ### Worker ownership
 
-A herdr pane on chise or a Codex thread owns its worker. The completion hook closes that owner's headless worker and
-keeps an attached one for 30 minutes after the last browser call to preserve consent between turns. Any other session,
-such as Claude Code in Rex on a Mac, shares one worker per user that no hook closes.
+A herdr pane, a Rex pane or a Codex thread owns its worker, so separate sessions drive their own tabs of one Chrome at
+once and stopping one leaves the others connected. Subagents share their parent's worker. The completion hook closes
+that owner's headless worker and keeps an attached one for 30 minutes after the last browser call to preserve consent
+between turns. A shell outside every pane shares one worker per user that no hook closes.
 
 Explicitly stop the worker at completion. After a restart enumerate pages and refresh snapshots because IDs and uids
 can change.
