@@ -13,6 +13,7 @@ from instructions.instruction_surface_scanner import (
     skill_reference_files,
 )
 from instructions.validation import instruction_repository_validation
+from instructions.validation.core_rules_validation import validate_core_rules
 
 MAXIMUM_INSTRUCTION_DESCRIPTION_WORDS = 35
 MAXIMUM_INSTRUCTION_DESCRIPTION_SENTENCES = 2
@@ -118,10 +119,8 @@ def repository_instruction_format_violations() -> dict[str, list[str]]:
         relative = str(path.relative_to(REPO_ROOT))
         violations.setdefault(relative, []).append(violation.render())
 
-    metadata_fragment = (
-        REPO_ROOT
-        / "agent-harness/agent-instructions/core-rules/core-skill-frontmatter.md"
-    )
+    core_rules_directory = REPO_ROOT / "agent-harness/agent-instructions/core-rules"
+    metadata_fragment = core_rules_directory / "core-skill-frontmatter.md"
     inspections = {
         path: inspect_markdown_instruction(path.read_text())
         for path in paths
@@ -130,6 +129,7 @@ def repository_instruction_format_violations() -> dict[str, list[str]]:
     instruction_repository_validation.validate_instruction_sources(
         inspections, metadata_fragment, add
     )
+    validate_core_rules(core_rules_directory / "core.md", add)
     named_files = named_instruction_entrypoint_files()
     for path in named_files:
         for violation in instruction_identity_violations(path):
