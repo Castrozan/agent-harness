@@ -18,11 +18,6 @@ selection.
 For public work without visible interaction or existing logins, use `browser-task --headless URL`. It starts Chrome
 DevTools and returns the owned page ID and snapshot. Headless Chrome has separate logins.
 
-When another session holds headless Chrome, use `browser-task --blood URL` for public pages: a private Blood browser
-that the same `chrome-devtools` commands drive. Each page can take 700 MB, so keep one open and run
-`chrome-devtools stop` when done. Its security is unaudited, so never sign in or enter a secret there. It cannot read
-files from the home folder.
-
 For visible work, open tabs or the user's session, attach to Chrome Global. On macOS, run `chrome-profile` first.
 Stop if the required window is missing or unverified. Follow [connection and consent](references/connection-consent.md)
 to attach. Then run `browser-task --profile NAME URL` with the verified display name. Check the signed-in account
