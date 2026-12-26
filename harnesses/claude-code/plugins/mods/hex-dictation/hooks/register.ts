@@ -40,6 +40,18 @@ async function runHex($: EngineInterface, action: string[]): Promise<HexReply> {
   }
 }
 
+function reportFailure($: EngineInterface, reply: HexReply): void {
+  $.ui.toast(`Hex dictation failed: ${reply.stderr.trim() || `exit ${reply.exitCode}`}`)
+}
+
+async function startRecording($: EngineInterface): Promise<boolean> {
+  const reply = await runHex($, ['start'])
+  if (reply.exitCode === 0) return true
+  $.ui.status('Hex: not recording')
+  reportFailure($, reply)
+  return false
+}
+
 async function insertTranscript($: EngineInterface, reply: HexReply): Promise<void> {
   if (reply.exitCode === HEX_HEARD_NO_SPEECH) {
     $.ui.toast('Hex heard no speech')
@@ -47,7 +59,7 @@ async function insertTranscript($: EngineInterface, reply: HexReply): Promise<vo
   }
   const transcript = reply.stdout.trim()
   if (reply.exitCode !== 0 || transcript === '') {
-    $.ui.toast(`Hex dictation failed: ${reply.stderr.trim() || `exit ${reply.exitCode}`}`)
+    reportFailure($, reply)
     return
   }
   const draft = await $.prompt.read()
@@ -58,14 +70,13 @@ async function insertTranscript($: EngineInterface, reply: HexReply): Promise<vo
 async function finishRecording(
   $: EngineInterface,
   voiceKey: VoiceKey,
-  started: Promise<HexReply>,
+  started: Promise<boolean>,
 ): Promise<void> {
   voiceKey.phase = 'transcribing'
-  $.ui.status('Hex: transcribing')
   try {
-    const start = await started
-    const reply = start.exitCode === 0 ? await runHex($, ['stop', '--print']) : start
-    await insertTranscript($, reply)
+    if (!(await started)) return
+    $.ui.status('Hex: transcribing')
+    await insertTranscript($, await runHex($, ['stop', '--print']))
   } finally {
     $.ui.status(undefined)
     voiceKey.phase = 'idle'
@@ -76,7 +87,7 @@ function recordUntilReleased($: EngineInterface, voiceKey: VoiceKey): void {
   voiceKey.phase = 'recording'
   voiceKey.quickRepeats = 0
   $.ui.status('Hex: listening, release to insert')
-  const started = runHex($, ['start'])
+  const started = startRecording($)
   voiceKey.releaseCheck = $.clock.every(RELEASE_CHECK_INTERVAL_MILLISECONDS, async () => {
     const silence = (await $.clock.now()) - voiceKey.lastPressedAt
     if (voiceKey.phase !== 'recording') return
