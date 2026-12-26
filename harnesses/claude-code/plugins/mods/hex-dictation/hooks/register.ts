@@ -113,8 +113,6 @@ async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<string> 
 }
 
 async function sendSpoken($: EngineInterface, spoken: string): Promise<void> {
-  const box = await $.prompt.read()
-  if (spoken === '' || box.text.trim() !== spoken) return
   await $.prompt.fill({ text: '', cursor: 0, mode: 'replace' })
   try {
     const sent = await $.prompt.submit({ text: spoken, asUser: true, wait: false })
@@ -126,7 +124,9 @@ async function sendSpoken($: EngineInterface, spoken: string): Promise<void> {
 }
 
 async function dictateAndSend($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
-  await sendSpoken($, await dictate($, voiceKey))
+  const spoken = await dictate($, voiceKey)
+  const box = await $.prompt.read()
+  if (spoken !== '' && box.text.trim() === spoken) await sendSpoken($, spoken)
 }
 
 function forgetQuickRepeats(voiceKey: VoiceKey): void {
