@@ -101,14 +101,9 @@ rules, keeping examples only for distinct behaviors or found counterexamples.
 
 ### Corrections
 
-When the user corrects you in a way meant to outlast the task, record it with `orchestrator user add` where available,
-its scope no wider than their words: `Always` or `Never` for a rule, `Prefer` for a leaning. Supersede what it
-contradicts. A correction about one case stays in that case.
-
-A recorded rule becomes a law that `fleet-kernel` enforces only on three yeses: 1) the user said always or never about
-exactly this, beyond one case; 2) the command or pushed line alone shows the breach, whoever runs it and why; 3) every
-past one it catches deserved refusal. One no, and it stays written while you judge each case. Draft it per `fleet-kernel
-enact --help` and show the user its replay; only their yes puts it in force.
+Record a correction meant to outlast the task with `orchestrator user add`, no wider than the user's words: `Always` or
+`Never` for a rule, `Prefer` for a leaning. Only a rule that passes the three questions in `fleet-kernel enact --help`
+may become an enforced law, and only on the user's yes to its replay; otherwise judge each case.
 
 ### Instruction placement
 
