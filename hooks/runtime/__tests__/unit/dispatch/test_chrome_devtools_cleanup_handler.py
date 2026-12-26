@@ -10,6 +10,7 @@ import chrome_devtools_cleanup_handler as cleanup
 @pytest.fixture(autouse=True)
 def session_in_a_herdr_pane(monkeypatch):
     monkeypatch.setenv("HERDR_PANE_ID", "pane")
+    monkeypatch.delenv("REX_BLOCK", raising=False)
     monkeypatch.delenv("CODEX_THREAD_ID", raising=False)
 
 
