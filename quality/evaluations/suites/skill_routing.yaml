@@ -14,7 +14,7 @@ casos:
 
       avatar - Talk with the user by voice through the desktop avatar, or control its meeting microphone and camera, speech, expressions, audio levels and video composition.
 
-      architecture - Show or draw the architecture of an application. Use for its architecture, any "what happens when" or "how does X work" question about its behavior, choosing a structure, moving a boundary, or reviewing a design.
+      architecture - Draw how anything is built, connected, installed or behaves. Use for any diagram, drawing or map, "what happens when", "how does X work", choosing a structure, moving a boundary or reviewing a design.
 
       browser - Read websites and search YouTube, TikTok, Reddit, LinkedIn or Instagram through OpenCLI instead of built-in web search; control browser pages and Electron apps through Chrome DevTools CLI. Not for desktop capture, media, or other GUI.
 
