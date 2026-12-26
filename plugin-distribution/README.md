@@ -1,5 +1,7 @@
 # Complete plugin distribution
 
+To ship skills from another repository, follow [REPOSITORIES.md](REPOSITORIES.md).
+
 The unit of distribution is the complete [Agent Plugins package](https://agent-plugins.org/specification). Every source
 file, including hooks, agents, commands, workflows, binaries, native manifests and client extensions, reaches the output.
 Git metadata is excluded. Distribution does not maintain an artifact allowlist or reinterpret unfamiliar extensions.
