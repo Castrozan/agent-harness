@@ -48,6 +48,7 @@ def computer_use_handler():
         ("view", {"window": "Safari"}),
         ("look", {"window": "w100"}),
         ("open", {"app": "Firefox"}),
+        ("open", {"app": "Brave Browser.app"}),
         ("open", {"app": "Notes", "files": ["https://example.com"]}),
         ("script", {"code": 'tell application "Google Chrome" to activate'}),
         ("script", {"code": 'open location "https://example.com"'}),
