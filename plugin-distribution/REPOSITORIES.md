@@ -20,6 +20,11 @@ so a repository needs no marketplace or install code of its own to reach them.
 
 2. Put each skill at `skills/NAME/SKILL.md`, with `name` and `description` frontmatter. `NAME` must be unique across the
    dotfiles and every listed repository.
+3. Write each skill's Markdown in the dotfiles' instruction format, because the rebuild checks it and fails otherwise.
+   The body holds only `###` headings followed by paragraphs, with inline code and inline links: no lists, tables or
+   code blocks. Limits are 6 prose lines a paragraph, 20 a section and 150 a file, 120 characters a line, 40 words a
+   sentence, and a `description` of at most 35 words in two sentences. The rules live in
+   [`ai_instruction_format.py`](../quality/evaluations/instructions/ai_instruction_format.py).
 
 Add `.claude-plugin/` or `.codex-plugin/` manifests only when people install the repository without the dotfiles.
 
