@@ -10,7 +10,7 @@ import {
   withoutFoldedRepeats,
 } from "./voice-key";
 
-const DICTATION_COMMAND = ["@python@", "@liveDictation@", "@ffmpeg@"];
+const DICTATION_COMMAND = ["@python@", "@liveDictation@", "@recorder@"];
 const RELEASE_CHECK_INTERVAL_MILLISECONDS = 50;
 const QUIET_CHECKS_THAT_MEAN_RELEASED = 12;
 

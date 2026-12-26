@@ -1,4 +1,8 @@
 { pkgs }:
+let
+  recorder =
+    if pkgs.stdenv.hostPlatform.isDarwin then "${pkgs.sox}/bin/sox" else "${pkgs.ffmpeg}/bin/ffmpeg";
+in
 pkgs.runCommand "hex-dictation-mod" { } ''
   mkdir -p $out
   cp -R ${./.claude-plugin} $out/.claude-plugin
@@ -7,5 +11,5 @@ pkgs.runCommand "hex-dictation-mod" { } ''
   substituteInPlace $out/hooks/register.ts \
     --replace-fail '@python@' '${pkgs.python312}/bin/python3' \
     --replace-fail '@liveDictation@' '${./scripts}/live_dictation.py' \
-    --replace-fail '@ffmpeg@' '${pkgs.ffmpeg}/bin/ffmpeg'
+    --replace-fail '@recorder@' '${recorder}'
 ''
