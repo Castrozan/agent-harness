@@ -13,6 +13,7 @@ SAMPLES_PER_SECOND = 16000
 BYTES_PER_SAMPLE = 2
 BYTES_PER_SECOND = SAMPLES_PER_SECOND * BYTES_PER_SAMPLE
 NEW_AUDIO_WORTH_TRANSCRIBING = BYTES_PER_SECOND // 4
+LARGEST_SHARE_OF_TIME_TRANSCRIBING = 0.25
 LONGEST_REVISED_AUDIO = 20 * BYTES_PER_SECOND
 SHORTEST_SETTLED_AUDIO = 8 * BYTES_PER_SECOND
 PAUSE_SEARCH_STEP = BYTES_PER_SECOND // 5
@@ -155,9 +156,13 @@ def dictate(microphone, hex_app, report):
     settled_length = 0
     heard_length = 0
     ended = False
+    transcribing_seconds = 0
     while not ended:
-        audio, ended = microphone.wait_for_audio_beyond(heard_length + NEW_AUDIO_WORTH_TRANSCRIBING)
+        seconds_between_passes = transcribing_seconds / LARGEST_SHARE_OF_TIME_TRANSCRIBING
+        new_audio = max(NEW_AUDIO_WORTH_TRANSCRIBING, int(seconds_between_passes * BYTES_PER_SECOND))
+        audio, ended = microphone.wait_for_audio_beyond(heard_length + new_audio)
         heard_length = len(audio)
+        transcribing_started = time.monotonic()
         if heard_length == 0 and not microphone.stopped:
             raise DictationFailure("the microphone gave no audio")
         while heard_length - settled_length > LONGEST_REVISED_AUDIO:
@@ -174,6 +179,7 @@ def dictate(microphone, hex_app, report):
             if ended:
                 raise
             continue
+        transcribing_seconds = time.monotonic() - transcribing_started
         text = " ".join(filter(None, [*settled_text, latest_text]))
         report({"text": text, "final": ended})
 
