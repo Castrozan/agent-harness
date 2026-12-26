@@ -1,5 +1,5 @@
---- a/hooks/register.ts	2026-12-26 14:34:15
-+++ b/hooks/register.ts	2026-12-26 14:34:15
+--- a/hooks/register.ts	2026-12-26 19:18:11
++++ b/hooks/register.ts	2026-12-26 19:18:12
 @@ -184,6 +184,10 @@
    })
  
@@ -11,3 +11,13 @@
      lastBox = null
      heard = ''
      pastes = []
+@@ -204,7 +208,8 @@
+     // Pastes, code and host reminders are never speech: detect on the rest.
+     // Slash commands and `!` shell commands are never rewritten.
+     const said = withoutKept(e.text)
+-    if (e.origin.kind !== 'composer' || /^[/!]/.test(said.trimStart())) return next(e)
++    const spokenThroughHex = e.origin.kind === 'plugin' && e.origin.name === 'hex-dictation'
++    if ((e.origin.kind !== 'composer' && !spokenThroughHex) || /^[/!]/.test(said.trimStart())) return next(e)
+ 
+     // The tap and untyped-text rules count the person's keys, which only the
+     // terminal reports: the desktop app and the IDE raise no prompt.edit, so

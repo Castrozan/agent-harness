@@ -23,7 +23,8 @@ there and rebuild, because `hex settings set` and `hex labs on` create drift. Re
 Hex, so also run `hex vocabulary remove`.
 
 Holding the voice key in an interactive Claude Code prompt records through Hex. The mod at
-`agent-harness/harnesses/claude-code/plugins/mods/hex-dictation` owns that, with the built-in voice mode turned off.
+`agent-harness/harnesses/claude-code/plugins/mods/hex-dictation` owns that, with the built-in voice mode turned off. Releasing
+the key sends the text when the box held nothing else; a draft typed first waits for Enter.
 
 ### Privacy
 

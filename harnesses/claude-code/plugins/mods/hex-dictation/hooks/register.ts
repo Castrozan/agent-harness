@@ -63,15 +63,17 @@ async function rewriteLiveText(
   return true
 }
 
-async function writeWhileSpeaking($: EngineInterface, token: Child, before: string): Promise<void> {
+async function writeWhileSpeaking($: EngineInterface, token: Child, before: string): Promise<string> {
   const live: LiveText = { before, written: '' }
   for await (const heard of heardSoFar($, token)) {
     if ('failure' in heard) {
       $.ui.toast(`Dictation failed: ${heard.failure}`)
-      return
+      return ''
     }
-    if (!(await rewriteLiveText($, live, heard.text)) || heard.final) return
+    if (!(await rewriteLiveText($, live, heard.text))) return ''
+    if (heard.final) return live.written
   }
+  return ''
 }
 
 function watchForRelease(
@@ -89,7 +91,7 @@ function watchForRelease(
   return releaseCheck
 }
 
-async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
+async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<string> {
   voiceKey.phase = 'recording'
   voiceKey.quickRepeats = 0
     const opened = $.process.open({ argv: DICTATION_COMMAND })
@@ -98,14 +100,33 @@ async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
     const { token } = await opened
     const draft = withoutHeldSpaces(await $.prompt.read())
     await $.prompt.fill({ ...draft, mode: 'replace' })
-    await writeWhileSpeaking($, token, draft.text.slice(0, draft.cursor))
+    const spoken = await writeWhileSpeaking($, token, draft.text.slice(0, draft.cursor))
     await $.process.close({ token })
+    return draft.text.trim() === '' ? spoken.trim() : ''
   } catch (failure) {
     $.ui.toast(`Dictation failed: ${String(failure)}`)
+    return ''
   } finally {
     releaseCheck.cancel()
     voiceKey.phase = 'idle'
   }
+}
+
+async function sendSpoken($: EngineInterface, spoken: string): Promise<void> {
+  const box = await $.prompt.read()
+  if (spoken === '' || box.text.trim() !== spoken) return
+  await $.prompt.fill({ text: '', cursor: 0, mode: 'replace' })
+  try {
+    const sent = await $.prompt.submit({ text: spoken, asUser: true, wait: false })
+    if (sent.drop !== undefined) throw new Error(sent.drop)
+  } catch (failure) {
+    $.ui.toast(`Dictation not sent: ${String(failure)}`)
+    await $.prompt.fill({ text: spoken, mode: 'insert' })
+  }
+}
+
+async function dictateAndSend($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
+  await sendSpoken($, await dictate($, voiceKey))
 }
 
 function forgetQuickRepeats(voiceKey: VoiceKey): void {
@@ -145,7 +166,7 @@ async function takesPress($: EngineInterface, voiceKey: VoiceKey): Promise<boole
   const isQuickRepeat = await notePress($, voiceKey)
   if (belongsToHeldKey(voiceKey, isQuickRepeat)) return true
   if (!becomesHeld(voiceKey, isQuickRepeat)) return false
-  void dictate($, voiceKey)
+  void dictateAndSend($, voiceKey)
   return true
 }
 
