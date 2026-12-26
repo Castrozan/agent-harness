@@ -1,3 +1,8 @@
+---
+name: window-recording
+description: Record a macOS window to MP4 with click zooms.
+---
+
 ### Recording a window
 
 On macOS, `window-recording` saves one window as an MP4 that zooms on each click; `window-recording VERB --help` owns
