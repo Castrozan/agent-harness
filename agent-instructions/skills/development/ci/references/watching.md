@@ -1,3 +1,9 @@
+### Whether to watch
+
+A low-risk change's verdict does not matter: push, link the run and finish without watching. Low risk means passed local
+checks already cover everything CI could fail on, or CI cannot be affected, and the change touches no auth, data, public
+interface or release.
+
 ### Execution
 
 Use `ci-watcher --help` for the runnable interface. Start one invocation for each required run through the harness's
