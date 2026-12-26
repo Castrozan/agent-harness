@@ -71,6 +71,16 @@ def attached_page(run, profile):
     return page_id(json.loads(response)["pages"], marker)
 
 
+def navigation_problem(output):
+    problem = next(
+        (line for line in output.splitlines() if line.startswith("Unable to navigate")),
+        "",
+    )
+    if "net::ERR_" in problem:
+        raise ValueError(problem)
+    return problem
+
+
 def open_task(arguments, run=invoke):
     if arguments.blood:
         page = blood_page(run)
@@ -79,8 +89,11 @@ def open_task(arguments, run=invoke):
     else:
         page = attached_page(run, arguments.profile)
     try:
-        run(["chrome-devtools", "navigate_page", page, "--url", arguments.url])
-        return f"Page {page}\n" + run(["chrome-devtools", "take_snapshot", page])
+        problem = navigation_problem(
+            run(["chrome-devtools", "navigate_page", page, "--url", arguments.url])
+        )
+        snapshot = run(["chrome-devtools", "take_snapshot", page])
+        return "\n".join(filter(None, [f"Page {page}", problem, snapshot]))
     except (ValueError, KeyError, OSError, subprocess.TimeoutExpired) as error:
         raise ValueError(
             f"Task page {page} is open. Inspect it before retrying. {error}"
