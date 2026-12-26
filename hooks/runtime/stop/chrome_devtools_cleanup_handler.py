@@ -4,7 +4,7 @@ from herdr_pane_client import belongs_to_a_subagent
 from hook_dispatch import HandlerResult
 
 ATTACHED_WORKER_IDLE_EXPIRY_SECONDS = 1800
-AGENT_SCOPE_VARIABLES = ("HERDR_PANE_ID", "CODEX_THREAD_ID")
+AGENT_SCOPE_VARIABLES = ("HERDR_PANE_ID", "CODEX_THREAD_ID", "REX_BLOCK")
 
 
 def finished_turn_can_own_a_worker(hook_input):

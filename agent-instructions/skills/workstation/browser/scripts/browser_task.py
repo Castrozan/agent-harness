@@ -54,6 +54,11 @@ def activate_page(run):
     return page
 
 
+def blood_page(run):
+    run(["chrome-devtools", "start", "--blood"])
+    return activate_page(run)
+
+
 def attached_page(run, profile):
     if "--auto-connect" not in run(["chrome-devtools", "status"]):
         raise ValueError("Connect to Chrome Global first")
@@ -67,7 +72,9 @@ def attached_page(run, profile):
 
 
 def open_task(arguments, run=invoke):
-    if arguments.headless:
+    if arguments.blood:
+        page = blood_page(run)
+    elif arguments.headless:
         page = headless_page(run)
     else:
         page = attached_page(run, arguments.profile)
@@ -86,6 +93,11 @@ def parse_arguments(arguments):
         description="Open an owned Chrome DevTools tab and return its page ID and initial snapshot.",
     )
     mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
+        "--blood",
+        action="store_true",
+        help="Open a public page in this session's private Blood browser, without logins.",
+    )
     mode.add_argument(
         "--headless",
         action="store_true",
