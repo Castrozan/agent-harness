@@ -6,6 +6,6 @@ pkgs.runCommand "hex-dictation-mod" { } ''
   chmod -R u+w $out
   substituteInPlace $out/hooks/register.ts \
     --replace-fail '@python@' '${pkgs.python312}/bin/python3' \
-    --replace-fail '@liveDictation@' '${./scripts/live_dictation.py}' \
+    --replace-fail '@liveDictation@' '${./scripts}/live_dictation.py' \
     --replace-fail '@ffmpeg@' '${pkgs.ffmpeg}/bin/ffmpeg'
 ''

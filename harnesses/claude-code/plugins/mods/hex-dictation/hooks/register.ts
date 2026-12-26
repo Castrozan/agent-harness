@@ -15,7 +15,6 @@ type VoiceKey = {
   lastPressedAt: number
   quickRepeats: number
   quietChecks: number
-  releaseCheck: Timer | undefined
 }
 
 const withSpacing = (before: string, transcript: string, after: string): string =>
@@ -26,13 +25,18 @@ const withoutHeldSpaces = (draft: Draft): Draft => {
   return { text: before + draft.text.slice(draft.cursor), cursor: before.length }
 }
 
-async function* heardSoFar($: EngineInterface, token: Child): AsyncGenerator<Heard> {
-  let unread = ''
+async function* dictationOutput($: EngineInterface, token: Child): AsyncGenerator<string> {
   while (true) {
     const piece = await $.process.read({ token })
     if ('exit' in piece) return
-    if (piece.stream !== 'stdout' || !('text' in piece)) continue
-    const lines = (unread + piece.text).split('\n')
+    if (piece.stream === 'stdout' && 'text' in piece) yield piece.text
+  }
+}
+
+async function* heardSoFar($: EngineInterface, token: Child): AsyncGenerator<Heard> {
+  let unread = ''
+  for await (const text of dictationOutput($, token)) {
+    const lines = (unread + text).split('\n')
     unread = lines.pop() ?? ''
     for (const line of lines) yield JSON.parse(line) as Heard
   }
@@ -70,18 +74,26 @@ async function writeWhileSpeaking($: EngineInterface, token: Child, before: stri
   }
 }
 
+function watchForRelease(
+  $: EngineInterface,
+  voiceKey: VoiceKey,
+  opened: ReturnType<EngineInterface['process']['open']>,
+): Timer {
+  const releaseCheck = $.clock.every(RELEASE_CHECK_INTERVAL_MILLISECONDS, async () => {
+    voiceKey.quietChecks += 1
+    if (voiceKey.phase !== 'recording' || voiceKey.quietChecks < QUIET_CHECKS_THAT_MEAN_RELEASED) return
+    releaseCheck.cancel()
+    voiceKey.phase = 'transcribing'
+    await $.process.end({ token: (await opened).token })
+  })
+  return releaseCheck
+}
+
 async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
   voiceKey.phase = 'recording'
   voiceKey.quickRepeats = 0
     const opened = $.process.open({ argv: DICTATION_COMMAND })
-  voiceKey.releaseCheck = $.clock.every(RELEASE_CHECK_INTERVAL_MILLISECONDS, async () => {
-    voiceKey.quietChecks += 1
-    if (voiceKey.phase !== 'recording') return
-    if (voiceKey.quietChecks < QUIET_CHECKS_THAT_MEAN_RELEASED) return
-    voiceKey.releaseCheck?.cancel()
-    voiceKey.phase = 'transcribing'
-    await $.process.end({ token: (await opened).token })
-  })
+  const releaseCheck = watchForRelease($, voiceKey, opened)
   try {
     const { token } = await opened
     const draft = withoutHeldSpaces(await $.prompt.read())
@@ -91,7 +103,7 @@ async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
   } catch (failure) {
     $.ui.toast(`Dictation failed: ${String(failure)}`)
   } finally {
-    voiceKey.releaseCheck?.cancel()
+    releaseCheck.cancel()
     voiceKey.phase = 'idle'
   }
 }
@@ -120,19 +132,26 @@ function becomesHeld(voiceKey: VoiceKey, isQuickRepeat: boolean): boolean {
   return voiceKey.quickRepeats >= REPEATS_THAT_MEAN_HOLDING
 }
 
+function noteEdit(voiceKey: VoiceKey, inputText: string): void {
+  if (/^ +$/.test(inputText)) voiceKey.quietChecks = 0
+  else forgetQuickRepeats(voiceKey)
+}
+
+function carriesFoldedRepeats(voiceKey: VoiceKey, inputText: string): boolean {
+  return voiceKey.phase !== 'idle' && REPEATS_FOLDED_INTO_ONE_EDIT.test(inputText)
+}
+
 export const register: Register = (on) => {
   const voiceKey: VoiceKey = {
     phase: 'idle',
     lastPressedAt: 0,
     quickRepeats: 0,
     quietChecks: 0,
-    releaseCheck: undefined,
   }
 
   on('prompt.edit', async (_$, e, next) => {
-    if (/^ +$/.test(e.inputText)) voiceKey.quietChecks = 0
-    else forgetQuickRepeats(voiceKey)
-    if (voiceKey.phase === 'idle' || !REPEATS_FOLDED_INTO_ONE_EDIT.test(e.inputText)) return next(e)
+    noteEdit(voiceKey, e.inputText)
+    if (!carriesFoldedRepeats(voiceKey, e.inputText)) return next(e)
     const inputText = e.inputText.replace(REPEATS_FOLDED_INTO_ONE_EDIT, '')
     return inputText ? next({ ...e, inputText }) : { text: e.text, cursor: e.cursor }
   })
