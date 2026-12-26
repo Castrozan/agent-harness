@@ -48,7 +48,7 @@ Add `.claude-plugin/` or `.codex-plugin/` manifests only when people install the
 dotfiles wire each part explicitly:
 
 | # | Part | Where the dotfiles wire it |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Skills | `agent-instructions/interactive-skill-catalog/skill-set-builders.nix`, as Wellput does |
 | 2 | Hooks | `hooks/flat-hook-scripts-directory.nix` and the shared dispatchers, as Wellput does |
 | 3 | MCP servers | `agent-instructions/production-plugin/mcp-servers.nix` |
@@ -61,7 +61,7 @@ Claude Code interface mods are not portable plugins. They stay pinned in `harnes
 Scanned on 2026-12-26 across the 146 repositories on the Castrozan GitHub account.
 
 | # | Repository | Ships | How the dotfiles load it |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | 1 | avatar | `skills/avatar` | `skillPackages` |
 | 2 | home-assistant | `skills/home-assistant` | `skillPackages` |
 | 3 | memory-system | `skills/memory-system` | `skillPackages` |
