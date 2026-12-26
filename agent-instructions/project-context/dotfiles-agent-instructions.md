@@ -108,14 +108,9 @@ one; 2) run the verification [testing](#testing) requires; 3) push; 4) when CI i
 SHA in the background and accept only terminal success. A CI run reports all its failures, so fix the whole batch before
 pushing again.
 
-### Refused pushes
-
-The pre-push hook runs `fleet-kernel`, which refuses a push to `main` here or in `agent-harness` when it adds a failure
-`main` lacks. It names each one; fix those and push again. `fleet-kernel log` lists past answers.
-
 ### Refused commands
 
-The same kernel judges each shell command by the programs it would start, never by words it only mentions. Its laws and
+`fleet-kernel` judges each shell command by the programs it would start, never by words it only mentions. Its laws and
 their examples live in `machine-configuration/development/fleet-kernel/kernel/command/`; a wrong refusal is a missing
 example there, not something to phrase around.
 
