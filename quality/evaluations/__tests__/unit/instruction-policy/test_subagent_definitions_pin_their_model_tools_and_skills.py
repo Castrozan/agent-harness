@@ -16,6 +16,8 @@ SUBAGENT_TREE = (
     / "subagents"
 )
 
+SKILL_PLUGIN_NAME = "dotfiles"
+
 
 def subagent_frontmatter():
     entries = []
@@ -54,17 +56,24 @@ def unresolved_skill_bindings(entries):
     for definition, keys in entries:
         for skill_name in (keys.get("skills") or "").split(","):
             skill_name = skill_name.strip()
-            if skill_name and public_skill_definition_path(skill_name) is None:
+            if not skill_name:
+                continue
+            plugin_name, _, plugin_skill_name = skill_name.partition(":")
+            if (
+                plugin_name != SKILL_PLUGIN_NAME
+                or public_skill_definition_path(plugin_skill_name) is None
+            ):
                 unresolved.append(f"{label(definition)} -> {skill_name}")
     return unresolved
 
 
-def test_every_skill_a_subagent_binds_exists_on_disk():
+def test_every_skill_a_subagent_binds_names_this_plugin_and_exists_on_disk():
     unresolved = unresolved_skill_bindings(subagent_frontmatter())
     assert not unresolved, (
-        "these subagents bind skills that do not exist, so the agent loads nothing "
-        "and improvises from ambient context while the definition still reads as "
-        "though the method were attached: " + ", ".join(unresolved)
+        "these subagents bind skills that do not exist or lack the plugin prefix, so "
+        "the agent loads nothing or a harness builtin of the same name while the "
+        "definition still reads as though the method were attached: "
+        + ", ".join(unresolved)
     )
 
 

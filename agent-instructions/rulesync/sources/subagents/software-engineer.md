@@ -6,7 +6,7 @@ claudecode:
   tools: Read, Edit, Write, Grep, Glob, Bash
   model: sonnet
   effort: medium
-  skills: coding
+  skills: dotfiles:coding
 codexcli:
   model_reasoning_effort: medium
 opencode:

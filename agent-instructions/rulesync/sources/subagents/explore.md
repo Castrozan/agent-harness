@@ -6,7 +6,7 @@ claudecode:
   disallowedTools: Write, Edit, NotebookEdit
   model: haiku
   effort: low
-  skills: explore
+  skills: dotfiles:explore
 codexcli:
   model_reasoning_effort: low
 opencode:
