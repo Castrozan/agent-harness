@@ -97,6 +97,47 @@ function recordUntilReleased($: EngineInterface, voiceKey: VoiceKey): void {
   })
 }
 
+function forgetQuickRepeats(voiceKey: VoiceKey): void {
+  voiceKey.quickRepeats = 0
+  voiceKey.lastPressedAt = 0
+}
+
+async function notePress($: EngineInterface, voiceKey: VoiceKey): Promise<boolean> {
+  const now = await $.clock.now()
+  const isQuickRepeat = now - voiceKey.lastPressedAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
+  voiceKey.lastPressedAt = now
+  return isQuickRepeat
+}
+
+function belongsToHeldKey(voiceKey: VoiceKey, isQuickRepeat: boolean): boolean {
+  if (voiceKey.phase === 'recording') return true
+  return voiceKey.phase === 'transcribing' && isQuickRepeat
+}
+
+async function becomesHeld(
+  $: EngineInterface,
+  voiceKey: VoiceKey,
+  isQuickRepeat: boolean,
+): Promise<boolean> {
+  if (voiceKey.phase !== 'idle') return false
+  if (isQuickRepeat) {
+    voiceKey.quickRepeats += 1
+    return voiceKey.quickRepeats >= REPEATS_THAT_MEAN_HOLDING
+  }
+  voiceKey.quickRepeats = 0
+  voiceKey.draftAtEarlierPress = voiceKey.draftAtLatestPress
+  voiceKey.draftAtLatestPress = await $.prompt.read()
+  return false
+}
+
+async function beginDictation($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
+  recordUntilReleased($, voiceKey)
+  await $.prompt.fill({
+    ...draftBeforeHold(voiceKey.draftAtEarlierPress, voiceKey.draftAtLatestPress),
+    mode: 'replace',
+  })
+}
+
 export const register: Register = (on) => {
   const voiceKey: VoiceKey = {
     phase: 'idle',
@@ -108,30 +149,15 @@ export const register: Register = (on) => {
   }
 
   on('prompt.edit', async (_$, e, next) => {
-    if (e.inputText !== ' ') {
-      voiceKey.quickRepeats = 0
-      voiceKey.lastPressedAt = 0
-    }
+    if (e.inputText !== ' ') forgetQuickRepeats(voiceKey)
     return next(e)
   })
 
   on('ui.key', { component: 'Prompt', action: 'voice:pushToTalk' }, async ($, e, next) => {
-    const now = await $.clock.now()
-    const isQuickRepeat = now - voiceKey.lastPressedAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
-    voiceKey.lastPressedAt = now
-    if (voiceKey.phase === 'recording') return {}
-    if (voiceKey.phase === 'transcribing') return isQuickRepeat ? {} : next(e)
-    voiceKey.quickRepeats = isQuickRepeat ? voiceKey.quickRepeats + 1 : 0
-    if (!isQuickRepeat) {
-      voiceKey.draftAtEarlierPress = voiceKey.draftAtLatestPress
-      voiceKey.draftAtLatestPress = await $.prompt.read()
-    }
-    if (voiceKey.quickRepeats < REPEATS_THAT_MEAN_HOLDING) return next(e)
-    recordUntilReleased($, voiceKey)
-    await $.prompt.fill({
-      ...draftBeforeHold(voiceKey.draftAtEarlierPress, voiceKey.draftAtLatestPress),
-      mode: 'replace',
-    })
+    const isQuickRepeat = await notePress($, voiceKey)
+    if (belongsToHeldKey(voiceKey, isQuickRepeat)) return {}
+    if (!(await becomesHeld($, voiceKey, isQuickRepeat))) return next(e)
+    await beginDictation($, voiceKey)
     return {}
   })
 }
