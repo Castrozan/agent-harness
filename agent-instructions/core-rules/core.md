@@ -26,9 +26,9 @@ the real behavior. A passing unit test does not prove the feature works.
 
 Never split work into layers, phases, or steps. Always deliver it end to end.
 
-For each CI run whose verdict matters (see `ci`), start a background watcher that returns on completion or error and, when early
-failure detection matters, reads all available logs at a justified interval; meanwhile do independent in-scope work or
-nothing.
+For each CI run whose verdict matters (see `ci`), start a background watcher that returns on completion or error and,
+when early failure detection matters, reads all available logs at a justified interval; meanwhile do independent
+in-scope work or nothing.
 
 Run every command expected to exceed five seconds in the background and keep working; a `[took Ns]` suffix on a
 command's output marks one that did.
