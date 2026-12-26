@@ -96,6 +96,14 @@ export const register: Register = (on) => {
     releaseCheck: undefined,
   }
 
+  on('prompt.edit', async (_$, e, next) => {
+    if (e.inputText !== ' ') {
+      voiceKey.quickRepeats = 0
+      voiceKey.lastPressedAt = 0
+    }
+    return next(e)
+  })
+
   on('ui.key', { component: 'Prompt', action: 'voice:pushToTalk' }, async ($, e, next) => {
     const now = await $.clock.now()
     const isQuickRepeat = now - voiceKey.lastPressedAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
