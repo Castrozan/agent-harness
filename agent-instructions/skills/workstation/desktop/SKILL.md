@@ -1,6 +1,6 @@
 ---
 name: desktop
-description: Control native desktop apps, keyboard, mouse, screenshots, clipboard, and media on macOS and Linux/Wayland. Use for non-browser GUI interaction or local media.
+description: Control native desktop apps, keyboard, mouse, screenshots, window video recording, clipboard, and media on macOS and Linux/Wayland. Use for non-browser GUI interaction or local media.
 ---
 
 ### Native app computer use
@@ -27,6 +27,10 @@ refusal to report, never to route around. Verify the visible result after every 
 For full, region, or active-window screenshots, read [screenshot](references/screenshot.md). For clipboard read, write,
 or watch, read [clipboard](references/clipboard.md); watch is Linux-only. For playback and volume through MPRIS on Linux
 or system audio and Music.app on macOS, read [media control](references/media-control.md).
+
+### Window video routing
+
+To record a demo or evidence video of a macOS window, read [window recording](references/window-recording.md).
 
 ### Linux wayland capability routing
 
