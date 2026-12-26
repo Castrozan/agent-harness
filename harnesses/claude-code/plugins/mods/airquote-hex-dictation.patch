@@ -5,7 +5,7 @@
  
    on('prompt.fill', async ($, e, next) => {
 +    if (e.origin.kind === 'plugin' && e.origin.name === 'hex-dictation') {
-+      if (e.mode === 'insert') voiceSeen = true
++      voiceSeen = true
 +      return next(e)
 +    }
      lastBox = null

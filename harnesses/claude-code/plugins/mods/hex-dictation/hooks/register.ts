@@ -1,100 +1,99 @@
-import type { EngineInterface, Register, Timer } from 'claude-code'
+import type { Child, EngineInterface, Register, Timer } from 'claude-code'
 
-const HEX_COMMAND = '@hexCommand@'
+const DICTATION_COMMAND = ['@python@', '@liveDictation@', '@ffmpeg@']
 const LONGEST_KEY_REPEAT_GAP_MILLISECONDS = 150
+const REPEATS_FOLDED_INTO_ONE_EDIT = /^ {2,}/
 const REPEATS_THAT_MEAN_HOLDING = 2
-const SILENCE_THAT_MEANS_RELEASED_MILLISECONDS = 450
 const RELEASE_CHECK_INTERVAL_MILLISECONDS = 50
-const TRANSCRIPTION_TIMEOUT_MILLISECONDS = 120_000
-const HEX_HEARD_NO_SPEECH = 4
+const QUIET_CHECKS_THAT_MEAN_RELEASED = 12
 
-type HexReply = { exitCode: number; stdout: string; stderr: string }
+type Heard = { text: string; final: boolean } | { failure: string }
 type Draft = { text: string; cursor: number }
+type LiveText = { before: string; written: string }
 type VoiceKey = {
   phase: 'idle' | 'recording' | 'transcribing'
   lastPressedAt: number
   quickRepeats: number
-  draftAtEarlierPress: Draft
-  draftAtLatestPress: Draft
+  quietChecks: number
   releaseCheck: Timer | undefined
 }
 
-export const withSpacing = (draft: Draft, transcript: string): string => {
-  const before = draft.text.slice(0, draft.cursor)
-  const after = draft.text.slice(draft.cursor)
-  return `${/\S$/.test(before) ? ' ' : ''}${transcript}${/^\S/.test(after) ? ' ' : ''}`
+const withSpacing = (before: string, transcript: string, after: string): string =>
+  transcript && `${/\S$/.test(before) ? ' ' : ''}${transcript}${/^\S/.test(after) ? ' ' : ''}`
+
+const withoutHeldSpaces = (draft: Draft): Draft => {
+  const before = draft.text.slice(0, draft.cursor).replace(/ +$/, '')
+  return { text: before + draft.text.slice(draft.cursor), cursor: before.length }
 }
 
-export const draftBeforeHold = (earlier: Draft, latest: Draft): Draft => {
-  const earlierWithTypedSpace = `${earlier.text.slice(0, earlier.cursor)} ${earlier.text.slice(earlier.cursor)}`
-  return latest.text === earlierWithTypedSpace ? earlier : latest
-}
-
-async function runHex($: EngineInterface, action: string[]): Promise<HexReply> {
-  try {
-    return await $.process.run([HEX_COMMAND, 'dictation', ...action], {
-      timeoutMs: TRANSCRIPTION_TIMEOUT_MILLISECONDS,
-    })
-  } catch (failure) {
-    return { exitCode: -1, stdout: '', stderr: String(failure) }
+async function* heardSoFar($: EngineInterface, token: Child): AsyncGenerator<Heard> {
+  let unread = ''
+  while (true) {
+    const piece = await $.process.read({ token })
+    if ('exit' in piece) return
+    if (piece.stream !== 'stdout' || !('text' in piece)) continue
+    const lines = (unread + piece.text).split('\n')
+    unread = lines.pop() ?? ''
+    for (const line of lines) yield JSON.parse(line) as Heard
   }
 }
 
-function reportFailure($: EngineInterface, reply: HexReply): void {
-  $.ui.toast(`Hex dictation failed: ${reply.stderr.trim() || `exit ${reply.exitCode}`}`)
-}
-
-async function startRecording($: EngineInterface): Promise<boolean> {
-  const reply = await runHex($, ['start'])
-  if (reply.exitCode === 0) return true
-  $.ui.status('Hex: not recording')
-  reportFailure($, reply)
-  return false
-}
-
-async function insertTranscript($: EngineInterface, reply: HexReply): Promise<void> {
-  if (reply.exitCode === HEX_HEARD_NO_SPEECH) {
-    $.ui.toast('Hex heard no speech')
-    return
-  }
-  const transcript = reply.stdout.trim()
-  if (reply.exitCode !== 0 || transcript === '') {
-    reportFailure($, reply)
-    return
-  }
-  const draft = await $.prompt.read()
-  const filled = await $.prompt.fill({ text: withSpacing(draft, transcript), mode: 'insert' })
-  if (!filled.isFilled) $.ui.toast('The prompt was busy; the dictation is in Hex history')
-}
-
-async function finishRecording(
+async function rewriteLiveText(
   $: EngineInterface,
-  voiceKey: VoiceKey,
-  started: Promise<boolean>,
-): Promise<void> {
-  voiceKey.phase = 'transcribing'
-  try {
-    if (!(await started)) return
-    $.ui.status('Hex: transcribing')
-    await insertTranscript($, await runHex($, ['stop', '--print']))
-  } finally {
-    $.ui.status(undefined)
-    voiceKey.phase = 'idle'
+  live: LiveText,
+  transcript: string,
+): Promise<boolean> {
+  const box = await $.prompt.read()
+  const upToWritten = live.before + live.written
+  if (!box.text.startsWith(upToWritten)) return false
+  const after = box.text.slice(upToWritten.length)
+  const written = withSpacing(live.before, transcript, after)
+  if (written === live.written) return true
+  const typedPast = Math.max(0, box.cursor - upToWritten.length)
+  live.written = written
+  await $.prompt.fill({
+    text: live.before + written + after,
+    cursor: live.before.length + written.length + typedPast,
+    mode: 'replace',
+  })
+  return true
+}
+
+async function writeWhileSpeaking($: EngineInterface, token: Child, before: string): Promise<void> {
+  const live: LiveText = { before, written: '' }
+  for await (const heard of heardSoFar($, token)) {
+    if ('failure' in heard) {
+      $.ui.toast(`Dictation failed: ${heard.failure}`)
+      return
+    }
+    if (!(await rewriteLiveText($, live, heard.text)) || heard.final) return
   }
 }
 
-function recordUntilReleased($: EngineInterface, voiceKey: VoiceKey): void {
+async function dictate($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
   voiceKey.phase = 'recording'
   voiceKey.quickRepeats = 0
-  $.ui.status('Hex: listening, release to insert')
-  const started = startRecording($)
+    const opened = $.process.open({ argv: DICTATION_COMMAND })
   voiceKey.releaseCheck = $.clock.every(RELEASE_CHECK_INTERVAL_MILLISECONDS, async () => {
-    const silence = (await $.clock.now()) - voiceKey.lastPressedAt
+    voiceKey.quietChecks += 1
     if (voiceKey.phase !== 'recording') return
-    if (silence < SILENCE_THAT_MEANS_RELEASED_MILLISECONDS) return
+    if (voiceKey.quietChecks < QUIET_CHECKS_THAT_MEAN_RELEASED) return
     voiceKey.releaseCheck?.cancel()
-    await finishRecording($, voiceKey, started)
+    voiceKey.phase = 'transcribing'
+    await $.process.end({ token: (await opened).token })
   })
+  try {
+    const { token } = await opened
+    const draft = withoutHeldSpaces(await $.prompt.read())
+    await $.prompt.fill({ ...draft, mode: 'replace' })
+    await writeWhileSpeaking($, token, draft.text.slice(0, draft.cursor))
+    await $.process.close({ token })
+  } catch (failure) {
+    $.ui.toast(`Dictation failed: ${String(failure)}`)
+  } finally {
+    voiceKey.releaseCheck?.cancel()
+    voiceKey.phase = 'idle'
+  }
 }
 
 function forgetQuickRepeats(voiceKey: VoiceKey): void {
@@ -106,6 +105,7 @@ async function notePress($: EngineInterface, voiceKey: VoiceKey): Promise<boolea
   const now = await $.clock.now()
   const isQuickRepeat = now - voiceKey.lastPressedAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
   voiceKey.lastPressedAt = now
+  voiceKey.quietChecks = 0
   return isQuickRepeat
 }
 
@@ -114,28 +114,10 @@ function belongsToHeldKey(voiceKey: VoiceKey, isQuickRepeat: boolean): boolean {
   return voiceKey.phase === 'transcribing' && isQuickRepeat
 }
 
-async function becomesHeld(
-  $: EngineInterface,
-  voiceKey: VoiceKey,
-  isQuickRepeat: boolean,
-): Promise<boolean> {
+function becomesHeld(voiceKey: VoiceKey, isQuickRepeat: boolean): boolean {
   if (voiceKey.phase !== 'idle') return false
-  if (isQuickRepeat) {
-    voiceKey.quickRepeats += 1
-    return voiceKey.quickRepeats >= REPEATS_THAT_MEAN_HOLDING
-  }
-  voiceKey.quickRepeats = 0
-  voiceKey.draftAtEarlierPress = voiceKey.draftAtLatestPress
-  voiceKey.draftAtLatestPress = await $.prompt.read()
-  return false
-}
-
-async function beginDictation($: EngineInterface, voiceKey: VoiceKey): Promise<void> {
-  recordUntilReleased($, voiceKey)
-  await $.prompt.fill({
-    ...draftBeforeHold(voiceKey.draftAtEarlierPress, voiceKey.draftAtLatestPress),
-    mode: 'replace',
-  })
+  voiceKey.quickRepeats = isQuickRepeat ? voiceKey.quickRepeats + 1 : 0
+  return voiceKey.quickRepeats >= REPEATS_THAT_MEAN_HOLDING
 }
 
 export const register: Register = (on) => {
@@ -143,21 +125,23 @@ export const register: Register = (on) => {
     phase: 'idle',
     lastPressedAt: 0,
     quickRepeats: 0,
-    draftAtEarlierPress: { text: '', cursor: 0 },
-    draftAtLatestPress: { text: '', cursor: 0 },
+    quietChecks: 0,
     releaseCheck: undefined,
   }
 
   on('prompt.edit', async (_$, e, next) => {
-    if (e.inputText !== ' ') forgetQuickRepeats(voiceKey)
-    return next(e)
+    if (/^ +$/.test(e.inputText)) voiceKey.quietChecks = 0
+    else forgetQuickRepeats(voiceKey)
+    if (voiceKey.phase === 'idle' || !REPEATS_FOLDED_INTO_ONE_EDIT.test(e.inputText)) return next(e)
+    const inputText = e.inputText.replace(REPEATS_FOLDED_INTO_ONE_EDIT, '')
+    return inputText ? next({ ...e, inputText }) : { text: e.text, cursor: e.cursor }
   })
 
   on('ui.key', { component: 'Prompt', action: 'voice:pushToTalk' }, async ($, e, next) => {
     const isQuickRepeat = await notePress($, voiceKey)
     if (belongsToHeldKey(voiceKey, isQuickRepeat)) return {}
-    if (!(await becomesHeld($, voiceKey, isQuickRepeat))) return next(e)
-    await beginDictation($, voiceKey)
+    if (!becomesHeld(voiceKey, isQuickRepeat)) return next(e)
+    void dictate($, voiceKey)
     return {}
   })
 }
