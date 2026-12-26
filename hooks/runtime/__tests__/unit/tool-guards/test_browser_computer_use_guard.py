@@ -42,27 +42,15 @@ def computer_use_handler():
 @pytest.mark.parametrize(
     "action,tool_input",
     [
-        ("click", {"coordinate": [1, 1], "target_app": "com.google.Chrome"}),
-        ("key", {"text": "cmd+l", "target_app": "Google Chrome"}),
-        ("screenshot", {"target_app": "com.apple.Safari"}),
-        ("activate_app", {"bundle_id": "com.google.Chrome"}),
-        ("activate_app", {"app": "com.brave.Browser"}),
-        ("open_application", {"bundle_id": "org.mozilla.firefox"}),
-        ("click", {"coordinate": [1, 1], "target_window_id": 100}),
-        ("activate_window", {"window_id": 100}),
-        ("find_element", {"label": "Catálogo", "target_window_id": 100}),
-        ("open_application", {"path": "https://example.com"}),
-        ("run_steps", {"target_app": "com.google.Chrome", "steps": [{"tool": "key"}]}),
-        (
-            "run_steps",
-            {
-                "target_window_id": 200,
-                "steps": [
-                    {"tool": "wait", "args": {"duration": 1}},
-                    {"tool": "click_element", "args": {"window_id": 100}},
-                ],
-            },
-        ),
+        ("act", {"window": "Google Chrome", "steps": [{"do": "click"}]}),
+        ("act", {"window": "chrome", "steps": [{"do": "click"}]}),
+        ("act", {"window": "w100", "steps": [{"do": "click"}]}),
+        ("view", {"window": "Safari"}),
+        ("look", {"window": "w100"}),
+        ("open", {"app": "Firefox"}),
+        ("open", {"app": "Notes", "files": ["https://example.com"]}),
+        ("script", {"code": 'tell application "Google Chrome" to activate'}),
+        ("script", {"code": 'open location "https://example.com"'}),
     ],
 )
 def test_denies_computer_use_that_targets_a_browser(
@@ -74,20 +62,14 @@ def test_denies_computer_use_that_targets_a_browser(
 @pytest.mark.parametrize(
     "action,tool_input",
     [
-        ("click", {"coordinate": [1, 1], "target_window_id": 200}),
-        (
-            "click",
-            {"coordinate": [1, 1], "target_app": "com.fortinet.FortiClient"},
-        ),
-        ("open_application", {"bundle_id": "com.fortinet.FortiClient"}),
-        ("screenshot", {}),
-        ("list_windows", {"bundle_id": "com.google.Chrome"}),
-        ("click", {"coordinate": [1, 1], "target_window_id": 999}),
-        ("open_application", {"path": "/Users/someone/report.pdf"}),
-        (
-            "run_steps",
-            {"steps": [{"tool": "click_element", "args": {"window_id": 200}}]},
-        ),
+        ("windows", {"find": "Chrome"}),
+        ("act", {"window": "w200", "steps": [{"do": "click"}]}),
+        ("act", {"window": "FortiClient", "steps": [{"do": "click"}]}),
+        ("act", {"steps": [{"do": "press", "key": "cmd+s"}]}),
+        ("view", {"window": "w999"}),
+        ("look", {"window": "screen"}),
+        ("open", {"app": "Preview", "files": ["/Users/someone/report.pdf"]}),
+        ("script", {"code": 'tell application "Notes" to count notes'}),
     ],
 )
 def test_allows_computer_use_that_does_not_target_a_browser(
@@ -96,18 +78,9 @@ def test_allows_computer_use_that_does_not_target_a_browser(
     assert decide(action, tool_input) is None
 
 
-def test_window_identifier_takes_precedence_over_a_named_browser(desktop_windows):
-    tool_input = {
-        "coordinate": [1, 1],
-        "target_app": "com.google.Chrome",
-        "target_window_id": 200,
-    }
-    assert decide("click", tool_input) is None
-
-
 def test_named_browser_is_still_denied_when_window_lookup_fails(monkeypatch):
     monkeypatch.setattr(guard, "open_desktop_windows", lambda: [])
-    assert decide("key", {"target_app": "com.google.Chrome"}).decision == "deny"
+    assert decide("act", {"window": "Google Chrome"}).decision == "deny"
 
 
 def test_dispatcher_routes_only_computer_use_tool_names_to_the_guard():

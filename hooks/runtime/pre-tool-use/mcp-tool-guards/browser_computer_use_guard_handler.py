@@ -21,11 +21,9 @@ for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
 from hook_dispatch import HandlerResult  # noqa: E402
 
 COMPUTER_USE_TOOL_NAME_PREFIX = re.compile(r".*desktop[-_]computer[-_]use[-_]+")
-STEP_SEQUENCE_ACTION = "run_steps"
 WEB_ADDRESS = re.compile(r"\s*https?:", re.IGNORECASE)
-WINDOW_DISCOVERY_ACTION = "list_windows"
-APPLICATION_INPUT_KEYS = ("target_app", "bundle_id", "app")
-WINDOW_INPUT_KEYS = ("target_window_id", "window_id")
+WINDOW_REFERENCE = re.compile(r"w?(\d+)")
+WINDOW_DISCOVERY_ACTION = "windows"
 WINDOW_LOOKUP_TIMEOUT_SECONDS = 2
 BROWSER_APPLICATION_NAMES = frozenset(
     {
@@ -91,74 +89,55 @@ def open_desktop_windows() -> list[DesktopWindow]:
 
 
 def is_browser_name(application_name) -> bool:
-    return (
-        isinstance(application_name, str)
-        and application_name.strip().lower() in BROWSER_APPLICATION_NAMES
+    if not isinstance(application_name, str):
+        return False
+    wanted = application_name.strip().lower().removesuffix(".app")
+    return any(
+        wanted == browser_name or wanted in browser_name.split()
+        for browser_name in BROWSER_APPLICATION_NAMES
     )
 
 
-def requested_window_identifier(tool_input):
-    for window_input_key in WINDOW_INPUT_KEYS:
-        window_identifier = tool_input.get(window_input_key)
-        if isinstance(window_identifier, int):
-            return window_identifier
-    return None
-
-
-def names_browser_application(tool_input) -> bool:
+def targets_browser(window_name) -> bool:
+    if not isinstance(window_name, str):
+        return False
+    reference = WINDOW_REFERENCE.fullmatch(window_name.strip())
+    if reference is None:
+        return is_browser_name(window_name)
     return any(
-        is_browser_name(tool_input.get(application_input_key))
-        for application_input_key in APPLICATION_INPUT_KEYS
+        desktop_window.identifier == int(reference[1])
+        and is_browser_name(desktop_window.owner_name)
+        for desktop_window in open_desktop_windows()
     )
 
 
 def opens_web_address(tool_input) -> bool:
-    return bool(WEB_ADDRESS.match(str(tool_input.get("path", ""))))
-
-
-def targets_browser(tool_input, window_identifier, desktop_windows) -> bool:
-    for desktop_window in desktop_windows:
-        if desktop_window.identifier == window_identifier:
-            return is_browser_name(desktop_window.owner_name)
-    return names_browser_application(tool_input)
-
-
-def step_calls(tool_input):
-    steps = tool_input.get("steps")
-    if not isinstance(steps, list):
-        return []
-    return [
-        (step.get("tool"), step.get("args") or {})
-        for step in steps
-        if isinstance(step, dict) and isinstance(step.get("args") or {}, dict)
-    ]
-
-
-def any_step_drives_browser(action, tool_input) -> bool:
-    return action == STEP_SEQUENCE_ACTION and any(
-        drives_browser(step_action, step_input)
-        for step_action, step_input in step_calls(tool_input)
+    files = tool_input.get("files")
+    return isinstance(files, list) and any(
+        WEB_ADDRESS.match(str(file)) for file in files
     )
 
 
-def acts_on_browser_window(tool_input) -> bool:
-    window_identifier = requested_window_identifier(tool_input)
-    if window_identifier is None:
-        return names_browser_application(tool_input)
-    return targets_browser(tool_input, window_identifier, open_desktop_windows())
+def scripts_browser(tool_input) -> bool:
+    quoted_names = re.findall(r"[\"']([^\"']+)[\"']", str(tool_input.get("code", "")))
+    return any(
+        name.strip().lower() in BROWSER_APPLICATION_NAMES or WEB_ADDRESS.match(name)
+        for name in quoted_names
+    )
 
 
-def drives_browser(action, tool_input) -> bool:
+def drives_browser(tool_input) -> bool:
     return (
-        any_step_drives_browser(action, tool_input)
+        is_browser_name(tool_input.get("app"))
+        or targets_browser(tool_input.get("window"))
         or opens_web_address(tool_input)
-        or acts_on_browser_window(tool_input)
+        or scripts_browser(tool_input)
     )
 
 
 def handle(hook_input):
     action = COMPUTER_USE_TOOL_NAME_PREFIX.sub("", hook_input.get("tool_name", ""))
     tool_input = hook_input.get("tool_input", {}) or {}
-    if action == WINDOW_DISCOVERY_ACTION or not drives_browser(action, tool_input):
+    if action == WINDOW_DISCOVERY_ACTION or not drives_browser(tool_input):
         return None
     return HandlerResult(decision="deny", reason=DENIAL_REASON)

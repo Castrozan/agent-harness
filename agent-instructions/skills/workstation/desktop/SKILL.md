@@ -8,13 +8,13 @@ description: Control native desktop apps, keyboard, mouse, screenshots, window v
 Never browse through computer use, even to reproduce a real click: pages belong to the `browser` skill. A PreToolUse
 guard denies browser-targeted calls; the rule also binds untargeted calls it cannot see.
 
-On macOS, use the shared `desktop-computer-use` MCP: start with `doctor`, inspect controls through `get_ui_tree`, and
-follow its tool descriptions for targeting and screenshot coordinates. The terminal or agent host needs macOS
-Accessibility and Screen Recording grants; installation alone cannot grant them.
+On macOS, use the shared `desktop-computer-use` MCP: `windows` lists windows, `open` starts an app behind the others,
+`view` shows controls with refs, and `act` performs several steps in one call and reports what changed. Prefer refs and
+names over places, and use `look` only for what words do not show. The terminal or agent host needs macOS Accessibility
+and Screen Recording grants; installation alone cannot grant them.
 
-It starts in background mode, which never takes the user's focus or pointer. Open an app with `open -g -b BUNDLE_ID`
-and act through `click_element`, `set_value` and `press_button`; a coordinate `click` can report success and change
-nothing. Call `set_mode` foreground only when the user agrees, then return to background.
+It works behind the user's windows. A pop-up menu still draws on screen. Set `front: true` on a step only when the user
+agrees, because it takes their focus and pointer.
 
 On Hyprland, run the `hypruse` CLI from the shell; `hypruse VERB --help` is the ground truth for flags. Start with
 `hypruse desktop` and act on window addresses: `hypr` and `launch` for windows, `click_ui NAME --window ADDR` for a

@@ -16,7 +16,7 @@ in
   packages =
     if pkgs.stdenv.hostPlatform.isDarwin then
       [
-        (import ./computer-use-mcp-package.nix { inherit pkgs; })
+        (import ./computer-use-package.nix { inherit pkgs; })
         clot
         windowRecording
       ]

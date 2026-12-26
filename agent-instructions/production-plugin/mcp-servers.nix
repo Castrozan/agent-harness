@@ -10,5 +10,10 @@ pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
   desktop-computer-use = {
     type = "stdio";
     command = pkgs.lib.getExe desktopComputerUse;
+    args = [
+      "mcp"
+      "--mode"
+      "full"
+    ];
   };
 }
