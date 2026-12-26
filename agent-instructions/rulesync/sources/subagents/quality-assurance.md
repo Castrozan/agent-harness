@@ -5,7 +5,7 @@ description: Judges delivered work against the user's stated goal and the qualit
 claudecode:
   tools: Read, Grep, Glob, Bash
   model: sonnet
-  effort: medium
+  effort: high
   skills: review, coding
 codexcli:
   model_reasoning_effort: medium

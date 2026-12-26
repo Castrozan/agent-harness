@@ -14,8 +14,9 @@ consequence, fix. End with whether the goal is met.
 ### Who reviews
 
 Review is optional: ask for one when a wrong change would be costly or hard to undo, or when the user asks. An agent
-never reviews its own work. Hand it to one `quality-assurance` subagent with the goal, the constraints and the artifact,
-never to a new agent session. Stop after two rounds and report what stays open.
+never reviews its own work. Hand it to two `quality-assurance` subagents at once, each with the goal, the constraints
+and the artifact, never to a new agent session. Merge their findings, each problem once. Stop after two rounds and
+report what stays open.
 
 ### Chapters
 
