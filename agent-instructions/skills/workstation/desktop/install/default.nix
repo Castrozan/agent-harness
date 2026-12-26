@@ -8,7 +8,8 @@ let
         pkgs.coreutils
       ]
     }''${PATH:+:$PATH}"
-    exec ${pkgs.python312}/bin/python3 ${../scripts/window_recording.py} "$@"
+    export PYTHONPATH="${../scripts}''${PYTHONPATH:+:$PYTHONPATH}"
+    exec ${pkgs.python312}/bin/python3 -m window_recording "$@"
   '';
 in
 {

@@ -1,110 +1,18 @@
 import argparse
 import json
-import os
 import shutil
-import signal
 import subprocess
 import sys
-import time
 from pathlib import Path
 
-RESPONSE_TIMEOUT_SECONDS = 30
-COLLECTION_GRACE_SECONDS = 300
-
-
-def session_directory(window_id):
-    cache = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-    return cache / "window-recording" / str(window_id)
-
-
-def recorder_is_running(session):
-    try:
-        process_id = int((session / "pid").read_text())
-    except (FileNotFoundError, ValueError):
-        return False
-    try:
-        os.waitpid(process_id, os.WNOHANG)
-    except ChildProcessError:
-        pass
-    try:
-        os.kill(process_id, 0)
-    except ProcessLookupError:
-        return False
-    return True
-
-
-def recorder_errors(session):
-    errors = (session / "errors").read_text().strip()
-    return errors or "the recorder is not running"
-
-
-def recorder_answer(response):
-    if "error" in response:
-        raise SystemExit(response["error"]["message"])
-    answer = response["result"]["structuredContent"]
-    if "error" in answer:
-        raise SystemExit(answer["error"])
-    return answer
-
-
-def call_recorder(session, tool, arguments):
-    request_id = str(time.time_ns())
-    request = {
-        "jsonrpc": "2.0",
-        "id": request_id,
-        "method": "tools/call",
-        "params": {"name": tool, "arguments": arguments},
-    }
-    requests = os.open(session / "requests", os.O_RDWR)
-    try:
-        os.write(requests, json.dumps(request).encode() + b"\n")
-        deadline = time.monotonic() + RESPONSE_TIMEOUT_SECONDS
-        while time.monotonic() < deadline:
-            for line in (session / "responses").read_text().splitlines(keepends=True):
-                if not line.endswith("\n"):
-                    continue
-                response = json.loads(line)
-                if response["id"] == request_id:
-                    return recorder_answer(response)
-            if not recorder_is_running(session):
-                raise SystemExit(recorder_errors(session))
-            time.sleep(0.02)
-    finally:
-        os.close(requests)
-    raise SystemExit(f"{tool} got no answer in {RESPONSE_TIMEOUT_SECONDS} seconds")
-
-
-def end_recorder(session):
-    if recorder_is_running(session):
-        os.kill(int((session / "pid").read_text()), signal.SIGTERM)
-    shutil.rmtree(session)
-
-
-def launch_recorder(session, window_id, output_directory, duration):
-    os.mkfifo(session / "requests", 0o600)
-    requests = os.open(session / "requests", os.O_RDWR)
-    with (
-        (session / "responses").open("w") as responses,
-        (session / "errors").open("w") as errors,
-    ):
-        recorder = subprocess.Popen(
-            [
-                "timeout",
-                str(duration + COLLECTION_GRACE_SECONDS),
-                "clot",
-                "mcp",
-                "--allow-window",
-                str(window_id),
-                "--output-dir",
-                str(output_directory),
-            ],
-            stdin=requests,
-            stdout=responses,
-            stderr=errors,
-            start_new_session=True,
-        )
-    os.close(requests)
-    (session / "pid").write_text(str(recorder.pid))
+from window_recording.recorder import (
+    RESPONSE_TIMEOUT_SECONDS,
+    call_recorder,
+    end_recorder,
+    launch_recorder,
+    recorder_is_running,
+    session_directory,
+)
 
 
 def active_session(window_id):
@@ -116,7 +24,10 @@ def active_session(window_id):
 
 def list_windows(_options):
     listing = subprocess.run(
-        ["clot", "windows", "--json"], capture_output=True, text=True
+        ["clot", "windows", "--json"],
+        capture_output=True,
+        text=True,
+        timeout=RESPONSE_TIMEOUT_SECONDS,
     )
     if not listing.stdout:
         raise SystemExit(listing.stderr.strip())
@@ -134,15 +45,14 @@ def start(options):
         shutil.rmtree(session)
     session.mkdir(parents=True, mode=0o700)
     output = options.out.expanduser().resolve()
-    launch_recorder(session, options.window, output.parent, options.duration)
+    launch_recorder(session, output.parent, options.duration)
     arguments = {
         "window_id": options.window,
         "out": output.name,
         "duration": options.duration,
         "fps": options.fps,
+        "blur": options.blur,
     }
-    if options.blur:
-        arguments["blur"] = options.blur
     try:
         return call_recorder(session, "start_recording", arguments)
     except SystemExit:
@@ -189,6 +99,7 @@ def parse_options():
         "--blur",
         type=blur_region,
         action="append",
+        default=[],
         metavar="X,Y,WIDTH,HEIGHT",
         help="fractions of the window; repeat for more regions",
     )
