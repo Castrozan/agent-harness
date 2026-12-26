@@ -134,8 +134,8 @@ function forgetQuickRepeats(voiceKey: VoiceKey): void {
   voiceKey.lastPressedAt = 0
 }
 
-async function notePress($: EngineInterface, voiceKey: VoiceKey): Promise<boolean> {
-  const now = await $.clock.now()
+function notePress(voiceKey: VoiceKey): boolean {
+  const now = Date.now()
   const isQuickRepeat = now - voiceKey.lastPressedAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
   voiceKey.lastPressedAt = now
   voiceKey.quietChecks = 0
@@ -162,8 +162,8 @@ function withoutFoldedRepeats(voiceKey: VoiceKey, inputText: string): string {
   return voiceKey.phase === 'idle' ? inputText : inputText.replace(REPEATS_FOLDED_INTO_ONE_EDIT, '')
 }
 
-async function takesPress($: EngineInterface, voiceKey: VoiceKey): Promise<boolean> {
-  const isQuickRepeat = await notePress($, voiceKey)
+function takesPress($: EngineInterface, voiceKey: VoiceKey): boolean {
+  const isQuickRepeat = notePress(voiceKey)
   if (belongsToHeldKey(voiceKey, isQuickRepeat)) return true
   if (!becomesHeld(voiceKey, isQuickRepeat)) return false
   void dictateAndSend($, voiceKey)
@@ -186,6 +186,6 @@ export const register: Register = (on) => {
   })
 
   on('ui.key', { component: 'Prompt', action: 'voice:pushToTalk' }, async ($, e, next) => {
-    return (await takesPress($, voiceKey)) ? {} : next(e)
+    return takesPress($, voiceKey) ? {} : next(e)
   })
 }
