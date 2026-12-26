@@ -26,6 +26,7 @@ let
     "agent-api"
     "agent-session"
     "architecture"
+    "avatar"
     "browser"
     "ci"
     "coding"

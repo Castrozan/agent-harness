@@ -61,7 +61,6 @@ let
     enableWorkflows = true;
     enabledPlugins = {
       "dotfiles@dotagents" = true;
-      "avatar@avatar" = true;
     };
     skillOverrides = lib.genAttrs neverUsedSkills (_: "off");
     skillListingBudgetFraction = 0.015;

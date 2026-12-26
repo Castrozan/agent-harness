@@ -16,11 +16,15 @@ let
     hostname = "ci";
     homeDirectory = "/var/empty/verdr-ci";
     chromePackage = pkgs.google-chrome;
-    componentSkillSourceDirectoryByName = {
-      home-assistant = dependencies.home-assistant.skill;
-      memory-system = ../../../repository/verification/nix-checks/memory-system-stub/skills/memory-system;
-      ril = ../../../repository/verification/nix-checks/read-it-later-stub/skill;
-    };
+    componentSkillSourceDirectoryByName =
+      import
+        "${repository}/agent-harness/agent-instructions/interactive-skill-catalog/component-skills.nix"
+        {
+          inputs = dependencies // {
+            memory-system = ../../../repository/verification/nix-checks/memory-system-stub;
+            read-it-later = ../../../repository/verification/nix-checks/read-it-later-stub;
+          };
+        };
     isDarwin = false;
   };
 in

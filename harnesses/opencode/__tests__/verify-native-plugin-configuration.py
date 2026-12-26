@@ -7,9 +7,7 @@ from native_opencode_server import native_server
 from pathlib import Path
 
 
-def verify_configuration(
-    executable, settings, plugin_settings, bundle, data_root, avatar_plugin
-):
+def verify_configuration(executable, settings, plugin_settings, bundle, data_root):
     global_configuration = json.loads(settings.read_text())
     emitted_configuration = json.loads(
         (bundle / ".opencode/opencode.jsonc").read_text()
@@ -25,12 +23,8 @@ def verify_configuration(
         )
         assert server["environment"]["PLUGIN_DATA"] == str(data_root / "dotfiles")
         assert not (data_root / "dotfiles").is_relative_to(bundle)
-    expected_skill_paths = emitted_configuration["skills"]["paths"] + [
-        str(avatar_plugin / "skills")
-    ]
-    assert installed_configuration == emitted_configuration | {
-        "skills": emitted_configuration["skills"] | {"paths": expected_skill_paths}
-    }
+    expected_skill_paths = emitted_configuration["skills"]["paths"]
+    assert installed_configuration == emitted_configuration
 
     with tempfile.TemporaryDirectory(
         prefix="opencode-native-configuration-"

@@ -27,10 +27,9 @@ in
       (
         userSettingsEnabledPlugins == {
           "dotfiles@dotagents" = true;
-          "avatar@avatar" = true;
         }
       )
-      "user settings reach every Claude process, including clawde agents that launch the unwrapped binary, so they enable only the dotfiles plugin and the avatar plugin, which production-plugin-avatar-carries-only-skills holds to skills alone; the compaction brief travels inside the dotfiles plugin, and an interactive mod enabled there would send keep-warm pings, hold channel messages, or rewrite prompts in fleet sessions nobody is watching";
+      "user settings reach every Claude process, including clawde agents that launch the unwrapped binary, so they enable only the dotfiles plugin; the compaction brief travels inside the dotfiles plugin, and an interactive mod enabled there would send keep-warm pings, hold channel messages, or rewrite prompts in fleet sessions nobody is watching";
 
   claude-interactive-launcher-loads-the-mods-directory =
     let

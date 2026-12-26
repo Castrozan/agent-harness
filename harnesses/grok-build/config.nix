@@ -103,7 +103,6 @@ let
       skills = {
         paths = [
           "${homeDir}/.local/share/agent-plugins/dotfiles/plugin/skills"
-          "${homeDir}/.local/share/agent-plugins/avatar/skills"
         ];
       };
       hooks = {

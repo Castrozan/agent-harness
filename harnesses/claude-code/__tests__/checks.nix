@@ -133,9 +133,6 @@ in
     self
     ;
 }
-// import ./avatar-plugin-checks.nix {
-  inherit lib mkEvalCheck cfg;
-}
 // import ./skill-tier-checks.nix {
   inherit pkgs lib inputs;
   inherit mkEvalCheck cfg hasFilePrefix;

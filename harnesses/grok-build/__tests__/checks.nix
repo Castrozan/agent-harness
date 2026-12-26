@@ -54,7 +54,6 @@ in
 
         skill_paths = config["skills"]["paths"]
         assert any(path.endswith("/dotfiles/plugin/skills") for path in skill_paths)
-        assert any(path.endswith("/avatar/skills") for path in skill_paths)
 
         expected_events = {
             "SessionStart",
