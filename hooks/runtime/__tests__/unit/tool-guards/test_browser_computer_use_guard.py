@@ -48,7 +48,6 @@ def computer_use_handler():
         ("view", {"window": "Safari"}),
         ("look", {"window": "w100"}),
         ("open", {"app": "Firefox"}),
-        ("open", {"app": "Brave Browser.app"}),
         ("open", {"app": "Notes", "files": ["https://example.com"]}),
         ("script", {"code": 'tell application "Google Chrome" to activate'}),
         ("script", {"code": 'open location "https://example.com"'}),
@@ -82,6 +81,10 @@ def test_allows_computer_use_that_does_not_target_a_browser(
 def test_named_browser_is_still_denied_when_window_lookup_fails(monkeypatch):
     monkeypatch.setattr(guard, "open_desktop_windows", lambda: [])
     assert decide("act", {"window": "Google Chrome"}).decision == "deny"
+
+
+def test_a_browser_named_with_its_bundle_suffix_is_denied(desktop_windows):
+    assert decide("open", {"app": "Brave Browser.app"}).decision == "deny"
 
 
 def test_dispatcher_routes_only_computer_use_tool_names_to_the_guard():
