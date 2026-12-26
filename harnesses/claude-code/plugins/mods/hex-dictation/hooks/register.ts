@@ -1,0 +1,118 @@
+import type { EngineInterface, Register, Timer } from 'claude-code'
+
+const HEX_COMMAND = '@hexCommand@'
+const LONGEST_KEY_REPEAT_GAP_MILLISECONDS = 150
+const REPEATS_THAT_MEAN_HOLDING = 2
+const SILENCE_THAT_MEANS_RELEASED_MILLISECONDS = 250
+const RELEASE_CHECK_INTERVAL_MILLISECONDS = 50
+const TRANSCRIPTION_TIMEOUT_MILLISECONDS = 120_000
+const HEX_HEARD_NO_SPEECH = 4
+
+type HexReply = { exitCode: number; stdout: string; stderr: string }
+type Draft = { text: string; cursor: number }
+type VoiceKey = {
+  phase: 'idle' | 'recording' | 'transcribing'
+  lastPressedAt: number
+  quickRepeats: number
+  draftAtEarlierPress: Draft
+  draftAtLatestPress: Draft
+  releaseCheck: Timer | undefined
+}
+
+export const withSpacing = (draft: Draft, transcript: string): string => {
+  const before = draft.text.slice(0, draft.cursor)
+  const after = draft.text.slice(draft.cursor)
+  return `${/\S$/.test(before) ? ' ' : ''}${transcript}${/^\S/.test(after) ? ' ' : ''}`
+}
+
+export const draftBeforeHold = (earlier: Draft, latest: Draft): Draft => {
+  const earlierWithTypedSpace = `${earlier.text.slice(0, earlier.cursor)} ${earlier.text.slice(earlier.cursor)}`
+  return latest.text === earlierWithTypedSpace ? earlier : latest
+}
+
+async function runHex($: EngineInterface, action: string[]): Promise<HexReply> {
+  try {
+    return await $.process.run([HEX_COMMAND, 'dictation', ...action], {
+      timeoutMs: TRANSCRIPTION_TIMEOUT_MILLISECONDS,
+    })
+  } catch (failure) {
+    return { exitCode: -1, stdout: '', stderr: String(failure) }
+  }
+}
+
+async function insertTranscript($: EngineInterface, reply: HexReply): Promise<void> {
+  if (reply.exitCode === HEX_HEARD_NO_SPEECH) {
+    $.ui.toast('Hex heard no speech')
+    return
+  }
+  const transcript = reply.stdout.trim()
+  if (reply.exitCode !== 0 || transcript === '') {
+    $.ui.toast(`Hex dictation failed: ${reply.stderr.trim() || `exit ${reply.exitCode}`}`)
+    return
+  }
+  const draft = await $.prompt.read()
+  const filled = await $.prompt.fill({ text: withSpacing(draft, transcript), mode: 'insert' })
+  if (!filled.isFilled) $.ui.toast('The prompt was busy; the dictation is in Hex history')
+}
+
+async function finishRecording(
+  $: EngineInterface,
+  voiceKey: VoiceKey,
+  started: Promise<HexReply>,
+): Promise<void> {
+  voiceKey.phase = 'transcribing'
+  $.ui.status('Hex: transcribing')
+  try {
+    const start = await started
+    const reply = start.exitCode === 0 ? await runHex($, ['stop', '--print']) : start
+    await insertTranscript($, reply)
+  } finally {
+    $.ui.status(undefined)
+    voiceKey.phase = 'idle'
+  }
+}
+
+function recordUntilReleased($: EngineInterface, voiceKey: VoiceKey): void {
+  voiceKey.phase = 'recording'
+  voiceKey.quickRepeats = 0
+  $.ui.status('Hex: listening, release to insert')
+  const started = runHex($, ['start'])
+  voiceKey.releaseCheck = $.clock.every(RELEASE_CHECK_INTERVAL_MILLISECONDS, async () => {
+    const silence = (await $.clock.now()) - voiceKey.lastPressedAt
+    if (voiceKey.phase !== 'recording') return
+    if (silence < SILENCE_THAT_MEANS_RELEASED_MILLISECONDS) return
+    voiceKey.releaseCheck?.cancel()
+    await finishRecording($, voiceKey, started)
+  })
+}
+
+export const register: Register = (on) => {
+  const voiceKey: VoiceKey = {
+    phase: 'idle',
+    lastPressedAt: 0,
+    quickRepeats: 0,
+    draftAtEarlierPress: { text: '', cursor: 0 },
+    draftAtLatestPress: { text: '', cursor: 0 },
+    releaseCheck: undefined,
+  }
+
+  on('ui.key', { component: 'Prompt', action: 'voice:pushToTalk' }, async ($, e, next) => {
+    const now = await $.clock.now()
+    const isQuickRepeat = now - voiceKey.lastPressedAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
+    voiceKey.lastPressedAt = now
+    if (voiceKey.phase === 'recording') return {}
+    if (voiceKey.phase === 'transcribing') return isQuickRepeat ? {} : next(e)
+    voiceKey.quickRepeats = isQuickRepeat ? voiceKey.quickRepeats + 1 : 0
+    if (!isQuickRepeat) {
+      voiceKey.draftAtEarlierPress = voiceKey.draftAtLatestPress
+      voiceKey.draftAtLatestPress = await $.prompt.read()
+    }
+    if (voiceKey.quickRepeats < REPEATS_THAT_MEAN_HOLDING) return next(e)
+    recordUntilReleased($, voiceKey)
+    await $.prompt.fill({
+      ...draftBeforeHold(voiceKey.draftAtEarlierPress, voiceKey.draftAtLatestPress),
+      mode: 'replace',
+    })
+    return {}
+  })
+}

@@ -1,0 +1,8 @@
+{
+  "name": "hex-dictation",
+  "version": "0.1.0",
+  "description": "Holding the voice key records and transcribes on this machine through Hex.",
+  "author": {
+    "name": "Castrozan"
+  }
+}

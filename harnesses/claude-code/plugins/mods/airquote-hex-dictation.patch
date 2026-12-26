@@ -1,0 +1,13 @@
+--- a/hooks/register.ts	2026-12-26 14:34:15
++++ b/hooks/register.ts	2026-12-26 14:34:15
+@@ -184,6 +184,10 @@
+   })
+ 
+   on('prompt.fill', async ($, e, next) => {
++    if (e.origin.kind === 'plugin' && e.origin.name === 'hex-dictation') {
++      if (e.mode === 'insert') voiceSeen = true
++      return next(e)
++    }
+     lastBox = null
+     heard = ''
+     pastes = []

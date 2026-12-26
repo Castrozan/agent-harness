@@ -22,6 +22,9 @@ offer to add it to the vocabulary.
 there and rebuild, because `hex settings set` and `hex labs on` create drift. Removing a term from the file leaves it in
 Hex, so also run `hex vocabulary remove`.
 
+Holding the voice key in an interactive Claude Code prompt records through Hex. The mod at
+`agent-harness/harnesses/claude-code/plugins/mods/hex-dictation` owns that, with the built-in voice mode turned off.
+
 ### Privacy
 
 History, captures and meetings hold private speech and other people's voices. Read only what the task needs, and keep

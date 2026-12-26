@@ -22,6 +22,8 @@ let
 
   interactiveSessionSettings = {
     pluginConfigs = claudeMods.interactiveSessionPluginConfigs;
+    voiceEnabled = false;
+    voice.enabled = false;
   };
 
   interactiveSessionSettingsFile = pkgs.writeText "claude-interactive-session-settings.json" (
