@@ -54,10 +54,9 @@ reply finishes the task (`state` `completed` by default, or `failed`); later rep
 unknown task 404, a missing `output` or other state 400, and a body over 1 MiB 413. A 2xx answer is acceptance only.
 
 A Grok bot receives the webhook through a routine; only the Grok Bot desktop app mints its key, through
-`DashboardService/CreateAutomationWebhookApiKey`, and the routine's automation ID is the last segment of the webhook URL.
-The bot runs in a cloud box and cannot reach the daemon's loopback, so it replies through its local command tool on the
-desktop machine whose label equals `machine.hostname`, which must be connected with local tools allowed. A routine that
-only wakes the chat leaves every task to time out.
+`DashboardService/CreateAutomationWebhookApiKey`. The bot cannot reach the daemon's loopback from its cloud box, so it
+replies through its local command tool on the desktop machine whose label equals `machine.hostname`, connected with local
+tools allowed. A routine that only wakes the chat leaves every task to time out.
 
 A missing or unreadable `urlFile`, an unreadable declared `secretFile`, a non-2xx answer (redirects included), a
 connection error or a 5 s timeout fail the task with 502; no reply within `replyTimeoutSeconds` fails it too. Only https URLs are accepted, plus plain http to loopback; redirects are never followed and proxies never used. Any
