@@ -18,6 +18,13 @@ in
 {
   imports = [ ../../agent-instructions/production-plugin/home-manager.nix ];
 
+  home.file = lib.mapAttrs' (
+    skillPath: checkoutPath:
+    lib.nameValuePair ".codex/${skillPath}" {
+      source = config.lib.file.mkOutOfStoreSymlink checkoutPath;
+    }
+  ) (lib.filterAttrs (path: _: lib.hasPrefix "skills/" path) config.agentPlugins.checkoutSkillPaths);
+
   home.activation.installProductionCodexPlugin =
     lib.hm.dag.entryAfter
       [
