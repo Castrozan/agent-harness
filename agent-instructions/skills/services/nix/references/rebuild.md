@@ -47,6 +47,10 @@ checkout, so a long prefetch means a pinned commit is missing locally. A package
 copies that whole input again on every commit: override `src` with the input itself. Every `home.activation` step runs
 on every activation, so guard a new one with `pkgs.runWhenChanged` and never start one process per file.
 
+macOS throttles whatever Rex starts, so on Darwin Home Manager activation runs through a launchd service without Rex's
+privacy grants. A step that scripts another app or edits an app bundle would hang on a permission dialog there: call it
+from `backend_after_switch` instead.
+
 ### Troubleshooting
 
 An import error means a file is not staged; attribute not found means a module is not imported in `home.nix` or
