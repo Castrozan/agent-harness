@@ -22,7 +22,7 @@ let
     ;
 
   defaultInteractiveSkillNames = [
-    "agent-api"
+    "agent-session"
     "architecture"
     "browser"
     "coding"
@@ -32,7 +32,6 @@ let
     "instructions"
     "orchestrate"
     "research"
-    "ui"
   ];
 
   dotfilesRepoSkillNames = [
