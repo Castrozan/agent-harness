@@ -6,6 +6,7 @@
         "hooks/runtime/pre-tool-use",
         "hooks/runtime/common",
         "hooks/runtime/nix-rebuild",
+        "hooks/runtime/regex-program-cache",
         "hooks/integrations/opencode/policy-transport",
         "hooks/replay"
       ],
