@@ -39,6 +39,15 @@ let
     lib.mapAttrsToList (name: value: ''export ${name}="${value}"'') claudeEnvironmentVariables
   );
 
+  marketplaceFoldersFile =
+    ../../../../private-configuration/machines + "/${hostname}/claude-marketplace-folders.json";
+
+  keepMarketplacesInTheirFolders = lib.optionalString (builtins.pathExists marketplaceFoldersFile) ''
+    CLAUDE_JQ=${pkgs.jq}/bin/jq
+    CLAUDE_MARKETPLACE_FOLDERS_FILE=${pkgs.liveCheckoutPath marketplaceFoldersFile}
+    source ${pkgs.liveCheckoutPath ../scripts/keep-marketplaces-in-their-folders.sh}
+  '';
+
   claude-code = pkgs.writeShellScriptBin "claude" ''
     ${exportLinesForClaudeEnvironment}
     if [ -z "''${ANTHROPIC_BASE_URL:-}" ]; then
