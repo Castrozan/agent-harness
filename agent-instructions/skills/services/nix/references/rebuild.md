@@ -40,6 +40,13 @@ those files, not all of `~/.cache/nix`.
 Verify a deploy from the installed artifact, not the exit code. The hyprland python scripts are `writeShellScriptBin`
 wrappers that `exec` a separate `<hash>-source.py`: grep that file, since the wrapper lacks your change.
 
+### Slow rebuilds
+
+Each phase's seconds are in `~/.local/state/dotfiles/rebuild-memory/history.jsonl`. Submodules are fetched from this
+checkout, so a long prefetch means a pinned commit is missing locally. A package whose `src` filters a flake input
+copies that whole input again on every commit: override `src` with the input itself. Every `home.activation` step runs
+on every activation, so guard a new one with `pkgs.runWhenChanged` and never start one process per file.
+
 ### Troubleshooting
 
 An import error means a file is not staged; attribute not found means a module is not imported in `home.nix` or
