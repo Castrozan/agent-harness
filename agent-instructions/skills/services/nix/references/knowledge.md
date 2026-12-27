@@ -62,8 +62,3 @@ Recipients in `secrets/secrets.nix` are each machine's `~/.ssh/id_ed25519.pub`, 
 `age --decrypt --identity ~/.ssh/id_ed25519`, no sudo; the host key fails with "no identity matched any of the
 recipients", which reads like a wrong recipient set. Recipient stanzas sit inside the base64 body, so grepping the file
 for `ssh-ed25519` finds nothing in a good secret: decode first, then count `-> ssh-ed25519`.
-
-### Neovim
-
-`~/.config/nvim` links to the pinned Neovim flake; LazyVim settings, lockfile and spell directory stay writable under
-`$XDG_STATE_HOME/nvim/configuration`. After rebuilding, resolve `~/.config/nvim` to check the active target.
