@@ -35,10 +35,9 @@ has a detection manifest, answers ok and changes nothing; read `herdr agent expl
 
 A harness relaunched into a pane drops input typed before its first frame, while herdr names the agent the instant the
 process starts, so an agent wait can be satisfied while the pane is still a shell. The readiness signal is the pane's
-own output: the screen repaints at least once and goes quiet. Measure that quiet window from the first repaint, not from
-the resume command. Reboot resume is native (the server replays each pane's resume command with a fixed argument list,
-so a pane needing a different launcher still needs the fallback manifest).
+own output: the screen repaints at least once and goes quiet, measured from the first repaint. Reboot resume is native
+but uses a fixed argument list, so a pane needing a different launcher still needs the fallback manifest.
 
-Panes inherit no `WAYLAND_DISPLAY`, `DISPLAY` or `XAUTHORITY`, because the server starts before the compositor imports
-them, until the interactive bash rc repairs it. In a pane that missed the repair, clipboard-image paste fails as if the
-input were rejected (Claude reads images through `wl-paste` and `xclip`); do not rely on `remote_image_paste`.
+Panes may lack `WAYLAND_DISPLAY`, `DISPLAY` and `XAUTHORITY` (the server starts before the compositor imports them)
+until the interactive bash rc repairs it; clipboard-image paste then fails as if input were rejected. Do not rely on
+`remote_image_paste`.
