@@ -13,7 +13,7 @@ let
   '';
   notifyClaudeTurnEndedWithFocusActionScript = pkgs.writeShellScriptBin "notify-claude-turn-ended-with-focus-action" ''
     export PATH="${pkgs.hyprland}/bin:${pkgs.libnotify}/bin:${pkgs.jq}/bin:${pkgs.procps}/bin:${pkgs.coreutils}/bin:$PATH"
-    exec ${pkgs.bash}/bin/bash ${./notify-claude-turn-ended-with-focus-action} "$@"
+    exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./notify-claude-turn-ended-with-focus-action} "$@"
   '';
 in
 {
