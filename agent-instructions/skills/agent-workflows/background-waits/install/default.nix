@@ -5,7 +5,7 @@ in
 {
   packages = pkgs.lib.optional pkgs.stdenv.isLinux pkgs.inotify-tools ++ [
     (pkgs.writeShellScriptBin "background-wait-tracker" ''
-      export PYTHONPATH="${../scripts}:${waitGuardModules}''${PYTHONPATH:+:$PYTHONPATH}"
+      export PYTHONPATH="${pkgs.liveCheckoutPath ../scripts}:${waitGuardModules}''${PYTHONPATH:+:$PYTHONPATH}"
       exec ${pkgs.python312}/bin/python3 -m background_wait_tracker "$@"
     '')
     (pkgs.writeShellScriptBin "wait-for-event" ''
