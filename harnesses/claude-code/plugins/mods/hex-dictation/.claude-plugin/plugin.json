@@ -1,7 +1,7 @@
 {
   "name": "hex-dictation",
   "version": "0.1.0",
-  "description": "Holding space starts a Hex dictation, and releasing it stops the dictation and sends what Hex pasted.",
+  "description": "Holding space starts a Hex dictation, and releasing it stops it and sends what Hex heard.",
   "author": {
     "name": "Castrozan"
   }
