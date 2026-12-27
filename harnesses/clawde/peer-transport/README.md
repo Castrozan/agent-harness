@@ -49,12 +49,10 @@ errors, reports or task records. `replyTimeoutSeconds` is above 0 and at most 25
 and the configuration is rechecked on every observation pass: added, edited or removed entries apply without a restart,
 and an invalid file keeps the previous peers. A remote peer shadows a herdr peer with the same name.
 
-Remote peers appear in `GET /agents` with `"transport": "webhook"`, so `a2a list`, `ask`, `send` and `notify` work
-unchanged. The payload carries `kind` (`task` or `notification`), `taskId`, `notificationId`, `sender`, `message`,
-`expiresAt`, `replyExpected` and, for tasks, a `reply` block with a ready `curl` command to run on the daemon's host. The
-first reply finishes the task (`state` `completed` by default, or `failed`); later replies get 409
-`task_already_finished`, an unknown task 404, a missing `output` or other state 400, and a request over 1 MiB 413. Herdr
-peers refuse the endpoint with 409. A 2xx answer is acceptance only.
+Remote peers show in `GET /agents` with `"transport": "webhook"`, so `a2a list`, `ask`, `send` and `notify` work
+unchanged. A task payload carries a `reply` block with a ready `curl` command to run on the daemon's host. The first
+reply finishes the task (`state` `completed` by default, or `failed`); later replies get 409 `task_already_finished`, an
+unknown task 404, a missing `output` or other state 400, and a body over 1 MiB 413. A 2xx answer is acceptance only.
 
 A Grok bot receives the webhook through a routine; only the Grok Bot desktop app mints its key, through
 `DashboardService/CreateAutomationWebhookApiKey`, and the routine's automation ID is the last segment of the webhook URL.
