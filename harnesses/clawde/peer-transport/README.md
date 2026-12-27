@@ -29,8 +29,7 @@ proves non-submission, acknowledge the old ID and send a new notification only w
 retry or reset exists.
 
 Mailboxes are process-local: a daemon restart loses pending and uncertain entries without replaying them, and missing
-entries are not evidence of non-delivery, so never repost. Preserve receipts before an approved restart, and never
-restart the daemon to clear uncertainty.
+entries are not evidence of non-delivery, so never repost. Never restart the daemon to clear uncertainty.
 
 ## Remote webhook peers
 
