@@ -49,25 +49,33 @@ def whole_statement(lines: list[str], number: int, name: str) -> list[str]:
     return shown
 
 
+def search(name: str, folder: Path, scopes: list[str], reach: str) -> list[str]:
+    options = ["-n", "-I", "-w", "-F", "-z", reach]
+    return subprocess.run(
+        ["git", "grep", *options, "-e", name, "--", *scopes, *UNSEARCHED],
+        cwd=folder,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=SEARCH_SECONDS,
+    ).stdout.splitlines()
+
+
 def lines_with(name: str, folder: Path, scopes: list[str]) -> list[tuple[str, int]]:
-    options = ["-n", "-I", "-w", "-F", "-z", "--untracked"]
     try:
-        search = subprocess.run(
-            ["git", "grep", *options, "-e", name, "--", *scopes, *UNSEARCHED],
-            cwd=folder,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=SEARCH_SECONDS,
-        )
+        found = [
+            *search(name, folder, scopes, "--recurse-submodules"),
+            *search(name, folder, scopes, "--untracked"),
+        ]
     except (OSError, subprocess.TimeoutExpired):
         return []
-    parts = [line.split("\0", 2) for line in search.stdout.splitlines()]
-    return [
+    parts = [line.split("\0", 2) for line in found]
+    places = {
         (part[0], int(part[1]))
         for part in parts
         if len(part) == 3 and not SECRET.search(Path(part[0]).name)
-    ]
+    }
+    return sorted(places)
 
 
 def places_of(

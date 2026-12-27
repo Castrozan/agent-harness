@@ -35,10 +35,10 @@ def is_worth_describing(path: Path, folder: Path) -> bool:
     )
 
 
-def tracked_files(folder: Path) -> list[str]:
+def list_files(folder: Path, *kind: str) -> list[str]:
     try:
         listing = subprocess.run(
-            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            ["git", "ls-files", "-z", *kind],
             cwd=folder,
             capture_output=True,
             text=True,
@@ -46,7 +46,14 @@ def tracked_files(folder: Path) -> list[str]:
         )
     except (OSError, subprocess.TimeoutExpired):
         return []
-    return listing.stdout.split("\0") if listing.returncode == 0 else []
+    return [name for name in listing.stdout.split("\0") if name]
+
+
+def tracked_files(folder: Path) -> list[str]:
+    return [
+        *list_files(folder, "--cached", "--recurse-submodules"),
+        *list_files(folder, "--others", "--exclude-standard"),
+    ]
 
 
 def only_tracked_match(word: str, folder: Path, tracked: list[str]) -> Path | None:
