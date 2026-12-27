@@ -32,8 +32,7 @@ non-overlapping file assignments do not isolate the shared Git index. `agent-ses
 conversation in the same pane. A quit harness can leave an idle shell that a later reference focuses as if alive: a pane
 is idle when its `foreground_process_group_id` equals its `shell_pid` in `herdr pane process-info`; relaunch into it.
 
-Headless `claude --print` is blocked by a guard; for a genuinely sanctioned one-off, prefix the command with
-`CLAUDE_HEADLESS_SANCTIONED=1`.
+Headless `claude --print` is blocked by a guard; for a sanctioned one-off prefix `CLAUDE_HEADLESS_SANCTIONED=1`.
 
 ### Cleanup
 
