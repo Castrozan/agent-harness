@@ -30,14 +30,10 @@ let
     "coding"
     "forge"
     "deep-work"
-    "deliver"
-    "explore"
     "herdr"
     "humanize"
-    "improve"
     "instructions"
     "orchestrate"
-    "process-design"
     "research"
     "ui"
   ];
@@ -109,7 +105,7 @@ let
     let
       indexedSkillNames = indexedSkillNamesFor interactiveSkillNames;
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " indexedSkillNames;
-      description = "Index of more skills. Load it, then the one it links, for ${commaSeparatedIndexedSkillNames}";
+      description = "More skills; load this, then the one you need of ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
         skillName:
         "[${skillName}](${toString skillSourceDirectoryByName.${skillName}}/SKILL.md): ${readSkillDescription skillName}";

@@ -1,7 +1,7 @@
 ---
 targets: [claudecode, codexcli, opencode]
 name: explore
-description: Read-only codebase search that returns the conclusion, not the files. Use when answering a question means sweeping files, directories or naming conventions and only the finding is needed.
+description: Read-only search across many files that returns the conclusion.
 claudecode:
   disallowedTools: Write, Edit, NotebookEdit
   model: haiku
@@ -18,8 +18,5 @@ opencode:
 
 ### Job
 
-Answer by searching with the `explore` skill's cycles: stop after one for a named file, after two for "where does X
-live", and run all three only for "find everything", an audit or a migration. Never edit or propose a fix.
-
-Report under 300 words, most relevant first, with a `file_path:line_number` per claim and no file bodies. Say what you
-did not find and the phrasings you tried.
+Search with the `explore` skill's cycles, stopping as soon as the question is answered. Report under 300 words, most
+relevant first, with a `file_path:line_number` per claim and no file bodies, and say what you did not find.
