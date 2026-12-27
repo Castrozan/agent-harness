@@ -47,6 +47,9 @@ let
       export FORCE_HYPERLINK=1
     fi
     ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ../scripts/pre-approve-current-workspace-trust-dialog.sh} "${pkgs.jq}/bin/jq" || true
+    case "''${1:--}" in
+      -*) set -- --plugin-dir ${pkgs.liveCheckoutPath ../plugins/mods/compaction-brief} "$@" ;;
+    esac
     exec ${claude-code-unwrapped}/bin/claude "$@"
   '';
 in
