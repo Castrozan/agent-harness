@@ -5,10 +5,9 @@ description: Co-design multi-step, multi-agent processes with the human: compose
 
 ### Scope
 
-Use this when work needs several agents, strategies or phases whose order, parallelism, verification or failure
-handling are not obvious: a fan-out investigation, a migration, a recurring pipeline, a review swarm. The output is a
-design, never an execution: a diagram, one contract per node, and a record of each decided fork. When one agent can
-finish the task in one pass, say so and stop.
+Use this when work needs several agents or phases whose order, parallelism, verification or failure handling are not
+obvious: a fan-out investigation, a migration, a recurring pipeline, a review swarm. The output is a design, never an
+execution: a diagram, one contract per node, and each decided fork. If one agent can finish in one pass, say so and stop.
 
 ### Co-design loop
 
