@@ -16,7 +16,7 @@ def _report_of(changed: ChangedSurfaces) -> str:
     import subprocess
 
     completed = subprocess.run(
-        ["replay", *changed.names],
+        ["replay", "--reader", "claude", *changed.names],
         cwd=changed.repository,
         capture_output=True,
         text=True,
