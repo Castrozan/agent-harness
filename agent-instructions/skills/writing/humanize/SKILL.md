@@ -11,8 +11,8 @@ words for a question, 150 for an update. Email: action and deadline in the subje
 and the decision needed first. Bug report: title under 60 characters, numbered steps, expected against actual. Release
 notes: breaking changes first, 20 words an entry.
 
-Pull request: an imperative title that stands alone, under 72 characters, and 50 to 300 words on what changed and why,
-the approach you rejected, before and after evidence for anything visible, and numbered steps to verify.
+Pull request: a title that stands alone, under 72 characters, and 50 to 300 words on what changed and why, the approach
+you rejected, before and after evidence for anything visible, and numbered steps to verify.
 
 Write separate docs only for decisions across modules, outside constraints, breaking migrations and integrations. Chat
 apps render neither Mermaid nor `<details>`, so attach an image there.

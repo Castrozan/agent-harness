@@ -9,7 +9,7 @@ description: Make videos; scrape, transcribe, run compute jobs.
 is not permission to spend.
 
 For any video run `film.guide` first, even when the request names a tool: pick `story` for places and characters or
-`motion` for type and diagrams, then follow its guide with `media-film`. Use `media-generation` only for photographic
+`motion` for type and interfaces, then follow its guide with `media-film`. Use `media-generation` only for photographic
 footage or another voice.
 
 ### Compute jobs

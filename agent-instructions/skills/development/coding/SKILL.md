@@ -5,8 +5,7 @@ description: Write or fix code; commits, Git history, worktrees.
 
 ### Changing code
 
-Read `architecture` before moving a structural boundary or changing who owns state or failure. Use complete descriptive
-names, keep frameworks and transports at the edge, and extract a shared rule only after repeated use.
+Read `architecture` before moving a structural boundary or changing who owns state or failure.
 
 ### Commits and history
 

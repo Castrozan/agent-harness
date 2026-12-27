@@ -6,8 +6,7 @@ description: Write SKILL.md, CLAUDE.md, AGENTS.md, agent briefs.
 ### What earns its tokens
 
 Keep a sentence only if a capable model would act differently without it: silent traps, constraints the source hides,
-the user's preferences, the reason behind a surprising choice. `--help`, the code and common knowledge already say the
-rest.
+the user's preferences, the reason behind a surprising choice.
 
 ### Format
 

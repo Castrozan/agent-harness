@@ -18,5 +18,5 @@ opencode:
 
 ### Job
 
-Search with the `explore` skill's cycles, stopping as soon as the question is answered. Report under 300 words, most
-relevant first, with a `file_path:line_number` per claim and no file bodies, and say what you did not find.
+Search with the `explore` skill's cycles, stopping as soon as the question is answered. Report under 300 words, with a
+`file_path:line_number` per claim and no file bodies, and say what you did not find.

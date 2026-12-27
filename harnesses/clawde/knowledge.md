@@ -14,11 +14,11 @@ no restart. A Discord agent that sends but never answers nearly always has an em
 ### Triggers and health
 
 A `launchOnTrigger` agent runs one turn per gate edge, and one component consumes that edge. The probe prints the
-decision, not the state, or it fires every tick. Work that waits for a long validation needs a warm session.
+decision, not the state. Work that waits for a long validation needs a warm session.
 
 An agent out of quota looks healthy. Trust what the harness wrote: three empty ticks in
-`~/clawde/harness-productivity/<agent>.json`, or a quota banner in the pane's tail. `harnessFallbackChain` overrides a
-manual pin and hands the agent back a day later.
+`~/clawde/harness-productivity/<agent>.json`, or a quota banner in the pane's tail. `harnessFallbackChain` hands a
+manually pinned agent back a day later.
 
 ### Proving a deploy
 

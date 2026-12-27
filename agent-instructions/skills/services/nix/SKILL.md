@@ -22,8 +22,8 @@ unit or timer.
 ### Inputs and secrets
 
 Bump an input only when asked, with `nix flake update dependencies/<name>`; a bare name only warns. Script tools are
-submodules under `tools/`: push inside, then commit the gitlink. Set up agenix without asking: encrypt under `secrets/`,
-register in `secrets/secrets.nix`, guard the consumer with `pathExists`, deploy. Clear state left by removed
+submodules under `tools/`: push inside the tool, then commit the gitlink. Set up agenix without asking: encrypt under
+`secrets/`, register in `secrets/secrets.nix`, guard the consumer with `pathExists`, deploy. Clear state left by removed
 configuration with a one-off command per machine, never committed code.
 
 Use `scripts/docker-manager --help`, never raw `docker` or `podman`: it orders stops and backs up volumes. Read

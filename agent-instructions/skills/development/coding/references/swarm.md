@@ -1,9 +1,8 @@
 ### Launch
 
-Swarm a decided change only when it splits into disjoint files and a script can judge each piece. Give each worker its
-files, the exact acceptance rule and the command to run, and forbid any staging, commit, stash, checkout or reset.
-Launch a batch in one message as `software-engineer` agents, with model and effort from `agent-api run model.map`: low
-for manual labor, medium or high for thinking.
+Give each engineer its disjoint files, the exact acceptance rule and the command to run, and forbid any staging, commit,
+stash, checkout or reset. Launch a batch in one message as `software-engineer` agents, with model and effort from
+`agent-api run model.map`.
 
 ### Check
 

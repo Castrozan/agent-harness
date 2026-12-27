@@ -15,7 +15,6 @@ Headless `claude --print` is refused; a sanctioned one-off takes the prefix `CLA
 
 ### Traps
 
-Closing a pane or tab is final and takes every agent inside: list again right before it, pass a literal id, and close
-only what you made. Anything without `--no-focus` moves the human's view. On a US layout the prefix plus a shifted digit
-is the close-tab or split character, so never type chords blind. After a rebuild the old server keeps running and
-rejects newer commands. Never rename a pane: herdr reads agent state from its title.
+Closing a pane or tab takes every agent inside: list again right before it, pass a literal id, and close only what you
+made. Anything without `--no-focus` moves the human's view. Never type chords blind. After a rebuild the old server
+keeps running and rejects newer commands. Never rename a pane: herdr reads agent state from its title.
