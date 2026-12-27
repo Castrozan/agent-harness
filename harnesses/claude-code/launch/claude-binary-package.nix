@@ -39,13 +39,13 @@ let
     lib.mapAttrsToList (name: value: ''export ${name}="${value}"'') claudeEnvironmentVariables
   );
 
-  marketplaceFoldersFile =
-    ../../../../private-configuration/machines + "/${hostname}/claude-marketplace-folders.json";
+  folderScopeEnvironment = import ../../folder-scoped-tools/environment.nix {
+    inherit pkgs lib hostname;
+  };
 
-  keepMarketplacesInTheirFolders = lib.optionalString (builtins.pathExists marketplaceFoldersFile) ''
-    CLAUDE_JQ=${pkgs.jq}/bin/jq
-    CLAUDE_MARKETPLACE_FOLDERS_FILE=${pkgs.liveCheckoutPath marketplaceFoldersFile}
-    source ${pkgs.liveCheckoutPath ../scripts/keep-marketplaces-in-their-folders.sh}
+  keepPluginsInTheirFolders = lib.optionalString (folderScopeEnvironment != { }) ''
+    ${lib.toShellVars folderScopeEnvironment}
+    source ${pkgs.liveCheckoutPath ../scripts/keep-plugins-in-their-folders.sh}
   '';
 
   claude-code = pkgs.writeShellScriptBin "claude" ''
@@ -62,7 +62,7 @@ let
     ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ../scripts/pre-approve-current-workspace-trust-dialog.sh} "${pkgs.jq}/bin/jq" || true
     case "''${1:--}" in
       -*)
-        ${keepMarketplacesInTheirFolders}
+        ${keepPluginsInTheirFolders}
         set -- --plugin-dir ${pkgs.liveCheckoutPath ../plugins/mods/compaction-brief} --plugin-dir ${pkgs.liveCheckoutPath ../plugins/mods/rarely-used-tools} "$@"
         ;;
     esac
