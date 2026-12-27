@@ -40,9 +40,22 @@ def matchable_tool_names(tool_name: str):
     )
 
 
+def _runs_a_shell_command(tool_name) -> bool:
+    return "Bash" in CLAUDE_TOOL_NAMES_BY_GROK_TOOL_NAME.get(tool_name, ())
+
+
+def _normalized_grok_shell_payload(hook_input: dict) -> dict:
+    tool_input = hook_input.get("tool_input")
+    if isinstance(tool_input, dict) and tool_input.get("block_until_ms") == 0:
+        tool_input = {**tool_input, "run_in_background": True}
+    return {**hook_input, "tool_name": "Bash", "tool_input": tool_input}
+
+
 def normalize_grok_tool_payload(hook_input: dict) -> dict:
     if not isinstance(hook_input, dict):
         return hook_input
+    if _runs_a_shell_command(hook_input.get("tool_name")):
+        return _normalized_grok_shell_payload(hook_input)
     tool_input = hook_input.get("tool_input")
     if not isinstance(tool_input, dict):
         return hook_input

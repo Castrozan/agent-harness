@@ -31,11 +31,22 @@ in
         "linkGeneration"
         "seedCodexConfigAsMutableFile"
       ]
-      ''
-        ${pkgs.python312}/bin/python3 ${registration} \
-          "${config.home.homeDirectory}/.local/share/agent-plugins/dotfiles" \
-          "${config.home.homeDirectory}/.codex"
-        ${pkgs.python312}/bin/python3 ${retirement} \
-          codex "${config.home.homeDirectory}" ${config.agentPlugins.bundle}
-      '';
+      (
+        pkgs.runWhenChanged {
+          name = "codex-plugin-registration";
+          observedState = lib.concatStringsSep "; " [
+            ''readlink -f "$HOME/.local/share/agent-plugins/dotfiles"''
+            ''grep -F -A 3 "[marketplaces.dotagents-local]" "$HOME/.codex/config.toml"''
+            ''grep -F -A 1 "@dotagents-local" "$HOME/.codex/config.toml"''
+            ''ls "$HOME"/.codex/plugins/cache/dotagents-local/*''
+          ];
+          text = ''
+            ${pkgs.python312}/bin/python3 ${registration} \
+              "${config.home.homeDirectory}/.local/share/agent-plugins/dotfiles" \
+              "${config.home.homeDirectory}/.codex"
+            ${pkgs.python312}/bin/python3 ${retirement} \
+              codex "${config.home.homeDirectory}" ${config.agentPlugins.bundle}
+          '';
+        }
+      );
 }

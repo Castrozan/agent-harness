@@ -152,12 +152,12 @@ def build_foreground_event_wait_deny_reason(foreground_event_wait, reference_pat
     limit_sentence = (
         "A CI wait always runs in the background, whatever its bound."
         if foreground_event_wait.waits_on_ci
-        else f"Foreground waits must be bounded to {FOREGROUND_WAIT_CEILING_SECONDS:g} s or less."
+        else f"Only waits of {FOREGROUND_WAIT_CEILING_SECONDS:g} seconds or less may run in the foreground."
     )
     return (
         f"This command parks the session on {foreground_event_wait.waiter_name} "
-        "(foreground-event-wait). Run it in the background and keep working: "
-        "run_in_background where the harness has it, otherwise "
-        "launch-command-detached-into-new-session <log> <command>. "
+        "(foreground-event-wait). Run it with "
+        "run_in_background where the harness has it, otherwise with "
+        "launch-command-detached-into-new-session <log> <command>, and keep working. "
         f"{limit_sentence} See {reference_path}."
     )
