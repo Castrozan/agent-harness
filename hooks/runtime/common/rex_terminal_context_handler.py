@@ -4,7 +4,7 @@ import os
 
 from hook_dispatch import HandlerResult
 
-REX_TERMINAL_CONTEXT = "Your Rex pane is `$REX_BLOCK`. Load `rex` before using panes or tabs."
+REX_TERMINAL_CONTEXT = "Rex pane: `$REX_BLOCK`; load `rex` to use panes."
 
 
 def handle(hook_input: dict):
