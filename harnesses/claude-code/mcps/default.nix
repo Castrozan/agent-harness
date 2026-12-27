@@ -14,7 +14,6 @@ let
     inherit
       pkgs
       nodejs
-      inputs
       homeDir
       ;
     chromePackage = latest.google-chrome;
@@ -50,7 +49,7 @@ in
     home.packages = browserMcp.packages;
 
     home.activation.importOpencliDefaultProfile = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD ${pkgs.python312}/bin/python3 ${inputs.opencli-jobs}/scripts/opencli/import_opencli_profile.py \
+      $DRY_RUN_CMD ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../../../../tools/opencli-jobs/scripts}/opencli/import_opencli_profile.py \
         ${lib.escapeShellArg "${homeDir}/.pinchtab/profiles/default"} \
         ${lib.escapeShellArg "${homeDir}/.local/share/opencli/profiles/default"}
     '';

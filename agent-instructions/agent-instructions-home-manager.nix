@@ -34,7 +34,7 @@ in
     ../plugin-distribution/home-manager.nix
     ./production-plugin/home-manager.nix
     ../agent-to-agent-communication/client/a2a-client-home-manager.nix
-    inputs.orchestrator.homeManagerModules.default
+    ../../tools/orchestrator/orchestrator-home-manager.nix
     ../servants/servants-home-manager.nix
     ../session-control/agent-session-control-home-manager.nix
     ../workflows/workflows-home-manager.nix
@@ -42,7 +42,7 @@ in
     ./dotfiles-checkout-agent-surfaces/dotfiles-repo-skills-home-manager.nix
     ./skills/media/twitter/install/twitter-home-manager.nix
     ./skills/services/url-shortener/url-shortener-cli-home-manager.nix
-    inputs.read-it-later.homeManagerModules.default
+    ../../tools/read-it-later/cli-home-manager.nix
     inputs.memory-system.homeManagerModules.default
     ./skills/knowledge/todo/install/todo-home-manager.nix
     ../model-sheet/model-sheet-home-manager.nix

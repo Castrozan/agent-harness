@@ -1,12 +1,11 @@
 {
   pkgs,
-  inputs,
   homeDir,
   nodejs,
   chromePackage,
 }:
 let
-  chromeDevtoolsCli = import "${inputs.chrome-devtools-toolkit}/chrome-devtools-cli.nix" {
+  chromeDevtoolsCli = import ../../../../../../tools/chrome-devtools-toolkit/chrome-devtools-cli.nix {
     inherit
       pkgs
       homeDir
@@ -14,7 +13,7 @@ let
       chromePackage
       ;
   };
-  opencli = import ./opencli-jobs.nix { inherit pkgs nodejs inputs; };
+  opencli = import ./opencli-jobs.nix { inherit pkgs nodejs; };
 in
 {
   inherit chromeDevtoolsCli;

@@ -4,7 +4,7 @@ let
     inputs.avatar
     inputs.home-assistant
     inputs.memory-system
-    inputs.read-it-later
+    ../../../tools/read-it-later
   ];
 
   unsupportedComponents = [

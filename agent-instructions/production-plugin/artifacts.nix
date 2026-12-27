@@ -11,7 +11,7 @@
 let
   wellputSource = import ../wellput-plugin/upstream.nix { inherit pkgs; };
   projection = import ../instruction-projection.nix { inherit pkgs; };
-  chromeDevtoolsCli = import "${inputs.chrome-devtools-toolkit}/chrome-devtools-cli.nix" {
+  chromeDevtoolsCli = import ../../../tools/chrome-devtools-toolkit/chrome-devtools-cli.nix {
     inherit pkgs chromePackage;
     homeDir = homeDirectory;
     nodejs = pkgs.nodejs_22;

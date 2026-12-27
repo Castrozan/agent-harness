@@ -16,3 +16,5 @@ result-*
 HEARTBEAT.md
 snapshot.json
 /measurement-and-reporting/reports/site/
+/harnesses/claude-code/plugins/mods/*/tsconfig.json
+/harnesses/claude-code/plugins/mods/*/.claude-plugin/types/

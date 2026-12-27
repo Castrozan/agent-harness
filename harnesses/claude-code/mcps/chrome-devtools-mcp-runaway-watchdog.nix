@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  inputs,
   ...
 }:
 let
@@ -11,7 +10,7 @@ let
     pythonPackages.psutil
   ]);
 
-  watchdogScriptSource = import "${inputs.chrome-devtools-toolkit}/watchdog-source.nix" {
+  watchdogScriptSource = import ../../../../tools/chrome-devtools-toolkit/watchdog-source.nix {
     inherit pkgs;
   };
 
