@@ -123,11 +123,6 @@ PRE_TOOL_USE_HANDLERS = [
         surfaces=(CLAUDE_SURFACE,),
     ),
     HookHandler(
-        handler_module_name="subagent_budget_guard_handler",
-        tool_matcher="Agent",
-        surfaces=(CLAUDE_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
-    ),
-    HookHandler(
         handler_module_name="workflow_budget_guard_handler",
         tool_matcher="Workflow",
         surfaces=(CLAUDE_SURFACE,),

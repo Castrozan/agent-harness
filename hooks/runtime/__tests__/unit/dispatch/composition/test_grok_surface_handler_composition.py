@@ -35,7 +35,6 @@ HANDLERS_REQUIRED_ON_THE_GROK_SURFACE = {
         "merge_request_assignee_guard_handler",
         "blocked_skill_invocation_guard_handler",
         "url_to_skill_router_handler",
-        "subagent_budget_guard_handler",
         "background_bash_anti_pattern_validator_handler",
     },
     "POST_TOOL_USE_HANDLERS": {

@@ -36,9 +36,8 @@ guard checks the call as well as the definition. A fork is always denied, since 
 ignores any model setting.
 
 Every rulesync subagent definition pins its own cheap Claude Code model, and a unit test holds the guard's pinned list
-equal to those definitions. Background agent sessions and workflow `agent()` calls fall outside the guard. A denied
-spawn consumes no spawn budget. The measurement behind the guard is in the
-[token analysis](token-analysis.md) chapter.
+equal to those definitions. Background agent sessions and workflow `agent()` calls fall outside the guard. The
+measurement behind the guard is in the [token analysis](token-analysis.md) chapter.
 
 ### Claude workflow agent calls take no turn ceiling
 

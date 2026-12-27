@@ -146,10 +146,10 @@ def test_fan_out_runs_only_over_deterministic_lists():
             )
 
 
-def test_housekeeping_fits_its_fan_out_under_the_orchestrated_ceiling():
+def test_housekeeping_fits_its_fan_out_under_the_workflow_ceiling():
     workflows = load_workflows()
-    orchestrated_agent_ceiling = declared_integer(
-        WORKFLOW_BUDGET_GUARD_HANDLER_PATH, "ORCHESTRATED_WORKFLOW_AGENT_CEILING"
+    workflow_agent_ceiling = declared_integer(
+        WORKFLOW_BUDGET_GUARD_HANDLER_PATH, "WORKFLOW_AGENT_CEILING"
     )
     readers_per_slice = total_model_calls(workflows, "dotfiles-housekeeping-slice")
     calls_per_batch = total_model_calls(workflows, "dotfiles-housekeeping-verify")
@@ -160,7 +160,7 @@ def test_housekeeping_fits_its_fan_out_under_the_orchestrated_ceiling():
         + calls_per_batch
         * declared_integer(HOUSEKEEPING_CANDIDATES_PATH, "VERIFIER_COUNT")
     )
-    assert maximum_calls <= orchestrated_agent_ceiling
+    assert maximum_calls <= workflow_agent_ceiling
 
 
 def test_the_research_fanout_is_bounded_by_its_source_list():

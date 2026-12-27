@@ -14,30 +14,14 @@ for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
     ):
         sys.path.insert(0, _shared_module_candidate_path)
 
-import subagent_spawn_budget_state  # noqa: E402
 import workflow_script_budget_prelude  # noqa: E402
 from hook_dispatch import HandlerResult  # noqa: E402
-from interactive_session_detection import (  # noqa: E402
-    is_keyboard_driven_interactive_session,
-)
 
 WORKFLOW_TOOL_NAME = "Workflow"
-ORCHESTRATED_WORKFLOW_AGENT_CEILING = 64
-ORCHESTRATED_WORKFLOW_OUTPUT_TOKEN_CEILING = 400_000
-LIGHT_TIER_WORKFLOW_OUTPUT_TOKEN_CEILING = 100_000
+WORKFLOW_AGENT_CEILING = 64
+WORKFLOW_OUTPUT_TOKEN_CEILING = 400_000
 WORKFLOW_SOURCE_KEYS = ("script", "scriptPath", "name")
 SAVED_WORKFLOW_DIRECTORY = Path(".claude") / "workflows"
-
-
-class WorkflowCeilings:
-    def __init__(self, agent_ceiling, output_token_ceiling):
-        self.agent_ceiling = agent_ceiling
-        self.output_token_ceiling = output_token_ceiling
-
-
-ORCHESTRATED_WORKFLOW_CEILINGS = WorkflowCeilings(
-    ORCHESTRATED_WORKFLOW_AGENT_CEILING, ORCHESTRATED_WORKFLOW_OUTPUT_TOKEN_CEILING
-)
 
 
 def _read_workflow_file(workflow_path):
@@ -70,23 +54,6 @@ def resolve_workflow_source(tool_input, working_directory):
     return _saved_workflow_source(workflow_name, working_directory)
 
 
-def reserve_workflow_ceilings(hook_input, tool_input):
-    if not is_keyboard_driven_interactive_session():
-        return ORCHESTRATED_WORKFLOW_CEILINGS
-    allowance = subagent_spawn_budget_state.reserve_workflow_agent_allowance(
-        hook_input.get("session_id", ""),
-        subagent_spawn_budget_state.declares_the_orchestrated_tier(tool_input),
-        subagent_spawn_budget_state.SUBAGENT_CEILING_BELOW_THE_ORCHESTRATED_TIER,
-    )
-    if allowance is None:
-        return None
-    if allowance.orchestrated_tier_declared:
-        return ORCHESTRATED_WORKFLOW_CEILINGS
-    return WorkflowCeilings(
-        allowance.granted_agent_count, LIGHT_TIER_WORKFLOW_OUTPUT_TOKEN_CEILING
-    )
-
-
 def refuse(message):
     return HandlerResult(decision="deny", reason=message, system_message=message)
 
@@ -113,22 +80,10 @@ def missing_meta_message():
     )
 
 
-def tier_ceiling_reached_message():
+def ceilings_context():
     return (
-        f"BLOCKED: this session has already spent the "
-        f"{subagent_spawn_budget_state.SUBAGENT_CEILING_BELOW_THE_ORCHESTRATED_TIER} delegated "
-        f"agents every tier below orchestrated holds to, and a workflow's agents count against the "
-        f"same ceiling. Do the rest yourself, or re-attempt this Workflow call with its "
-        f"'description' starting with 'orchestrated:' followed by the trigger that justifies it, "
-        f"which raises the ceiling to {ORCHESTRATED_WORKFLOW_AGENT_CEILING} agents and "
-        f"{ORCHESTRATED_WORKFLOW_OUTPUT_TOKEN_CEILING} Opus-equivalent output tokens per run, with Haiku output weighted 0.025 and Sonnet 0.5."
-    )
-
-
-def ceilings_context(ceilings):
-    return (
-        f"The workflow budget guard bounds this run to {ceilings.agent_ceiling} agent() calls and "
-        f"{ceilings.output_token_ceiling} Opus-equivalent output tokens (Haiku output weighted 0.025, Sonnet 0.5); past either, agent() throws and the "
+        f"The workflow budget guard bounds this run to {WORKFLOW_AGENT_CEILING} agent() calls and "
+        f"{WORKFLOW_OUTPUT_TOKEN_CEILING} Opus-equivalent output tokens (Haiku output weighted 0.025, Sonnet 0.5); past either, agent() throws and the "
         f"refusal appears in the run log, so report any work it cut short."
     )
 
@@ -156,14 +111,14 @@ def unguarded_script_or_refusal(hook_input, tool_input):
     return unguarded_script, unguardable_script_message(unguarded_script)
 
 
-def guarded_tool_input(tool_input, unguarded_script, ceilings):
+def guarded_tool_input(tool_input, unguarded_script):
     guarded_input = {
         key: value
         for key, value in tool_input.items()
         if key not in WORKFLOW_SOURCE_KEYS
     }
     guarded_input["script"] = workflow_script_budget_prelude.script_with_budget_prelude(
-        unguarded_script, ceilings.agent_ceiling, ceilings.output_token_ceiling
+        unguarded_script, WORKFLOW_AGENT_CEILING, WORKFLOW_OUTPUT_TOKEN_CEILING
     )
     return guarded_input
 
@@ -181,10 +136,7 @@ def handle(hook_input):
     )
     if refusal_message is not None:
         return refuse(refusal_message)
-    ceilings = reserve_workflow_ceilings(hook_input, tool_input)
-    if ceilings is None:
-        return refuse(tier_ceiling_reached_message())
     return HandlerResult(
-        additional_context=ceilings_context(ceilings),
-        updated_input=guarded_tool_input(tool_input, unguarded_script, ceilings),
+        additional_context=ceilings_context(),
+        updated_input=guarded_tool_input(tool_input, unguarded_script),
     )

@@ -80,7 +80,6 @@ HANDLERS_REQUIRED_ON_THE_OPENCODE_SURFACE = {
         "merge_request_assignee_guard_handler",
         "blocked_skill_invocation_guard_handler",
         "url_to_skill_router_handler",
-        "subagent_budget_guard_handler",
     },
     "POST_TOOL_USE_HANDLERS": {
         "auto_format_handler",

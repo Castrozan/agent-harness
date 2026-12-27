@@ -30,8 +30,7 @@ what failed.
 ### Batch and launch
 
 Split the work into batches with no file in two batches and a handful of items each. Launch every batch in one message
-so they run in parallel. In Claude Code use `Agent` with `subagent_type` `software-engineer` and `model` `haiku`. More
-than two spawns need a description starting `orchestrated:`. In Codex use `spawn_agent` with `agent_type`
+so they run in parallel. In Claude Code use `Agent` with `subagent_type` `software-engineer` and `model` `haiku`. In Codex use `spawn_agent` with `agent_type`
 `software-engineer`. In OpenCode use the task tool with `software-engineer`.
 
 ### Check every batch

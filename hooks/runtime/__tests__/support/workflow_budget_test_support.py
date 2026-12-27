@@ -5,12 +5,6 @@ import subprocess
 import pytest
 from hook_module_loader import import_hyphenated_hook_module
 
-subagent_spawn_budget_state = import_hyphenated_hook_module(
-    "subagent_spawn_budget_state"
-)
-subagent_budget_guard_handler = import_hyphenated_hook_module(
-    "subagent_budget_guard_handler"
-)
 workflow_script_budget_prelude = import_hyphenated_hook_module(
     "workflow_script_budget_prelude"
 )
@@ -46,10 +40,6 @@ def interactive_session_with_isolated_state(monkeypatch, tmp_path):
         "/nix/store/interactive-communication.md",
     )
     monkeypatch.delenv(CLAWDE_BACKGROUND_AGENT_ENVIRONMENT_MARKER, raising=False)
-    monkeypatch.setenv(
-        subagent_spawn_budget_state.STATE_DIRECTORY_OVERRIDE_ENVIRONMENT_VARIABLE,
-        str(tmp_path / "state"),
-    )
     return tmp_path
 
 

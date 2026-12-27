@@ -25,13 +25,11 @@ def test_installs_the_prelude_right_after_the_meta_declaration():
     assert guarded_script.endswith(COUNTING_WORKFLOW_SCRIPT[meta_end:])
 
 
-def test_the_agent_ceiling_stops_agents_at_runtime(
-    interactive_session_with_isolated_state,
-):
-    result = workflow_budget_guard_handler.handle(
-        workflow_hook_input({"script": COUNTING_WORKFLOW_SCRIPT})
+def test_the_agent_ceiling_stops_agents_at_runtime():
+    guarded_script = workflow_script_budget_prelude.script_with_budget_prelude(
+        COUNTING_WORKFLOW_SCRIPT, agent_ceiling=2, output_token_ceiling=1000
     )
-    assert run_guarded_script_under_node(guarded_script_of(result)) == [
+    assert run_guarded_script_under_node(guarded_script) == [
         "done",
         "done",
         "refused",
