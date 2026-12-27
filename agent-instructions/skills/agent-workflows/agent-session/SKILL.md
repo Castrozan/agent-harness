@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Restart, compact, or exit the current Claude Code, Codex, or OpenCode session from inside it, to apply config or end a finished session.
+description: Restart, compact, or exit the current Claude Code, Codex, or OpenCode session from inside it; apply config, end a session.
 ---
 
 ### Target
