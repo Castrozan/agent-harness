@@ -117,7 +117,7 @@ in
                         && arguments.name == "steward"
                         && commandBuilderName == "buildLaunchCommandFor"
                       then
-                        "${pkgs.python312}/bin/python3 ${../scripts/steward_terminal_space.py} && ${markedCommand}"
+                        "${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/steward_terminal_space.py} && ${markedCommand}"
                       else
                         markedCommand;
                 }
