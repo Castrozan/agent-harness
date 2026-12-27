@@ -9,7 +9,7 @@ let
     exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ./claude-update-version} "$@"
   '';
   launchCommandDetachedIntoNewSessionScript = pkgs.writeShellScriptBin "launch-command-detached-into-new-session" ''
-    exec ${pkgs.python312}/bin/python3 ${./launch-command-detached-into-new-session} "$@"
+    exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ./launch-command-detached-into-new-session} "$@"
   '';
   notifyClaudeTurnEndedWithFocusActionScript = pkgs.writeShellScriptBin "notify-claude-turn-ended-with-focus-action" ''
     export PATH="${pkgs.hyprland}/bin:${pkgs.libnotify}/bin:${pkgs.jq}/bin:${pkgs.procps}/bin:${pkgs.coreutils}/bin:$PATH"
