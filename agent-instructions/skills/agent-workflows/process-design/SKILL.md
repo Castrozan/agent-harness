@@ -14,7 +14,7 @@ execution: a diagram, one contract per node, and each decided fork. If one agent
 The human frames the goal. You propose the smallest composition of blocks that fits, naming the
 nearest alternative and why it lost, and draw it. They reframe, you change the blocks and redraw the whole diagram
 every round, not only at the end. Finish with the final drawing, every block's contract, and a suggested dry run before
-the first real action. Ask one question at a time, only about forks that evidence cannot settle.
+the first real action. Ask one question at a time, only on forks evidence cannot settle.
 
 ### Argue it down first
 
