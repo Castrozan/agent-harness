@@ -1,60 +1,17 @@
-# Notification delivery and uncertain outcomes
+# Peer messages
 
-`a2a notify` posts a distinct notification ID to a pane's process-local mailbox. The observation loop delivers pending
-messages only after the busy, blocked and composer checks allow input, in batches of 32 KiB, with at most 64 unread
-messages including quarantined ones. Identical text is never deduplicated.
+`a2a notify` queues a message until its target is idle. `a2a send` and `ask` type into a busy target, one delivery at a
+time, and cancelling one cancels every task in that turn. Unsent text in the composer or a blocked target refuses with 502
+before any input.
 
-Before an input attempt the mailbox atomically claims the exact IDs and marks them `uncertain`. Only a definite refusal
-before any input-producing command restores `pending`; success removes the IDs. A timeout, lost acknowledgment,
-exception or interrupted worker leaves them quarantined and visible through `a2a inbox`, and no later pass submits them
-again. `HerdrPromptAdapter` separates its read-only preflight refusal (`PromptNotSubmitted`) from an error after invoking
-`herdr agent prompt`: Herdr can accept input before its wait reports timeout or `agent_prompt_stalled`, so a nonzero
-result does not establish non-submission.
+A timeout or lost acknowledgment leaves a notification `uncertain`: it may have been delivered, so it is never resent by
+itself. Check the recipient, then `a2a ack PANE_ID MESSAGE_ID`, and send a new one only when it never arrived. Mailboxes
+live in the daemon: a restart loses them and proves nothing, so never restart it to clear them.
 
-## Work delivered to a busy target
+## Webhook peers
 
-`a2a send` and `a2a ask` submit into a target that is mid-turn, and no task holds the target against the next one. Each
-dispatch is its own task, deliveries to one target are serialized, and a delivered task completes when a turn observed
-after its delivery ends. Cancelling any of them interrupts the turn once and cancels all of them. A composer holding
-unsent text and a blocked target still refuse with 502 before any input. Notifications wait for an idle target. In Rex a Claude Code prompt is submitted with Ctrl+Enter, so a busy session reads it during the current
-turn; Codex and OpenCode receive Enter.
-
-## Explicit recovery
-
-Read `a2a inbox PANE_ID` and correlate the exact ID with independently checked recipient evidence. An uncertain message
-may have been delivered, may sit in the composer, or may not have arrived, so never infer the outcome from an idle pane,
-a timeout, an empty history or a missing task record. Do not clear a draft, add Enter, or switch transports. After
-confirming delivery, `a2a ack PANE_ID MESSAGE_ID` removes only that message, idempotently and without input. If evidence
-proves non-submission, acknowledge the old ID and send a new notification only when that send is authorized. No automatic
-retry or reset exists.
-
-Mailboxes are process-local: a daemon restart loses pending and uncertain entries without replaying them, and missing
-entries are not evidence of non-delivery, so never repost. Never restart the daemon to clear uncertainty.
-
-## Remote webhook peers
-
-Cloud agents without a herdr pane, such as the Grok bot, join as A2A peers declared in `clawde.a2a.remotePeers.<Name>`
-with `servant`, `harness`, `description`, `replyTimeoutSeconds` and `delivery` (`urlFile`, `secretFile`, `secretHeader`,
-`secretPrefix`). Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads the path from
-`CLAWDE_A2A_REMOTE_PEERS_FILE`, which every machine sets. The agenix files
-`~/.secrets/<peer>-a2a-webhook-url` and `-secret` are registered in
-`machine-configuration/security/secrets/public-secret-sources.nix`; paths must be absolute and outside the Nix store,
-and `secretFile = null` sends no secret header.
-
-The daemon POSTs `application/json` to the URL, with `<secretPrefix><secret>` in `secretHeader` (default
-`X-A2A-Webhook-Secret`; a Bearer webhook sets `Authorization` and `"Bearer "`). `replyTimeoutSeconds` is above 0 and at most 2592000. Files are read at every delivery and the configuration is rechecked
-every observation pass, so entry changes apply without a restart and an invalid file keeps the previous peers. A remote
-peer shadows a herdr peer with the same name.
-
-Remote peers show in `GET /agents` with `"transport": "webhook"`, so `a2a` commands work unchanged. A task payload carries a `reply` block with a ready `curl` command to run on the daemon's host. The first
-reply finishes the task (`state` `completed` by default, or `failed`); later replies get 409 `task_already_finished`, an
-unknown task 404, a missing `output` or other state 400, and a body over 1 MiB 413. A 2xx answer is acceptance only.
-
-A Grok bot receives the webhook through a routine; only the Grok Bot desktop app mints its key, through
-`DashboardService/CreateAutomationWebhookApiKey`. The bot cannot reach the daemon's loopback from its cloud box, so it
-replies through its local command tool on the desktop machine whose label equals `machine.hostname`, connected with local
-tools allowed. A routine that only wakes the chat leaves every task to time out.
-
-A missing or unreadable `urlFile`, an unreadable declared `secretFile`, a non-2xx answer (redirects included), a
-connection error or a 5 s timeout fail the task with 502; no reply within `replyTimeoutSeconds` fails it too. Only https URLs are accepted, plus plain http to loopback; redirects are never followed and proxies never used. A
-change to the transport source or the clawde-a2a service environment restarts the daemon and loses the mailboxes.
+Agents without a pane, such as the Grok bot, are declared in `clawde.a2a.remotePeers.<name>`, with `urlFile` and
+`secretFile` from agenix, never the store. Those files are read at each delivery, and only https URLs or loopback are
+accepted. The task carries a ready `curl` reply for the daemon's host: a 2xx answer means accepted, the first reply ends
+the task, and none within `replyTimeoutSeconds` fails it. A Grok bot cannot reach loopback, so it replies through the
+desktop app's local tools on the machine whose label equals its hostname.

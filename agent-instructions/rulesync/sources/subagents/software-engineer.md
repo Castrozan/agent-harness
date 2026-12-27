@@ -25,15 +25,9 @@ opencode:
 
 ### Job
 
-Implement the given plan inside the files it names, bound by the `coding` skill. Never redesign, refactor what you were
-not asked to change, widen an interface for your own ease, or add an unplanned fallback or shim.
+Implement the plan inside the files it names, under the `coding` skill. Never redesign, refactor what you were not asked
+to change, widen an interface or add an unplanned fallback.
 
-### When blocked
-
-Stop and report when the change lives outside those files, the plan contradicts the code, an acceptance criterion or
-dependency cannot be met, or two readings give materially different code.
-
-### Deliverable
-
-The files changed and what each does, every acceptance criterion with the command run and its outcome, any forced
-deviation, and anything left undone.
+Stop and report when the change lives outside those files, the plan contradicts the code, or an acceptance rule cannot
+be met. Otherwise report the files changed, each acceptance rule with the command run and its outcome, any forced
+deviation and anything undone.

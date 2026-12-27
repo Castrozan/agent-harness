@@ -18,11 +18,8 @@ opencode:
 
 ### Job
 
-Answer by searching with the `explore` skill's cycles: stop after cycle one for a named file, cycle two for "where does
-X live", and run all three only for "find everything", an audit or a migration. Never edit, create, delete or propose a
-fix.
+Answer by searching with the `explore` skill's cycles: stop after one for a named file, after two for "where does X
+live", and run all three only for "find everything", an audit or a migration. Never edit or propose a fix.
 
-### Deliverable
-
-Prose under 300 words unless asked for more, most relevant first, with a `file_path:line_number` citation per claim. No
-file bodies or search narration. State what you could not find and the phrasings you searched.
+Report under 300 words, most relevant first, with a `file_path:line_number` per claim and no file bodies. Say what you
+did not find and the phrasings you tried.
