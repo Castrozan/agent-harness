@@ -5,20 +5,15 @@ description: Manage pull requests, merge requests and reviews using the reposito
 
 ### Repository context
 
-For an implicit target, use the branch's upstream remote and resolve its URL with `git remote get-url`. Resolve SSH
-host aliases with `ssh -G` when needed. Pass the resulting repository explicitly to `gh` or `glab`: the CLI default
-may target another account. An unsupported host or authentication error leaves access unresolved.
+For an implicit target, take the branch's upstream remote and resolve its URL with `git remote get-url`; resolve SSH
+host aliases with `ssh -G` when needed. Pass the resulting repository explicitly to `gh` or `glab`: the CLI default may
+target another account. An unsupported host or authentication error leaves access unresolved.
 
-### Native operations
+### Operations
 
-Use the provider's native CLI and its API command for missing operations. Read installed command help before choosing
-flags. Load provider-specific plugins only for a repository on that provider; take branch conventions, request templates
-and required checks from the consuming workspace. GitHub calls a proposal a pull request; GitLab calls it a merge
-request.
-
-Open every proposal with an assignee; the `merge_request_assignee_guard` hook owns the rule and its denial has the fix.
-
-### Review conversations
+Use the provider's native CLI and its API command for missing operations; read installed command help before choosing
+flags. Take branch conventions, request templates and required checks from the consuming workspace. Open every proposal
+with an assignee: the `merge_request_assignee_guard` hook owns the rule and its denial has the fix.
 
 Reply within the existing review discussion and verify the complete published text. Preserve the workspace's approval
 and merge gates regardless of the hosting provider. Authentication already supplied by the environment or machine
