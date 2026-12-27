@@ -10,7 +10,7 @@ in
     '')
     (pkgs.writeShellScriptBin "wait-for-event" ''
       export PATH="${pkgs.coreutils}/bin''${PATH:+:$PATH}"
-      export PYTHONPATH="${../scripts}''${PYTHONPATH:+:$PYTHONPATH}"
+      export PYTHONPATH="${pkgs.liveCheckoutPath ../scripts}''${PYTHONPATH:+:$PYTHONPATH}"
       exec ${pkgs.python312}/bin/python3 -m wait_for_event "$@"
     '')
   ];
