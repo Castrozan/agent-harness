@@ -25,10 +25,6 @@ let
       inherit inputs;
     };
   };
-  generatedBundle = distribution.buildPlugin {
-    inherit source;
-    inherit (config.agentPlugins) opencodeDataRoot;
-  };
   checkoutLinks = pkgs.writeText "agent-plugin-checkout-links.json" (
     builtins.toJSON {
       skills = config.agentPlugins.checkoutSkillPaths;
@@ -41,11 +37,13 @@ let
       };
     }
   );
-  checkoutLinkedBundle = pkgs.runCommandLocal "agent-plugin-bundle" { } ''
-    cp -a ${generatedBundle} "$out"
-    chmod -R u+w "$out"
-    ${pkgs.python312}/bin/python3 ${./scripts/link_checkout_skills.py} ${checkoutLinks} "$out"
-  '';
+  checkoutLinkedBundle = distribution.buildPlugin {
+    inherit source;
+    inherit (config.agentPlugins) opencodeDataRoot;
+    afterBuild = ''
+      ${pkgs.python312}/bin/python3 ${./scripts/link_checkout_skills.py} ${checkoutLinks} "$out"
+    '';
+  };
 in
 {
   options.agentPlugins = {
