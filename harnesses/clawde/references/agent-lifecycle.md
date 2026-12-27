@@ -1,170 +1,107 @@
 ### Resume and session identity
 
-An agent's pinned session id is persisted to `~/clawde/session-ids/<agent>.json` before each launch and resumed on every
-restart. A session that never wrote a transcript is a phantom: `claude --resume` answers "No conversation found with
-session ID", and the wrapper forgets that one id, not the record, so the fallback chain survives. An agent that keeps
-coming back unresumed means the workspace launcher crash-loops before it execs the harness: a launcher that dies early
-never persists the id, so every later read looks phantom.
-
-The pinned id is a launch request, not an observation. `/clear`, `/rewind` and a compaction fork each mint a new id inside
-the running process and the wrapper never learns it, so diagnose a session from the transcript directory. That directory
-is slugged from the harness process's cwd at launch, so an agent that execs from a subdirectory writes where nothing
-looking at the configured workspace will find it.
+The pinned session id is persisted to `~/clawde/session-ids/<agent>.json` before each launch and resumed on every restart.
+A session that never wrote a transcript is a phantom (`claude --resume` says "No conversation found"); the wrapper forgets
+that one id, not the record. An agent that keeps coming back unresumed means the launcher crash-loops before it execs the
+harness, so no id is ever persisted. The id is a launch request, not an observation: `/clear`, `/rewind` and compaction
+forks mint new ids the wrapper never learns, so diagnose from the transcript directory, which is slugged from the harness
+process's cwd at launch.
 
 ### A rebuilt change is not a live change
 
-Per-agent runtime config is re-read on wrapper restart, so the warm redeploy applies it. That redeploy is the rebuild
-entrypoint's own post-switch `clawde-redeploy` nudge, not a clawde activation, so it reaches every platform the rebuild
-script runs on. Wrapper code keeps running whatever it launched with and needs a full respawn. A `SKILL.md` edit is
-dormant on a resumed agent, which invokes its skill once at session start and then runs hundreds of heartbeat ticks off
-that in-context copy: the edit lands on the next session rotation.
-
-A model change does not reach a running session. A codex resume restores the model recorded in the session and ignores
-`config.toml`: delete the session record and kill the process so the next launch mints a fresh session. Codex channel
-resumes also keep their original `developer_instructions` (`-c` does not update them), so personality changes need a fresh
-channel session. The channel's resumable marker is separate from the agent window's session record, so rotating the
-window alone does not refresh Discord.
+Per-agent runtime config is re-read on wrapper restart, so the rebuild's own post-switch `clawde-redeploy` nudge applies
+it on every platform. Wrapper code needs a full respawn. A `SKILL.md` edit is dormant on a resumed agent until the next
+session rotation. A codex resume restores the model recorded in the session and ignores `config.toml`, so delete the
+session record and kill the process. Codex channel resumes keep their original `developer_instructions` (`-c` cannot
+update them), so personality changes need a fresh channel session, and the channel's resumable marker is separate from
+the window's session record.
 
 ### A supervisor restart spares everything sharing its cgroup
 
-The supervisor unit sets `KillMode = process` and declares no `ExecStop`, so a restart kills the supervisor pid alone. It
-logs `Unit process N remains running after unit stopped` for the multiplexer server, every wrapper, every harness under
-them and the human's own session, all of which survive (one `herdr` pid survived two stops four days apart). Read that
-journal line before deciding a restart is too expensive.
-
-`X-RestartIfChanged = false` suppresses churn and guarantees nothing (three restarts got through 105 home-manager
-activations in one week), so read the live store paths rather than inferring them from the flag. A restart does not
-refresh a surviving wrapper: the rollout is rebuild, restart, then kill the surviving wrappers so the supervisor recreates
-them. Darwin's launchd agent restarts on rebuild by itself. Compare wrapper store hashes before claiming a rollout landed,
-because a green rebuild and a live fleet on new paths are separate facts.
+The unit sets `KillMode = process` and no `ExecStop`, so a restart kills only the supervisor pid; the journal logs
+`Unit process N remains running after unit stopped` for the multiplexer server, wrappers, harnesses and the human's own
+session. `X-RestartIfChanged = false` guarantees nothing (three restarts got through 105 activations in a week), so read
+live store paths. A restart does not refresh surviving wrappers: rebuild, restart, then kill them for the supervisor to
+recreate. Darwin's launchd agent restarts on rebuild by itself. A green rebuild and a live fleet on new paths are
+separate facts, so compare wrapper store hashes. A home activation restarts the supervisor only when its running command
+line differs from the deployed one; before it, chise ran a garbage-collected store path for three days.
 
 ### Supervisor reconciles by wrapper identity
 
-Reconciliation enumerates live `wrapper.py --agent-name X --config-file C` processes and matches on that, never on the
-window name, terminating duplicates and orphans and creating a window only when no wrapper for the agent runs. When a
-window survives but its wrapper died, the supervisor relaunches into the existing window instead of returning early, using
-a respawn that replaces the pane, never a plain new-window. The restored-from-resurrect case is exactly this: a real
-window holding a bare login shell.
-
-On herdr a replacement must create the new tab before it closes the stale one, because herdr refuses to close a
-workspace's last tab and a workspace with one permanent agent sits at one tab most of the time. In the wrong order the
-close is refused, the create is never reached, and the agent stays dead through every ten-second poll while its orphaned
-harness sits at an idle prompt and the pane looks alive. A relaunch blocked this way is recorded only in the supervisor's
-stderr: `~/Library/Logs/clawde.err.log` on darwin, `journalctl --user -u clawde` on NixOS. Read it before concluding an
-agent died of anything subtle.
+Reconciliation matches live `wrapper.py --agent-name X --config-file C` processes, never window names, terminating
+duplicates and orphans and creating a window only when no wrapper runs. When a window survives its dead wrapper (the
+restored-from-resurrect case: a bare login shell) it relaunches with a respawn that replaces the pane, never a plain
+new-window. On herdr the replacement must create the new tab before closing the stale one, because herdr refuses to close
+a workspace's last tab. In the wrong order the create is never reached and the agent stays dead through every poll while
+its orphaned harness idles, so the pane looks alive. The reason is recorded only in the supervisor's stderr:
+`~/Library/Logs/clawde.err.log` on darwin, `journalctl --user -u clawde` on NixOS.
 
 ### A channel bridge is a headless sidecar, not a window
 
-A harness with no in-process transport gets its channel driven by a bridge, a sidecar process the supervisor owns directly
-with no tab. It appends to `~/clawde/sidecar-logs/<name>.log` and is found again through the `pgrep` pattern its adapter
-declares. That pattern must not carry the bridge script's store path: edit the script and the pattern matches nothing, so
-the previous generation's bridge is never culled and two clients hold one bot token and answer everything twice. An eval
-check fails the build on a pattern containing a store path. For the same matching reason any shell command containing a
-reconcile pattern is terminated as a duplicate, so a `pgrep` typed to inspect a bridge kills itself: assemble the pattern
-at runtime or run the inspection from a script file.
-
-The supervisor records the command it launched in `~/clawde/sidecar-logs/<name>.log.spawned-command` and replaces any live
-process whose record no longer matches what the current generation wants, terminating and waiting before it respawns. New
-bridge code therefore goes live within one supervisor poll of the rebuild that ships it, with no reboot, and a bridge with
-no record counts as superseded and is replaced once.
-
-The supervisor needed the same treatment: its `X-RestartIfChanged = false` leaves the running process alone when
-home-manager rewrites the unit, which left chise executing a garbage-collected store path for three days while every
-rebuild reported success. A home activation now restarts the supervisor only when its running command line differs from
-the one the generation deploys.
-
-The bridge takes no baked one-shot command. It reads the agent's launch config and resolves the active harness from the
-runtime override on every message, so `clawde harness <agent> <harness>` or a failover rewires the Discord channel without
-a bridge restart. Each turn is recorded in the agent's harness-productivity record against the active harness, which is
-what lets a channel agent with no heartbeat driver accrue the three-empty-turn refusal signature and fail over at all.
+A harness with no in-process transport gets a bridge: a sidecar the supervisor owns, with no tab, logging to
+`~/clawde/sidecar-logs/<name>.log` and found through the `pgrep` pattern its adapter declares. That pattern must not carry
+the script's store path, or an edit orphans the old bridge and two clients answer on one bot token (an eval check fails
+the build on a store path). A shell command containing a reconcile pattern is itself terminated as a duplicate, so build
+the pattern at runtime or inspect from a script file. The supervisor records the launched command in
+`<name>.log.spawned-command` and replaces any live process whose record differs, so new bridge code goes live within one
+poll; a bridge with no record is replaced once. The bridge reads the agent's launch config and resolves the active harness
+per message, so `clawde harness <agent> <harness>` or a failover rewires Discord without a restart. Each turn is recorded
+against that harness, which is what lets a heartbeat-less channel agent accrue refusals and fail over.
 
 ### Taking an agent offline
 
-The per-agent `enable` is this repo's wiring, not upstream: `agent-enable.nix` filters `enable = false` agents out of
-`config.clawde.agents` before the clawde module reads it. The supervisor spawns no window, Discord sidecar or heartbeat
-for it, and any module that looks the agent up by name fails evaluation.
-
-`onDemand = true` only stops the supervisor from bringing the agent up on its own until `clawde start <agent>` writes a
-lease file. A `sidecarLifetime = "service"` bridge stays connected the whole time and keeps answering Discord through its
-own headless turns, and nothing asserts against pairing `onDemand` with a heartbeat interval: the driver runs inside the
-agent's window, so no window is what actually stops the schedule.
-
-Deleting an agent that owned its own dedicated multiplexer session leaves the live session and its wrapper running forever,
-since the supervisor only iterates sessions present in the spec and never kills absent ones: kill them by hand. Agents
-scheduled by a separate gateway keep their crons firing after being disabled, because those live in a mutable store nix
-never writes.
-
-An on-demand agent that vanishes exactly one idle timeout after `clawde start` did not crash: the lease went idle and the
-reconcile loop removed its window. The give-away is the lease file disappearing at `started_at` plus the timeout. The
-idle clock reads transcript modification times under the agent's workspace, so a conversation the probe cannot see reads as
-none.
+`agent-enable.nix` filters `enable = false` agents out of `config.clawde.agents`: no window, sidecar or heartbeat, and any
+module looking the agent up by name fails evaluation. `onDemand = true` only stops the supervisor starting it until
+`clawde start <agent>` writes a lease file; a `sidecarLifetime = "service"` bridge keeps answering Discord, and nothing
+rejects `onDemand` with a heartbeat interval, though only having no window stops the schedule. Deleting an agent with its
+own multiplexer session leaves that session and wrapper running forever, because the supervisor never kills sessions
+absent from the spec; kill them by hand. Gateway-scheduled agents keep their crons after being disabled. An on-demand
+agent vanishing one idle timeout after `clawde start` did not crash: the lease expired (the file disappears at
+`started_at` plus the timeout). The idle clock reads transcript mtimes under the workspace, so an unseen conversation
+reads as none.
 
 ### Launch on trigger, heartbeat gates and active hours
 
-A `launchOnTrigger` agent runs one non-interactive turn per gate edge and exits, holding no process or tab while dormant.
-Exactly one component may consume the edge fingerprint, since the gate fires only on change and a second reader swallows
-the edge. The supervisor spends the pending launch the moment it starts the wrapper, so a turn that dies inside one poll is
-not relaunched; the change gate's retry budget is its only retry.
-
-Any agent gets a token-cheap heartbeat by pointing `heartbeatGateCommand` at the change gate with its own probe, and what
-the probe prints decides whether the gate is cheap. Fold in no field the agent does not act on or that peers move: ordinary
-fleet traffic manufactures an edge every tick and an edge-triggered gate silently degrades into the level-triggered one it
-replaced (the steward's probe read the dirty flag, both revision shas and raw CI state, which cycles through pending values
-on every push, and woke 73 times in one day). Print the decision, not the state it was read from: commits behind rather
-than shas, a failing-or-not boolean rather than the run's phase.
-
-The active-hours gate lives in the supervisor, so an out-of-hours agent is fully stopped rather than idling, and it fails
-open. A one-shot turn cannot block on a long detached validation, so an agent whose work outlives its tick needs a warm
-headed session.
+A `launchOnTrigger` agent runs one non-interactive turn per gate edge and holds no process or tab otherwise. Exactly one
+component may consume the edge fingerprint, since the gate fires only on change. The supervisor spends the pending launch
+when it starts the wrapper, so a turn dying inside one poll is not relaunched. A cheap heartbeat points
+`heartbeatGateCommand` at the change gate with its own probe, and the probe must print the decision, not the state: fold
+in a field the agent ignores or peers move and traffic manufactures an edge every tick, degrading it to level-triggered
+(the steward woke 73 times in a day on dirty flags, shas and raw CI state). Print commits behind, not shas; a failing
+boolean, not the run phase. The active-hours gate lives in the supervisor and fails open. A one-shot turn cannot block on
+a long detached validation, so such work needs a warm headed session.
 
 ### Multiplexer backend
 
-An agent's session field is the multiplexer workspace label; there is one server session and workspaces are the window
-group analog. The backend is selected by an environment variable that the pane-run command does not propagate into the
-pane, so the supervisor must inject it into the wrapper command explicitly, or the heartbeat driver silently falls back to
-the retired backend and crash-loops. Pane-state detection must key on the pane `tail`: the harness renders inline with no
-alternate screen, so a wide capture catches stale scrollback and false-reads an idle prompt on a pane wedged at a
-pre-prompt modal.
-
-The herdr and Rex backends hold a workspace only while an agent runs in it: the first launch creates it and removing the
-last agent closes it. Rex keeps a session whose last block exited, and `rex session inspect` then omits its `windows`.
-Read that as an empty session, never a failed read, or the next launch is refused on every poll.
+An agent's session field is the workspace label. The backend is chosen by an environment variable the pane-run command
+does not propagate, so the supervisor must inject it into the wrapper command, or the heartbeat driver falls back to the
+retired backend and crash-loops. Pane-state detection must read the pane `tail`: the harness renders inline, so a wide
+capture false-reads an idle prompt on a pane wedged at a pre-prompt modal. Herdr and Rex hold a workspace only while an
+agent runs in it. Rex keeps a session whose last block exited and `rex session inspect` then omits `windows`: read that as
+empty, never a failed read, or every launch is refused.
 
 ### Channel gating
 
-A Discord agent that sends but receives nothing is almost always the plugin's own access gate, an empty per-agent
-`access.json`, and almost never intents, gateway, plugin version or network. Outbound is REST and needs no allowlist while
-every inbound message is gated. Each host must use a distinct bot token: the secrets decrypt everywhere, and two hosts on
-the same token both open a gateway connection and collide. Setting an explicit MCP config file is mutually exclusive with a
-plugin-provided channel, because the strict flag loads only the named servers and excludes the plugin's own, which silently
-takes the bot offline.
+A Discord agent that sends but receives nothing is almost always the plugin's access gate, an empty per-agent
+`access.json`, not intents, gateway, version or network: outbound is REST, inbound is gated. Each host needs its own bot
+token, since the secrets decrypt everywhere and two hosts on one token collide. An explicit MCP config file excludes a
+plugin-provided channel, because the strict flag loads only the named servers and silently takes the bot offline.
 
 ### A parked agent passes every liveness probe
 
-An agent whose provider refuses work looks like a healthy quiet one at every layer: the wrapper runs, the supervisor is
-satisfied, the heartbeat fires and is accepted, and the pane sits at its idle prompt because a refused request returns in
-about two seconds. The pane check short-circuits on the idle prompt before it looks for a quota banner, and opencode's
-banner scrolls away under the next heartbeat anyway. `pane_is_at_idle_prompt` answers "the harness accepts input", never
-"the harness is not working", and claude renders its input box permanently, so a healthy claude agent scores an empty tick
-on every send.
-
-The only honest signal is what the harness wrote, gathered on two channels combined so missing evidence never counts
-against one. Opencode and codex report their working state to herdr, which the driver samples across a window after each
-send; that channel can only vote a turn productive. Claude reports nothing there but keeps a per-session transcript, so the
-driver counts its entries just before it sends and compares at the next send. A refused request adds the delivered prompt
-and nothing else, any real turn adds the prompt and at least one answer, so two is the line and no byte threshold is
-guessed. Measuring after the send would miss every turn that finishes inside the window, most of a steward's.
-
-The run of empty ticks lands in `~/clawde/harness-productivity/<agent>.json`; three in a row is the signature, and the
-supervisor and the health probe read that one record. Failover reaches warm agents whose turns clawde can count: heartbeat
-agents through the driver, bridged channel agents through the bridge. A `launchOnTrigger` agent is left out, since it holds
-no driver to observe.
+A provider refusing work looks like a quiet healthy agent: the wrapper runs, the heartbeat is accepted, and the pane idles
+because a refusal returns in about two seconds. The pane check short-circuits on the idle prompt before any quota banner,
+and opencode's banner scrolls away. `pane_is_at_idle_prompt` means "accepts input", not "working", and claude draws its
+input box permanently. The honest signal is what the harness wrote. Opencode and codex report working state to herdr,
+which the driver samples after each send; that channel only votes productive. Claude keeps a transcript, so the driver
+counts entries just before sending and compares at the next send: a refusal adds only the prompt, a real turn adds at
+least one answer, and measuring after the send would miss turns finishing inside the window. Three empty ticks in
+`~/clawde/harness-productivity/<agent>.json` is the signature, read by the supervisor and health probe. Failover covers
+heartbeat agents and bridged channel agents, not `launchOnTrigger`, which has no driver.
 
 ### A failover is a loan, not a move
 
-The runtime moves a refused agent through `harnessFallbackChain` by writing the same override `clawde harness` writes, so
-the two are one mechanism and the automatic one wins if it fires over a manual pin. It carries an expiry and a
-`superseded_harness`, which sends the agent home a day later to retry its declared harness and makes
-`clawde harness <agent>` say it was moved rather than pinned. The rotation starts at the declared harness and wraps, so a
-chain whose every entry refuses keeps cycling. An agent with an empty chain stays parked, deliberately, and the health
-probe turns red instead.
+Failover through `harnessFallbackChain` writes the same override as `clawde harness`, so the automatic one wins over a
+manual pin. It carries an expiry and `superseded_harness`, sending the agent home a day later and making
+`clawde harness <agent>` say moved, not pinned. Rotation starts at the declared harness and wraps, so a chain that all
+refuses keeps cycling. An empty chain stays parked deliberately and the health probe turns red.
