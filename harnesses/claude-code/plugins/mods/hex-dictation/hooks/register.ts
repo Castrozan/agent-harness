@@ -1,6 +1,6 @@
 import type { EngineInterface, Register, Timer } from "claude-code";
 
-const HEX_DICTATION = ["@hex@", "dictation"];
+const HEX_DICTATION = "@hexDictation@".split(" ");
 const HEX_HEARD_NO_SPEECH = 4;
 const LONGEST_TRANSCRIPTION_MILLISECONDS = 75000;
 const LONGEST_KEY_REPEAT_GAP_MILLISECONDS = 150;
