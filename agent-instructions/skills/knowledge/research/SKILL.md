@@ -6,16 +6,14 @@ description: Research current external information, comparisons, decisions, or t
 ### Intake
 
 Define the exact question before searching: the decision being made, which options matter, what geography or environment
-applies, and how current the answer must be. Convert broad asks into one of four shapes: current-state answer,
-comparison, recommendation, or timeline. If one missing assumption blocks progress, ask once; otherwise state the
+applies, and how current the answer must be. If one missing assumption blocks progress, ask once; otherwise state the
 smallest useful assumptions and proceed.
 
 ### Sources
 
 Prefer primary sources for factual claims: official documentation, vendor pages, maintainers, repositories, standards
-bodies, papers, changelogs, first-party announcements. Use secondary sources to validate adoption, pricing, practitioner
-experience or criticism. For unstable topics favor recent sources and capture the exact publication or effective date
-for every decisive source.
+bodies, papers, changelogs. Use secondary sources to validate adoption, pricing, practitioner experience or criticism.
+For unstable topics favor recent sources and capture the exact publication or effective date of every decisive source.
 
 Make `grok-search --deep` from the twitter skill the first external route: it runs on Lucas's Grok subscription and
 searches X and the web live. Check its decisive claims against the posts and pages it cites, then widen with other
@@ -24,13 +22,10 @@ routes. For practitioner sentiment read the matching X Community or List with `t
 ### Workflow and evidence
 
 Start with 2-4 varied searches attacking different parts of the question: the direct topic, the likely alternatives,
-recent updates, and one disconfirming angle. Expand only on results that can support a concrete claim, and stop when the
-evidence answers the question, explains the main tradeoffs and justifies a recommendation.
-
+recent updates, and one disconfirming angle. Stop when the evidence answers the question and justifies a recommendation.
 Track each important claim with its link, exact date, and whether it is sourced fact or your inference. Verify
-high-stakes, fast-moving, surprising or quantitative claims across multiple credible recent sources. When sources
-disagree, say which is more authoritative and keep the uncertainty visible. Lead with the answer, use absolute dates and
-exact links, and separate sourced facts from your synthesis.
+high-stakes, fast-moving, surprising or quantitative claims across multiple credible sources. When sources disagree,
+say which is more authoritative and keep the uncertainty visible. Lead with the answer.
 
 ### Research pulse
 
