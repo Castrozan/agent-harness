@@ -4,8 +4,10 @@ name: worktrees
 
 ### Creating
 
-Fetch latest main, then create the worktree at `.worktrees/<branch>`; see `git worktree add --help`. Avoid `/` in
-branch names, which nests directories. Claude Code's `--worktree` flag and EnterWorktree and ExitWorktree tools make a
+Fetch latest main, then create the worktree at `.worktrees/<branch>`. On a Mac run
+`git sap new -b <branch> .worktrees/<branch> origin/main`, whose first build starts warm from the last built worktree;
+elsewhere use `git worktree add`. Never copy a Cargo `target` by hand: Cargo then misses edits to embedded files. Avoid
+`/` in branch names, which nests directories. Claude Code's `--worktree` flag and EnterWorktree and ExitWorktree tools make a
 throwaway branch under `.claude/worktrees/<name>`; use the manual workflow for persistent worktrees, several
 simultaneous branches or PR work.
 
