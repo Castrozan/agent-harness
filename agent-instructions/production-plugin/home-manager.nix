@@ -31,7 +31,7 @@ let
   };
   checkoutLinks = pkgs.writeText "agent-plugin-checkout-links.json" (
     builtins.toJSON {
-      skills = lib.mapAttrs (_: pkgs.liveCheckoutPath) source.checkoutSkills;
+      skills = config.agentPlugins.checkoutSkillPaths;
       skillCategories = lib.mapAttrs (name: _: pkgs.liveCheckoutPath (../skills + "/${name}")) (
         lib.filterAttrs (_: type: type == "directory") (builtins.readDir ../skills)
       );
