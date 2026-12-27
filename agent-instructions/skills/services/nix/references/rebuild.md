@@ -12,8 +12,8 @@ Nix reads from git index, not working tree. Stage all modified .nix files before
 Run `rebuild`; it auto-detects platform (NixOS vs standalone home-manager) and user. Sources nix-daemon.sh if needed. If
 `nix: command not found`, source `. /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh` first.
 
-`rebuild` starts the rebuild in the background and returns at once; its exit status says only that it started. Run
-`rebuild wait` in the background for the verdict: it exits with the rebuild's status and prints the end of the log.
+`rebuild` starts the rebuild in the background and returns at once; its exit status says only that it started. Do not
+wait for the verdict: finish and report it as unverified. `rebuild wait` is for a caller Lucas asked to see it through.
 `rebuild status` shows state and elapsed time, `rebuild log` the latest output, and `rebuild cancel` stops it.
 `rebuild --foreground` runs in the calling process, for a caller that supervises the process itself.
 
