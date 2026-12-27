@@ -55,6 +55,12 @@ in
       readOnly = true;
       description = "Deployment-owned persistent state for native OpenCode plugin processes.";
     };
+    checkoutSkillPaths = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = lib.mapAttrs (_: pkgs.liveCheckoutPath) source.checkoutSkills;
+      readOnly = true;
+      description = "Checkout directory of each repository skill, keyed by its path inside the plugin.";
+    };
     bundle = lib.mkOption {
       type = lib.types.package;
       default = checkoutLinkedBundle;
