@@ -1,52 +1,45 @@
-#!/usr/bin/env python3
-
 from __future__ import annotations
 
-from datetime import datetime
+import json
+from pathlib import Path
 
 from hook_dispatch import HandlerResult
-from session_context_banner_formatter import (
-    format_environment_section,
-    format_git_section,
-    format_system_info_section,
-    format_time_sections,
-)
-from session_context_concurrent_gathering import start_gathering
-from session_context_environment import check_environment
-from session_context_git_status import get_git_status
-from session_context_hyprland import (
-    detect_hyprland_workspace_context,
-    format_hyprland_workspace_section,
-)
-from session_context_system_info import get_system_info
+from session_context_command_runner import run_cmd
+
+HOST_IDENTITY_PATH = Path.home() / "clawde" / "host-identity.json"
+
+
+def host_alias() -> str | None:
+    try:
+        return json.loads(HOST_IDENTITY_PATH.read_text()).get("alias")
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def git_state() -> str | None:
+    exit_code, porcelain = run_cmd(["git", "status", "--porcelain=v2", "--branch"])
+    if exit_code != 0:
+        return None
+    lines = porcelain.splitlines()
+    headers = dict(
+        line.removeprefix("# branch.").split(" ", 1)
+        for line in lines
+        if line.startswith("# branch.")
+    )
+    changed_paths = sum(not line.startswith("#") for line in lines)
+    ahead, behind = (int(count) for count in headers.get("ab", "+0 -0").split())
+    states = [f"Git: {headers.get('head', 'detached')}"]
+    if changed_paths:
+        states.append(f"{changed_paths} uncommitted")
+    if ahead:
+        states.append(f"{ahead} ahead")
+    if behind:
+        states.append(f"{-behind} behind")
+    return ", ".join(states)
 
 
 def handle(hook_input: dict):
-    finish_gathering = start_gathering(
-        {
-            "git": get_git_status,
-            "environment": check_environment,
-            "hyprland": detect_hyprland_workspace_context,
-            "system": get_system_info,
-        }
-    )
-    return lambda: session_context_result(finish_gathering())
-
-
-def session_context_result(gathered: dict):
-    sections = []
-    for formatter, gathered_key in (
-        (format_git_section, "git"),
-        (format_environment_section, "environment"),
-        (format_hyprland_workspace_section, "hyprland"),
-        (format_system_info_section, "system"),
-    ):
-        section = formatter(gathered[gathered_key])
-        if section:
-            sections.append(section)
-
-    sections.extend(format_time_sections(datetime.now()))
-
-    if not sections:
-        return None
-    return HandlerResult(additional_context="\n".join(sections))
+    alias = host_alias()
+    parts = [f"Host: {alias}" if alias else None, git_state()]
+    banner = ". ".join(part for part in parts if part)
+    return HandlerResult(additional_context=banner) if banner else None

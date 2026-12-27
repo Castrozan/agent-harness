@@ -25,12 +25,6 @@ let
     inherit timeout;
     command = command event;
   };
-  rexTerminalSessionRegistration = agent: {
-    type = "command";
-    matcher = ".*";
-    timeout = 5;
-    command = "/bin/sh -c 'rex __internal session-start --agent ${agent} --feature-session-naming=false --autostart=false 2>/dev/null || true'";
-  };
   stalledWaitWakeRegistration = {
     type = "command";
     asyncRewake = true;
@@ -55,7 +49,6 @@ in
   claudecode.hooks = {
     sessionStart = [
       ((registration "SessionStart" 5) // { matcher = ".*"; })
-      (rexTerminalSessionRegistration "claude")
     ];
     beforeSubmitPrompt = [ (registration "UserPromptSubmit" 5) ];
     preToolUse = [ ((registration "PreToolUse" 10) // { matcher = ".*"; }) ];
@@ -79,7 +72,6 @@ in
   codexcli.hooks = {
     sessionStart = [
       ((registration "SessionStart" 30) // { matcher = ".*"; })
-      (rexTerminalSessionRegistration "codex")
     ];
     beforeSubmitPrompt = [ (registration "UserPromptSubmit" 10) ];
   };

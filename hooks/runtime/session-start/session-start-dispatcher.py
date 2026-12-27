@@ -9,7 +9,6 @@ from hook_dispatch import (
     CODEX_SURFACE,
     GROK_SURFACE,
     OPENCODE_SURFACE,
-    PI_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
     requested_hook_surface,
@@ -24,10 +23,7 @@ SESSION_START_HANDLERS = [
     ),
     HookHandler(handler_module_name="compaction_context_recovery_handler"),
     HookHandler(handler_module_name="herdr_agent_session_report_handler"),
-    HookHandler(
-        handler_module_name="rex_terminal_context_handler",
-        surfaces=(OPENCODE_SURFACE, PI_SURFACE, GROK_SURFACE),
-    ),
+    HookHandler(handler_module_name="rex_terminal_context_handler"),
     HookHandler(
         handler_module_name="servant_identity_handler",
         surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),

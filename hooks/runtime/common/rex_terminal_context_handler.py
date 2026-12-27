@@ -1,45 +1,16 @@
 from __future__ import annotations
 
-import json
 import os
-import shutil
-import subprocess
 
-from hook_dispatch import HandlerResult, requested_hook_surface
+from hook_dispatch import HandlerResult
 
-REX_BLOCK_ENVIRONMENT_VARIABLE = "REX_BLOCK"
-REX_CONTEXT_TIMEOUT_SECONDS = 3
-
-
-def rex_session_start_command(rex_executable: str, agent_name: str) -> list[str]:
-    return [
-        rex_executable,
-        "__internal",
-        "session-start",
-        f"--agent={agent_name}",
-        "--feature-session-naming=false",
-        "--autostart=false",
-        f"--timeout={REX_CONTEXT_TIMEOUT_SECONDS}s",
-    ]
+REX_TERMINAL_CONTEXT = (
+    "Your pane is the Rex block in `$REX_BLOCK`. Load the `rex` skill before using "
+    "panes, tabs or other machines."
+)
 
 
 def handle(hook_input: dict):
-    if not os.environ.get(REX_BLOCK_ENVIRONMENT_VARIABLE):
+    if not os.environ.get("REX_BLOCK"):
         return None
-    rex_executable = shutil.which("rex")
-    if rex_executable is None:
-        return None
-    try:
-        completed = subprocess.run(
-            rex_session_start_command(rex_executable, requested_hook_surface()),
-            input=json.dumps(hook_input),
-            capture_output=True,
-            text=True,
-            timeout=REX_CONTEXT_TIMEOUT_SECONDS,
-            check=False,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if completed.returncode != 0:
-        return None
-    return HandlerResult(additional_context=completed.stdout.strip())
+    return HandlerResult(additional_context=REX_TERMINAL_CONTEXT)
