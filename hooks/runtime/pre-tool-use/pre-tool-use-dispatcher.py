@@ -17,6 +17,9 @@ from hook_event_output import emit_pretooluse_decision
 
 PRE_TOOL_USE_HANDLERS = [
     HookHandler(
+        handler_module_name="unjudged_command_contract_handler", tool_matcher=None
+    ),
+    HookHandler(
         handler_module_name="uncommitted_dotfiles_write_gate_handler",
         tool_matcher=None,
     ),

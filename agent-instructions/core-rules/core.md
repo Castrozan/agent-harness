@@ -39,7 +39,8 @@ your own code, and check a library's docs before assuming it lacks something.
 ### Castrozan repositories
 
 A missing test, CI workflow, linter, check or git hook is a decision: never add, restore or replace one, and push
-without waiting for a build. Other owners' repositories keep their own practices.
+without waiting for a build. Guard a costly or silent effect with a contract: product code just before it that fails
+loudly. Other owners' repositories keep their own practices.
 
 ### Coding
 
