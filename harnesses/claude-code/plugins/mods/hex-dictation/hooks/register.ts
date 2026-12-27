@@ -5,7 +5,6 @@ const START_WHILE_SPACE_HELD = "@startWhileSpaceHeld@";
 const HEX_HEARD_NO_SPEECH = 4;
 const LONGEST_TRANSCRIPTION_MILLISECONDS = 75000;
 const LONGEST_KEY_REPEAT_GAP_MILLISECONDS = 150;
-const LONGEST_WAIT_FOR_KEY_REPEAT_MILLISECONDS = 300;
 const REPEATS_THAT_MEAN_HOLDING = 2;
 const QUIET_THAT_MEANS_RELEASED_MILLISECONDS = 600;
 
@@ -22,9 +21,9 @@ type Draft = { text: string; cursor: number };
 
 let release: Timer | undefined;
 let caretWhenPressed = 0;
-let askingWhetherHeld = false;
+let isFollowingPress = false;
+let isHeld = false;
 let starter: Promise<Child> | undefined;
-let withdrawal: Timer | undefined;
 
 function withoutHeldSpaces({ text, cursor }: Draft): Draft {
   if (!/^ +$/.test(text.slice(caretWhenPressed, cursor)))
@@ -73,37 +72,41 @@ function keepStarterReady($: EngineInterface): Promise<Child> {
   return starter;
 }
 
-async function askStarter($: EngineInterface): Promise<string> {
+async function followPress($: EngineInterface) {
+  isFollowingPress = true;
   try {
     const token = await keepStarterReady($);
+    let unread = "";
+    const nextLine = async () => {
+      while (!unread.includes("\n")) {
+        const piece = await $.process.read({ token });
+        if (!("text" in piece)) throw new Error("The Hex starter stopped");
+        unread += piece.text;
+      }
+      const end = unread.indexOf("\n");
+      const line = unread.slice(0, end);
+      unread = unread.slice(end + 1);
+      return line;
+    };
     await $.process.send({ token, text: "pressed\n" });
-    const answer = await $.process.read({ token });
-    if (!("text" in answer)) throw new Error("The Hex starter stopped");
-    return answer.text.trim();
+    const answer = await nextLine();
+    if (answer === "typed") return;
+    if (answer !== "held") {
+      $.ui.toast(`Hex could not start dictating: ${answer}`);
+      return;
+    }
+    isHeld = true;
+    await clearHeldSpaces($);
+    await nextLine();
+    void sendWhatHexHeard($);
   } catch (failure) {
     starter = undefined;
-    return String(failure);
+    if (isHeld) void hexDictation($, "cancel");
+    $.ui.toast(`Hex could not follow the held Space: ${failure}`);
+  } finally {
+    isHeld = false;
+    isFollowingPress = false;
   }
-}
-
-async function startIfSpaceStaysDown($: EngineInterface) {
-  askingWhetherHeld = true;
-  const answer = await askStarter($);
-  askingWhetherHeld = false;
-  if (answer === "released") return;
-  if (answer !== "started") {
-    $.ui.toast(`Hex could not start dictating: ${answer}`);
-    return;
-  }
-  withdrawal = $.clock.after(LONGEST_WAIT_FOR_KEY_REPEAT_MILLISECONDS, () =>
-    withdrawStart($),
-  );
-}
-
-function withdrawStart($: EngineInterface) {
-  withdrawal?.cancel();
-  withdrawal = undefined;
-  void hexDictation($, "cancel");
 }
 
 export const register: Register = (on) => {
@@ -116,6 +119,7 @@ export const register: Register = (on) => {
   let quickRepeats = 0;
 
   on("ui.key", { component: "Prompt", key: "space" }, async ($, e, next) => {
+    if (isHeld) return {};
     if (!release) return next(e);
     recordUntilQuiet($);
     return {};
@@ -124,7 +128,14 @@ export const register: Register = (on) => {
   on("prompt.edit", async ($, e, next) => {
     if (!/^ +$/.test(e.inputText)) {
       lastSpaceAt = 0;
-      if (withdrawal) withdrawStart($);
+      return next(e);
+    }
+    if (START_WHILE_SPACE_HELD) {
+      if (isHeld) return withoutHeldSpaces(e);
+      if (!isFollowingPress) {
+        caretWhenPressed = e.cursor;
+        void followPress($);
+      }
       return next(e);
     }
     const now = Date.now();
@@ -132,22 +143,12 @@ export const register: Register = (on) => {
     lastSpaceAt = now;
     if (!release && gap > QUIET_THAT_MEANS_RELEASED_MILLISECONDS)
       caretWhenPressed = e.cursor;
-    if (withdrawal) {
-      withdrawal.cancel();
-      withdrawal = undefined;
-      recordUntilQuiet($);
-      return withoutHeldSpaces(e);
-    }
     const repeatsFoldedIntoThisEdit = e.inputText.length - 1;
     quickRepeats =
       gap <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
         ? quickRepeats + 1 + repeatsFoldedIntoThisEdit
         : repeatsFoldedIntoThisEdit;
-    if (!release && quickRepeats < REPEATS_THAT_MEAN_HOLDING) {
-      if (START_WHILE_SPACE_HELD && !askingWhetherHeld) void startIfSpaceStaysDown($);
-      return next(e);
-    }
-    if (!release && askingWhetherHeld) return next(e);
+    if (!release && quickRepeats < REPEATS_THAT_MEAN_HOLDING) return next(e);
     if (!release) void hexDictation($, "start");
     recordUntilQuiet($);
     return withoutHeldSpaces(e);
