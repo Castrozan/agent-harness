@@ -65,13 +65,9 @@ let
 
   translationProxyConfigurationTemplate = pkgs.writeText "claude-go-proxy-config-template.yaml" translationProxyConfigurationText;
 
-  renderProxyConfigurationSource = pkgs.writeText "render-proxy-configuration-and-exec.py" (
-    builtins.readFile ./scripts/render_proxy_configuration_and_exec.py
-  );
-
   translationProxyProgramArguments = [
     "${pkgs.python312}/bin/python3"
-    "${renderProxyConfigurationSource}"
+    "${pkgs.liveCheckoutPath ./scripts/render_proxy_configuration_and_exec.py}"
     "${translationProxyConfigurationTemplate}"
     opencodeGo.apiKeyFile
     translationProxyRenderedConfigurationPath
