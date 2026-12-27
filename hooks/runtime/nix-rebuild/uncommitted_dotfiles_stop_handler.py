@@ -33,6 +33,10 @@ def handle(hook_input: dict) -> HandlerResult | None:
 
 def _record_background_changes(session_id: str, hook_input: dict) -> None:
     windows = [window for window in open_windows() if window.session_id == session_id]
+    for window in windows:
+        if not window.in_background:
+            close_window(window)
+    windows = [window for window in windows if window.in_background]
     if not windows:
         return
     from shell_change_attribution import record_changes_made_by
@@ -49,6 +53,4 @@ def _record_background_changes(session_id: str, hook_input: dict) -> None:
 
 
 def _still_runs(window: ShellWindow, running_task_ids: set[str]) -> bool:
-    return window.in_background and (
-        not window.task_id or window.task_id in running_task_ids
-    )
+    return not window.task_id or window.task_id in running_task_ids
