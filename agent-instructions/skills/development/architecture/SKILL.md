@@ -11,5 +11,5 @@ answer with its script's output. Hand-typed boxes, Mermaid, file trees and modul
 ### Designing
 
 Settle where state lives and who may write it, partial failure, retry and reordering, then what runs where, how it is
-observed and how it rolls back. Draw only what decides an argument, in the message. Pipelines of agents belong to
+observed and rolls back. Draw only what decides an argument, in the message. Pipelines of agents belong to
 `process-design`.
