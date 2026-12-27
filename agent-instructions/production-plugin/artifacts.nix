@@ -124,6 +124,18 @@ let
 in
 {
   entries = artifactEntries;
+  checkoutSkills = builtins.listToAttrs (
+    map
+      (name: {
+        name = skillPath name;
+        value = skillCatalog.skillSourceDirectoryByName.${name};
+      })
+      (
+        builtins.filter (
+          name: name != "wellput" && !(builtins.hasAttr name componentSkillSourceDirectoryByName)
+        ) skillCatalog.allSkillNames
+      )
+  );
   discovery = {
     skills = interactiveSkillNames ++ [
       "core"
