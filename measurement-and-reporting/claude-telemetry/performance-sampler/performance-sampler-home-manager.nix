@@ -10,14 +10,11 @@ let
 
   samplerPythonInterpreter = pkgs.python312;
 
-  samplerScriptSource = lib.fileset.toSource {
-    root = ./scripts;
-    fileset = lib.fileset.fileFilter (file: file.hasExt "py") ./scripts;
-  };
+  samplerScriptDirectory = pkgs.liveCheckoutPath ./scripts;
 
   samplerProgramArguments = [
     "${samplerPythonInterpreter}/bin/python"
-    "${samplerScriptSource}/sample_host_performance_metrics.py"
+    "${samplerScriptDirectory}/sample_host_performance_metrics.py"
   ];
 
   performanceMetricsStateDirectory = "${config.home.homeDirectory}/.local/state/performance-metrics";
