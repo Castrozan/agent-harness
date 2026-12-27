@@ -19,7 +19,7 @@ reads your own shell as a live worker, so a finished detached job looks still ru
 ### Compare toplevels, not commits
 
 Resolve the wrapper toplevel and compare against the running system rather than assuming a docs commit changes nothing.
-Instruction and skill edits are read live from the checkout and need no switch.
+Instruction and skill edits are read live from the checkout and need no switch; the steward cycle ships in the closure.
 
 Where a wrapper flake sits between repo and deploy, the toplevel a validation result records is the revision-pinned bare
 build, a different derivation that never equals the running system. Pin the revision into the deployed flake instead:
