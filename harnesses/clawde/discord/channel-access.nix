@@ -7,7 +7,7 @@
 let
   discordChannelAccessByAgent = config.clawdeDiscordChannelAccess;
   discordChannelsDirectory = "${config.home.homeDirectory}/.claude/channels/discord";
-  mergeAgentAccessScript = ../../claude-code/scripts/merge-discord-agent-access;
+  mergeAgentAccessScript = pkgs.liveCheckoutPath ../../claude-code/scripts/merge-discord-agent-access;
 
   mergeAccessCommandFor =
     agentName: agentAccess:
