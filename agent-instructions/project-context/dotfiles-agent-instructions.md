@@ -27,8 +27,8 @@ model only on a failure it cannot resolve. It keeps idle machines current and wa
 active work, so the session doing that work consolidates its own history.
 
 Committing straight on the shared checkout's `main` is the usual path. When `main` and `origin/main` differ, rebase your
-commits onto `origin/main` and resolve conflicts yourself, submodule gitlinks included. Re-run the checks your change
-requires and push fast-forward only; never leave this to the steward or report it as pending on the human.
+commits onto `origin/main` and resolve conflicts yourself, submodule gitlinks included. Push fast-forward only; never
+leave this to the steward or report it as pending on the human.
 
 Rebase in the shared checkout when its tree is clean, otherwise in your own worktree or a detached checkout. Never
 autostash, reset, or force-push there: each moves a peer's uncommitted or unpushed work. Once pushed, fast-forward the
@@ -72,20 +72,7 @@ problem at its source before adding a systemd unit, timer, daemon, or any other 
 
 ### Testing
 
-Use the smallest checks that verify the change; a formatting-only edit needs none. Build or evaluate Nix only via
-`rebuild`; CI covers what it skips, and nobody waits for it.
-
-Test every Neovim change live in a new terminal pane; automated and headless checks do not replace this manual test.
-
-Before adding or keeping a test or an eval case, read what earns one in `repository/verification/TESTING.md`.
-
-### Change review scope
-
-Review before a push is optional. The `review` skill's "Who reviews" section owns when to ask for one and who gives it,
-and its dotfiles-change chapter owns the procedure; when the harness cannot load skills, read both under
-`agent-harness/agent-instructions/skills/development/review/`. Commit first: this checkout is shared, so a review of the
-working tree reads whatever peers left uncommitted. Skipping review does not waive verification required by
-[testing](#testing).
+None is required. Start a `rebuild` when the change must be live, and do not wait for it.
 
 ### Workflows
 
@@ -103,8 +90,7 @@ Commit by hand only when the edit reports that its commit was skipped, or when a
 the hook sees only edit tools. Make that commit your very next call; a hook denies other work until a skipped edit is
 committed.
 
-Once every edit is committed, in this order: 1) get a review when [change review scope](#change-review-scope) calls for
-one; 2) run the verification [testing](#testing) requires; 3) push and finish. Never watch CI or wait for a rebuild.
+Once every edit is committed, push and finish. Never watch CI or wait for a rebuild.
 
 ### Refused commands
 
