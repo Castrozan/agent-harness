@@ -5,9 +5,8 @@ description: Drive a large software goal end to end: investigate, design the bui
 
 ### Scope
 
-Use this when the goal is large and multi-step enough that the right first move is to design a build process: a
-feature program, a migration, remediating many findings. For a one-off task just do it. The deliverable is working
-software with value banked at every step, never a plan that defers all value to a big-bang finish.
+Use this for a large multi-step goal: a feature program, a migration, remediating many findings. For a one-off task
+just do it. Deliver working software with value banked at every step, never a big-bang finish.
 
 ### Plan from evidence
 
