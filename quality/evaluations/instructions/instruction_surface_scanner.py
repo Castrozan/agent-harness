@@ -144,7 +144,6 @@ def named_instruction_entrypoint_files() -> list[Path]:
         set(
             skill_definition_files()
             + subagent_definition_files()
-            + [instruction_root / "core-rules" / "core-skill-frontmatter.md"]
         )
     )
 

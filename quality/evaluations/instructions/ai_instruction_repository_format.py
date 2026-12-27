@@ -61,8 +61,6 @@ def _expected_instruction_name(path):
     expected_name = path.parent.name if path.name == "SKILL.md" else path.stem
     if path.parent == SOURCEBOT_SKILL_TREE:
         expected_name = path.parent.parent.name
-    if path.name == "core-skill-frontmatter.md":
-        expected_name = "core"
     return expected_name
 
 
@@ -120,14 +118,12 @@ def repository_instruction_format_violations() -> dict[str, list[str]]:
         violations.setdefault(relative, []).append(violation.render())
 
     core_rules_directory = REPO_ROOT / "agent-harness/agent-instructions/core-rules"
-    metadata_fragment = core_rules_directory / "core-skill-frontmatter.md"
     inspections = {
         path: inspect_markdown_instruction(path.read_text())
         for path in paths
-        if path != metadata_fragment
     }
     instruction_repository_validation.validate_instruction_sources(
-        inspections, metadata_fragment, add
+        inspections, add
     )
     validate_core_rules(core_rules_directory / "core.md", add)
     named_files = named_instruction_entrypoint_files()

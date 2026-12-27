@@ -7,7 +7,6 @@ from instructions.ai_instruction_references import (
 )
 from instructions.instruction_format_diagnostics import InstructionFormatViolation
 from instructions.instruction_link_targets import instruction_link_violations
-from instructions.instruction_markdown_frontmatter import parse_instruction_body
 from instructions.instruction_surface_scanner import (
     frontmatter_key_values,
     misplaced_skill_markdown_files,
@@ -15,25 +14,13 @@ from instructions.instruction_surface_scanner import (
 )
 
 
-def validate_instruction_sources(inspections, metadata_fragment, add):
+def validate_instruction_sources(inspections, add):
     source_inspections = list(inspections.items())
     for path, inspection in source_inspections:
         for violation in inspection.violations + instruction_link_violations(
             path, inspection, inspections
         ):
             add(path, violation)
-    metadata = parse_instruction_body(metadata_fragment.read_text())
-    for violation in metadata.violations:
-        add(metadata_fragment, violation)
-    if metadata.text.strip():
-        add(
-            metadata_fragment,
-            InstructionFormatViolation(
-                "instruction_frontmatter",
-                metadata.first_line_number,
-                "expected metadata only in the core frontmatter fragment",
-            ),
-        )
 
 
 def validate_duplicate_instruction_names(add):
