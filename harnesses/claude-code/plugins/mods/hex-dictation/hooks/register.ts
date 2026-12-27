@@ -1,9 +1,8 @@
-import type { EngineInterface, Register, Timer } from "claude-code";
+import type { Child, EngineInterface, Register, Timer } from "claude-code";
 
 const HEX_DICTATION = "@hexDictation@".split(" ");
 const START_WHILE_SPACE_HELD = "@startWhileSpaceHeld@";
 const HEX_HEARD_NO_SPEECH = 4;
-const SPACE_WAS_RELEASED = 3;
 const LONGEST_TRANSCRIPTION_MILLISECONDS = 75000;
 const LONGEST_KEY_REPEAT_GAP_MILLISECONDS = 150;
 const LONGEST_WAIT_FOR_KEY_REPEAT_MILLISECONDS = 300;
@@ -24,6 +23,7 @@ type Draft = { text: string; cursor: number };
 let release: Timer | undefined;
 let caretWhenPressed = 0;
 let askingWhetherHeld = false;
+let starter: Promise<Child> | undefined;
 let withdrawal: Timer | undefined;
 
 function withoutHeldSpaces({ text, cursor }: Draft): Draft {
@@ -66,15 +66,33 @@ function recordUntilQuiet($: EngineInterface) {
   });
 }
 
+function keepStarterReady($: EngineInterface): Promise<Child> {
+  starter ??= $.process
+    .open({ argv: [START_WHILE_SPACE_HELD] })
+    .then(({ token }) => token);
+  return starter;
+}
+
+async function askStarter($: EngineInterface): Promise<string> {
+  try {
+    const token = await keepStarterReady($);
+    await $.process.send({ token, text: "pressed\n" });
+    const answer = await $.process.read({ token });
+    if ("exit" in answer) throw new Error("The Hex starter stopped");
+    return answer.text.trim();
+  } catch (failure) {
+    starter = undefined;
+    return String(failure);
+  }
+}
+
 async function startIfSpaceStaysDown($: EngineInterface) {
   askingWhetherHeld = true;
-  const start = await $.process
-    .run([START_WHILE_SPACE_HELD])
-    .catch((failure) => ({ exitCode: 1, stderr: String(failure) }))
-    .finally(() => (askingWhetherHeld = false));
-  if (start.exitCode === SPACE_WAS_RELEASED) return;
-  if (start.exitCode !== 0) {
-    $.ui.toast(start.stderr || "Hex could not start dictating");
+  const answer = await askStarter($);
+  askingWhetherHeld = false;
+  if (answer === "released") return;
+  if (answer !== "started") {
+    $.ui.toast(`Hex could not start dictating: ${answer}`);
     return;
   }
   withdrawal = $.clock.after(LONGEST_WAIT_FOR_KEY_REPEAT_MILLISECONDS, () =>
@@ -89,6 +107,11 @@ function withdrawStart($: EngineInterface) {
 }
 
 export const register: Register = (on) => {
+  on("session.start", async ($, e, next) => {
+    if (START_WHILE_SPACE_HELD) keepStarterReady($).catch(() => (starter = undefined));
+    return next(e);
+  });
+
   let lastSpaceAt = 0;
   let quickRepeats = 0;
 
