@@ -58,7 +58,9 @@ in
         agentSessionCompactWhenIdle
         herdrClientPackage
       ];
-      text = builtins.readFile ./agent-session;
+      text = ''
+        exec ${pkgs.bash}/bin/bash -euo pipefail ${pkgs.liveCheckoutPath ./agent-session} "$@"
+      '';
     })
   ];
 }
