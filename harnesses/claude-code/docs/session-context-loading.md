@@ -1,7 +1,7 @@
 # Session context loading
 
-What reaches a session, from which file, through which mechanism. Verified against the Nix modules under `harnesses/*/`
-and `agent-instructions/interactive-session`.
+What reaches a session, from which file, through which mechanism. Paths are relative to `harnesses/claude-code/` unless
+they name another harness.
 
 ## Always-on rules
 
