@@ -12,7 +12,7 @@ let
     chromePackage = pkgs.writeShellScriptBin "google-chrome-stable" "exit 1";
   };
   servers = import ../../../agent-instructions/production-plugin/mcp-servers.nix {
-    inherit pkgs;
+    inherit pkgs inputs;
   };
 in
 {

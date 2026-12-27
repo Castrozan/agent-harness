@@ -117,6 +117,7 @@ let
     ++ (import ./mcp-artifacts.nix {
       inherit
         pkgs
+        inputs
         lib
         ;
     });

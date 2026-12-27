@@ -1,9 +1,10 @@
 {
   pkgs,
   lib,
+  inputs,
 }:
 let
-  servers = import ./mcp-servers.nix { inherit pkgs; };
+  servers = import ./mcp-servers.nix { inherit pkgs inputs; };
   launchers = lib.mapAttrsToList (name: server: {
     name = "native/mcp/${name}";
     path = pkgs.writeShellScript "dotfiles-mcp-${name}" ''

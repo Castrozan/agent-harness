@@ -21,7 +21,7 @@ let
   };
 
   mcpServerDefinitions = import ../../../agent-instructions/production-plugin/mcp-servers.nix {
-    inherit pkgs;
+    inherit pkgs inputs;
   };
 
   mcpServerInjectionPartition = import ./mcp-server-injection-partition.nix {

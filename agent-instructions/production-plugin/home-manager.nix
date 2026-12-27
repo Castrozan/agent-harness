@@ -10,7 +10,7 @@
 }:
 let
   distribution = import ../../plugin-distribution { inherit pkgs; };
-  desktopComputerUse = import ../skills/workstation/desktop/install { inherit pkgs; };
+  desktopComputerUse = import ../skills/workstation/desktop/install { inherit pkgs inputs; };
   source = import ./. {
     inherit
       pkgs

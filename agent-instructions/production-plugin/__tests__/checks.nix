@@ -21,9 +21,10 @@ let
     opencodeDataRoot = "/home/test/.local/state/agent-plugins/opencode";
   };
   servers = import ../mcp-servers.nix {
-    inherit pkgs;
+    inherit pkgs inputs;
   };
-  desktopPackages = (import ../../skills/workstation/desktop/install { inherit pkgs; }).packages;
+  desktopPackages =
+    (import ../../skills/workstation/desktop/install { inherit pkgs inputs; }).packages;
 in
 {
   production-plugin-desktop-platform =

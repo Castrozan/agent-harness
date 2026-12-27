@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  inputs,
   hostname ? "",
   ...
 }:
@@ -47,7 +48,7 @@ let
     // lib.optionalAttrs (server ? env && server.env != { }) {
       inherit (server) env;
     }
-  ) (import ../../agent-instructions/production-plugin/mcp-servers.nix { inherit pkgs; });
+  ) (import ../../agent-instructions/production-plugin/mcp-servers.nix { inherit pkgs inputs; });
 
   configuredMcpServers = lib.mapAttrs (
     _: server:

@@ -1,0 +1,91 @@
+diff --git a/mac/stage.m b/mac/stage.m
+index 1d34432..8491eb8 100644
+--- a/mac/stage.m
++++ b/mac/stage.m
+@@ -1,10 +1,11 @@
+ // What the person sees of the work in their apps: a pointer over the window in use, an item in the menu bar that says
+ // which app that is and lets them stop it, and the questions they are asked.
+ 
+ #import "computer_mac.h"
+ #import <QuartzCore/QuartzCore.h>
++#import <fcntl.h>
+ #import <stdatomic.h>
+ 
+ static const NSTimeInterval IDLE = 20;
+ static const NSTimeInterval PATIENCE = 120;
+ 
+@@ -185,20 +186,49 @@ static BOOL is_over(uint32_t window) {
+     NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenBelowWindow, (CGWindowID)panel.windowNumber));
+     for (NSDictionary *one in all) if ([one[(id)kCGWindowNumber] unsignedIntValue] == window) return YES;
+     return NO;
+ }
+ 
++/// Tells the recording of a window, when there is one, where the pointer is. The `window-recording` command keeps a pipe
++/// that takes calls to its recorder, and a pipe that nothing reads does not open.
++static void tell_recording(NSString *tool, CGPoint point, uint32_t window) {
++    NSString *cache = NSProcessInfo.processInfo.environment[@"XDG_CACHE_HOME"];
++    if (!cache.length) cache = [NSHomeDirectory() stringByAppendingPathComponent:@".cache"];
++    NSString *path = [cache stringByAppendingFormat:@"/window-recording/%u/requests", window];
++    int pipe = open(path.fileSystemRepresentation, O_WRONLY | O_NONBLOCK | O_CLOEXEC);
++    if (pipe < 0) return;
++    @try {
++        CGRect frame = bc_served(window).bounds;
++        if (!CGRectContainsPoint(frame, point)) return;
++        NSDictionary *place = @{@"x": @((point.x - frame.origin.x) / frame.size.width), @"y": @((point.y - frame.origin.y) / frame.size.height)};
++        NSDictionary *call = @{@"jsonrpc": @"2.0", @"id": @"computer-use", @"method": @"tools/call", @"params": @{@"name": tool, @"arguments": place}};
++        NSMutableData *line = [[NSJSONSerialization dataWithJSONObject:call options:0 error:nil] mutableCopy];
++        [line appendBytes:"\n" length:1];
++        fcntl(pipe, F_SETNOSIGPIPE, 1);
++        write(pipe, line.bytes, line.length);
++    } @finally {
++        close(pipe);
++    }
++}
++
++/// Where the pointer was last taken, and over which window.
++static CGPoint ghost_place;
++static uint32_t ghost_window;
++
+ /// Takes the pointer to a place, counted from the top of the screen, and returns once it is there. Nobody has to wait for
+ /// long: the way across a whole screen takes a quarter of a second.
+ void bc_ghost(CGPoint point, uint32_t window) {
+     static CGPoint last;
+     static double at;
+     double now = NSProcessInfo.processInfo.systemUptime, far = hypot(point.x - last.x, point.y - last.y);
+     BOOL is_still = NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceMotion || (far < 4 && now - at < 8);
+     double duration = is_still ? 0 : MIN(0.28, 0.12 + far / 5000);
+     last = point;
+     at = now;
++    ghost_place = point;
++    ghost_window = window;
++    tell_recording(@"move_cursor", point, window);
+     on_main(^{
+         make_panel();
+         CGFloat top = NSMaxY(NSScreen.screens.firstObject.frame);
+         for (NSScreen *screen in NSScreen.screens) {
+             if (!NSPointInRect(NSMakePoint(point.x, top - point.y), screen.frame)) continue;
+@@ -213,18 +243,23 @@ void bc_ghost(CGPoint point, uint32_t window) {
+     on_main(^{ stack_panel(point, window); });
+ }
+ 
+ /// Keeps the pointer with a drag, one short way after another.
+ void bc_ghost_drag(CGPoint point) {
++    ghost_place = point;
++    tell_recording(@"move_cursor", point, ghost_window);
+     on_main(^{
+         CGRect screen = panel.frame;
+         CGFloat top = NSMaxY(NSScreen.screens.firstObject.frame);
+         [pointer goTo:CGPointMake(point.x - CGRectGetMinX(screen), point.y - (top - CGRectGetMaxY(screen))) in:0];
+     });
+ }
+ 
+-void bc_ghost_press(void) { on_main(^{ [pointer press]; }); }
++void bc_ghost_press(void) {
++    tell_recording(@"click_cue", ghost_place, ghost_window);
++    on_main(^{ [pointer press]; });
++}
+ 
+ // MARK: The menu bar
+ 
+ static atomic_bool is_stopped;
+ 

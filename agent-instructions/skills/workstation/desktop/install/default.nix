@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, inputs }:
 let
   clot = import ./clot-package.nix { inherit pkgs; };
   windowRecording = pkgs.writeShellScriptBin "window-recording" ''
@@ -16,7 +16,7 @@ in
   packages =
     if pkgs.stdenv.hostPlatform.isDarwin then
       [
-        (import ./computer-use-package.nix { inherit pkgs; })
+        (import ./computer-use-package.nix { inherit pkgs inputs; })
         clot
         windowRecording
       ]
