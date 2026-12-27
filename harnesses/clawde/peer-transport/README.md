@@ -62,14 +62,7 @@ The bot runs in a cloud box and cannot reach the daemon's loopback, so it replie
 desktop machine whose label equals `machine.hostname`, which must be connected with local tools allowed. A routine that
 only wakes the chat leaves every task to time out.
 
-| Condition | Task outcome |
-| --- | --- |
-| `urlFile` missing, empty or unreadable | 502, `webhook not configured` |
-| `secretFile` declared but unreadable | 502, nothing sent |
-| non-2xx answer, redirects included | 502, `webhook answered HTTP <code>` |
-| connection error or 5 s timeout | 502, `webhook unreachable` |
-| no reply within `replyTimeoutSeconds` | failed |
-
-Only https URLs are accepted, plus plain http to loopback; redirects are never followed and proxies never used. Any
+A missing or unreadable `urlFile`, an unreadable declared `secretFile`, a non-2xx answer (redirects included), a
+connection error or a 5 s timeout fail the task with 502; no reply within `replyTimeoutSeconds` fails it too. Only https URLs are accepted, plus plain http to loopback; redirects are never followed and proxies never used. Any
 change to the transport source or the clawde-a2a service environment makes home-manager restart the daemon, which loses
 the mailboxes above; changing remote peers needs no restart.
