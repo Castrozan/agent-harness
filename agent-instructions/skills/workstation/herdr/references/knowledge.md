@@ -36,7 +36,3 @@ A harness relaunched into a pane drops input typed before its first frame, while
 process starts, so an agent wait can be satisfied while the pane is still a shell. The readiness signal is the pane's
 own output: the screen repaints at least once and goes quiet, measured from the first repaint. Reboot resume is native
 but uses a fixed argument list, so a pane needing a different launcher still needs the fallback manifest.
-
-Panes may lack `WAYLAND_DISPLAY`, `DISPLAY` and `XAUTHORITY` (the server starts before the compositor imports them)
-until the interactive bash rc repairs it; clipboard-image paste then fails as if input were rejected. Do not rely on
-`remote_image_paste`.

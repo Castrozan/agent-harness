@@ -1,7 +1,5 @@
----
-name: herdr
-description: Operate herdr workspaces, tabs, panes and persistent agent sessions on chise, including layout, input and waiting. macOS uses rex.
----
+--- name: herdr description: Operate herdr workspaces, tabs, panes and persistent agent sessions on chise, including
+layout, input and waiting. macOS uses rex. ---
 
 ### Orientation
 
@@ -22,8 +20,7 @@ polling `agent read <target> [--source visible|recent|recent-unwrapped|detection
 name, a terminal id or a pane id.
 
 `herdr agent prompt <target> <text> [--wait]` submits a prompt. `pane run` appends Enter but is for shell command lines,
-not prose. Never send a multi-line prompt as is, since each embedded newline submits mid-thought: write the task to a
-file and send a one-line `read <file> and implement it`.
+not prose. It submits multi-line text as one message.
 
 Spawn a herdr agent when the user must watch or steer, or the work needs a persistent session that outlives this
 conversation; use the builtin Agent tool for read-only research. Before dispatching concurrent code editors, load the
