@@ -17,6 +17,7 @@ LAPSED_OWN_NAME = 1
 FREE_BORROWED_NAME = 2
 LAPSED_BORROWED_NAME = 3
 HELD_NAME = 4
+SHOWN_NAME = 5
 
 
 def claims_path() -> Path:
@@ -44,7 +45,7 @@ def name_to_take(
             return FREE_OWN_NAME if owned else FREE_BORROWED_NAME, preference
         if now - claim["seen"] > CLAIM_RETENTION_SECONDS:
             return LAPSED_OWN_NAME if owned else LAPSED_BORROWED_NAME, claim["seen"]
-        return HELD_NAME, claim["seen"]
+        return SHOWN_NAME if claim.get("shown") else HELD_NAME, claim["seen"]
 
     return min(enumerate(preferred_names), key=reluctance)[1]
 
@@ -55,6 +56,7 @@ def settled_claims(
     preferred_names: list[str],
     own_names: set[str],
     now: float,
+    shown: bool = False,
 ) -> dict[str, dict]:
     known_claims = {
         session: claim
@@ -72,7 +74,9 @@ def settled_claims(
         for session, claim in known_claims.items()
         if claim["name"] != servant_name
     }
-    return {**kept_claims, session_id: {"name": servant_name, "seen": now}}
+    stays_shown = shown or bool(held_claim and held_claim.get("shown"))
+    claim = {"name": servant_name, "seen": now, "shown": stays_shown}
+    return {**kept_claims, session_id: claim}
 
 
 @contextlib.contextmanager
@@ -90,32 +94,49 @@ def replace_claims(path: Path, claims: dict[str, dict]) -> None:
 
 
 def _recently_recorded_name(
-    path: Path, session_id: str, preferred_names: list[str], now: float
+    path: Path, session_id: str, preferred_names: list[str], now: float, shown: bool
 ) -> str | None:
     claim = recorded_claims(path).get(session_id)
     if claim is None or claim["name"] not in preferred_names:
         return None
     if now - claim["seen"] >= CLAIM_REFRESH_SECONDS:
         return None
+    if shown and not claim.get("shown"):
+        return None
     return claim["name"]
 
 
 def claimed_name(
-    session_id: str, preferred_names: list[str], own_names: set[str]
+    session_id: str,
+    preferred_names: list[str],
+    own_names: set[str],
+    shown: bool = False,
 ) -> str:
     path = claims_path()
     now = time.time()
-    recorded_name = _recently_recorded_name(path, session_id, preferred_names, now)
+    recorded_name = _recently_recorded_name(
+        path, session_id, preferred_names, now, shown
+    )
     if recorded_name:
         return recorded_name
     try:
         with exclusive_claims_lock(path):
             claims = settled_claims(
-                recorded_claims(path), session_id, preferred_names, own_names, now
+                recorded_claims(path),
+                session_id,
+                preferred_names,
+                own_names,
+                now,
+                shown,
             )
             replace_claims(path, claims)
     except OSError:
         claims = settled_claims(
-            recorded_claims(path), session_id, preferred_names, own_names, now
+            recorded_claims(path),
+                session_id,
+                preferred_names,
+                own_names,
+                now,
+                shown,
         )
     return claims[session_id]["name"]
