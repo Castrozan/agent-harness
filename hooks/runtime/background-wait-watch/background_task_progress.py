@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+import os
+import re
+import shlex
+from collections import namedtuple
+
+CLIPPED_SUFFIX = re.compile(r"… \[\+\d+ chars\]$")
+NEWLINE = re.compile(r"\n|\\012")
+INSIGNIFICANT_CHARACTERS = re.compile(r"[^A-Za-z0-9]+")
+IDLE_PROCESSOR_SHARE = 0.02
+MAXIMUM_REPORTED_COMMAND_LENGTH = 160
+MAXIMUM_REPORTED_LEAVES = 3
+
+TaskSnapshot = namedtuple(
+    "TaskSnapshot", "processor_seconds file_sizes process_ids leaves awaited"
+)
+
+
+def _significant_lines(command: str) -> list[str]:
+    lines = [
+        INSIGNIFICANT_CHARACTERS.sub("", line)
+        for line in NEWLINE.split(CLIPPED_SUFFIX.sub("", command))
+    ]
+    return [line for line in lines if line]
+
+
+def _runs_command(process_command: str, task_command: str) -> bool:
+    process_text = "".join(_significant_lines(process_command))
+    task_lines = _significant_lines(task_command)
+    return bool(task_lines) and all(line in process_text for line in task_lines)
+
+
+def _words_of(command: str) -> list[str]:
+    try:
+        return shlex.split(command)
+    except ValueError:
+        return command.split()
+
+
+def _awaited_process_ids(leaves, process_table, own_process_ids) -> set[int]:
+    return {
+        int(word)
+        for leaf in leaves
+        for word in _words_of(leaf.command)[1:]
+        if word.isdigit()
+        and int(word) in process_table.process_by_id
+        and int(word) > 1
+        and int(word) not in own_process_ids
+    }
+
+
+def _file_size(path: str) -> int:
+    try:
+        return os.stat(path).st_size
+    except OSError:
+        return -1
+
+
+def _awaited_files(leaves) -> set[str]:
+    return {
+        word
+        for leaf in leaves
+        for word in _words_of(leaf.command)[1:]
+        if word.startswith("/") and os.path.isfile(word)
+    }
+
+
+def snapshot_task(task: dict, process_table, session_process_ids) -> TaskSnapshot:
+    tree = [
+        member
+        for process in process_table.process_by_id.values()
+        if process.parent_id in session_process_ids
+        and _runs_command(process.command, task.get("command", ""))
+        for member in process_table.tree_under(process.process_id)
+    ]
+    leaves = process_table.leaves_of(tree)
+    own_process_ids = {process.process_id for process in tree}
+    awaited = [
+        process
+        for process_id in _awaited_process_ids(leaves, process_table, own_process_ids)
+        for process in process_table.tree_under(process_id)
+    ]
+    return TaskSnapshot(
+        sum(process.processor_seconds for process in tree + awaited),
+        {path: _file_size(path) for path in _awaited_files(leaves)},
+        own_process_ids | {process.process_id for process in awaited},
+        leaves,
+        awaited,
+    )
+
+
+def has_progressed(
+    earlier: TaskSnapshot, later: TaskSnapshot, elapsed_seconds: float
+) -> bool:
+    processor_seconds = later.processor_seconds - earlier.processor_seconds
+    if processor_seconds > elapsed_seconds * IDLE_PROCESSOR_SHARE:
+        return True
+    return any(
+        size != earlier.file_sizes.get(path, size)
+        for path, size in later.file_sizes.items()
+    )
+
+
+def _clipped(command: str) -> str:
+    return " ".join(NEWLINE.sub(" ", command).split())[:MAXIMUM_REPORTED_COMMAND_LENGTH]
+
+
+def describe_blockage(snapshot: TaskSnapshot) -> str:
+    if not snapshot.process_ids:
+        return "no process of it is left"
+    leaves = "; ".join(
+        f"pid {leaf.process_id} `{_clipped(leaf.command)}`"
+        for leaf in snapshot.leaves[:MAXIMUM_REPORTED_LEAVES]
+    )
+    awaited = "; ".join(
+        f"pid {process.process_id} `{_clipped(process.command)}`"
+        for process in snapshot.awaited[:MAXIMUM_REPORTED_LEAVES]
+    )
+    return f"blocked in {leaves}" + (f", waiting on idle {awaited}" if awaited else "")
