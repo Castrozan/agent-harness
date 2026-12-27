@@ -35,7 +35,7 @@ guard that waits on another process does not hold them up.
 | 1   | Claude Code | Rulesync native command hooks                   | Session context, tool decisions and rewrites, tool feedback, reply continuation     |
 | 2   | Codex       | Rulesync native command hooks                   | Session context, tool decisions and rewrites, tool feedback, reply continuation     |
 | 3   | OpenCode    | Rulesync V2 plugin and schema transport         | Session context, tool decisions and rewrites, post-tool context, reply continuation |
-| 4   | Pi          | Agent Plugins loader and native reply extension | Shared skills and MCP; bounded reply continuation through the native extension      |
+| 4   | Pi          | Agent Plugins loader and native reply extension | Shared skills and MCP; bounded reply continuation and the dotfiles commit gate through native extensions      |
 
 The generated OpenCode V2 plugin does not consume pre-tool `additionalContext`. Pi's portable plugin loader does not
 execute command hooks. These limits belong to the installed native integrations; copying a hook file into a complete

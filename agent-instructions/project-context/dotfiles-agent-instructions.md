@@ -88,9 +88,10 @@ workflows as Archon YAML definitions under `agent-harness/workflows/definitions/
 Every file edit commits itself: a hook formats the file and commits it alone, in the repository or submodule that owns
 it, before the edit call returns. Never follow an edit with your own `git add` or `git commit`.
 
-Commit by hand only when the edit reports that its commit was skipped, or when a shell command changed the file, since
-the hook sees only edit tools. Make that commit your very next call; a hook denies other work until a skipped edit is
-committed.
+Commit by hand only when the edit reports that its commit was skipped, or when a shell command changed, staged or
+deleted a file. Make that commit your very next call: a hook attributes each change to the session whose command made
+it and denies that session other work until it is committed. Commit a submodule's new pin before ending your turn. Hand
+back a path someone else changed with `: not-mine PATH`.
 
 Once every edit is committed, push.
 

@@ -112,9 +112,16 @@ PRE_TOOL_USE_HANDLERS = [
 ]
 
 
+SHELL_WINDOW_HANDLER = HookHandler(
+    handler_module_name="open_shell_window_handler", tool_matcher="Bash"
+)
+
+
 def main() -> None:
     hook_input = dispatched_hook_input_or_exit(("PreToolUse",))
     outcome = run_handlers(hook_input, PRE_TOOL_USE_HANDLERS, requested_hook_surface())
+    if outcome.decision not in ("block", "deny"):
+        run_handlers(hook_input, [SHELL_WINDOW_HANDLER], requested_hook_surface())
     emit_pretooluse_decision(outcome)
     sys.exit(0)
 

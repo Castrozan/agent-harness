@@ -2,11 +2,7 @@ from __future__ import annotations
 
 import os
 
-from dotfiles_write_ledger import (
-    forget_dotfiles_writes,
-    recorded_dotfiles_writes,
-    session_has_recorded_dotfiles_writes,
-)
+from dotfiles_write_ledger import session_has_recorded_dotfiles_writes
 
 SHELL_TOOL_NAME = "Bash"
 TOOL_NAMES_THAT_EDIT_FILES = frozenset(
@@ -15,7 +11,7 @@ TOOL_NAMES_THAT_EDIT_FILES = frozenset(
 TOOL_NAMES_THAT_ONLY_INSPECT = frozenset(
     {"Read", "Grep", "Glob", "Skill", "ToolSearch"}
 )
-SHELL_COMMAND_NAMES_THAT_COMMIT_OR_REVERT = frozenset({"git", "cd", "rm", "mv"})
+SHELL_COMMAND_NAMES_THAT_COMMIT_OR_REVERT = frozenset({"git", "cd", "rm", "mv", ":"})
 SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT = frozenset(
     {"cat", "head", "tail", "grep", "wc", "cut", "echo"}
 )
@@ -26,7 +22,11 @@ def handle(hook_input: dict):
     if not session_has_recorded_dotfiles_writes(session_id):
         return None
 
-    uncommitted_entries = _uncommitted_entries_still_recorded_for(session_id)
+    uncommitted_entries = _entries_owed_now(session_id)
+    if uncommitted_entries and _hands_back_foreign_changes(
+        hook_input, uncommitted_entries
+    ):
+        uncommitted_entries = _entries_owed_now(session_id)
     if not uncommitted_entries or _tool_call_serves_the_pending_commit(hook_input):
         return None
 
@@ -35,23 +35,31 @@ def handle(hook_input: dict):
     return notice_to_commit_now(uncommitted_entries)
 
 
-def _uncommitted_entries_still_recorded_for(session_id: str) -> list[str]:
-    from uncommitted_write_status import uncommitted_entries_among
+def _entries_owed_now(session_id: str) -> list[str]:
+    from uncommitted_session_work import uncommitted_work_of
+    from uncommitted_write_status import is_submodule_pin
 
-    uncommitted_entries = uncommitted_entries_among(
-        recorded_dotfiles_writes(session_id)
-    )
-    if not uncommitted_entries:
-        forget_dotfiles_writes(session_id)
-    return uncommitted_entries
+    return [
+        entry
+        for entry in uncommitted_work_of(session_id)
+        if not is_submodule_pin(entry)
+    ]
 
 
-def _edit_repairs_a_staged_write(hook_input: dict) -> bool:
+def _hands_back_foreign_changes(
+    hook_input: dict, uncommitted_entries: list[str]
+) -> bool:
+    from disowned_changes import disown_paths_named_in
+
+    return disown_paths_named_in(_command_text_of(hook_input), uncommitted_entries)
+
+
+def _edit_repairs_a_blocked_commit(hook_input: dict) -> bool:
     from changed_file_paths import collect_changed_file_paths
-    from uncommitted_write_status import is_fully_staged
+    from uncommitted_write_status import awaits_repair
 
     edited_paths = collect_changed_file_paths(hook_input)
-    return bool(edited_paths) and all(map(is_fully_staged, edited_paths))
+    return bool(edited_paths) and all(map(awaits_repair, edited_paths))
 
 
 def _tool_call_serves_the_pending_commit(hook_input: dict) -> bool:
@@ -59,7 +67,7 @@ def _tool_call_serves_the_pending_commit(hook_input: dict) -> bool:
 
     tool_names = set(matchable_tool_names(hook_input.get("tool_name", "")))
     if tool_names & TOOL_NAMES_THAT_EDIT_FILES:
-        return _edit_repairs_a_staged_write(hook_input)
+        return _edit_repairs_a_blocked_commit(hook_input)
     if tool_names & TOOL_NAMES_THAT_ONLY_INSPECT:
         return True
     return SHELL_TOOL_NAME in tool_names and _shell_command_only_commits_or_reverts(

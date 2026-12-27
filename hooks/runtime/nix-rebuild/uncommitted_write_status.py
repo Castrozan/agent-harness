@@ -4,6 +4,7 @@ import os
 import subprocess
 
 GIT_QUERY_TIMEOUT_SECONDS = 5
+UNMERGED_STATUS_CODES = frozenset({"DD", "AU", "UD", "UA", "DU", "AA", "UU"})
 
 
 def uncommitted_entries_among(written_paths: list[str]) -> list[str]:
@@ -34,7 +35,7 @@ def uncommitted_entries_by_working_tree(
     }
 
 
-def is_fully_staged(path: str) -> bool:
+def awaits_repair(path: str) -> bool:
     resolved_path = os.path.realpath(path)
     working_tree = _enclosing_working_tree(resolved_path)
     if working_tree is None:
@@ -43,7 +44,14 @@ def is_fully_staged(path: str) -> bool:
         working_tree,
         ["status", "--porcelain=v1", "--no-renames", "--", resolved_path],
     )
-    return len(status) > 3 and status[0] not in " ?" and status[1] == " "
+    if len(status) <= 3:
+        return False
+    fully_staged = status[0] not in " ?" and status[1] == " "
+    return fully_staged or status[:2] in UNMERGED_STATUS_CODES
+
+
+def is_submodule_pin(path: str) -> bool:
+    return os.path.isdir(path) and os.path.exists(os.path.join(path, ".git"))
 
 
 def _enclosing_working_tree(resolved_path: str) -> str | None:
@@ -65,12 +73,13 @@ def _uncommitted_paths(working_tree: str, paths: list[str]) -> list[str]:
             "-z",
             "--untracked-files=all",
             "--no-renames",
+            "--ignore-submodules=dirty",
             "--",
             *paths,
         ],
     )
     return [
-        os.path.join(working_tree, entry[3:])
+        os.path.join(working_tree, entry[3:].rstrip(os.sep))
         for entry in status.split("\0")
         if len(entry) > 3
     ]

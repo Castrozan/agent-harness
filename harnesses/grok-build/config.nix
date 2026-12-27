@@ -110,7 +110,12 @@ let
         SessionStart = [ (hookEntry "SessionStart" 5 ".*") ];
         UserPromptSubmit = [ (hookEntry "UserPromptSubmit" 5 null) ];
         PreToolUse = [ (hookEntry "PreToolUse" 10 ".*") ];
-        PostToolUse = [ (hookEntry "PostToolUse" 15 "Skill|Edit|Write|search_replace|write") ];
+        PostToolUse = [
+          (hookEntry "PostToolUse" 15
+            "Bash|run_terminal_command|bash|Shell|Skill|Edit|Write|search_replace|write"
+          )
+        ];
+        PostToolUseFailure = [ (hookEntry "PostToolUse" 15 "Bash|run_terminal_command|bash|Shell") ];
         Stop = [ (hookEntry "Stop" 15 null) ];
         SubagentStop = [ (hookEntry "SubagentStop" 5 null) ];
       };

@@ -53,7 +53,8 @@ in
     ];
     beforeSubmitPrompt = [ (registration "UserPromptSubmit" 5) ];
     preToolUse = [ ((registration "PreToolUse" 10) // { matcher = ".*"; }) ];
-    postToolUse = [ ((registration "PostToolUse" 15) // { matcher = "Skill|Edit|Write"; }) ];
+    postToolUse = [ ((registration "PostToolUse" 15) // { matcher = "Bash|Skill|Edit|Write"; }) ];
+    postToolUseFailure = [ ((registration "PostToolUse" 15) // { matcher = "Bash"; }) ];
     stop = [
       (registration "Stop" 15)
       stalledWaitWakeRegistration
