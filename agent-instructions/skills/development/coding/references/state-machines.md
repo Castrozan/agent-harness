@@ -25,8 +25,8 @@ re-run on every poll.
 
 Per machine, in risk order: name, purpose, where its state lives by `path:line`, its states and transitions as a small
 table or `stateDiagram-v2`, each illegal state with its triggering sequence marked reproduced or traced, whether making
-it explicit deletes code or removes a bug class and what it touches. Say plainly when a machine is fine as it is, and end
-with the number found.
+it explicit deletes code or removes a bug class and what it touches. Say plainly when a machine is fine as it is, and
+end with the number found.
 
 ### Explicit design
 

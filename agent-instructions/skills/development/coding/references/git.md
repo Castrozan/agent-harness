@@ -21,8 +21,8 @@ hook-owned: never write, copy or edit them by hand.
 Stage only explicit task-owned paths, never the whole tree, and check the staged diff right before committing. In a
 shared index, commit with explicit pathspecs so a peer's add cannot be swallowed into your commit. Read
 [knowledge](knowledge.md) for the concurrency traps, including amending. Never stage unrelated files, commit secrets,
-overwrite peer work, or retry a failed Git operation by broadening its scope. Verify the actual diff and resulting commit
-before reporting success.
+overwrite peer work, or retry a failed Git operation by broadening its scope. Verify the actual diff and resulting
+commit before reporting success.
 
 ### History
 

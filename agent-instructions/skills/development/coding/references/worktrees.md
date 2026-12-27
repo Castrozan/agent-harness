@@ -23,9 +23,9 @@ the upstream branch and its submodules are clean.
 Run proposal commands against the explicitly resolved upstream repository and source branch: a provider CLI's defaults
 can select another host or branch inside a worktree.
 
-Never run `git checkout` or `git switch` in the main repo; it stays on its current branch. All branch work happens inside
-the worktree, bound to one branch. If its directory is deleted mid-session, recreate it rather than silently falling
-back to main. Never commit to main when worktree isolation was requested; this is the most common failure.
+Never run `git checkout` or `git switch` in the main repo; it stays on its current branch. All branch work happens
+inside the worktree, bound to one branch. If its directory is deleted mid-session, recreate it rather than silently
+falling back to main. Never commit to main when worktree isolation was requested; this is the most common failure.
 
 After the PR is merged or pending review, return to the main workspace and rebuild. Keep the worktree locally for
 follow-up work during review.

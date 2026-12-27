@@ -26,10 +26,10 @@ asymmetry. A working tool carries the direction on its first screen while rows a
 
 ### Borrow taste
 
-When `$OBSIDIAN_HOME` is set, open `Second Brain/Atlas/Design & Digital Art MOC.md` and read `What to steal` in the notes
-it links. Take the device, not its colours, and rebuild it from the subject's material. Never copy artwork or quote a
-private note in the page or a public repository. Saved art is mostly white on black: copying it gives every product the
-same dark page with one orange accent.
+When `$OBSIDIAN_HOME` is set, open `Second Brain/Atlas/Design & Digital Art MOC.md` and read `What to steal` in the
+notes it links. Take the device, not its colours, and rebuild it from the subject's material. Never copy artwork or
+quote a private note in the page or a public repository. Saved art is mostly white on black: copying it gives every
+product the same dark page with one orange accent.
 
 ### Refuse the default look
 
@@ -49,8 +49,8 @@ Recompose per width: on a phone the content they came for sits on the first scre
 signature image full size on the opening screen only. Design empty, loading, error, partial, very long and very many.
 Reserve space so late content never moves what someone is about to press, keep typed input on failure, keep filters,
 tabs and the open item in the URL, and set `color-scheme` with a dark theme. A button names its result; an error says
-how to fix it. Animate only to show where something came from, honour reduced motion, and let only the signature
-element move on its own, with a pause control past five seconds.
+how to fix it. Animate only to show where something came from, honour reduced motion, and let only the signature element
+move on its own, with a pause control past five seconds.
 
 ### Terminal interfaces
 
