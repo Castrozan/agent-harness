@@ -2,10 +2,7 @@
 let
   hexDictation = if pkgs.stdenv.hostPlatform.isDarwin then "hex-dictation" else "hex dictation";
   startWhileSpaceHeld =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      "${import ../../../../../../machine-configuration/voice/start-while-space-held { inherit pkgs; }}/bin/start-while-space-held"
-    else
-      "";
+    if pkgs.stdenv.hostPlatform.isDarwin then "hex-dictation-start-while-space-held" else "";
 in
 pkgs.runCommand "hex-dictation-mod" { } ''
   mkdir -p $out

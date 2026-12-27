@@ -73,6 +73,7 @@ async function startIfSpaceIsStillDown($: EngineInterface) {
   askingWhetherHeld = true;
   const start = await $.process
     .run([START_WHILE_SPACE_HELD])
+    .catch((failure) => ({ exitCode: 1, stderr: String(failure) }))
     .finally(() => (askingWhetherHeld = false));
   if (start.exitCode === SPACE_WAS_RELEASED) return;
   if (start.exitCode !== 0) {
