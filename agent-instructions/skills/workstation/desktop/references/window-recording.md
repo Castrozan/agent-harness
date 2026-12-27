@@ -11,9 +11,11 @@ behind others, so never raise it or take the user's focus for a take.
 
 ### Drawing the clicks
 
-The recorder ignores the real pointer and sends no input. For each action, call `move`, then `click`, then perform the
-action yourself through the browser or desktop tool. Coordinates are fractions of the whole window, title bar included;
-fractions of a page viewport land too high until you add that offset.
+The `desktop-computer-use` MCP draws its own clicks into the recording of the window it works in, so only act.
+
+The recorder does not see browser tool clicks. For each one, call `move`, then `click`, then perform the action.
+Coordinates are fractions of the whole window, title bar included; fractions of a page viewport land too high until
+you add that offset.
 
 ### Checking the take
 
