@@ -40,7 +40,7 @@ with `servant`, `harness`, `description`, `replyTimeoutSeconds` and `delivery` (
 `secretPrefix`). Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads the path from
 `CLAWDE_A2A_REMOTE_PEERS_FILE`, which every machine sets. Entries name files, never values. The agenix files
 `~/.secrets/<peer>-a2a-webhook-url` and `-secret` are listed in
-`machine-configuration/security/secrets/public-secret-sources.nix`; both paths must be absolute and outside the Nix store,
+`machine-configuration/security/secrets/public-secret-sources.nix`; paths must be absolute and outside the Nix store,
 and `secretFile = null` sends no secret header.
 
 The daemon POSTs `application/json` to the URL, with `<secretPrefix><secret>` in `secretHeader` (default
