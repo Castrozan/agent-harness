@@ -7,6 +7,7 @@ from collections import namedtuple
 
 CLIPPED_SUFFIX = re.compile(r"… \[\+\d+ chars\]$")
 NEWLINE = re.compile(r"\n|\\012")
+ESCAPED_CHARACTER = re.compile(r"\\\d{3}")
 INSIGNIFICANT_CHARACTERS = re.compile(r"[^A-Za-z0-9]+")
 IDLE_PROCESSOR_SHARE = 0.02
 MAXIMUM_REPORTED_COMMAND_LENGTH = 160
@@ -19,7 +20,7 @@ TaskSnapshot = namedtuple(
 
 def _significant_lines(command: str) -> list[str]:
     lines = [
-        INSIGNIFICANT_CHARACTERS.sub("", line)
+        INSIGNIFICANT_CHARACTERS.sub("", ESCAPED_CHARACTER.sub("", line))
         for line in NEWLINE.split(CLIPPED_SUFFIX.sub("", command))
     ]
     return [line for line in lines if line]
@@ -27,7 +28,9 @@ def _significant_lines(command: str) -> list[str]:
 
 def _runs_command(process_command: str, task_command: str) -> bool:
     process_text = "".join(_significant_lines(process_command))
-    task_lines = _significant_lines(task_command)
+    task_lines = _significant_lines(
+        "\n".join(line for line in task_command.split("\n") if line.isascii())
+    )
     return bool(task_lines) and all(line in process_text for line in task_lines)
 
 
@@ -66,7 +69,9 @@ def _awaited_files(leaves) -> set[str]:
     }
 
 
-def snapshot_task(task: dict, process_table, session_process_ids) -> TaskSnapshot:
+def snapshot_task(
+    task: dict, process_table, session_process_ids, output_paths
+) -> TaskSnapshot:
     tree = [
         member
         for process in process_table.process_by_id.values()
@@ -83,7 +88,7 @@ def snapshot_task(task: dict, process_table, session_process_ids) -> TaskSnapsho
     ]
     return TaskSnapshot(
         sum(process.processor_seconds for process in tree + awaited),
-        {path: _file_size(path) for path in _awaited_files(leaves)},
+        {path: _file_size(path) for path in _awaited_files(leaves) | output_paths},
         own_process_ids | {process.process_id for process in awaited},
         leaves,
         awaited,
