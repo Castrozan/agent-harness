@@ -42,7 +42,6 @@ let
     ${exportLinesForClaudeEnvironment}
     if [ -z "''${ANTHROPIC_BASE_URL:-}" ]; then
       export CLAUDE_STREAM_FIRST_BYTE_TIMEOUT_MS=30000
-      export CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS=60000
     fi
     if { [ -n "''${HERDR_PANE_ID:-}" ] || [ "''${TERM_PROGRAM:-}" = "rex" ]; } && [ -z "''${CLAUDE_CODE_FORCE_TERMINAL_IMAGES:-}" ]; then
       export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
