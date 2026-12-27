@@ -1,20 +1,10 @@
 from __future__ import annotations
 
-import re
-
-from codex_tool_payload import matchable_tool_names
 from hook_dispatch import HandlerResult
 
 COMMAND_ARGUMENT_NAMES = ("command", "cmd")
-COMMAND_JUDGING_TOOL_MATCHER = "Bash|Monitor"
+TOOLS_WHOSE_COMMAND_IS_JUDGED = ("Bash", "Monitor")
 TOOLS_THAT_IGNORE_A_COMMAND = ("Agent", "grep")
-
-
-def _reaches_the_command_guards(tool_name: str) -> bool:
-    return any(
-        re.fullmatch(COMMAND_JUDGING_TOOL_MATCHER, matchable_name)
-        for matchable_name in matchable_tool_names(tool_name)
-    )
 
 
 def _carries_a_command(tool_input) -> bool:
@@ -27,9 +17,7 @@ def handle(hook_input):
     tool_name = hook_input.get("tool_name", "")
     if not _carries_a_command(hook_input.get("tool_input")):
         return None
-    if tool_name in TOOLS_THAT_IGNORE_A_COMMAND:
-        return None
-    if _reaches_the_command_guards(tool_name):
+    if tool_name in TOOLS_WHOSE_COMMAND_IS_JUDGED + TOOLS_THAT_IGNORE_A_COMMAND:
         return None
     return HandlerResult(
         decision="deny",
