@@ -46,7 +46,7 @@ let
     if [ "''${TERM_PROGRAM:-}" = "WezTerm" ] && [ -z "''${FORCE_HYPERLINK+set}" ]; then
       export FORCE_HYPERLINK=1
     fi
-    ${pkgs.bash}/bin/bash ${../scripts/pre-approve-current-workspace-trust-dialog.sh} "${pkgs.jq}/bin/jq" || true
+    ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ../scripts/pre-approve-current-workspace-trust-dialog.sh} "${pkgs.jq}/bin/jq" || true
     exec ${claude-code-unwrapped}/bin/claude "$@"
   '';
 in
