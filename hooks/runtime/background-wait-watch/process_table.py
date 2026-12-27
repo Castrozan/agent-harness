@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from collections import defaultdict, namedtuple
@@ -7,6 +8,7 @@ from collections import defaultdict, namedtuple
 PROCESS_LIST_COMMAND = ["ps", "-Awwo", "pid=,ppid=,time=,command="]
 PROCESS_LINE = re.compile(r"\s*(\d+)\s+(\d+)\s+([\d:.-]+)\s+(.*)")
 SECONDS_PER_DAY = 86400
+READABLE_TEXT_LOCALE = {"LC_ALL": "en_US.UTF-8"}
 
 Process = namedtuple("Process", "process_id parent_id processor_seconds command")
 
@@ -53,8 +55,9 @@ def current_process_table() -> ProcessTable:
     listing = subprocess.run(
         PROCESS_LIST_COMMAND,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         errors="replace",
+        env=os.environ | READABLE_TEXT_LOCALE,
         check=True,
     ).stdout
     processes = []

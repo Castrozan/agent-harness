@@ -10,6 +10,8 @@ NEWLINE = re.compile(r"\n|\\012")
 ESCAPED_CHARACTER = re.compile(r"\\\d{3}")
 INSIGNIFICANT_CHARACTERS = re.compile(r"[^A-Za-z0-9]+")
 IDLE_PROCESSOR_SHARE = 0.02
+DURATION_PROGRAMS = {"sleep", "gsleep", "timeout", "gtimeout"}
+PROCESS_ID_OPTIONS = {"-p", "--pid", "-w", "-0"}
 MAXIMUM_REPORTED_COMMAND_LENGTH = 160
 MAXIMUM_REPORTED_LEAVES = 3
 
@@ -28,9 +30,7 @@ def _significant_lines(command: str) -> list[str]:
 
 def _runs_command(process_command: str, task_command: str) -> bool:
     process_text = "".join(_significant_lines(process_command))
-    task_lines = _significant_lines(
-        "\n".join(line for line in task_command.split("\n") if line.isascii())
-    )
+    task_lines = _significant_lines(task_command)
     return bool(task_lines) and all(line in process_text for line in task_lines)
 
 
@@ -41,15 +41,25 @@ def _words_of(command: str) -> list[str]:
         return command.split()
 
 
-def _awaited_process_ids(leaves, process_table, own_process_ids) -> set[int]:
+def _process_id_candidates(words: list[str]) -> set[int]:
+    if not words or os.path.basename(words[0]) in DURATION_PROGRAMS:
+        return set()
     return {
         int(word)
-        for leaf in leaves
-        for word in _words_of(leaf.command)[1:]
+        for option, word in zip(words, words[1:])
         if word.isdigit()
-        and int(word) in process_table.process_by_id
-        and int(word) > 1
-        and int(word) not in own_process_ids
+        and (not option.startswith("-") or option in PROCESS_ID_OPTIONS)
+    }
+
+
+def _awaited_process_ids(leaves, process_table, own_process_ids) -> set[int]:
+    return {
+        process_id
+        for leaf in leaves
+        for process_id in _process_id_candidates(_words_of(leaf.command))
+        if process_id in process_table.process_by_id
+        and process_id > 1
+        and process_id not in own_process_ids
     }
 
 

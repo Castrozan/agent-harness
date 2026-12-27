@@ -53,7 +53,7 @@ def session_resumed_since(transcript_path: str, stopped_at: datetime) -> bool:
         if entry.get("type") in TURN_ENTRY_TYPES and entry.get("timestamp"):
             written_at = datetime.fromisoformat(entry["timestamp"])
             return written_at > stopped_at
-    return False
+    return True
 
 
 def task_output_paths(session_id: str, task_id: str) -> set[str]:
