@@ -11,9 +11,6 @@ from session_context_command_runner import run_cmd
 
 GUIDANCE_COMMAND = ["agent-api", "directives", "--guidance"]
 GUIDANCE_TIMEOUT_SECONDS = 2
-LOCAL_EXECUTION_BOUND = (
-    "Keep here what ends within a minute or needs local files."
-)
 
 
 def installed_program_identity():
@@ -76,4 +73,4 @@ def handle(hook_input: dict):
     guidance = current_guidance()
     if not guidance:
         return None
-    return HandlerResult(additional_context=f"{guidance} {LOCAL_EXECUTION_BOUND}")
+    return HandlerResult(additional_context=guidance)

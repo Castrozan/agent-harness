@@ -23,14 +23,11 @@ let
 
   defaultInteractiveSkillNames = [
     "agent-api"
-    "agent-session"
     "architecture"
-    "avatar"
     "browser"
     "coding"
     "forge"
     "deep-work"
-    "herdr"
     "humanize"
     "instructions"
     "orchestrate"
@@ -105,7 +102,7 @@ let
     let
       indexedSkillNames = indexedSkillNamesFor interactiveSkillNames;
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " indexedSkillNames;
-      description = "More skills; load this, then the one you need of ${commaSeparatedIndexedSkillNames}";
+      description = "Index of more skills, ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
         skillName:
         "[${skillName}](${toString skillSourceDirectoryByName.${skillName}}/SKILL.md): ${readSkillDescription skillName}";

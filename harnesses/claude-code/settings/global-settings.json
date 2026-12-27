@@ -32,6 +32,7 @@
     "loop": "user-invocable-only",
     "plugin-authoring": "user-invocable-only",
     "run": "user-invocable-only",
+    "workflow-authoring": "user-invocable-only",
     "schedule": "user-invocable-only",
     "security-review": "user-invocable-only",
     "simplify": "user-invocable-only",
