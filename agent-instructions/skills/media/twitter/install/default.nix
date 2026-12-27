@@ -9,7 +9,7 @@ let
   secretsDirectory = "${homeDir}/.secrets";
   twikitCookiesPath = "${homeDir}/.config/twikit/cookies.json";
 
-  twitterScriptsDirectory = ../scripts;
+  twitterScriptsDirectory = pkgs.liveCheckoutPath ../scripts;
 
   twikitCli = pkgs.writeShellScriptBin "twikit-cli" ''
     export PATH="${pkgs.lib.makeBinPath [ python ]}:$PATH"
