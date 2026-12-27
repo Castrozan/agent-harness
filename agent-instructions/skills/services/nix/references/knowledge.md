@@ -13,13 +13,12 @@ intended pointer with `git update-index --cacheinfo`.
 ### Wrapper and chise extension
 
 On a host with a machine-local entrypoint, `rebuild` resolves that whole repository through the local Git fetcher with
-lock writes disabled. Never copy only `flake.nix` into `/etc/nixos` or add the wrapper as its own input. Stage every new
-wrapper file; if a change does not appear, inspect the deployed runtime, not the ignored lock file.
+lock writes disabled. Never copy only `flake.nix` into `/etc/nixos` or add the wrapper as its own input, and stage every
+new wrapper file.
 
 On chise, `~/zanoni-system` is a private flake layering chise-only configuration and secrets onto this repo; `rebuild`
-and the steward build it when its `flake.nix` exists, and chise must also build without it. Check it before declaring a
-chise service, unit, secret or option undeclared. It is its own repo with its own origin: commit changes there, and never
-make public configuration depend on it.
+builds it when its `flake.nix` exists, and chise must also build without it. Check it before declaring a chise service,
+secret or option undeclared. It is its own repo: commit changes there, and never make public configuration depend on it.
 
 ### Activation traps
 
