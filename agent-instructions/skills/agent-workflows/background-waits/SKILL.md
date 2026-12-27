@@ -7,8 +7,8 @@ description: Track background Bash and Monitor waits that stayed silent, and fix
 
 The PreToolUse wait guard denies any wait paced by a sleep (a sleeping loop or a fixed delay) in foreground Bash,
 backgrounded Bash and Monitor, and names the event that should end it. It also denies `orchestrator watch` in
-backgrounded Bash, which notifies only when the command exits; run it under Monitor. Its logic is `hooks/runtime/pre-
-tool-use/common/background_wait_shape_classifier.py`, and the event suggestions live in
+backgrounded Bash, which notifies only when the command exits; run it under Monitor. Its logic is
+`hooks/runtime/pre-tool-use/common/background_wait_shape_classifier.py`, and the event suggestions live in
 `wait_target_event_replacements.py` beside it. Work in this repository follows its commit, review and rebuild rules.
 
 ### Event waits
