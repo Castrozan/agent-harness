@@ -99,11 +99,15 @@ failures and enforcing conventions.
 
 ### Script packaging
 
-Python scripts are packaged via a module-level helper in scripts.nix (e.g. `mkSystemPythonScript`,
-`mkMediaPythonScript`) that wraps `pkgs.writeText` + `pkgs.writeShellScriptBin` with `exec python3`. For scripts needing
-shared libraries, the shell wrapper sets PYTHONPATH to the lib directory. For external deps, use
-`pkgs.python3.withPackages`. Each module with scripts has a `__tests__/` directory with conftest.py for sys.path setup.
-Mock subprocess calls in tests, never call real system tools.
+Nix gives a script its interpreter and libraries; the script itself runs from the checkout. Write a thin
+`pkgs.writeShellScriptBin` that ends in `exec ${python}/bin/python3 ${pkgs.liveCheckoutPath ./scripts/name.py} "$@"`,
+with `pkgs.python3.withPackages` for external dependencies. Bash started this way sees only exported variables.
+
+Link configuration with `config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./file)`. Linking a directory makes
+later new files appear without a rebuild.
+
+Keep plain store paths for anything root runs, because every user process can write the checkout, and for build inputs,
+`replaceVars` sources and the steward cycle, which repairs a broken checkout and so cannot depend on it.
 
 ### Relevant skills
 

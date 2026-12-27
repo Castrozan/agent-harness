@@ -2,6 +2,11 @@
 
 "I'm using the nix skill's rebuild capability to apply configuration changes."
 
+### When it is needed
+
+Only for a changed Nix or lock file, package, service or secret, and to link a file for the first time. Edits to files
+already linked or run through `pkgs.liveCheckoutPath` are live on save; rebuilding for them only costs time.
+
 ### Prerequisite
 
 Nix reads from git index, not working tree. Stage all modified .nix files before rebuilding. Never use `git add -A` or
