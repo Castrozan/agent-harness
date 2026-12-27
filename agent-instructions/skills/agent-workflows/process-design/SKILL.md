@@ -39,4 +39,4 @@ every watcher its signal, noise baseline, thresholds, cadence and exit. A node m
 
 Script workflows go to the workflow authoring skill, cross-session peers to `orchestrate`, autonomous runs to `deliver`.
 Keep the diagram beside the executable form and compare what ran against it after each run. When the process already
-ran by hand, draw the as-run diagram from its transcript first, so each divergence names a failure the design prevents.
+ran by hand, draw the as-run diagram from its transcript first, so each divergence names a failure to prevent.
