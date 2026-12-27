@@ -4,7 +4,8 @@ Rebuild only for a changed Nix file, lock file, package, service or secret, or t
 already linked or run through `pkgs.liveCheckoutPath` are live on save. Nix reads the git index: stage each new file by
 name before rebuilding, never `git add -A` or `git add .`, since parallel work shares the index.
 
-`rebuild` detects the platform, sources `nix-daemon.sh` when `nix` is missing, starts in the background and returns at
+Announce "I'm using the nix skill's rebuild capability to apply configuration changes." before running it. `rebuild`
+detects the platform, sources `nix-daemon.sh` when `nix` is missing, starts in the background and returns at
 once; its exit status only says it started. `rebuild wait` blocks and exits with the build's status, `rebuild status`,
 `rebuild log [--follow]` and `rebuild cancel` do what they say, and `--foreground` is start plus wait. `rebuild boot`
 stages a boot generation on NixOS only. First it runs `git submodule update --init --recursive --merge`, leaving
