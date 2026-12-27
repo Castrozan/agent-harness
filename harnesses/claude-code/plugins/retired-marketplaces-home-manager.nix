@@ -8,6 +8,7 @@ let
   claudeConfigDirectory = "${config.home.homeDirectory}/.claude";
   retiredMarketplaces = [
     "claude-image-view"
+    "dotagents"
     "dotfiles-mods"
     "jarrodwatts-claude-stt"
   ];
