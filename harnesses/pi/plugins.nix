@@ -18,7 +18,7 @@ in
     "${profileDirectory}/extensions/mcp-adapter".source = "${loaders}/node_modules/pi-mcp-adapter";
     "${profileDirectory}/extensions/loop-guard".source = loopGuard;
     "${profileDirectory}/extensions/bash-output-recovery.js".source =
-      ./extensions/bash-output-recovery.js;
+      config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./extensions/bash-output-recovery.js);
   };
   home.activation."registerProductionPiPlugin-${profileDirectory}" =
     lib.hm.dag.entryAfter [ "linkGeneration" ]
