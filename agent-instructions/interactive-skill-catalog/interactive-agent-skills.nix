@@ -110,13 +110,20 @@ let
       indexedSkillNames = indexedSkillNamesFor interactiveSkillNames;
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " indexedSkillNames;
       description = "Index of more skills. Load it, then the one it links, for ${commaSeparatedIndexedSkillNames}";
-      renderedIndexedSkillEntries = builtins.concatStringsSep "\n\n" (
-        map (
-          skillName:
-          "[${skillName}](${
-            toString skillSourceDirectoryByName.${skillName}
-          }/SKILL.md): ${readSkillDescription skillName}"
-        ) indexedSkillNames
+      renderIndexedSkill =
+        skillName:
+        "[${skillName}](${toString skillSourceDirectoryByName.${skillName}}/SKILL.md): ${readSkillDescription skillName}";
+      indexedSkillNamesByCategory = builtins.groupBy (
+        skillName: baseNameOf (dirOf (toString skillSourceDirectoryByName.${skillName}))
+      ) indexedSkillNames;
+      renderedIndexSections = builtins.concatStringsSep "\n\n" (
+        builtins.attrValues (
+          builtins.mapAttrs (
+            category: skillNames:
+            "### Index: ${category}\n\n"
+            + builtins.concatStringsSep "\n\n" (map renderIndexedSkill skillNames)
+          ) indexedSkillNamesByCategory
+        )
       );
     in
     {
@@ -124,7 +131,7 @@ let
         description
         indexedSkillNames
         ;
-      body = "### Index\n\nRead the linked file of the skill you need and follow it.\n\n${renderedIndexedSkillEntries}";
+      body = "### Use\n\nRead the linked file of the skill you need and follow it.\n\n${renderedIndexSections}";
     };
 in
 {
