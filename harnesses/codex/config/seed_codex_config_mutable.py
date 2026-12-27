@@ -10,6 +10,7 @@ import tomli_w
 from codex_runtime_configuration import merge_runtime_preserved_configuration
 
 
+shared_config_path = pathlib.Path(__file__).with_name("global-config.toml")
 legacy_profile_names = ("fast", "deep", "web")
 secret_file_wait_seconds = 10
 secret_file_retry_seconds = 0.1
@@ -136,7 +137,9 @@ def _inject_server_bearer_token(mcp_servers, server_name, token_file):
 
 
 def build_seeded_config_content() -> bytes | None:
-    nix_source = read_required_toml_document(nix_source_path)
+    nix_source = read_required_toml_document(
+        shared_config_path
+    ) | read_required_toml_document(nix_source_path)
     current_config = read_optional_toml_document(codex_config_path)
     if current_config is None:
         return None
@@ -179,6 +182,7 @@ def main() -> int:
         return 0
     replace_live_config_with_seeded_content()
     remove_legacy_generated_profiles()
+    codex_config_path.with_name(f"{codex_config_path.name}.seeded").touch()
     return 0
 
 

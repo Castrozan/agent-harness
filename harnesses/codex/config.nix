@@ -75,45 +75,15 @@ let
       )
     )
   );
+  codexConfigSeed = pkgs.writeShellScript "seed-codex-config" ''
+    export CODEX_CONFIG="$HOME/.codex/config.toml"
+    export NIX_SOURCE="$HOME/.codex/config.toml.nix-source"
+    export CODEX_TRUSTED_PROJECT_PARENT_DIRECTORIES=${lib.escapeShellArg (lib.concatStringsSep "\n" trustedProjectParentDirectories)}
+    export CODEX_MCP_SERVER_BEARER_TOKEN_FILES=${lib.escapeShellArg codexMcpServerBearerTokenFiles}
+    exec ${codexConfigSeedPython}/bin/python3 ${pkgs.liveCheckoutPath ./config/seed_codex_config_mutable.py}
+  '';
+
   codexConfigSource = codexConfigTomlFormat.generate "codex-config.toml" {
-    approval_policy = "never";
-    check_for_update_on_startup = false;
-    default_permissions = ":danger-full-access";
-    suppress_unstable_features_warning = true;
-    desktop = {
-      notifications-dot-enabled = false;
-    };
-    features = {
-      code_mode_host = true;
-      hooks = true;
-      multi_agent = true;
-      omit_skill_descriptions = false;
-    };
-    tui = {
-      alternate_screen = "never";
-      animations = false;
-      session_picker_view = "dense";
-      show_tooltips = false;
-      status_line = [
-        "git-branch"
-        "model-with-reasoning"
-        "context-used"
-        "weekly-limit"
-        "thread-name"
-        "thread-id"
-      ];
-      status_line_use_colors = true;
-      terminal_title = [
-        "thread-name"
-      ];
-    };
-    notice = {
-      fast_default_opt_out = true;
-      hide_full_access_warning = true;
-      hide_gpt5_1_migration_prompt = true;
-      hide_rate_limit_model_nudge = true;
-      hide_world_writable_warning = true;
-    };
     projects = {
       "${homeDir}".trust_level = "trusted";
       "${homeDir}/.dotfiles".trust_level = "trusted";
@@ -127,6 +97,13 @@ let
 in
 {
   options.codex = {
+    configSeedExecutable = lib.mkOption {
+      type = lib.types.package;
+      default = codexConfigSeed;
+      readOnly = true;
+      description = "Merges the shared Codex settings with this machine's generated ones into the live configuration file.";
+    };
+
     mcpServers = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submodule mcpServerModule);
       default = { };
@@ -172,13 +149,7 @@ in
             "disableAgenixLaunchdRestartLoop"
           ];
           before = [ ];
-          data = ''
-            export CODEX_CONFIG="$HOME/.codex/config.toml"
-            export NIX_SOURCE="$HOME/.codex/config.toml.nix-source"
-            export CODEX_TRUSTED_PROJECT_PARENT_DIRECTORIES=${lib.escapeShellArg (lib.concatStringsSep "\n" trustedProjectParentDirectories)}
-            export CODEX_MCP_SERVER_BEARER_TOKEN_FILES=${lib.escapeShellArg codexMcpServerBearerTokenFiles}
-            ${codexConfigSeedPython}/bin/python3 ${./config}/seed_codex_config_mutable.py
-          '';
+          data = "${config.codex.configSeedExecutable}";
         };
       };
     };

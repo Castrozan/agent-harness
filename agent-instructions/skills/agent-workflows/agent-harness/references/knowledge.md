@@ -72,7 +72,7 @@ OpenCode harness through its own configuration root instead of assuming Claude's
 
 Subscription-synced account connectors are not declared anywhere in this repository and are gated by server-side feature
 flags, recorded locally only as memos. There is no nix line to remove to switch them off. The one declarative off-switch
-is `deniedMcpServers` in user settings (`harnesses/claude-code/settings/global-settings.nix`). It lives there, not in a
+is `deniedMcpServers` in user settings (`harnesses/claude-code/settings/global-settings.json`). It lives there, not in a
 system-level managed-settings file, because a managed file seats sec-default (next section).
 
 ### sec-default seating

@@ -16,114 +16,33 @@ let
     else
       { };
 
-  claudeKeybindings = {
-    "$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
-    "$docs" = "https://code.claude.com/docs/en/keybindings";
-    bindings = [
+  linuxSessionHooks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    hooks.SessionStart = [
       {
-        context = "Chat";
-        bindings = {
-          "ctrl+e" = "chat:undo";
-          "shift+tab" = null;
-        };
-      }
-      {
-        context = "Scroll";
-        bindings = {
-          "shift+pageup" = "scroll:lineUp";
-          "shift+pagedown" = "scroll:lineDown";
-        };
+        matcher = "*";
+        hooks = [
+          {
+            type = "command";
+            command = "bash ${lib.escapeShellArg "${config.home.homeDirectory}/.claude/hooks/herdr-agent-state.sh"} session";
+            timeout = 10;
+          }
+        ];
       }
     ];
   };
 
-  spinnerVerbs = import ./spinner-verbs.nix;
-
-  neverUsedSkills = [
-    "anthropic-skills:artifact-emulator"
-    "anthropic-skills:built-in-browser"
-    "anthropic-skills:chrome-browser"
-    "anthropic-skills:computer-use"
-    "anthropic-skills:deep-research"
-    "anthropic-skills:docs"
-    "anthropic-skills:docx"
-    "anthropic-skills:google-workspace"
-    "anthropic-skills:import-memory"
-    "anthropic-skills:morning"
-    "anthropic-skills:pdf"
-    "anthropic-skills:pptx"
-    "anthropic-skills:skill-creator"
-    "anthropic-skills:xlsx"
-  ];
-
-  sharedClaudeSettings = {
-    ultracode = false;
-    enableWorkflows = true;
-    skillOverrides = lib.genAttrs neverUsedSkills (_: "off");
-    skillListingBudgetFraction = 0.015;
-    language = "english";
-    cleanupPeriodDays = 3650;
-    spinnerTipsEnabled = false;
-    promptSuggestionEnabled = false;
-    spinnerVerbs = {
-      mode = "replace";
-      verbs = spinnerVerbs;
-    };
-    skipDangerousModePermissionPrompt = true;
-    includeCoAuthoredBy = false;
-    includeGitInstructions = false;
-    showTurnDuration = true;
-    awaySummaryEnabled = false;
-    teammateMode = "in-process";
-    deniedMcpServers = [
-      { serverName = "claude.ai Gmail"; }
-      { serverName = "claude.ai Google Calendar"; }
-      { serverName = "claude.ai Google Drive"; }
-      { serverName = "claude.ai Claude Code Remote"; }
-      { serverName = "claude.ai Context7"; }
-    ];
-    permissions = {
-      defaultMode = "bypassPermissions";
-      allow = [ ];
-      deny = [ "Artifact" ];
-    };
-    statusLine = {
-      type = "command";
-      command = "bash $HOME/.claude/statusline-command.sh";
-    };
-    hooks = {
-      SessionStart = lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        {
-          matcher = "*";
-          hooks = [
-            {
-              type = "command";
-              command = "bash ${lib.escapeShellArg "${config.home.homeDirectory}/.claude/hooks/herdr-agent-state.sh"} session";
-              timeout = 10;
-            }
-          ];
-        }
-      ];
-    };
-  };
-
-  claudeGlobalSettings = lib.recursiveUpdate sharedClaudeSettings privateMarketplacePlugins // {
-    deniedMcpServers = lib.unique (
-      sharedClaudeSettings.deniedMcpServers ++ (privateMarketplacePlugins.deniedMcpServers or [ ])
-    );
-  };
-
-  baseSettings = pkgs.writeText "claude-base-settings.json" (builtins.toJSON claudeGlobalSettings);
+  machineSettings = pkgs.writeText "claude-machine-settings.json" (
+    builtins.toJSON (linuxSessionHooks // privateMarketplacePlugins)
+  );
   claudeGlobalSettingsJson =
     pkgs.runCommandLocal "claude-settings.json"
       {
         nativeBuildInputs = [ pkgs.jq ];
-        passthru = { inherit baseSettings; };
       }
       ''
         jq -s '.[0] as $base | .[1] as $generated | $base * $generated |
-          .hooks.SessionStart = ($generated.hooks.SessionStart + $base.hooks.SessionStart)' \
-          ${baseSettings} ${config.agentPlugins.bundle}/plugin/native/claude/hooks.json > "$out"
+          .hooks.SessionStart = ($generated.hooks.SessionStart + ($base.hooks.SessionStart // []))' \
+          ${machineSettings} ${config.agentPlugins.bundle}/plugin/native/claude/hooks.json > "$out"
       '';
 
 in
@@ -147,7 +66,9 @@ in
         pkgs.liveCheckoutPath ./statusline/statusline-command-json-segments.sh
       );
       ".claude/settings.json.nix-source".source = claudeGlobalSettingsJson;
-      ".claude/keybindings.json".text = builtins.toJSON claudeKeybindings;
+      ".claude/keybindings.json".source = config.lib.file.mkOutOfStoreSymlink (
+        pkgs.liveCheckoutPath ./keybindings.json
+      );
       ".claude/CLAUDE.md".source = config.lib.file.mkOutOfStoreSymlink (
         pkgs.liveCheckoutPath ../../agent-instructions/core-rules/core.md
       );

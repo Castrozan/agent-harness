@@ -1,0 +1,20 @@
+{
+  "$docs": "https://code.claude.com/docs/en/keybindings",
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "bindings": [
+    {
+      "bindings": {
+        "ctrl+e": "chat:undo",
+        "shift+tab": null
+      },
+      "context": "Chat"
+    },
+    {
+      "bindings": {
+        "shift+pagedown": "scroll:lineDown",
+        "shift+pageup": "scroll:lineUp"
+      },
+      "context": "Scroll"
+    }
+  ]
+}

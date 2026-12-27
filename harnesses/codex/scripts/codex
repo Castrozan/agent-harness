@@ -8,6 +8,11 @@ unset CODEX_REX_AUTORESTORE
 case "$#:${1:-}" in
 1:--help | 1:-h | 1:--version | 1:-V) exec "$CODEX_LAUNCHER_BINARY" "$@" ;;
 esac
+
+sharedConfiguration="$(dirname "${BASH_SOURCE[0]}")/../config/global-config.toml"
+if [[ -n "${CODEX_LAUNCHER_CONFIG_SEED_EXECUTABLE:-}" && ! "$HOME/.codex/config.toml.seeded" -nt "$sharedConfiguration" ]]; then
+	"$CODEX_LAUNCHER_CONFIG_SEED_EXECUTABLE" || true
+fi
 codexCommand=""
 codexCommandOptionValuePending=false
 for argument in "$@"; do

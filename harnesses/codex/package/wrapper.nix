@@ -42,6 +42,7 @@ let
     runtimeEnv = {
       NPM_CONFIG_PREFIX = "/nonexistent";
       CODEX_LAUNCHER_DEVELOPER_INSTRUCTIONS_FILE = "${interactivePreferencesFile}";
+      CODEX_LAUNCHER_CONFIG_SEED_EXECUTABLE = "${config.codex.configSeedExecutable}";
       CODEX_LAUNCHER_BINARY = "${codex-unwrapped}/bin/codex";
       CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE = "${hookTrustExecutable}";
       CODEX_LAUNCHER_SESSION_EXECUTABLE = "${sessionExecutable}";
