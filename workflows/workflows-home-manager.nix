@@ -19,8 +19,6 @@ let
     dotfiles-housekeeping-slice = ./definitions/dotfiles-housekeeping-slice;
     dotfiles-housekeeping-verify = ./definitions/dotfiles-housekeeping-verify;
     supervised-session = ./definitions/supervised-session;
-    avatar-rust-analysis = ./definitions/avatar-rust-analysis;
-    avatar-rust-analysis-topic = ./definitions/avatar-rust-analysis-topic;
     research-pulse = skillsDirectory + "/knowledge/research/workflow/research-pulse";
     research-pulse-fetch = skillsDirectory + "/knowledge/research/workflow/research-pulse-fetch";
   };
@@ -104,15 +102,6 @@ let
       argumentNames = [
         "root"
         "subtree"
-      ];
-    }
-    {
-      commandName = "dotfiles-avatar-rust-analysis";
-      workflowName = "avatar-rust-analysis";
-      argumentNames = [
-        "avatar_root"
-        "standards_file"
-        "output_directory"
       ];
     }
     {
