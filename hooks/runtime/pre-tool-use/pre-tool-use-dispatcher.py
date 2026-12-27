@@ -118,6 +118,10 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher="Write|Edit",
     ),
     HookHandler(
+        handler_module_name="tests_and_checks_authoring_guard_handler",
+        tool_matcher="Write|Edit|NotebookEdit",
+    ),
+    HookHandler(
         handler_module_name="subagent_model_guard_handler",
         tool_matcher="Agent",
         surfaces=(CLAUDE_SURFACE,),
