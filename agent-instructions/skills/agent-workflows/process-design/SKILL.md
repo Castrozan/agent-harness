@@ -18,9 +18,8 @@ the first real action. Ask one question at a time, only about forks that evidenc
 
 ### Argue it down first
 
-Climb only as far as evidence forces: a deterministic script, one model call, one agent with tools, a fixed workflow,
-then several agents. Several agents win on decomposable breadth and lose on sequential, tightly coupled or tool-heavy
-work. Run `dotfiles-workflows` first; an installed workflow that fits beats composing a new one.
+Climb only as far as evidence forces: a script, one model call, one agent with tools, a fixed workflow, then several
+agents. Several agents win on decomposable breadth and lose on sequential, coupled or tool-heavy work. Run `dotfiles-workflows` first; an installed workflow that fits beats composing a new one.
 
 ### Blocks
 
