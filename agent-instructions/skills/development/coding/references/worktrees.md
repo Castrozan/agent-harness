@@ -1,43 +1,31 @@
-### Builtin worktree
+---
+name: worktrees
+---
 
-Claude Code has a built-in `--worktree` flag and EnterWorktree/ExitWorktree tools for simple isolation. Use built-in
-worktree for quick subagent isolation where you need a throwaway branch. Use this skill's manual workflow when you need
-persistent worktrees, multiple simultaneous branches, or PR workflows from worktrees.
+### Creating
 
-### Worktree creation
+Fetch latest main, then create the worktree at `.worktrees/<branch>`; see `git worktree add --help` for syntax. Avoid
+branch names containing `/`, which nest directories. Claude Code's built-in `--worktree` flag and EnterWorktree and
+ExitWorktree tools give a throwaway branch under `.claude/worktrees/<name>`; use the manual workflow for persistent
+worktrees, several simultaneous branches or PR work.
 
-Fetch latest main before branching, then create the worktree at the destination `location_is_enforced` fixes. Avoid
-branch names containing `/` as they create nested directories that break the convention. Use the Git worktree command's
-help for exact syntax.
+A worktree never lives outside its repository, because a sibling checkout is a stray copy nothing ignores or cleans up.
+A pre-tool-use guard refuses a bare name, `../<name>`, an absolute path and anything under `/tmp`. Only for a genuinely
+sanctioned exception prefix the command with `WORKTREE_OUTSIDE_REPOSITORY_SANCTIONED=1`. Never read the absence of a
+refusal as permission.
 
-### Location is enforced
-
-A worktree never lives outside its repository. This is because a sibling checkout is a stray copy of the repo that
-outlives the branch, nothing gitignores it, and a temp directory hands it to the OS purge and to whatever scans
-unexcluded paths. The accepted destinations are `.worktrees/<branch>` and the built-in `.claude/worktrees/<name>` that
-`--worktree` and EnterWorktree create; a bare name, `../<name>`, an absolute path, and anything under `/tmp` are all
-refused.
-
-Git enforces this for every actor: the global `post-checkout` hook fails a stray or nested `git worktree add` and
-removes the worktree it created, leaving any branch `-b` made. A repository with its own `core.hooksPath` and
-`--no-checkout` both bypass it, so never read the absence of a refusal as permission. For a genuinely sanctioned
-exception prefix the command with `WORKTREE_OUTSIDE_REPOSITORY_SANCTIONED=1`.
-
-Relocate a stray worktree with `git worktree move`, which preserves its branch and uncommitted state, except where the
-repo carries submodules. There git refuses to move or remove that worktree at all. Delete the directory and `git
-worktree prune`, first confirming its commits are ancestors of the upstream branch and its submodules clean.
+Relocate a stray worktree with `git worktree move`, except where the repo carries submodules: Git refuses to move or
+remove that worktree. Delete its directory and run `git worktree prune`, after confirming its commits are ancestors of
+the upstream branch and its submodules are clean.
 
 ### Traps
 
-Run proposal commands with the explicitly resolved upstream repository and source branch. Provider CLI defaults can
-select another host or branch inside a worktree; inspect installed help for the provider's repository and branch flags.
+Run proposal commands against the explicitly resolved upstream repository and source branch: a provider CLI's defaults
+can select another host or branch inside a worktree.
 
-Never run `git checkout` or `git switch` in the main repo: the main repo stays on its current branch at all times. All
-branch work happens exclusively inside the worktree directory. Each worktree is bound to one branch; if you need a
-different branch, create a new worktree.
+Never run `git checkout` or `git switch` in the main repo; it stays on its current branch. All branch work happens inside
+the worktree, bound to one branch. If its directory is deleted mid-session, recreate it rather than silently falling
+back to main. Never commit to main when worktree isolation was requested; this is the most common failure.
 
-If the worktree CWD gets deleted mid-session, recreate the worktree rather than silently falling back to main. Never
-commit to main when worktree isolation was requested; this is the most common failure mode.
-
-After PR is merged or pending review, return to main workspace and rebuild so the system returns to stable state. Keep
-the worktree locally for follow-up work during review.
+After the PR is merged or pending review, return to the main workspace and rebuild. Keep the worktree locally for
+follow-up work during review.
