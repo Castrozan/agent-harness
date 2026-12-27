@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Restart, compact or exit this session.
+description: Restart, compact or end this session.
 ---
 
 ### Commands

@@ -1,6 +1,6 @@
 ---
 name: coding
-description: Write or fix code; commits, Git history, worktrees.
+description: Write or fix code; commits, Git history, parallel branches.
 ---
 
 ### Changing code

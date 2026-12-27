@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Draw or design how something is built or works.
+description: Draw how something works; decide structure and boundaries.
 ---
 
 ### Explaining

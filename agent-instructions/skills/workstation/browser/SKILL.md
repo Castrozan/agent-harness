@@ -1,6 +1,6 @@
 ---
 name: browser
-description: Read sites, search social media, drive Chrome.
+description: Read or fill in websites, YouTube, Reddit; drive Chrome.
 ---
 
 ### Choosing a tool

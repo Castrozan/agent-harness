@@ -1,6 +1,6 @@
 ---
 name: instructions
-description: Write SKILL.md, CLAUDE.md, AGENTS.md, agent briefs.
+description: Write or fix SKILL.md, CLAUDE.md, AGENTS.md, agent briefs.
 ---
 
 ### What earns its tokens
