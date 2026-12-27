@@ -33,7 +33,7 @@ eats the entire agent timeout budget and bricks the session.
 
 There is no queue. A `rebuild` requested while another is building stops that build and starts one from the current
 checkout, which holds everyone's work. Two cases are never stopped: an activation, and a build whose oldest requester
-has already waited 45 seconds. Those finish, and one build with all newer work starts at once.
+has already waited 20 seconds. Those finish, and one build with all newer work starts at once.
 
 Commit, run `rebuild`, then `rebuild wait`: it ends with the first finished build that contains your request and says
 whether your change is active. Never cancel a peer's build to go first. Every rebuild builds the shared `main`, so
