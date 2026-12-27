@@ -39,12 +39,6 @@ def format_environment_section(env: dict) -> str | None:
     return "Env: " + " | ".join(env_items)
 
 
-def format_project_context_section(context: list[str]) -> str | None:
-    if not context:
-        return None
-    return "Context: " + ", ".join(context)
-
-
 def format_system_info_section(sys_info: Dict[str, str]) -> str | None:
     sys_parts = []
     if sys_info.get("user"):

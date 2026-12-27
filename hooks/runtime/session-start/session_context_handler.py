@@ -8,7 +8,6 @@ from hook_dispatch import HandlerResult
 from session_context_banner_formatter import (
     format_environment_section,
     format_git_section,
-    format_project_context_section,
     format_system_info_section,
     format_time_sections,
 )
@@ -19,7 +18,6 @@ from session_context_hyprland import (
     detect_hyprland_workspace_context,
     format_hyprland_workspace_section,
 )
-from session_context_project_context import check_project_context
 from session_context_system_info import get_system_info
 
 
@@ -29,7 +27,6 @@ def handle(hook_input: dict):
             "git": get_git_status,
             "environment": check_environment,
             "hyprland": detect_hyprland_workspace_context,
-            "project": check_project_context,
             "system": get_system_info,
         }
     )
@@ -42,7 +39,6 @@ def session_context_result(gathered: dict):
         (format_git_section, "git"),
         (format_environment_section, "environment"),
         (format_hyprland_workspace_section, "hyprland"),
-        (format_project_context_section, "project"),
         (format_system_info_section, "system"),
     ):
         section = formatter(gathered[gathered_key])
@@ -53,4 +49,4 @@ def session_context_result(gathered: dict):
 
     if not sections:
         return None
-    return HandlerResult(additional_context="SESSION CONTEXT:\n" + "\n".join(sections))
+    return HandlerResult(additional_context="\n".join(sections))

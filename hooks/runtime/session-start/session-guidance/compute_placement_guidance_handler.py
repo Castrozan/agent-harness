@@ -12,9 +12,8 @@ from session_context_command_runner import run_cmd
 GUIDANCE_COMMAND = ["agent-api", "directives", "--guidance"]
 GUIDANCE_TIMEOUT_SECONDS = 2
 LOCAL_EXECUTION_BOUND = (
-    "Run a command here instead when it should finish within a minute or reads "
-    "files that exist only on this machine: a job receives none of them and "
-    "costs several model turns."
+    "Run here what finishes within a minute or needs this machine's files: a job "
+    "receives none."
 )
 
 
