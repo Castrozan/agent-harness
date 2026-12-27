@@ -189,7 +189,9 @@
       "Agent(claude)",
       "Agent(claude-code-guide)",
       "Agent(statusline-setup)",
-      "Artifact"
+      "Artifact",
+      "AskUserQuestion",
+      "ReportFindings"
     ]
   },
   "statusLine": {
