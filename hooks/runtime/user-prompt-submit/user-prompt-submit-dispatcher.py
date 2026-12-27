@@ -19,6 +19,7 @@ USER_PROMPT_SUBMIT_HANDLERS = [
     ),
     HookHandler(handler_module_name="named_servant_peer_handler"),
     HookHandler(handler_module_name="supervised_session_prompt_card_handler"),
+    HookHandler(handler_module_name="replay_report_prompt_handler"),
 ]
 
 

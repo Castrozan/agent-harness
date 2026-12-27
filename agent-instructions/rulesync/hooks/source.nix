@@ -37,6 +37,12 @@ let
     timeout = 86400;
     command = "exec @runner@ background-wait-watch";
   };
+  replayRegistration = {
+    type = "command";
+    asyncRewake = true;
+    timeout = 900;
+    command = "exec @runner@ replay-watch";
+  };
 in
 {
   version = 1;
@@ -58,6 +64,7 @@ in
     stop = [
       (registration "Stop" 15)
       stalledWaitWakeRegistration
+      replayRegistration
     ];
     subagentStop = [ (registration "SubagentStop" 5) ];
     permissionRequest = [
