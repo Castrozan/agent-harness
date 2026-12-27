@@ -21,15 +21,14 @@ itself. Disrupt structure, never controls: buttons, fields, links, keyboard use 
 ### Make the direction visible
 
 Let the lead colour own real area, not one tinted button on a neutral page. Load a display typeface with character. Draw
-the signature element in SVG, canvas or CSS from real content. Break stacks of centred boxes with scale, overlap or
+the signature element in SVG, canvas or CSS from real content, and break stacks of centred boxes with scale, overlap or
 asymmetry. A working tool carries the direction on its first screen while rows and forms stay dense and calm.
 
 ### Borrow taste
 
-When `$OBSIDIAN_HOME` is set, open `Second Brain/Atlas/Design & Digital Art MOC.md` and read `What to steal` in the
-notes it links. Take the device, not its colours, and rebuild it from the subject's material. Never copy artwork or
-quote a private note in the page or a public repository. Saved art is mostly white on black: copying it gives every
-product the same dark page with one orange accent.
+When `$OBSIDIAN_HOME` is set, open `Second Brain/Atlas/Design & Digital Art MOC.md` and read `What to steal` in the notes
+it links. Take the device, not its colours. Never copy artwork or quote a private note in the page or a public
+repository. Saved art is mostly white on black: copying it gives every product the same dark page with one orange accent.
 
 ### Refuse the default look
 
@@ -37,25 +36,16 @@ Justify before using: tiles of big numbers above a table, grids of identical rou
 small capitals above headings, purple gradients, cream paper with serif and terracotta, near-black with one neon accent,
 monospace as technical costume, emoji as icons. Replace a removed one with something from your plan, not grey and white.
 
-### Working content
+### Working content and states
 
-Emphasis is rare: mark exceptions and leave the normal state plain, say a fact once per row, give each view one primary
-action. When people act on the worst item first, only that level gets a filled colour, named in words. Delete what the
-person would not miss: counts nobody acts on, text repeating its heading, cards around single items.
-
-### Widths, states, words
-
-Recompose per width: on a phone the content they came for sits on the first screen, filters behind a control, the
-signature image full size on the opening screen only. Design empty, loading, error, partial, very long and very many.
-Reserve space so late content never moves what someone is about to press, keep typed input on failure, keep filters,
-tabs and the open item in the URL, and set `color-scheme` with a dark theme. A button names its result; an error says
-how to fix it. Animate only to show where something came from, honour reduced motion, and let only the signature element
-move on its own, with a pause control past five seconds.
-
-### Terminal interfaces
-
-Rank with position, spacing and bold before colour, use the terminal's palette, honour `NO_COLOR` and non-terminal
-output, redraw on resize, and keep the current keys visible.
+Emphasis is rare: mark exceptions and leave the normal state plain, say a fact once per row, one primary action per view.
+When people act on the worst item first, only that level gets a filled colour, named in words. Delete what the person
+would not miss. Recompose per width: on a phone the content they came for sits on the first screen. Design empty,
+loading, error, partial, very long and very many; reserve space so late content never moves what someone is about to
+press, keep typed input on failure, keep filters and the open item in the URL, and set `color-scheme` with a dark theme.
+A button names its result; an error says how to fix it. Animate only to show where something came from, honour reduced
+motion, and let only the signature element move on its own, with a pause control past five seconds. Terminal interfaces
+rank with position and bold before colour, use the terminal's palette, honour `NO_COLOR`, and redraw on resize.
 
 ### Look before you finish
 
@@ -63,5 +53,5 @@ Never report an interface done from its source. Run `ui-look` on a web page (`--
 `--state`, `--full-page`) and open every screenshot, including each panel, form and error state. Its measurements catch
 overflow, contrast and small targets, not overlaps, emphasis, order or alignment. For native and terminal interfaces use
 the tool that controls them. Judge the first screenshot as a stranger: if the idea and signature are not obvious, push
-scale, colour or composition and look again. Put the longest real word into every width, then use the main action once
-from start to finish. Report which widths, states and actions you exercised and which you did not.
+scale, colour or composition and look again. Put the longest real word into every width. Report which widths, states
+and actions you exercised and which you did not.
