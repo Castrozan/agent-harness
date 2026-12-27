@@ -16,8 +16,7 @@ result does not establish non-submission.
 `a2a send` and `a2a ask` submit into a target that is mid-turn, and no task holds the target against the next one. Each
 dispatch is its own task, deliveries to one target are serialized, and a delivered task completes when a turn observed
 after its delivery ends. Cancelling any of them interrupts the turn once and cancels all of them. A composer holding
-unsent text and a blocked target still refuse with 502 before any input. Notifications wait for an idle target with no
-unfinished task. In Rex a Claude Code prompt is submitted with Ctrl+Enter, so a busy session reads it during the current
+unsent text and a blocked target still refuse with 502 before any input. Notifications wait for an idle target. In Rex a Claude Code prompt is submitted with Ctrl+Enter, so a busy session reads it during the current
 turn; Codex and OpenCode receive Enter.
 
 ## Explicit recovery
