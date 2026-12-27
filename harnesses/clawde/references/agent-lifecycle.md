@@ -98,7 +98,7 @@ idles because a refusal returns in about two seconds. The pane check stops at th
 `pane_is_at_idle_prompt` means "accepts input", not "working",. The honest signal is what the harness wrote. Opencode
 and codex report working state to herdr, which the driver samples after each send; that channel only votes productive.
 
-Claude keeps a transcript, so the driver counts entries just before sending and compares at the next send: a refusal
+Claude keeps a transcript, so the driver counts entries just before sending and compares at the next send. A refusal
 adds only the prompt, a real turn adds at least one answer, and measuring after the send would miss turns finishing
 inside the window. Three empty ticks in `~/clawde/harness-productivity/<agent>.json` is the signature, read by the
 supervisor and health probe. Failover covers heartbeat agents and bridged channel agents, not `launchOnTrigger`, which

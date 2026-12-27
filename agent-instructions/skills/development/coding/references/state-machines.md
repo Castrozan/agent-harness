@@ -21,15 +21,15 @@ re-run on every poll.
 ### Report
 
 Per machine, in risk order: name, purpose, where its state lives by `path:line`, its states and transitions as a small
-table or `stateDiagram-v2`, each illegal state with its triggering sequence marked reproduced or traced, and whether
-making it explicit deletes code or removes a bug class. Say plainly when a machine is fine as it is, and end with the
-number found.
+table or `stateDiagram-v2`. Mark each illegal state with its triggering sequence as reproduced or traced, and say
+whether making it explicit deletes code or removes a bug class. Say plainly when a machine is fine as it is, and end
+with the number found.
 
 ### Explicit design
 
 Give each machine four parts in the module that owns it: a phase type (enum or frozen strings, never flags or nullable
-markers); one observe function deriving the phase; a pure literal transition table, with every cell filled and keyed
-by phase then command or event, read by one decide function; and an apply step running the decided effect with no
-phase checks. Async work carries a request generation so stale completions drop themselves. Order every two-step
-effect so a halfway failure lands in the benign state. In Castrozan repositories never add or restore tests, checks or
-CI for a machine; verify with a scratch harness.
+markers); one observe function deriving the phase. Add a pure literal transition table, with every cell filled and keyed
+by phase then command or event, read by one decide function; and an apply step running the decided effect with no phase
+checks. Async work carries a request generation so stale completions drop themselves. Order every two-step effect so a
+halfway failure lands in the benign state. In Castrozan repositories never add or restore tests, checks or CI for a
+machine; verify with a scratch harness.
