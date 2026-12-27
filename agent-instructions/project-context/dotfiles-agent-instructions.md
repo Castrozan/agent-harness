@@ -104,9 +104,7 @@ the hook sees only edit tools. Make that commit your very next call; a hook deni
 committed.
 
 Once every edit is committed, in this order: 1) get a review when [change review scope](#change-review-scope) calls for
-one; 2) run the verification [testing](#testing) requires; 3) push; 4) when CI is required, watch every run for the full
-SHA in the background and accept only terminal success. A CI run reports all its failures, so fix the whole batch before
-pushing again.
+one; 2) run the verification [testing](#testing) requires; 3) push and finish. Never watch CI or wait for a rebuild.
 
 ### Refused commands
 
