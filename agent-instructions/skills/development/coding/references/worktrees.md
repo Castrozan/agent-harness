@@ -18,6 +18,9 @@ are ancestors of the upstream branch and its submodules are clean.
 
 ### Traps
 
+When someone's edit is missing from the main checkout, search every worktree for it. Uncommitted state in a sibling is
+someone else's work: read it, never revert it.
+
 Run proposal commands against the explicitly resolved upstream repository and source branch: provider CLI defaults can
 select another host or branch inside a worktree. Never run `git checkout` or `git switch` in the main repo. All branch
 work happens inside the worktree, bound to one branch. If its directory is deleted mid-session, recreate it rather

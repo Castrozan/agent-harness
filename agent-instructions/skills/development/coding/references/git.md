@@ -16,7 +16,8 @@ lowercase, no period, at most 72 characters, with a body when the change is non-
 provenance and commit trailers are hook-owned: never write, copy or edit them by hand.
 
 Stage only explicit task-owned paths, never the whole tree, and check the staged diff right before committing. In a
-shared index, commit with explicit pathspecs so a peer's add cannot be swallowed into your commit. Read
-[knowledge](knowledge.md) for the concurrency traps, including amending. Never stage unrelated files, commit secrets,
-overwrite peer work, or retry a failed Git operation by broadening its scope. Verify the resulting commit before
-reporting success. For exploratory history search read [history](history.md).
+shared index, commit with explicit pathspecs so a peer's add cannot be swallowed into your commit. Before
+`git commit --amend`, verify `HEAD` is still your own commit: a peer may have committed since.
+
+Never stage unrelated files, commit secrets, overwrite peer work, or retry a failed Git operation by broadening its
+scope. Verify the resulting commit before reporting success. For exploratory history search read [history](history.md).
