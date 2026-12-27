@@ -16,8 +16,10 @@ supported platform.
 - Hooks come from `agent-harness/hooks/`. The Claude integration deploys the shared runtime flat under
   `~/.claude/hooks/` and renders event registrations from the shared event-to-dispatcher map. Its walker deploys `.md`
   files too, so only a resource consumed by hook code or its interactive launcher belongs beside a hook. Before
-  authoring a hook, read `docs/hook-output-channels.md` for which output reaches the model and which reaches only the
-  human.
+  authoring a hook, remember that `systemMessage` reaches only the human, never the model, so a soft tier that sets only
+  it cannot change agent behavior. `hookSpecificOutput.additionalContext` (with `hookEventName`) reaches the model, and
+  on `Stop` it costs an extra model turn each time. A block reason (`permissionDecisionReason` on `PreToolUse`,
+  `reason` with `decision: "block"` on `PostToolUse` and `Stop`) is model-facing.
 - Skills come from the shared interactive skill catalog, which owns the curated list for every harness;
   `docs/session-context-loading.md` explains the tiers. `private.nix` deploys private subagents and regular per-machine
   files, never directories, so a private skill reaches a session only through the catalog.
