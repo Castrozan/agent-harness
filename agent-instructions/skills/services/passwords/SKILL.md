@@ -1,42 +1,29 @@
 ---
 name: passwords
-description: "Bitwarden vault access: retrieve and store personal passwords via the `bw` CLI and `bw-session` helper. Use when retrieving, storing or confirming a password or credential."
+description: "Bitwarden vault access via the `bw` CLI and `bw-session`. Use when retrieving, storing or confirming a password or credential."
 ---
-
-### Vault
-
-Lucas's passwords live in a hosted Bitwarden free account (bitwarden.com, castro.lucas290@gmail.com); the `bw` CLI is
-installed on every host and agents read and write it non-interactively. It holds his Brave browser logins plus arr-stack
-and service credentials, and is the sole password store now that the old `pass`/GPG store is retired.
 
 ### Session
 
-Mint an unlocked session before any `bw` read or write, exporting the account's data directory in the same shell:
+Lucas's passwords live in a hosted Bitwarden account; `bw` is installed on every host and is the sole password store.
+Before any `bw` read or write, export the account's data directory and mint a session in the same shell:
 `export BITWARDENCLI_APPDATA_DIR="$(jq -r '.personal.applicationDataDirectory' ~/.config/bitwarden-cli/accounts.json)";
-export BW_SESSION="$(bw-session)"`. The `bw-session` helper logs in with the API key and unlocks with the master
-password from agenix secrets, with no prompt, desktop app, or biometrics. It exports that directory only inside its own
-process. A caller that skips the export therefore mints a real token against the account vault and then reads the
-untouched default vault, where every command answers `locked` and a working unlock reads as a failed one.
+export BW_SESSION="$(bw-session)"`. `bw-session` logs in with the API key and unlocks with the master password from
+agenix, without prompts. It exports the directory only inside its own process, so a caller that skips the export reads
+the untouched default vault, where every command answers `locked` even though the unlock worked.
 
-Each account registered in that same registry file has its own directory and is selected by passing its name to
-`bw-session`; `personal` is the default. Re-run whenever `bw` reports `Vault is locked` or `not logged in`; sessions
-expire.
+Other accounts in that registry file are selected by passing their name to `bw-session`; `personal` is the default.
+Re-run when `bw` reports `Vault is locked` or `not logged in`.
 
-### Reading
+### Reading and writing
 
-Fetch by site name or URL: `bw get password <query>`, `bw get username <query>`, `bw get item <query>` for full JSON
-(`.login.username`, `.login.password`, `.login.uris`), and `bw get totp <query>` when an item carries a seed. `bw get
-password` fails with `More than one result found` when several items share a domain. List with `bw list items --search
-<term>` and pass the chosen `.id`. Run `bw sync` first if a freshly added item is missing.
-
-### Writing
-
-Store a credential ad hoc by piping a filled template: `bw get template item | jq '.name="X" | .login.username="u" |
-.login.password="p"' | bw encode | bw create item`. Edit with `bw edit item <id>` (base64 JSON on stdin). Creates and
-edits sync automatically.
+`bw get password|username|totp|item <query>` (item gives full JSON). It fails with `More than one result found` when
+items share a domain: use `bw list items --search <term>` and pass the chosen `.id`. Run `bw sync` if a fresh item is
+missing. Store with `bw get template item | jq '.name="X" | .login.username="u" | .login.password="p"' | bw encode |
+bw create item`; edit with `bw edit item <id>` (base64 JSON on stdin). Writes sync automatically.
 
 ### Handling
 
-Retrieved passwords are secrets: use them inline, never echo full values into chat, logs, or committed files, and mask
-(first char plus length) when confirming a lookup. The master password and API key are root credentials that live only
-in agenix; never reproduce them elsewhere.
+Use retrieved passwords inline. Never echo full values into chat, logs or committed files; when confirming a lookup,
+show the first character plus the length. The master password and API key are root credentials that live only in
+agenix; never reproduce them elsewhere.
