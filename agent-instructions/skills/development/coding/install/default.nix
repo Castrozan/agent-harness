@@ -2,7 +2,7 @@
 let
   python = pkgs.python312;
 
-  codingScriptsSource = ../scripts;
+  codingScriptsSource = pkgs.liveCheckoutPath ../scripts;
 
   gitHistory = pkgs.writeShellScriptBin "git-history" ''
     set -euo pipefail
