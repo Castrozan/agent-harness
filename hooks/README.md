@@ -1,8 +1,7 @@
 # Hooks
 
 Rulesync writes each harness's registrations from `agent-instructions/rulesync/hooks/`. Edits to the Python here apply
-at the next tool call, except in `compiled-runner/`, which needs a rebuild. Try one with `run-hook <module> [args]`,
-such as `run-hook pre-tool-use-dispatcher --surface=claude`.
+at the next tool call, except in `compiled-runner/`, which needs a rebuild. Try one with `run-hook <module> [args]`.
 
 - Module names are unique across `runtime/`, `integrations/opencode/policy-transport/` and `../servants/`.
 - A handler that waits returns a callable, so the others are not held up.
