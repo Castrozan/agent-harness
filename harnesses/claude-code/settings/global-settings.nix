@@ -59,9 +59,6 @@ let
   sharedClaudeSettings = {
     ultracode = false;
     enableWorkflows = true;
-    enabledPlugins = {
-      "dotfiles@dotagents" = true;
-    };
     skillOverrides = lib.genAttrs neverUsedSkills (_: "off");
     skillListingBudgetFraction = 0.015;
     language = "english";
