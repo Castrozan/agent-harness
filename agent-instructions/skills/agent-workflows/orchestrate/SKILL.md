@@ -18,7 +18,7 @@ ssh, naming only paths it has and stating who you are. Never expose the daemon's
 In Rex run `rex split -b "$REX_BLOCK" --focus=false -c <dir> --interactive --json -- <harness> <arguments>`. In herdr
 run `herdr pane split --current --direction right --cwd <dir> --no-focus`, then
 `herdr agent start <name> --kind <harness> --pane <pane id>`. Without `-b` or `--current` it lands on the pane the human
-is looking at. Give each code-editing peer its own worktree.
+sees. Give each code-editing peer its own worktree.
 
 Send one self-contained task on one line, with every path and a file for any long answer. Judge the artifact, never the
 report. Close only panes you launched.
