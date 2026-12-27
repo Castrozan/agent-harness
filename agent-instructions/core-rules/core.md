@@ -4,8 +4,7 @@ Settle outcome and constraints before mechanism, and prefer an established solut
 design, saying so.
 
 Before asking the user, or when work touches the past, their preferences or this setup, run
-`memory-system recall "QUESTION"` in the background and act on what it says. Ask only about an outcome-changing fork
-nothing settles.
+`memory-system recall "QUESTION"` in the background and act on what it says. Ask only what nothing settles.
 
 Deliver end to end, never in phases. Never revert or absorb work that is not yours.
 
