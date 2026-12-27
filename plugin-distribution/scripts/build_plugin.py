@@ -47,6 +47,12 @@ def copy_package(source: Path, destination: Path) -> None:
         path.chmod(path.stat().st_mode | stat.S_IWUSR)
 
 
+def answer_dotagents_update_check_without_the_network(home: Path) -> None:
+    cache = home / ".dotagents" / "update-check.json"
+    cache.parent.mkdir()
+    cache.write_text(json.dumps({"lastCheck": sys.maxsize, "latestVersion": "0.0.0"}))
+
+
 def prepare_workspace(source: Path, output: Path, name: str, targets: tuple) -> None:
     (output / ".git").mkdir()
     copy_package(source, output / "input")
@@ -105,6 +111,7 @@ def _build_adapted_plugin(source, output, name, targets, opencode_data_root):
             "NO_COLOR": "1",
         }
         environment.pop("BASH_ENV", None)
+        answer_dotagents_update_check_without_the_network(Path(state))
         run_dotagents("install", output, environment)
         run_dotagents("doctor", output, environment)
         plugin = deliver_package(source, output, name, targets)

@@ -8,6 +8,7 @@ in
     {
       source,
       opencodeDataRoot ? null,
+      afterBuild ? "",
       targets ? [
         "claude"
         "codex"
@@ -29,5 +30,6 @@ in
             opencodeDataRoot != null
           ) "--opencode-data-root ${pkgs.lib.escapeShellArg opencodeDataRoot}"
         }
+      ${afterBuild}
     '';
 }

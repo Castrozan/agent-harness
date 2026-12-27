@@ -16,7 +16,8 @@ option undeclared. Activation waits for a restarted `Type=oneshot`, so a timer-d
 
 On a Mac, a new multiplexer store hash kills its server and every session. launchd can drop a rewritten agent without an
 error: build agents with `mkRebuildSafeLaunchAgent`. `/usr/bin` precedes the user profile, so a command that must beat a
-macOS one goes in `environment.systemPackages`.
+macOS one goes in `environment.systemPackages`. Activation there runs without Rex's privacy grants: call a step that
+scripts another app or edits an app bundle from `backend_after_switch`, or it hangs on a permission dialog.
 
 When a new secret does not decrypt but older ones do, the agenix agent is looping on a stale temporary file its log
 names: remove it and kickstart the agent. Recipients are each machine's `~/.ssh/id_ed25519.pub`, not the host key.

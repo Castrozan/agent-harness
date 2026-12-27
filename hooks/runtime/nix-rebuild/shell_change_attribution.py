@@ -5,7 +5,7 @@ import os
 from dotfiles_write_ledger import append_dotfiles_write
 from known_dirty_paths import NOBODY, known_dirty_paths
 from nix_file_location import enclosing_dotfiles_repository
-from shell_command_windows import author_of_change, open_windows, window_of
+from shell_command_windows import author_of_change, open_windows
 from shell_simple_commands import simple_commands_in
 from working_tree_dirt import dirty_paths_in, is_working_tree, with_submodules
 
@@ -19,14 +19,12 @@ def record_changes_made_by(session_id: str, hook_input: dict) -> list[str]:
         dirty_paths = dirty_paths_in(working_trees)
         _forget_clean_paths(author_by_path, working_trees, dirty_paths)
         windows = open_windows()
-        own_window = window_of(hook_input)
         for path, changed_at in dirty_paths:
-            changed_by_this_command = own_window and own_window.opened_at <= changed_at
-            if path in author_by_path and not changed_by_this_command:
+            if path in author_by_path:
                 continue
             author = author_of_change(changed_at, windows)
             if author is None:
-                author_by_path.setdefault(path, NOBODY)
+                author_by_path[path] = NOBODY
             elif author == session_id:
                 author_by_path[path] = session_id
                 append_dotfiles_write(session_id, path)
