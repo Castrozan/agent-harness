@@ -108,7 +108,9 @@ let
       CLAUDE_GO_LAUNCHER_CLAUDE_BINARY = "${config.claude.package}/bin/claude";
       CLAUDE_GO_LAUNCHER_MODEL = opencodeGo.models.sonnet;
     };
-    text = builtins.readFile ./scripts/claude-go;
+    text = ''
+      exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/claude-go} "$@"
+    '';
   };
 
   ensureTranslationProxyStateDirectoriesScript = pkgs.writeShellScript "claude-go-proxy-ensure-state-directories" ''
