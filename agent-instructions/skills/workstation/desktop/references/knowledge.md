@@ -9,19 +9,14 @@ hardware profile for screen size.
 The accessibility window filter under-reports after a config reload and comes back empty during a Space transition.
 Never delete or rewrite persisted assignments based on such a result, which collapses every window onto one workspace.
 
-### Hammerspoon
+### Hammerspoon and app settings
 
-Timers from scheduling calls are garbage collected unless held in a global. Finding a window by title returns no value
-rather than nil here, so stringifying it raises. High-frequency polling of all windows starves Hammerspoon. The default
-window animation applies to programmatic moves, so parking a window off-screen stays visible: use a zero duration.
+Hammerspoon timers are garbage collected unless held in a global, and a window-by-title lookup returns no value rather
+than nil. A parked window stays visible during the default animation: use a zero duration. A browser that rewrites its
+accelerator table at every launch drops keybinding overrides, so remap at the keystroke layer; its autoupdate policy is
+inert on a Mac without device management, and only removing the updater and blocking its install roots holds. A
+terminal emulator pins its config path at startup and a rebuild swaps the symlink to a new store path, so edits apply
+only after restart. Window titles carry a locale-dependent profile separator: match on the profile name alone.
 
-### Apps that rewrite their settings
-
-A browser that rewrites its accelerator table at every launch drops user keybinding overrides, so remap at the
-keystroke layer. Its managed-preference policy for disabling autoupdate is inert on a Mac without device management;
-removing the updater and blocking its install roots is what holds. A terminal emulator pins its config path at startup
-and a rebuild swaps the symlink to a new store path, so config edits apply only after restart. Window titles carry a
-locale-dependent profile separator (dash or colon): match on the profile name alone.
-
-A bouncing Dock icon is usually a bundled updater nag, not a restart: check the daemon's own log before blaming it. A
-headless Mac driven over SSH cannot screenshot rendered windows: verify from artifacts the renderer writes.
+A bouncing Dock icon is usually a bundled updater nag, not a restart. A headless Mac driven over SSH cannot screenshot
+rendered windows: verify from artifacts the renderer writes.
