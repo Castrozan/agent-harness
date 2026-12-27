@@ -13,7 +13,7 @@ sends but never answers nearly always has an empty `access.json`.
 ### Triggers and health
 
 A `launchOnTrigger` agent runs one turn per gate edge, and one component consumes that edge. The probe prints the
-decision, not the state. Work that waits for a long validation needs a warm session.
+decision, not the state.
 
 An agent out of quota looks healthy: three empty ticks in `~/clawde/harness-productivity/<agent>.json` or a quota banner
 in the pane's tail tell. `harnessFallbackChain` hands a manually pinned agent back a day later.

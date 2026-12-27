@@ -5,7 +5,6 @@ at the next tool call, except in `compiled-runner/`, which needs a rebuild. Try 
 such as `run-hook pre-tool-use-dispatcher --surface=claude`.
 
 - Module names are unique across `runtime/`, `integrations/opencode/policy-transport/` and `../servants/`.
-- When a module fails to import, the event reruns from the last built copy and stderr names the file.
 - A handler that waits returns a callable, so the others are not held up.
 - `systemMessage` reaches only the human; the model reads `additionalContext` and the reason of a denial or block.
 - OpenCode drops pre-tool `additionalContext` and allows one correction after a reply. Pi runs no command hooks.
