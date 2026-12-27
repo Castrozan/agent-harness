@@ -1,6 +1,6 @@
 ---
 name: media-generation
-description: Generate images, speech, narration and movies through the personal media API. Use for media-image, media-speech, media-movie, media-video.
+description: Generate images, speech, narration and movies through the personal media API (media-image, media-speech, media-movie).
 ---
 
 ### Interface
