@@ -22,8 +22,7 @@ to the real window of the models sessions run, which keeps the blocking level (`
 Quality tracks context fill, not window size, so the design is a low percentage as the trigger with the large window
 held as headroom, at the cost of more frequent compaction.
 
-Setting the base also fixes the status line: with nothing set it reads `N% context used` against the hard wall, and with
-it set it reads `N% until auto-compact`, counting down to the real trigger.
+With the base set, the status line counts down `N% until auto-compact` to the real trigger instead of to the hard wall.
 
 To disable auto-compaction use `claude config set -g autoCompactEnabled false`, which writes `~/.claude.json`. The same
 key in `~/.claude/settings.json` is silently ignored, and the `/config` toggle lasts one session.
