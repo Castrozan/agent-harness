@@ -44,10 +44,9 @@ with `servant`, `harness`, `description`, `replyTimeoutSeconds` and `delivery` (
 and `secretFile = null` sends no secret header.
 
 The daemon POSTs `application/json` to the URL, with `<secretPrefix><secret>` in `secretHeader` (default
-`X-A2A-Webhook-Secret`; a Bearer webhook sets `Authorization` and `"Bearer "`). Neither the secret nor the URL appears in
-errors, reports or task records. `replyTimeoutSeconds` is above 0 and at most 2592000. Files are read at every delivery
-and the configuration is rechecked on every observation pass: added, edited or removed entries apply without a restart,
-and an invalid file keeps the previous peers. A remote peer shadows a herdr peer with the same name.
+`X-A2A-Webhook-Secret`; a Bearer webhook sets `Authorization` and `"Bearer "`). `replyTimeoutSeconds` is above 0 and at most 2592000. Files are read at every delivery and the configuration is rechecked
+every observation pass, so entry changes apply without a restart and an invalid file keeps the previous peers. A remote
+peer shadows a herdr peer with the same name.
 
 Remote peers show in `GET /agents` with `"transport": "webhook"`, so `a2a list`, `ask`, `send` and `notify` work
 unchanged. A task payload carries a `reply` block with a ready `curl` command to run on the daemon's host. The first
