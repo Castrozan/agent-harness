@@ -1,144 +1,94 @@
 ### The build cannot see untracked files
 
-`rebuild` builds the flake from `git+file://` with submodules, so a dirty tree copies modified tracked files into the
-store but silently excludes untracked ones. A newly written file that was never staged does not exist as far as the
-build is concerned while its tracked callers do, and the auto-stage helper rescues only `.nix`, leaving every new
-`.swift`, `.py`, `.lua` and `.js` exposed. Stage each new file by name before rebuilding, never after and never with a
-blanket add, since parallel work shares the index. "rebuild complete" is not evidence a compiled artifact shipped: check
-the binary's mtime or source hash, and read the compile step's own output.
+`rebuild` builds from `git+file://` with submodules: a dirty tree copies modified tracked files into the store but
+silently excludes untracked ones, so a new file never staged is missing while its tracked callers are present. The
+auto-stage helper rescues only `.nix`; every new `.swift`, `.py`, `.lua` and `.js` is exposed. Stage each new file by
+name before rebuilding. "rebuild complete" does not prove a compiled artifact shipped: check the binary's mtime or
+source hash and the compile step's own output.
 
-### Submodule content needs the gitlink bumped
+### Submodule gitlinks
 
-The build resolves the submodule at the gitlink commit recorded in the superproject, not at the submodule's working-tree
-HEAD, so committing inside the submodule is invisible until the bumped gitlink is also staged and committed in the
-superproject.
+The build resolves a submodule at the gitlink recorded in the superproject, not at its working-tree HEAD, so a commit
+inside the submodule is invisible until the bumped gitlink is committed in the superproject.
 
-### Landing a submodule change past a peer
+The submodule is often parked on a detached HEAD carrying another agent's unpushed commits. Committing there strands
+your work on a branchless stack that a reset orphans, and staging the submodule path captures the live HEAD, dragging
+their unpushed work into your commit. Stage the intended pointer with `git update-index --cacheinfo` instead.
 
-The submodule is routinely parked on a detached HEAD carrying another agent's unpushed commits. Committing there puts
-your work in a branchless stack that a reset silently orphans, and staging the submodule in the superproject captures
-whatever the live HEAD is, dragging all of their unpushed work into your commit. Stage the intended pointer explicitly
-with `git update-index --cacheinfo` rather than adding the submodule path.
-
-### The machine local wrapper repository is the deploy path
+### Machine-local wrapper and chise extension
 
 On a host with a machine-local entrypoint, `rebuild` resolves that whole repository through the local Git fetcher and
-disables lock writes. This keeps relative module imports inside one flake source. Never copy only `flake.nix` into
-`/etc/nixos` or add the wrapper as its own input; both split composition from the files it owns.
+disables lock writes, keeping relative imports in one flake source. Never copy only `flake.nix` into `/etc/nixos` or add
+the wrapper as its own input. The Git source excludes untracked files, so stage every new wrapper file; if a wrapper
+change does not appear, inspect the deployed runtime rather than its ignored lock file.
 
-The Git source excludes untracked files, so stage every new wrapper file before rebuilding. If a wrapper change does not
-appear, inspect the resolved wrapper revision and verify the deployed runtime instead of chasing its ignored lock file.
+On chise, `~/zanoni-system` is a private flake layering chise-only configuration and secrets onto this repo; `rebuild`
+and the chise steward build it when its `flake.nix` exists, and chise must also build without it. Check it before
+declaring a live chise service, unit, secret or option undeclared. It is a standalone repo with its own origin: commit
+extension changes there, and never make public configuration depend on it.
 
-### The chise extension owns state absent here
+### Activation traps
 
-On chise, `~/zanoni-system` is a private flake layering chise-only private configuration and secrets onto this repo's
-chise configuration; `rebuild` and the chise steward build it when its `flake.nix` exists, and chise must also build
-without it. Check it before declaring a live chise service, unit, secret, or option undeclared. It is a standalone repo
-with its own origin, so commit extension changes there, and never make public configuration depend on it.
+A `Type=oneshot` unit that runs for minutes or polls a condition freezes the whole rebuild, because activation waits for
+its `ExecStart` whenever `restartTriggers` or a changed definition marks it for restart. Nothing reports an error and
+killing it leaves activation half applied. For a timer-driven oneshot set `restartIfChanged = false` and
+`stopIfChanged = false` and drop the secret restart trigger. `RuntimeMaxSec` is ignored on oneshots; `TimeoutStartSec`
+is the ceiling.
 
-### A oneshot that runs long hangs every rebuild that restarts it
+A failing activation can report green. `rebuild` sets the system profile, then activates through the deploy-rs
+activator, and a non-zero exit rolls the profile back and fails the rebuild. An unguarded step that exits non-zero
+instead leaves `current-system` frozen on an old generation while later rebuilds look like no-ops, because a failing
+pipe under strict mode kills the wrapper before its own diagnostics print. When changes stop deploying for no visible
+reason, check the `current-system` mtime, then rerun capturing both streams and the real exit code.
 
-Activation waits for a restarted `Type=oneshot` to finish its `ExecStart` before it moves on. Any oneshot that can
-legitimately run for minutes, one that polls for a condition or works through a queue, therefore freezes the whole
-rebuild for its full duration. That happens the moment a `restartTriggers` entry or a changed unit definition marks it
-for restart. Nothing reports this as an error; the rebuild simply sits there, and killing the rebuild leaves activation
-half applied.
+### Darwin traps
 
-A timer-driven oneshot never needs the restart anyway, because its next fire runs the new configuration, so declare it
-`restartIfChanged = false` with `stopIfChanged = false` and drop the secret restart trigger, which is redundant once
-every fire reads the secret file fresh. Reach for `RuntimeMaxSec` to bound such a unit and systemd ignores it on a
-oneshot with only a log line; `TimeoutStartSec` is the ceiling that applies.
+Home Manager's `copyApps` modifies application bundles and needs App Management permission from the responsible
+process; its failed check resets that privacy service, discarding existing grants. `linkApps` replaces a directory
+symlink without touching bundles or grants, and the shared Darwin configuration selects it. A rebuild still reporting
+`checkAppManagementPermission` is activating a generation with app copying enabled: inspect that generation and module
+before asking for another privacy grant.
 
-### A failing activation can report green
+An ad-hoc-signed nix binary has a code hash tied to on-disk content, so replacing or collecting a store path under a
+running process makes the kernel invalidate the mapped image and kill it. A rebuild that changes a terminal
+multiplexer's store hash kills the running server and all sessions even when the version is unchanged, with no kill
+command in any history. Confirm with the system log (search for the signature-issue message near the death window). The
+remedy is session restore; the kill cannot be prevented.
 
-`rebuild` sets the system profile and then activates through the deploy-rs activator. A switch that exits non-zero rolls
-the profile back, re-runs the previous generation's activation and fails the rebuild. That guard needs the profile to
-hold a different generation that is itself activatable, so the first switch after a legacy generation, a re-activation
-of the same closure and every `rebuild boot` run without it.
+After a rebuild that rewrites a declared launch agent's plist, the agent can vanish from `launchctl` entirely: neither
+disabled nor erroring, no log line, no failed step. When an agent's output looks stale after a rebuild, list it in
+`launchctl` first. Re-registering needs an enable before the bootstrap, since a bare bootstrap on a disabled label fails
+with an opaque IO error. Agents built with `mkRebuildSafeLaunchAgent` keep their plist stable, and
+`restartWhenPackageChanges` restarts one in place and loads it again if absent; the rest drift silently.
 
-An unguarded activation step that exits non-zero leaves `current-system` frozen on an old generation while every
-subsequent rebuild appears to no-op. The wrapper masks it, because a failing pipe under strict mode kills the wrapper
-before its own diagnostic prints. When changes stop deploying for no visible reason, check the current-system mtime,
-then rerun capturing both streams and the real exit code. One recurring instance is the frozen nix-darwin branch
-emitting a deprecated homebrew cleanup flag that current Homebrew rejects.
+On darwin the session path is `/run/current-system/sw/bin`, the default nix profile, `/usr/bin`, `/bin`, all ahead of
+`/etc/profiles/per-user/<user>/bin`. A home-manager package whose command also exists in macOS (git, curl, tar, jq, vim,
+python3) therefore never wins, and nothing visible says so. Do not hoist the home profile above `/usr/bin`: it carries
+a gcc wrapper as `cc`, cctools as `ld` and `as`, and llvm as `ar`, which would swap every native build's toolchain.
+Put a command that must beat a macOS binary in `environment.systemPackages`.
 
-### Darwin app copying introduces a permission gate
+### Agenix
 
-Home Manager's `copyApps` activation modifies application bundles and requires App Management permission from the
-responsible process. Its failed permission check resets that privacy service before trying again, discarding existing
-grants. Native `linkApps` replaces a directory symlink without modifying bundles or resetting grants; the shared Darwin
-configuration selects that mechanism through the desktop application-installation module.
-
-A rebuild still reporting `checkAppManagementPermission` is activating a generation with app copying enabled. Inspect
-that generation and the selected module before treating the failure as a request for another privacy grant. The first
-switch from copies uses Home Manager's configured backup mechanism to retain the old directory, including files used by
-running applications; later switches replace the managed link.
-
-### Agenix stalls on a stale temporary file
-
-The home-manager agenix activation agent can loop on a stale read-only temporary file it recreates and cannot overwrite,
-dying on that secret before reaching any later one. No newly added secret then decrypts machine-wide, while older ones
-from a previous generation stay present and make everything look healthy. The activation log names the blocking secret.
-Clear the offending temporary file or the whole generation directory, kickstart the agent, and verify by decrypting the
-secret directly.
-
-### The agenix recipients here are user keys not host keys
+The home-manager agenix activation agent can loop on a stale read-only temporary file it recreates and cannot
+overwrite, dying on that secret before reaching any later one. A newly added secret then does not decrypt machine-wide
+while older ones from a previous generation stay present. The activation log names the blocking secret. Clear the
+temporary file or the whole generation directory, kickstart the agent, and verify by decrypting the secret directly.
 
 `secrets/secrets.nix` names one ssh key per machine, and each is that machine's `~/.ssh/id_ed25519.pub`, not
-`/etc/ssh/ssh_host_ed25519_key.pub`. So decrypting a secret by hand, to read an older version out of git history or to
-re-encrypt a list with one entry added, uses `age --decrypt --identity ~/.ssh/id_ed25519` and needs no sudo. Reaching
-for the host key instead fails with "no identity matched any of the recipients", which reads like the wrong recipient
-set or a corrupt file rather than the wrong identity.
+`/etc/ssh/ssh_host_ed25519_key.pub`. Decrypt by hand with `age --decrypt --identity ~/.ssh/id_ed25519`, no sudo. Using
+the host key fails with "no identity matched any of the recipients", which reads like a wrong recipient set or a corrupt
+file. Armored files defeat grep sanity checks too: recipient stanzas sit inside the base64 body, so grepping for
+`ssh-ed25519` finds nothing in a good secret. Decode the body first, then count `-> ssh-ed25519`.
 
-The armored files defeat the obvious sanity checks too: the recipient stanzas are inside the base64 body, so grepping
-the file for `ssh-ed25519` returns nothing on a perfectly good secret. Decode the body first, then count `->
-ssh-ed25519`.
+### Neovim
 
-### A store swap kills long lived processes on darwin
+Home Manager links `~/.config/nvim` to the pinned Neovim flake; LazyVim settings, plugin lockfile and spell directory
+stay writable under `$XDG_STATE_HOME/nvim/configuration`. After rebuilding, resolve `~/.config/nvim` to check the active
+target, and verify keys in a new terminal pane. Resolve `git config core.hooksPath` before editing a git hook: a local
+override can leave the repo running no hook at all.
 
-Ad-hoc-signed nix binaries carry a code hash tied to on-disk content, so replacing or collecting a store path under a
-running process makes the kernel's integrity subsystem invalidate the mapped image and kill it. A rebuild that changes a
-terminal multiplexer's store hash therefore kills the running server and all its sessions even when the version is
-unchanged, and no person and no kill command appears in any history. Confirm it in the system log by searching for the
-signature-issue message around the death window and correlating the killed store hash. The remedy is session restore,
-not preventing the kill.
+### Tests and reports
 
-### Launchd agents drift after a rebuild
-
-On darwin a rebuild that rewrites a declared launch agent's plist can leave the agent absent from launchctl entirely,
-neither disabled nor erroring: it simply stops running, with no log line, no failed activation step and no warning. When
-an agent's output looks stale right after a rebuild, list it in launchctl before debugging its own logic. Re-registering
-it needs an enable before the bootstrap, because a bare bootstrap on a disabled label fails with an opaque IO error.
-
-Agents built with `mkRebuildSafeLaunchAgent` keep their plist stable so a rebuild never reloads them, and
-`restartWhenPackageChanges` restarts one in place on new code and loads it again when a rebuild finds it absent; the
-rest drift silently.
-
-### Neovim configuration activation
-
-Home Manager links `~/.config/nvim` to the pinned Neovim flake. LazyVim settings, the plugin lockfile and the spell
-directory stay writable under `$XDG_STATE_HOME/nvim/configuration`. After rebuilding, resolve `~/.config/nvim` to
-check the active target. Press the affected key in a new terminal pane to verify editor behavior.
-
-`~/.dotfiles/.githooks` points into the working tree. Resolve `core.hooksPath` before editing a hook: it can select
-the installed store source, and a local override in `~/.dotfiles/.git/config` can leave the repo running no hook at all.
-
-### Test tiers and report publishing
-
-The python test tier is provisioned on every machine and fails loudly rather than skipping when a collected test's
-runner is absent, so a skip is a real signal. The quick and nix tiers run only the unit scope, which means integration
-and end-to-end tests slip past them; CI is the gate that runs everything. Reports are published to a single bucket
-prefix by exactly one workflow, and adding a second publisher to that prefix clobbers the others' output.
-
-### A home manager package loses to usr bin on darwin
-
-On darwin the user's session path prepends `/run/current-system/sw/bin`, the default nix profile, `/usr/bin` and `/bin`
-in that order, all ahead of the home-manager profile at `/etc/profiles/per-user/<user>/bin`. Every home-manager package
-whose command name also exists in macOS therefore never wins: git, curl, tar, jq, vim and python3 all resolve to Apple's
-copy. The declared one sits unreachable further down the path, and nothing about that is visible in the module that
-declared it.
-
-The ordering is load-bearing rather than accidental, because the same home profile carries a gcc wrapper as `cc`,
-cctools as `ld` and `as` and llvm as `ar`. Hoisting it above `/usr/bin` would hand every native build on the machine a
-different toolchain. A command that has to beat a macOS binary belongs in `environment.systemPackages`, whose profile is
-already first on that path, not in `home.packages`.
+The python test tier is provisioned on every machine and fails loudly when a runner is absent, so a skip is a real
+signal. The quick and nix tiers run only the unit scope, so integration and end-to-end tests slip past them; CI is the
+gate. Reports are published to a single bucket prefix by exactly one workflow; a second publisher clobbers the output.
