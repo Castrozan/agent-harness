@@ -20,11 +20,11 @@ the window's session record.
 
 The unit sets `KillMode = process` and no `ExecStop`, so a restart kills only the supervisor pid; the journal logs
 `Unit process N remains running after unit stopped` for the multiplexer server, wrappers, harnesses and the human's own
-session. `X-RestartIfChanged = false` guarantees nothing (three restarts got through 105 activations in a week), so read
+session. `X-RestartIfChanged = false` guarantees nothing, so read
 live store paths. A restart does not refresh surviving wrappers: rebuild, restart, then kill them for the supervisor to
-recreate. Darwin's launchd agent restarts on rebuild by itself. A green rebuild and a live fleet on new paths are
+recreate. A green rebuild and a live fleet on new paths are
 separate facts, so compare wrapper store hashes. A home activation restarts the supervisor only when its running command
-line differs from the deployed one; before it, chise ran a garbage-collected store path for three days.
+line differs from the deployed one.
 
 ### Supervisor reconciles by wrapper identity
 
@@ -40,8 +40,7 @@ its orphaned harness idles, so the pane looks alive. The reason is recorded only
 
 A harness with no in-process transport gets a bridge: a sidecar the supervisor owns, with no tab, logging to
 `~/clawde/sidecar-logs/<name>.log` and found through the `pgrep` pattern its adapter declares. That pattern must not carry
-the script's store path, or an edit orphans the old bridge and two clients answer on one bot token (an eval check fails
-the build on a store path). A shell command containing a reconcile pattern is itself terminated as a duplicate, so build
+the script's store path, or an edit orphans the old bridge and two clients answer on one bot token. A shell command containing a reconcile pattern is itself terminated as a duplicate, so build
 the pattern at runtime or inspect from a script file. The supervisor records the launched command in
 `<name>.log.spawned-command` and replaces any live process whose record differs, so new bridge code goes live within one
 poll; a bridge with no record is replaced once. The bridge reads the agent's launch config and resolves the active harness
@@ -55,7 +54,7 @@ module looking the agent up by name fails evaluation. `onDemand = true` only sto
 `clawde start <agent>` writes a lease file; a `sidecarLifetime = "service"` bridge keeps answering Discord, and nothing
 rejects `onDemand` with a heartbeat interval, though only having no window stops the schedule. Deleting an agent with its
 own multiplexer session leaves that session and wrapper running forever, because the supervisor never kills sessions
-absent from the spec; kill them by hand. Gateway-scheduled agents keep their crons after being disabled. An on-demand
+absent from the spec; kill them by hand. An on-demand
 agent vanishing one idle timeout after `clawde start` did not crash: the lease expired (the file disappears at
 `started_at` plus the timeout). The idle clock reads transcript mtimes under the workspace, so an unseen conversation
 reads as none.
@@ -66,9 +65,7 @@ A `launchOnTrigger` agent runs one non-interactive turn per gate edge and holds 
 component may consume the edge fingerprint, since the gate fires only on change. The supervisor spends the pending launch
 when it starts the wrapper, so a turn dying inside one poll is not relaunched. A cheap heartbeat points
 `heartbeatGateCommand` at the change gate with its own probe, and the probe must print the decision, not the state: fold
-in a field the agent ignores or peers move and traffic manufactures an edge every tick, degrading it to level-triggered
-(the steward woke 73 times in a day on dirty flags, shas and raw CI state). Print commits behind, not shas; a failing
-boolean, not the run phase. The active-hours gate lives in the supervisor and fails open. A one-shot turn cannot block on
+in a field the agent ignores or peers move and traffic manufactures an edge every tick, degrading it to level-triggered. Print commits behind, not shas. The active-hours gate lives in the supervisor and fails open. A one-shot turn cannot block on
 a long detached validation, so such work needs a warm headed session.
 
 ### Multiplexer backend
@@ -90,9 +87,7 @@ plugin-provided channel, because the strict flag loads only the named servers an
 ### A parked agent passes every liveness probe
 
 A provider refusing work looks like a quiet healthy agent: the wrapper runs, the heartbeat is accepted, and the pane idles
-because a refusal returns in about two seconds. The pane check short-circuits on the idle prompt before any quota banner,
-and opencode's banner scrolls away. `pane_is_at_idle_prompt` means "accepts input", not "working", and claude draws its
-input box permanently. The honest signal is what the harness wrote. Opencode and codex report working state to herdr,
+because a refusal returns in about two seconds. The pane check stops at the idle prompt before any quota banner. `pane_is_at_idle_prompt` means "accepts input", not "working",. The honest signal is what the harness wrote. Opencode and codex report working state to herdr,
 which the driver samples after each send; that channel only votes productive. Claude keeps a transcript, so the driver
 counts entries just before sending and compares at the next send: a refusal adds only the prompt, a real turn adds at
 least one answer, and measuring after the send would miss turns finishing inside the window. Three empty ticks in

@@ -51,7 +51,5 @@ Measure token use and replay a compaction threshold against real sessions with t
 
 ## Scrollback
 
-The fullscreen TUI renders on the alternate screen with DECSTBM scroll regions, so streamed output never reaches
-multiplexer scrollback, and stripping alt-screen does not stop the escapes. The durable record is the session jsonl under
-`~/.claude/projects/<encoded-cwd>/`, reachable with `claude --resume <uuid>` or a direct read, including sessions from
-other windows and background agents.
+The fullscreen TUI never reaches multiplexer scrollback. The durable record is the session jsonl under
+`~/.claude/projects/<encoded-cwd>/`, which also covers other windows and background agents.
