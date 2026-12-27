@@ -37,7 +37,7 @@ STOP_HANDLERS = [
     HookHandler(handler_module_name="uncommitted_dotfiles_stop_handler"),
     HookHandler(
         handler_module_name="replay_start_handler",
-        surfaces=(CODEX_SURFACE, OPENCODE_SURFACE, PI_SURFACE, GROK_SURFACE),
+        surfaces=(CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
 ]
 
