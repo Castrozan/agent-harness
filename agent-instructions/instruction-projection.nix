@@ -1,6 +1,8 @@
 { pkgs }:
 let
   wellputSource = import ./wellput-plugin/upstream.nix { inherit pkgs; };
+  improveSource = import ./interactive-skill-catalog/improve-upstream.nix { inherit pkgs; };
+  skillsShippedAsWritten = [ "${improveSource}/skills/improve" ];
   evaluationDirectory = ../quality/evaluations;
   projectionModules = pkgs.lib.fileset.toSource {
     root = evaluationDirectory;
@@ -121,9 +123,12 @@ in
       deployed,
       destinations,
     }:
-    project "${builtins.baseNameOf source}-instruction-skill" {
-      inherit deployed destinations;
-      sourceDirectory = source;
-      canonicalDirectory = toString source;
-    };
+    if builtins.elem (toString source) skillsShippedAsWritten then
+      source
+    else
+      project "${builtins.baseNameOf source}-instruction-skill" {
+        inherit deployed destinations;
+        sourceDirectory = source;
+        canonicalDirectory = toString source;
+      };
 }
