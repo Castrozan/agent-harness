@@ -1,6 +1,6 @@
 ---
 name: arr-stack
-description: Manage the chise media stack: Jellyfin friends, Jellyseerr requests, downloads, Suwayomi manga. Use for media requests or users.
+description: Manage the chise media stack, including Jellyfin friends, Jellyseerr requests, downloads, Suwayomi manga. Use for media requests or users.
 ---
 
 ### Commands

@@ -1,6 +1,6 @@
 ---
 name: process-design
-description: Co-design multi-step, multi-agent processes with the human: compose blocks, draw, redraw, then dry run.
+description: Co-design multi-step, multi-agent processes with the human; compose blocks, draw, redraw, then dry run.
 ---
 
 ### Scope

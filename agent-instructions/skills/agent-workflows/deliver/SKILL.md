@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Drive a large software goal end to end: investigate, design the build, write a goal prompt, execute. Also cron goal prompts.
+description: Drive a large software goal end to end, from investigation and design to a goal prompt and execution. Also cron goal prompts.
 ---
 
 ### Scope

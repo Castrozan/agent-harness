@@ -1,6 +1,6 @@
 ---
 name: herdr
-description: Operate herdr workspaces, tabs, panes and persistent agent sessions on chise: layout, input, waiting. macOS uses rex.
+description: Operate herdr workspaces, tabs, panes and persistent agent sessions on chise, including layout, input and waiting. macOS uses rex.
 ---
 
 ### Orientation
