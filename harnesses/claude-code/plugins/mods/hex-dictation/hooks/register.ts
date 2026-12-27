@@ -6,7 +6,6 @@ const HEX_HEARD_NO_SPEECH = 4;
 const SPACE_WAS_RELEASED = 3;
 const LONGEST_TRANSCRIPTION_MILLISECONDS = 75000;
 const LONGEST_KEY_REPEAT_GAP_MILLISECONDS = 150;
-const LONGER_THAN_A_TYPED_SPACE_MILLISECONDS = 150;
 const LONGEST_WAIT_FOR_KEY_REPEAT_MILLISECONDS = 300;
 const REPEATS_THAT_MEAN_HOLDING = 2;
 const QUIET_THAT_MEANS_RELEASED_MILLISECONDS = 600;
@@ -24,7 +23,6 @@ type Draft = { text: string; cursor: number };
 
 let release: Timer | undefined;
 let caretWhenPressed = 0;
-let heldLongEnough: Timer | undefined;
 let askingWhetherHeld = false;
 let withdrawal: Timer | undefined;
 
@@ -68,8 +66,7 @@ function recordUntilQuiet($: EngineInterface) {
   });
 }
 
-async function startIfSpaceIsStillDown($: EngineInterface) {
-  heldLongEnough = undefined;
+async function startIfSpaceStaysDown($: EngineInterface) {
   askingWhetherHeld = true;
   const start = await $.process
     .run([START_WHILE_SPACE_HELD])
@@ -91,14 +88,6 @@ function withdrawStart($: EngineInterface) {
   void hexDictation($, "cancel");
 }
 
-function watchForHolding($: EngineInterface) {
-  heldLongEnough?.cancel();
-  heldLongEnough = $.clock.after(
-    LONGER_THAN_A_TYPED_SPACE_MILLISECONDS,
-    () => void startIfSpaceIsStillDown($),
-  );
-}
-
 export const register: Register = (on) => {
   let lastSpaceAt = 0;
   let quickRepeats = 0;
@@ -112,8 +101,6 @@ export const register: Register = (on) => {
   on("prompt.edit", async ($, e, next) => {
     if (!/^ +$/.test(e.inputText)) {
       lastSpaceAt = 0;
-      heldLongEnough?.cancel();
-      heldLongEnough = undefined;
       if (withdrawal) withdrawStart($);
       return next(e);
     }
@@ -134,12 +121,10 @@ export const register: Register = (on) => {
         ? quickRepeats + 1 + repeatsFoldedIntoThisEdit
         : repeatsFoldedIntoThisEdit;
     if (!release && quickRepeats < REPEATS_THAT_MEAN_HOLDING) {
-      if (START_WHILE_SPACE_HELD && !askingWhetherHeld) watchForHolding($);
+      if (START_WHILE_SPACE_HELD && !askingWhetherHeld) void startIfSpaceStaysDown($);
       return next(e);
     }
     if (!release && askingWhetherHeld) return next(e);
-    heldLongEnough?.cancel();
-    heldLongEnough = undefined;
     if (!release) void hexDictation($, "start");
     recordUntilQuiet($);
     return withoutHeldSpaces(e);
