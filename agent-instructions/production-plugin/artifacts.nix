@@ -78,9 +78,6 @@ let
   artifactEntries =
     skillEntries
     ++ [
-      (generatedSkill "core" "Display the canonical core agent instructions."
-        "### Core instructions\n\nRead the complete [core instructions](${toString ../core-rules/core.md}) and follow them."
-      )
       (generatedSkill "all-skills" allSkillsIndex.description allSkillsIndex.body)
       {
         name = "native/wellput";
@@ -125,7 +122,6 @@ in
   );
   discovery = {
     skills = interactiveSkillNames ++ [
-      "core"
       "all-skills"
     ];
     indexedSkills = skillCatalog.indexedSkillNamesFor interactiveSkillNames;

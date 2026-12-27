@@ -35,15 +35,11 @@ let
     "herdr"
     "humanize"
     "improve"
-    "wellput"
     "instructions"
-    "memory-system"
     "orchestrate"
     "process-design"
     "research"
     "ui"
-    "url-shortener"
-    "workspace"
   ];
 
   dotfilesRepoSkillNames = [
@@ -113,13 +109,13 @@ let
     let
       indexedSkillNames = indexedSkillNamesFor interactiveSkillNames;
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " indexedSkillNames;
-      description = "Route requests for these indexed capabilities to all-skills, then load the nested skill it names: ${commaSeparatedIndexedSkillNames}";
+      description = "Index of more skills. Load it, then the one it links, for ${commaSeparatedIndexedSkillNames}";
       renderedIndexedSkillEntries = builtins.concatStringsSep "\n\n" (
         map (
           skillName:
-          "### ${skillName}\n\n${readSkillDescription skillName}\n\nRead the [full skill instructions](${
+          "[${skillName}](${
             toString skillSourceDirectoryByName.${skillName}
-          }/SKILL.md)."
+          }/SKILL.md): ${readSkillDescription skillName}"
         ) indexedSkillNames
       );
     in
@@ -128,7 +124,7 @@ let
         description
         indexedSkillNames
         ;
-      body = "### Routing\n\nThis index points at every skill not injected into this interactive session. To use one, read its SKILL.md and\nknowledge.md at the listed path, then follow its instructions.\n\n${renderedIndexedSkillEntries}";
+      body = "### Index\n\nRead the linked file of the skill you need and follow it.\n\n${renderedIndexedSkillEntries}";
     };
 in
 {
