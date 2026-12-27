@@ -17,8 +17,8 @@ On Hyprland run `hypruse` from the shell (`hypruse VERB --help` is the ground tr
 on window addresses (`click_ui NAME --window ADDR`, `--window ADDR` on every `keyboard` call). Agents share `marks`
 numbering, so run `marks` right before `click_ui --mark N`. A capture prints an image path: read that file. Exit 3 is a
 final refusal to report, never to route around. Verify the visible result after every action. `hypruse clipboard` needs
-`HYPRUSE_CLIPBOARD=1`. `scripts/media-control.sh` (`--help`-less: status, play, pause, toggle, next, previous, volume
-VALUE, list; `--player NAME`) drives MPRIS on Linux and Music.app on macOS and needs `DBUS_SESSION_BUS_ADDRESS`; volume is
+`HYPRUSE_CLIPBOARD=1`. `scripts/media-control.sh` (status, play, pause, toggle, next, previous, volume VALUE, list;
+`--player NAME`) drives MPRIS on Linux and Music.app on macOS and needs `DBUS_SESSION_BUS_ADDRESS`; volume is
 0.0-1.0 with `+`/`-` for relative, and Brave and Chrome ignore MPRIS volume.
 
 ### Window recording
