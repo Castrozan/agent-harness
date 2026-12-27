@@ -61,10 +61,6 @@ Link configuration with `config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutP
 files appear without a rebuild. Keep plain store paths only for what root runs, build inputs, `replaceVars` sources and
 the steward cycle, which repairs a broken checkout and cannot depend on it.
 
-To bump a pinned package version, use `nix-update` from nixpkgs where installed. Most package files are not flake
-outputs, so point it at a scratch file importing the package. It exits 0 without changing packages built by
-`fetchPrebuiltBinary`; bump those by hand.
-
 ### Containers
 
 Use `agent-harness/agent-instructions/skills/services/nix/scripts/docker-manager` (see `--help`), never raw `docker` or
