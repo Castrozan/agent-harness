@@ -21,7 +21,7 @@ let
     name = "launch-command-detached-into-new-session";
     runtimeInputs = [ pkgs.python3 ];
     text = ''
-      exec python3 ${../harnesses/claude-code/scripts/launch-command-detached-into-new-session} "$@"
+      exec python3 ${pkgs.liveCheckoutPath ../harnesses/claude-code/scripts/launch-command-detached-into-new-session} "$@"
     '';
   };
   agentSessionCompactWhenIdle = pkgs.writeShellApplication {
