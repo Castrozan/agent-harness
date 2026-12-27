@@ -22,8 +22,8 @@ editing, since the consent prompt does not identify the profile of every tab. Di
 profile: for duplicate names use `chrome-profile --open-directory` with the exact listed directory, and match the
 returned marker URL in `list_pages` before navigating. The native tab ID is distinct from a DevTools page ID.
 
-On Hyprland, ambiguous profiles or recording are covered by the desktop skill: focus the existing window and send
-`Control+t`. Keep site interactions on DevTools when the user requires it; for ordinary links that would open a separate
+On Hyprland, use the desktop skill to focus the required existing window and send `Control+t`; if the window is
+missing, stop. Keep site interactions on DevTools when the user requires it; for ordinary links that would open a separate
 window, navigate the owned task tab.
 
 ### Operate
