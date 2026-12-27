@@ -11,8 +11,7 @@ value banked at every step, never a plan that defers all value to a big-bang fin
 
 ### Plan from evidence
 
-Read the authoritative material, map the system and verify the brief against reality before trusting it. Keep the
-design provisional and revise it when implementation changes the model. Derive steps from this goal, never a template:
+Read the authoritative material and verify the brief against reality. Keep the design provisional. Derive steps from this goal, never a template:
 build the regression net risky paths need, slice vertically by dependency and risk, name the invariants and the
 irreversible or owner-only decisions, and define done per increment. When the process spans several agents or parallel
 phases, load `process-design` first.
@@ -29,8 +28,7 @@ tool. Finish the goal prompt and tracker, hand the human the brief, and stop. Ex
 ### Execute and prove
 
 Run each slice through one evidence loop: the smallest failing reproducer or testable contract, the smallest reversible
-diff, verification of the evidence that decided it, one cohesive commit, a tracker update. Parallelize only independent
-breadth. Verify as close to the real app, UI or end-to-end path as the change needs. Never report done from an agent's
+diff, verification of the evidence that decided it, one cohesive commit, a tracker update. Parallelize only independent breadth. Verify as close to the real app, UI or end-to-end path as the change needs. Never report done from an agent's
 self-report or a summary; inspect the artifact and observed behavior. Surface owner-only or irreversible decisions
 before crossing them.
 
@@ -46,7 +44,6 @@ CONTEXT, APPROACH, CONSTRAINTS, SUCCESS, OUTPUT. OBJECTIVE is one imperative sen
 only what the agent cannot discover: identifiers, paths, accounts, prior decisions. SUCCESS is an observable condition the
 work satisfies, not a verdict.
 
-State the goal, never its answer. Directing the approach is fine ("compare X against Y on latency and cost"); biasing the
-outcome is not ("confirm X is faster"). The prompt runs unattended and repeatedly with zero memory of this conversation, so
+State the goal, never its answer. Directing the approach is fine; biasing the outcome ("confirm X is faster") is not. The prompt runs unattended and repeatedly with zero memory of this conversation, so
 prefer "today" or "the latest run" over hardcoded dates, and resolve every referent from the prompt or a runtime lookup.
 Deliver it as a single fenced block, then state the character count; the content stays one line inside the fence.
