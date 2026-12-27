@@ -1,5 +1,7 @@
 import dataclasses
+import json
 import re
+from pathlib import Path
 
 HARNESS_BY_REX_APPLICATION = {
     "claude-code": "claude",
@@ -26,6 +28,14 @@ def session_identifier_from_resume_command(command: list[str]) -> str | None:
         if argument in RESUME_COMMAND_SESSION_ARGUMENTS:
             return command[position + 1]
     return None
+
+
+def recorded_claude_session_identifier(process_identifier: int | None) -> str | None:
+    record_path = Path.home() / ".claude" / "sessions" / f"{process_identifier}.json"
+    try:
+        return json.loads(record_path.read_text()).get("sessionId")
+    except (OSError, ValueError):
+        return None
 
 
 def resume_record_session_identifier(record: dict) -> str | None:
@@ -81,7 +91,14 @@ class RexTerminalBlock:
         session_identifiers = map(
             resume_record_session_identifier, chosen_records or owned_records
         )
-        return next(filter(None, session_identifiers), None)
+        return self.claude_session_identifier() or next(
+            filter(None, session_identifiers), None
+        )
+
+    def claude_session_identifier(self) -> str | None:
+        if self.harness() != "claude":
+            return None
+        return recorded_claude_session_identifier(self.program_owner_process_identifier())
 
     def peer_label(self) -> str | None:
         if not self.window_label:
