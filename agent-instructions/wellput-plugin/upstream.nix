@@ -2,6 +2,6 @@
 pkgs.fetchFromGitHub {
   owner = "Castrozan";
   repo = "wellput";
-  rev = "a70865c310be48596584734200cde4d200532cbc";
-  hash = "sha256-ZZpXqlzu0m/5cWPqZp/3PrHUVRebBasjFiAe0cixU6A=";
+  rev = "9af3c43417cd6a0ab47a1bfd1e291692e19ce41b";
+  hash = "sha256-ivHaUs1LxQN/b6hVXisw6Tm7QotgHIZkNT+7IUle28A=";
 }
