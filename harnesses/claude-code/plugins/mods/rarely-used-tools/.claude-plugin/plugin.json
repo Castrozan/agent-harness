@@ -1,0 +1,8 @@
+{
+  "name": "rarely-used-tools",
+  "version": "0.1.0",
+  "description": "Keeps rarely used tools and long third-party texts out of the first request.",
+  "author": {
+    "name": "Castrozan"
+  }
+}
