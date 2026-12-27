@@ -8,5 +8,5 @@ alwaysApply: true
 Each save reaches every running agent at once, so it must work. Load `nix` before adding files or touching Nix,
 secrets or `rebuild`, and `agent-harness` before agent behavior.
 
-Hooks commit each edit. Work on `main` and push before ending your turn; when behind, rebase, never stash, reset or
+Hooks commit each edit. Work on `main`, push before ending your turn; when behind, rebase, never stash, reset or
 force-push. Restarting herdr or Rex needs Lucas's approval.
