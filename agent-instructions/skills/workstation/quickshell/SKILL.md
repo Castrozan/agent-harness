@@ -9,5 +9,5 @@ Impasto, edited in its own clone of `Castrozan/impasto`, runs as `impasto-shell.
 `quickshell-overview` beside it. Read `machine-configuration/desktop/desktop-environments/quickshell/impasto/README.md`
 first.
 
-Always pass `ipc --any-display`, or calls fail with "No running instances". One QML syntax error in any import stops the
-whole shell. To check a change, restart through systemctl, trigger the state over IPC and take a `grim` screenshot.
+Always pass `ipc --any-display`, or calls fail with "No running instances". To check a change, restart through
+systemctl, trigger the state over IPC and take a `grim` screenshot.
