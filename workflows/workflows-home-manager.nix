@@ -18,7 +18,6 @@ let
     dotfiles-housekeeping = ./definitions/dotfiles-housekeeping;
     dotfiles-housekeeping-slice = ./definitions/dotfiles-housekeeping-slice;
     dotfiles-housekeeping-verify = ./definitions/dotfiles-housekeeping-verify;
-    dotfiles-test-cut = ./definitions/dotfiles-test-cut;
     supervised-session = ./definitions/supervised-session;
     avatar-rust-analysis = ./definitions/avatar-rust-analysis;
     avatar-rust-analysis-topic = ./definitions/avatar-rust-analysis-topic;
@@ -102,14 +101,6 @@ let
     {
       commandName = "dotfiles-housekeeping";
       workflowName = "dotfiles-housekeeping";
-      argumentNames = [
-        "root"
-        "subtree"
-      ];
-    }
-    {
-      commandName = "dotfiles-test-cut";
-      workflowName = "dotfiles-test-cut";
       argumentNames = [
         "root"
         "subtree"
