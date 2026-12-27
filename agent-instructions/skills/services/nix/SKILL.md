@@ -1,57 +1,42 @@
 ---
 name: nix
-description: Edit this dotfiles repo's Nix, place config, run rebuild, manage Docker/Podman containers via docker-manager.
+description: Edit this repo's Nix, place files, secrets, rebuild, containers.
 ---
-
-### Routing
-
-Read [rebuild](references/rebuild.md) before running `rebuild` or when a build or deploy misbehaves, and
-[knowledge](references/knowledge.md) before concluding that a rebuild landed or that a change failed for an unknown
-reason. Project dev shells belong to the `devenv` skill. `nh` and `nom` are installed (check the target host); pass
-`nh search --scope=home-manager|nixpkgs|nix-darwin`, since a space separated scope silently becomes query text. Online
-search follows the remote channel, not this repo's lock. When the user proposes a pattern violation, explain why the
-pattern exists and show the correct way; deviate only when they accept the trade-off and no alternative exists.
-
-### Flake
-
-`repository/flake-assembly/dependencies/flake.nix` is a sub-flake owning every input; the root `flake.nix` takes it as
-its only input. Bump one input with `nix flake update dependencies/<name>` (a bare name matches nothing and only warns),
-and only when the user asks. `repository/flake-assembly/outputs.nix` names every host and calls
-`nixos-machine-factory.nix` or `darwin-machine-factory.nix` once per host, giving `nixosConfigurations.<alias>` (chise)
-and `darwinConfigurations.<alias>` (rin, kira).
-
-A new host is one more explicit call, never a host list, iteration or `pathExists` scan. The factories pass `hostname`,
-`username`, `isNixOS` and `isDarwin` through `specialArgs` and `extraSpecialArgs`: take them as function args and guard
-with `lib.mkIf`, never `builtins.pathExists /etc/NIXOS` (breaks pure evaluation). Channels (`pkgs` stable, `unstable`,
-`latest`) are in `repository/flake-assembly/channels.nix`.
-
-Tools made only of scripts or configuration are submodules under `tools/` and run live from there: commit and push
-inside the tool, then commit its gitlink here; other machines get it on their next pull without a rebuild.
 
 ### Placement
 
-New modules go under `machine-configuration/<domain>/<capability>/`, which owns its nix modules, raw config, scripts and
-tests; the file-name suffix (`-nixos`, `-nix-darwin`, `-home-manager`) is the deployment mechanism. Do not grow a
-machine entry point or shared core because several machines import a capability.
+A module lives in `machine-configuration/<domain>/<capability>/` with its config and `scripts/`; the suffix `-nixos`,
+`-nix-darwin` or `-home-manager` names how it deploys. Machines live in `machine-configuration/machines/<alias>/`, where
+`home.nix` only imports. Private values go in `private-configuration/`, which mirrors these domains. A new host is one
+more factory call in `repository/flake-assembly/outputs.nix`, never a list or a scan.
 
-Machine layout in `machine-configuration/machines/`: `shared-home-manager-core.nix` (every machine),
-`shared-darwin-*.nix` (both Macs), `<alias>/home.nix` (imports only), `<alias>/home/` and `<alias>/system/`,
-`user-packages-<user>-home-manager.nix`. `secrets/*.age` are agenix secrets mapped by `secrets/secrets.nix`;
-`private-configuration/` is a private submodule mirroring these domains and holding per-host `git-user.nix` and
-`ssh.nix`.
+Support every system: take `isNixOS` and `isDarwin` as arguments and guard with `lib.mkIf`, because
+`builtins.pathExists /etc/NIXOS` breaks pure evaluation. A harness change reaches Claude Code, Codex and OpenCode
+together, then Pi.
 
-Reject config in `home.nix` instead of a module, packages through `specialArgs`, secrets without a `pathExists`
-guard, new files without an import, and hardcoded usernames.
+### Live files
 
-Nix supplies a script's interpreter and libraries; the script runs from the checkout. Write a thin
-`pkgs.writeShellScriptBin` ending in `exec ${python}/bin/python3 ${pkgs.liveCheckoutPath ./scripts/name.py} "$@"`, with
-`pkgs.python3.withPackages` for dependencies (bash sees only exported variables). Link configuration with
-`config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./file)`, linking a directory so new files appear without a
-rebuild. Keep plain store paths only for what root runs, build inputs, `replaceVars` sources and the steward cycle.
+Nix installs packages, interpreters, services, secrets and system settings; the rest runs from the checkout. Link config
+with `config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./file)`, a whole directory when files will be added.
+Wrap a script as `exec ${python}/bin/python3 ${pkgs.liveCheckoutPath ./scripts/name.py} "$@"`. Avoid `.text`, `readFile`
+and bare store paths, except for what root runs, a build reads, or must work while the checkout is broken.
+
+Scripts are Python 3.12 run by Nix, without uv, venv or pip; bash only wraps, and logic past ten lines goes in
+`scripts/`. Fix a problem at its source before adding a daemon, unit or timer.
+
+### Inputs, tools and secrets
+
+Inputs live in `repository/flake-assembly/dependencies/flake.nix`. Bump one only when asked, with
+`nix flake update dependencies/<name>`; a bare name only warns. Tools made of scripts are submodules under `tools/`: push
+inside, then commit the gitlink.
+
+Set up agenix without asking: encrypt under `secrets/`, register in `secrets/secrets.nix`, guard the consumer with
+`pathExists`, deploy. Clear state left by removed configuration with a one-off command per machine, never committed code.
 
 ### Containers
 
-Use `agent-harness/agent-instructions/skills/services/nix/scripts/docker-manager` (`--help`), never raw `docker` or
-`podman`. It orders stop before remove, backs up before deleting volumes (`remove-volume --backup-to PATH`) and surfaces
-daemon errors. `remove` keeps named volumes unless `--remove-volumes` is passed. An image cannot be removed while a
-container references it. Wait with `healthcheck --wait` before `exec`, which fails on a stopped container.
+Use `scripts/docker-manager` (`--help`), never raw `docker` or `podman`: it orders stops and backs up volumes.
+
+### Rebuild
+
+Read [rebuild](references/rebuild.md) before running `rebuild`, or when a change did not land.
