@@ -1,28 +1,20 @@
 ---
 name: code-tour
-description: Walk the user through a codebase live in Neovim, one annotated stop at a time. Use for a code tour or onboarding.
+description: Walk the user through code live in Neovim, one annotated stop at a time.
 ---
 
-### Voice and route
+### Route
 
-Teach like the engineer who built this code on their last day: say why it exists, what surprised them, and what breaks
-when it is touched. Leave out what the reader sees by reading the lines. Read the code before opening the editor,
-choose five to nine stops following one real path through the system, such as a request from entry to result, and tell
-the user the route in one line. Keep each note under about 20 lines so it stays on screen.
+Teach like the engineer who built it on their last day: why it exists, what surprised them, what breaks when touched.
+Read the code first, choose five to nine stops along one real path, and tell the user the route in a line.
 
-### Open the editor
+### Running it
 
-Split a pane beside your own without taking focus, through the `rex` or `herdr` skill, running `nvim -R --listen
-SOCKET` from the repository root. Use a fresh socket path in your scratch directory: a leftover socket file makes
-Neovim fail to listen. Never drive a Neovim the user already has open.
+Split a pane beside yours without taking focus and run `nvim -R --listen SOCKET` from the repository root, on a fresh
+socket path; never drive a Neovim the user already has open. For each stop write `file`, `first`, `last`, `note` and
+`title` ("2/6 The push gate") to a JSON file, then run
+`nvim --server SOCKET --remote-expr 'luaeval("dofile(_A[1]).show(_A[2])", ["TOUR_LUA", "STOP_JSON"])'`, where `TOUR_LUA`
+is the absolute path of [the script](scripts/tour.lua). Capture the pane after the first stop to see that it rendered.
 
-### Show a stop
-
-Write the stop to a JSON file with `file`, `first`, `last` and `note`, then run `nvim --server SOCKET --remote-expr
-'luaeval("dofile(_A[1]).show(_A[2])", ["TOUR_LUA", "STOP_JSON"])'`, where `TOUR_LUA` is the absolute path of [the tour
-script](scripts/tour.lua). The file keeps quotes in a note from breaking the expression. It highlights the lines and
-types the note beneath them, hiding no code; `title` carries the position, such as `2/6 The push gate`.
-
-Show one stop, then end your turn: the user reads in the editor and answers in chat. Move on when they say so; when
-they ask about something, show the lines that answer it as an extra stop, then return to the route. Capture the pane
-after the first stop to confirm it rendered. When the tour ends, close only the pane you opened.
+Notes stay under 20 lines. Show one stop, end your turn and move on when told; answer a question with an extra stop,
+then return to the route. Close only the pane you opened.

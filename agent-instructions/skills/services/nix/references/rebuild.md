@@ -14,9 +14,9 @@ Check the running artifact, never the exit code. If the store path never changes
 `~/.cache/nix/fetcher-cache-v*.sqlite`; no flag clears that cache. If `current-system` keeps an old mtime, an activation
 step failed silently: rerun it capturing both streams.
 
-chise builds through `~/zanoni-system`, a private wrapper flake: read it before calling a chise service, secret or option
-undeclared. Activation waits for a restarted `Type=oneshot`, so a timer-driven one needs `restartIfChanged = false` and
-`stopIfChanged = false`; its limit is `TimeoutStartSec`, not `RuntimeMaxSec`.
+chise builds through `~/zanoni-system`, a private wrapper flake: read it before calling a chise service, secret or
+option undeclared. Activation waits for a restarted `Type=oneshot`, so a timer-driven one needs
+`restartIfChanged = false` and `stopIfChanged = false`; its limit is `TimeoutStartSec`, not `RuntimeMaxSec`.
 
 On a Mac, a new multiplexer store hash kills its server and every session. launchd can drop a rewritten agent without an
 error: check `launchctl`, and build agents with `mkRebuildSafeLaunchAgent`. `/usr/bin` precedes the user profile, so a

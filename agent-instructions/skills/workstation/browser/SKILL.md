@@ -1,52 +1,29 @@
 ---
 name: browser
-description: "Read sites and search YouTube, TikTok, Reddit, LinkedIn via OpenCLI; drive Chrome through DevTools CLI. Not for desktop GUI."
+description: Read sites, search YouTube, Reddit, TikTok, LinkedIn, X; drive Chrome.
 ---
 
-### Strategy
+### Choosing a tool
 
-Read websites and search social platforms with [OpenCLI](references/opencli.md) first; built-in web search omits their
-lengths, counts and transcripts. Use managed Chrome DevTools for interactive tasks, the user's own session, or a page
-OpenCLI cannot read. Keep the requested tool and mode throughout recovery. Never open a visible window, replace a user's
-tab or borrow another worker; reuse the task's own page and worker. Native desktop input is for consent or window
-selection only.
+Read sites and search social platforms with [OpenCLI](references/opencli.md); use Chrome DevTools for interaction, the
+user's login, or a page OpenCLI cannot read. Keep the tool the user asked for, through recovery too. Reuse this task's
+own page: never open a visible window, replace a user's tab or borrow another worker.
 
-### Open a task page
+### Opening a page
 
-For public work without visible interaction or logins, run `browser-task --headless URL`: it returns the owned page ID
-and snapshot (headless Chrome has separate logins). For the user's session, attach to Chrome Global. On macOS run
-`chrome-profile` first to list profiles and verified window IDs, and stop if the required window is missing or
-unverified. Follow [connection and consent](references/connection-consent.md), then `browser-task --profile NAME URL`
-with the verified display name.
+For public pages `browser-task --headless URL` returns a page ID and snapshot, with separate logins. For the user's
+session, or sites that detect bots, use Chrome Global, the user's real browser. On macOS run `chrome-profile` first and
+stop if the profile's window is missing. Then run `chrome-devtools connect --prepare`,
+`chrome-devtools connect --approve-once TOKEN`, which clicks Chrome's Allow prompt, and
+`browser-task --profile NAME URL`. Check the signed-in account before editing anything.
 
-Check the signed-in account before editing, since the consent prompt does not identify each tab's profile. For duplicate
-names use `chrome-profile --open-directory` with the exact listed directory, and match the returned marker URL in
-`list_pages` before navigating. The native tab ID differs from a DevTools page ID. On Hyprland, use the desktop skill to
-focus the existing window and send `Control+t`; if the window is missing, stop.
+Each new worker asks for consent again, so keep one for the task and never add a debugging port or automation flags.
+When connecting fails, read the reported cause and reconnect once; never loop, click coordinates or fall back to
+OpenCLI.
 
-### Operate
+### Operating
 
-Run `chrome-devtools` commands sequentially (`chrome-devtools <command> --help`). Click and fill using current snapshot
-uids; refresh the snapshot after navigation or restart, since IDs and uids change, and check output for errors even on
-exit zero. For a stale connection or empty page list, reconnect once through the consent procedure and report a denial
-or unresolved failure; none of this permits probing OpenCLI.
-
-Navigate the owned task tab for links rather than opening a window. Bring the owned page forward before recording
-(`select_page --bringToFront true` for a background headless page), since background tabs may never produce a first
-frame, and stop recording before `chrome-devtools stop`. Read [knowledge](references/knowledge.md) for virtualized
-threads and nested scrolling.
-
-### Chrome Global and workers
-
-Chrome Global is the user's real logged-in Chrome (`~/.config/chrome-global`, several account profiles); prefer it for
-real accounts and bot-detecting sites (Google, banking, Cloudflare, PerimeterX), treat it as theirs, and never clobber
-their open tab. It connects via `--autoConnect` and each new session raises Chrome's Allow prompt: never replace that
-with an always-on debugging port or automation launch flags on the user's browser.
-
-Reuse the task's worker for its lifetime, since reconnecting creates another grant; do not expose a debugging port,
-change settings or keep workers across unrelated tasks. Serialize consent and commands within a worker; separate workers
-may run concurrently on their own tabs. Stopping a worker never closes the user's regular Chrome.
-
-A herdr pane, Rex pane or Codex thread owns its worker; subagents share their parent's. The completion hook closes that
-owner's headless worker and keeps an attached one 30 minutes after the last browser call to preserve consent between
-turns. A shell outside every pane shares one worker per user that no hook closes: stop it explicitly.
+Run `chrome-devtools` commands one at a time, with uids from the current snapshot, and read the output even on exit
+zero. Chat threads and long lists keep only visible nodes in the page, with no sign that anything is missing: scroll in
+steps, collect unique nodes and check the count. Server-driven pages scroll an inner element, not the window. A
+logged-out page can look like changed content. Bring a page to the front before recording it.

@@ -1,62 +1,40 @@
 ---
 name: ui
-description: Design and build user interfaces with taste. Use for layout, usability, visual design, copy, states, or critiquing one.
+description: Design, build or critique an interface; layout, usability, copy, states.
 ---
 
 ### Plan first
 
-An existing design system, a named reference or the user's own words outrank everything below: extend its components
-and tokens, never restyle what you were asked to fix. Otherwise write a short plan before any code and hold to it.
-Name who opens the screen, the one thing they came to do, and what they must see first at every width. Take one idea
-from the subject's own world, then derive four to six named colours, the typefaces and their roles, the composition,
-and one signature element people would describe to a friend. Reject a plan that would suit another product after
-renaming. When nobody set a look, take the bolder of two plans that both serve the person.
+An existing design system, a named reference or the user's words outrank everything below: extend its components, never
+restyle what you were asked to fix. Otherwise write a short plan and hold to it: who opens the screen, the one thing
+they came for, what they must see first at each width, four to six named colours, typefaces and their roles, and one
+signature element people would describe to a friend. Reject a plan that would suit another product after renaming. When
+nobody set a look, take the bolder of two that both work.
 
-### Question the expected form
+Name the assumption the usual screen rests on, such as alerts being a table, and what the person is really judging. Keep
+a new form only if it takes no more steps and explains itself. Change structure, never how controls behave.
 
-State the assumption the usual screen rests on (alerts are a table, settings a list, booking a form) and find what the
-person is really judging: time, distance, risk, sequence. Keep the new form only if it takes no more steps and
-explains itself. Disrupt structure, never controls: buttons, fields, links, keyboard use and undo behave as people
-expect.
+### Make it visible
 
-### Make the direction visible
+Let the lead colour own real area, load a display typeface with character, and draw the signature element in SVG, canvas
+or CSS from real content. A working tool shows its direction on the first screen while rows and forms stay dense and
+calm. With `$OBSIDIAN_HOME` set, read "What to steal" in the notes linked from
+`Second Brain/Atlas/Design & Digital Art MOC.md`: take the device, not the colours, and never copy artwork or quote a
+private note.
 
-Let the lead colour own real area, not one tinted button on a neutral page. Load a display typeface with character.
-Draw the signature element in SVG, canvas or CSS from real content, and break stacks of centred boxes with scale,
-overlap or asymmetry. A working tool carries the direction on its first screen while rows and forms stay dense and
-calm.
+Justify before using them: big-number tiles, grids of identical rounded cards, coloured edge stripes, small capitals
+over headings, purple gradients, cream with serif and terracotta, near-black with one neon accent, monospace as costume,
+emoji as icons. Replace one with something from your plan, not with grey.
 
-### Borrow taste
+### States
 
-When `$OBSIDIAN_HOME` is set, open `Second Brain/Atlas/Design & Digital Art MOC.md` and read `What to steal` in the
-notes it links. Take the device, not its colours. Never copy artwork or quote a private note in the page or a public
-repository. Saved art is mostly white on black: copying it gives every product the same dark page with one orange
-accent.
-
-### Refuse the default look
-
-Justify before using: tiles of big numbers above a table, grids of identical rounded cards, a coloured edge stripe,
-small capitals above headings. The same goes for purple gradients, cream paper with serif and terracotta, near-black
-with one neon accent, monospace as technical costume, emoji as icons. Replace a removed one with something from your
-plan, not grey and white.
-
-### Working content and states
-
-Emphasis is rare: mark exceptions and leave the normal state plain, say a fact once per row, one primary action per
-view. When people act on the worst item first, only that level gets a filled colour, named in words. Delete what the
-person would not miss. Recompose per width: on a phone the content they came for sits on the first screen. Design empty,
-loading, error, partial, very long and very many. Reserve space so late content never moves what someone is about to
-press, keep typed input on failure, keep filters and the open item in the URL, and set `color-scheme` with a dark theme.
-
-A button names its result; an error says how to fix it. Animate only to show where something came from, honour reduced
-motion, and let only the signature element move on its own, with a pause control past five seconds. Terminal interfaces
-rank with position and bold before colour, use the terminal's palette, honour `NO_COLOR`, and redraw on resize.
+Mark exceptions and leave the normal state plain, with one primary action per view. Design empty, loading, error,
+partial, very long and very many. Late content never moves what someone is about to press; keep typed input on failure
+and filters in the URL; set `color-scheme` with a dark theme and honour reduced motion. Terminal interfaces rank by
+position and bold before colour, honour `NO_COLOR` and redraw on resize.
 
 ### Look before you finish
 
-Never report an interface done from its source. Run `ui-look` on a web page (`--output`, `--widths`, `--scheme`,
-`--state`, `--full-page`) and open every screenshot, including each panel, form and error state. Its measurements
-catch overflow, contrast and small targets, not overlaps, emphasis, order or alignment. For native and terminal
-interfaces use the tool that controls them. Judge the first screenshot as a stranger: if the idea and signature are
-not obvious, push scale, colour or composition and look again. Put the longest real word into every width. Report
-which widths, states and actions you exercised and which you did not.
+Run `ui-look` on a page and open every screenshot, with each panel, form and error state and the longest real word at
+every width. It measures overflow, contrast and target size, not emphasis or order: judge those as a stranger would. Say
+which widths and states you exercised.

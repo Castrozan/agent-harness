@@ -27,11 +27,12 @@ Scripts are Python 3.12 run by Nix, without uv, venv or pip; bash only wraps, an
 ### Inputs, tools and secrets
 
 Inputs live in `repository/flake-assembly/dependencies/flake.nix`. Bump one only when asked, with
-`nix flake update dependencies/<name>`; a bare name only warns. Tools made of scripts are submodules under `tools/`: push
-inside, then commit the gitlink.
+`nix flake update dependencies/<name>`; a bare name only warns. Tools made of scripts are submodules under `tools/`:
+push inside, then commit the gitlink.
 
 Set up agenix without asking: encrypt under `secrets/`, register in `secrets/secrets.nix`, guard the consumer with
-`pathExists`, deploy. Clear state left by removed configuration with a one-off command per machine, never committed code.
+`pathExists`, deploy. Clear state left by removed configuration with a one-off command per machine, never committed
+code.
 
 ### Containers
 

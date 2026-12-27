@@ -1,23 +1,14 @@
 ---
 name: media-generation
-description: Generate images, speech, narration and movies through the personal media API (media-image, media-speech, media-movie).
+description: Generate images, speech, narration, movies with media-image and kin.
 ---
 
-### Interface
+### Using it
 
-Use `media-image`, `media-speech`, `media-movie` and `media-video` as the consumer boundary: read their help and
-discovery output for supported controls, and `media-movie schema` for scene inputs. Keep provider SDKs and credentials
-inside adapters. Films made from code belong to agent-api. `media-movie` assembles explicit scenes into an MP4; the
-directing pipeline owns scripts, editorial judgment and quality acceptance. Pick the native video API for trusted
-compiled compositions.
+`media-image`, `media-speech`, `media-movie` and `media-video` describe themselves through `--help` and `providers`;
+`media-movie schema` gives the scene format. Films made from code belong to `agent-api`.
 
-### Traps
-
-Inspect failed or interrupted operations and their child receipts before choosing another UUID: a new parent operation
-can charge again for assets the failed one already generated. Account usage snapshots are observations, not
-reservations. Movie assembly does not establish creative quality or check that narration expresses the requested
-feeling, so inspect the finished artifact against the script. Available timestamps do not imply captions are burned in;
-discovery states whether captions and music are assembled.
-
-Provider API credentials have their own billing; an interactive image tool in an agent session does not provide a
-headless API credential. Keep unknown dollar charges unknown until reconciled with provider evidence.
+After a failure inspect the operation and its children before choosing a new UUID: a new parent can charge again for
+assets already made. Assembly checks nothing creative, so watch the result against the script. Timestamps do not mean
+captions were burned in. An interactive image tool gives no headless credential. Report a cost as unknown until the
+provider confirms it.

@@ -1,42 +1,33 @@
 ---
 name: instructions
-description: Write or edit any file that instructs an AI, such as SKILL.md, agent definitions, CLAUDE.md, AGENTS.md and subagent briefs.
+description: Write or trim a SKILL.md, CLAUDE.md, AGENTS.md or subagent brief.
 ---
 
 ### What earns its tokens
 
-Keep a sentence only if a capable model would act differently without it: traps that fail silently, constraints the source
-does not show, the user's preferences, reasons behind a surprising choice. Cut what `--help`, the code or common knowledge
-says. State intent and patterns, not copies of paths, syntax or numbers that will change; a stale instruction is worse
-than none. Add a "do not" only for a concrete trap code cannot prevent, naming what goes wrong.
-
-After writing, test every section: would behavior change without it, and could fewer words do the same?
+Keep a sentence only if a capable model would act differently without it: silent traps, constraints the source hides,
+the user's preferences, the reason behind a surprising choice. Cut what `--help`, the code or common knowledge says, and
+anything that goes stale. Add a "do not" only for a real trap, naming what goes wrong. Then test each section: would
+behavior change without it, and would fewer words do?
 
 ### Format
 
-Write `###` headings with unique anchors over prose, using only inline code and inline links: no lists, tables, bold or
-fences. Wrap at 120 characters, at most six lines per paragraph, 20 per section and 150 per file. Write steps inline as
-"1) text; 2) text". Resolve links from the containing file. Give any output you expect from an agent a template naming its
-fields in order.
+`###` headings over prose with only inline code and links, 120 columns, at most six lines a paragraph. When you expect
+output, give a template naming its fields in order.
 
-### Skills
-
-Skills live at `skills/<group>/<name>/SKILL.md`, optional chapters in `references/`, code in `scripts/`. Every description
-loads into every session: at most 130 characters, saying what it does and the words that should trigger it, without a
-colon followed by a space, which breaks the YAML. Put exact commands in the script's `--help`. Split out a chapter only
-when most uses do not need it.
-
-### CLAUDE.md and AGENTS.md
-
-These load into every session below them. Hold only policy and local facts every session needs, stated so they survive a
-rewrite of the code; route the rest to a skill.
+A skill is `skills/<group>/<name>/SKILL.md`, with `references/` only for what most uses skip and `scripts/` for code
+whose `--help` holds the exact commands. Its description loads into every session: at most 80 characters of the words
+that should trigger it, without a colon followed by a space, which breaks the YAML. CLAUDE.md and AGENTS.md hold only
+what every session below them needs.
 
 ### Subagent briefs
 
-The agent knows nothing you know. Give it the goal, what you ruled out, constraints, paths, the skills to load and the
-shape and length of its report. Hand a lookup the exact command, an investigation the question. Never delegate the
-understanding: "based on your findings, fix it" means your analysis is unfinished.
+The agent knows nothing you know: give the goal, what you ruled out, constraints, paths, and the shape and length of its
+report. Give a lookup the exact command, an investigation the question. "Based on your findings, fix it" means your own
+analysis is unfinished.
 
-### Refining with the user
+### Refining a file with the user
 
-To refine an existing file together, read [refine](references/refine.md).
+Number its sentences continuously in one table per section: index, sentence verbatim, category (action, exception,
+scope, wisdom, mixed) and the act it causes. Give counts, not a verdict. Then drop, rewrite or move by number as the
+user says, first searching for whatever links to the sentence, and warning when a rule has no other home.

@@ -1,34 +1,20 @@
 ---
 name: agent-api
-description: Make videos, promos and animated explainers from code, or use private APIs for scraping, transcription, compute jobs.
+description: Make videos and animated explainers; scrape, transcribe, compute jobs.
 ---
 
-### Consumer boundary
+### Capabilities
 
-Use `agent-api` for private provider capabilities. Choose from its live discovery and inspect the selected input
-schema; keep provider credentials and SDKs inside adapters. A configured account does not establish free quota or an
-authorized generation budget.
+`agent-api` fronts private providers: list its capabilities, read the chosen one's schema, then run it. A configured
+account does not mean free quota or permission to spend.
 
-### Films
-
-For any video, run the `film.guide` capability first, even when the request names a tool. Without input it lists the
-styles: `story` for places, characters and 3D scenes, or `motion` for type, shapes and diagrams. Run it again with
-that `style` and follow the returned guide with the `media-film` command. Use
-[media-generation](../../media/media-generation/SKILL.md) instead only for photographic footage or another voice.
-
-### Directives
-
-A directive is the user's standing order with a fixed set of targets, such as the host that runs compute jobs. List
-directives through the gateway before heavy work they govern, and change one only when the user asks.
+For any video run `film.guide` first, even when the request names a tool: pick `story` for places and characters or
+`motion` for type and diagrams, and follow the guide it returns with `media-film`. Use `media-generation` only for
+photographic footage or another voice.
 
 ### Compute jobs
 
-When compute placement names another host, submit a command as a compute job only when it should run over a minute or
-would strain this machine, and its inputs are reachable from that host; otherwise run it here. Size memory, CPU and
-runtime limits in the request, because the defaults fit a small single-core job. A job receives none of the session's
-environment or files, so it brings its tools itself. Follow it through status and logs, then cancel it, because a
-finished job holds its unit until cancelled.
-
-### Browser context
-
-Use the [browser skill](../../workstation/browser/SKILL.md) when the task depends on an authenticated browser session.
+Submit a command only when compute placement names another host and it would run over a minute or strain this machine.
+The job receives nothing from this session, neither files nor environment, so everything it needs must be reachable from
+that host. Size memory, CPU and time in the request, because the defaults fit one small core. Cancel it once read: a
+finished job holds its unit.

@@ -1,35 +1,25 @@
 ---
 name: desktop
-description: Control native desktop apps, keyboard, mouse, screenshots, window recording, clipboard and media on macOS and Linux/Wayland.
+description: Control native apps, mouse, keyboard, media; screenshots, recording.
 ---
 
 ### Rules
 
-Never browse through computer use, even to reproduce a real click: pages belong to the `browser` skill. A PreToolUse
-guard denies browser-targeted calls. Screenshot before typing into whatever window is focused, and never type secrets
-into unverified windows.
+Pages belong to the `browser` skill, even to reproduce a real click. Look before typing into whatever is focused, never
+type secrets, and check the result after each action.
 
-On macOS use the `desktop-computer-use` MCP; set `front: true` on a step only when the user agrees, since it takes their
-focus and pointer. The agent host needs macOS Accessibility and Screen Recording grants that installation cannot give.
-For app traps read [knowledge](references/knowledge.md).
+### Tools
 
-On Hyprland run `hypruse` from the shell (`hypruse VERB --help` is the ground truth). Start with `hypruse desktop` and
-act on window addresses (`click_ui NAME --window ADDR`, `--window ADDR` on every `keyboard` call). Agents share `marks`
-numbering, so run `marks` right before `click_ui --mark N`. A capture prints an image path: read that file. Exit 3 is a
-final refusal to report, never to route around.
+On macOS use the `desktop-computer-use` MCP; `front: true` takes the user's focus, so ask first. On Hyprland use
+`hypruse VERB --help`: start with `hypruse desktop`, act on window addresses, and run `marks` right before
+`click_ui --mark N`, since agents share the numbering. Exit 3 is a refusal, not something to route around.
+`scripts/media-control.sh` drives players on both.
 
-Verify the visible result after every action. `hypruse clipboard` needs `HYPRUSE_CLIPBOARD=1`.
-`scripts/media-control.sh` (status, play, pause, toggle, next, previous, volume VALUE, list; `--player NAME`) drives
-MPRIS on Linux and Music.app on macOS and needs `DBUS_SESSION_BUS_ADDRESS`; volume is 0.0-1.0 with `+`/`-` for relative,
-and Brave and Chrome ignore MPRIS volume.
+`window-recording VERB --help` records one macOS window without raising it. It cannot see browser tool clicks, so
+`move`, `click`, then act. A take can freeze and still report success: extract frames and look. Hide secrets at their
+source, because blur can leave text readable.
 
-### Window recording
+### Traps
 
-On macOS `window-recording` saves one window as an MP4 that zooms on each click (`window-recording VERB --help`). Get
-the ID from `windows`, then `start`, act, `stop`, which prints the path. Never raise the window or take the user's focus
-for a take. `desktop-computer-use` draws its own clicks into the recording, so only act; the recorder does not see
-browser tool clicks, so for each call `move`, `click`, then perform it.
-
-Coordinates are fractions of the whole window, title bar included. A take can freeze and still report success without a
-`warning`: extract frames after each action and look at them, and never use the video as the only QA proof. Record a
-window with harmless content; `--blur` can leave large text readable, so hide secrets at their source.
+A macOS window list includes one empty borderless window per Space, so counting windows proves nothing. A Mac over SSH
+cannot capture rendered windows. Hammerspoon timers must be held in a global or they are collected.

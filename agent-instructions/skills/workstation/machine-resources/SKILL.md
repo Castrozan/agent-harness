@@ -1,10 +1,9 @@
 ---
 name: machine-resources
-description: Diagnose and reduce CPU, memory, swap, disk and process load on this machine when it is slow, hot or swapping.
+description: Find and cut CPU, memory, swap or disk load on a slow machine.
 ---
 
 ### Optimize, never remove
 
-Never close, stop or kill the apps, browsers, agent sessions or tools the user works with to free resources. Find why
-each consumer costs what it does, measure process families before and after, and cut that cost where its configuration
-is owned: duplicated children, leaks, polling, oversized caches and idle workers.
+Never close, stop or kill the apps, browsers, sessions or tools the user works with to free resources. Find why each one
+costs what it does, measure its process family before and after, and fix the cause where its configuration lives.

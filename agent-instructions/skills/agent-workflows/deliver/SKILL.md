@@ -1,51 +1,27 @@
 ---
 name: deliver
-description: Drive a large software goal end to end, from investigation and design to a goal prompt and execution. Also cron goal prompts.
+description: Plan and prove a large software goal; write goal and cron prompts.
 ---
 
-### Scope
+### Plan
 
-Use this for a large multi-step goal: a feature program, a migration, remediating many findings. For a one-off task
-just do it. Deliver working software with value banked at every step, never a big-bang finish.
+For work of many steps only. Check the brief against the code, then derive the steps from this goal: cover risky paths
+first, slice vertically, and name the invariants and the decisions that are irreversible or the owner's. Each increment
+works on its own. Keep one tracker, in `deep-work` or the repository's own. For several agents, load `process-design`.
 
-### Plan from evidence
+`/goal` is typed by the human only. Hand over the prompt and the tracker, then stop.
 
-Read the authoritative material and verify the brief against reality. Keep the design provisional. Derive steps from
-this goal, never a template: build the regression net risky paths need, slice vertically by dependency and risk, name
-the invariants and the irreversible or owner-only decisions, and define done per increment. When the process spans
-several agents or parallel phases, load `process-design` first.
+### Execute
 
-### Goal prompt and launch
-
-Persist the plan to a durable tracker, a deep-work workspace or the repository's equivalent, and keep it the single
-source of live state. Then write one self-contained launch brief per the goal prompt rules below that points at the
-tracker instead of restating it.
-
-Launching is human only: `/goal` is reserved for the human and the agent never invokes it, directly or through any
-tool. Finish the goal prompt and tracker, hand the human the brief, and stop. Execution resumes after a human launches
-it.
-
-### Execute and prove
-
-Run each slice through one evidence loop: the smallest failing reproducer or testable contract, the smallest
-reversible diff, verification of the evidence that decided it, one cohesive commit, a tracker update. Parallelize only
-independent breadth. Verify as close to the real app, UI or end-to-end path as the change needs. Never report done
-from an agent's self-report or a summary; inspect the artifact and observed behavior. Surface owner-only or
-irreversible decisions before crossing them.
+For each slice: the smallest failing reproduction, the smallest reversible change, evidence as close to the real app as
+the change allows, one commit, a tracker update. Judge the artifact, never an agent's report of it.
 
 ### Goal prompts
 
-A cron, routine, remote-trigger or headless run receives one string and no follow-up turn, so the prompt is the whole
-brief. Make it one physical line: no newlines, markdown or fences, because many fields silently truncate at a line
-break. Keep it under 3500 characters; the field rejects past 4000. When over, cut context the agent can rediscover at
-runtime before the goal or success criteria.
+A goal, cron or headless run gets one string and no follow-up, so the prompt is the whole brief. Write one physical
+line, without markdown, under 3500 characters: many fields cut at a newline and reject past 4000. Join labelled segments
+in order, dropping empty ones: ROLE, OBJECTIVE, CONTEXT, APPROACH, CONSTRAINTS, SUCCESS, OUTPUT.
 
-Join uppercase labeled segments with a period, in this order and dropping any that adds nothing: ROLE, OBJECTIVE,
-CONTEXT, APPROACH, CONSTRAINTS, SUCCESS, OUTPUT. OBJECTIVE is one imperative sentence, one goal per prompt. CONTEXT
-holds only what the agent cannot discover: identifiers, paths, accounts, prior decisions. SUCCESS is an observable
-condition the work satisfies, not a verdict.
-
-State the goal, never its answer. Directing the approach is fine; biasing the outcome ("confirm X is faster") is not.
-The prompt runs unattended and repeatedly with zero memory of this conversation, so prefer "today" or "the latest run"
-over hardcoded dates, and resolve every referent from the prompt or a runtime lookup. Deliver it as a single fenced
-block, then state the character count; the content stays one line inside the fence.
+State one goal without hinting at the outcome, only context the agent cannot discover, and success as an observable
+condition. It may run repeatedly with no memory, so write "the latest run", never a date. Deliver it in one fence with
+its character count outside.
