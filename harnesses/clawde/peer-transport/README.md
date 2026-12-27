@@ -59,6 +59,5 @@ replies through its local command tool on the desktop machine whose label equals
 tools allowed. A routine that only wakes the chat leaves every task to time out.
 
 A missing or unreadable `urlFile`, an unreadable declared `secretFile`, a non-2xx answer (redirects included), a
-connection error or a 5 s timeout fail the task with 502; no reply within `replyTimeoutSeconds` fails it too. Only https URLs are accepted, plus plain http to loopback; redirects are never followed and proxies never used. Any
-change to the transport source or the clawde-a2a service environment makes home-manager restart the daemon, which loses
-the mailboxes above; changing remote peers needs no restart.
+connection error or a 5 s timeout fail the task with 502; no reply within `replyTimeoutSeconds` fails it too. Only https URLs are accepted, plus plain http to loopback; redirects are never followed and proxies never used. A
+change to the transport source or the clawde-a2a service environment restarts the daemon and loses the mailboxes.
