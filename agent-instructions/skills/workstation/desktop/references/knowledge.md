@@ -5,8 +5,8 @@ empty name) for some apps, so a window count says "has windows" for an app with 
 running-applications list comes from run-loop notifications, so a daemon polling with a bare sleep returns exited
 processes.
 
-The accessibility window filter under-reports after a config reload and comes back empty during a Space transition.
-Never delete or rewrite persisted assignments based on such a result, which collapses every window onto one workspace.
+After a config reload, Hammerspoon's window filter misses windows in other Spaces until each is used. Never delete or
+rewrite persisted assignments because a window is absent from it.
 
 ### Hammerspoon and app settings
 
