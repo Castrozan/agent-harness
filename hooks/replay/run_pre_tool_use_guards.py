@@ -92,7 +92,7 @@ def judge(dispatcher, dispatch, hook_input: dict, surface: str) -> dict:
     return results
 
 
-def hook_input_of(line: str) -> dict:
+def payload_of(line: str) -> dict:
     call = json.loads(line)
     identity = hashlib.blake2b(line.encode(), digest_size=8).hexdigest()
     return {
@@ -105,6 +105,15 @@ def hook_input_of(line: str) -> dict:
     }
 
 
+def answer_to(dispatcher, dispatch, line: str) -> dict:
+    sys.stdin = io.StringIO(json.dumps(payload_of(line)))
+    try:
+        hook_input = dispatch.dispatched_hook_input_or_exit(("PreToolUse",))
+    except SystemExit:
+        return {FINAL_ANSWER: {"verdict": "unread", "text": ""}}
+    return judge(dispatcher, dispatch, hook_input, json.loads(line)["harness"])
+
+
 def main() -> None:
     os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp()
     sys.dont_write_bytecode = True
@@ -112,12 +121,8 @@ def main() -> None:
     import hook_dispatch
 
     dispatcher = __import__(DISPATCHER_MODULE)
-    answers = sys.stdout
     for line in sys.stdin:
-        hook_input = hook_input_of(line)
-        surface = json.loads(line)["harness"]
-        results = judge(dispatcher, hook_dispatch, hook_input, surface)
-        print(json.dumps(results), file=answers)
+        print(json.dumps(answer_to(dispatcher, hook_dispatch, line)))
 
 
 if __name__ == "__main__":
