@@ -1,0 +1,16 @@
+{
+  "surfaces": [
+    {
+      "name": "pre-tool-use-guards",
+      "paths": [
+        "hooks/runtime/pre-tool-use",
+        "hooks/runtime/common",
+        "hooks/runtime/nix-rebuild",
+        "hooks/integrations/opencode/policy-transport",
+        "hooks/replay"
+      ],
+      "inputs": ["replay", "transcripts"],
+      "runner": ["python3", "hooks/replay/run_pre_tool_use_guards.py"]
+    }
+  ]
+}
