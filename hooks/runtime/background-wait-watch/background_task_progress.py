@@ -76,6 +76,7 @@ def snapshot_task(
         member
         for process in process_table.process_by_id.values()
         if process.parent_id in session_process_ids
+        and process.process_id not in session_process_ids
         and _runs_command(process.command, task.get("command", ""))
         for member in process_table.tree_under(process.process_id)
     ]
