@@ -1,44 +1,52 @@
 ---
 name: desktop
-description: Control native desktop apps, keyboard, mouse, screenshots, window video recording, clipboard, and media on macOS and Linux/Wayland. Use for non-browser GUI interaction or local media.
+description: Control native desktop apps, keyboard, mouse, screenshots, window recording, clipboard and media on macOS and Linux/Wayland.
 ---
 
-### Native app computer use
+### Rules
 
 Never browse through computer use, even to reproduce a real click: pages belong to the `browser` skill. A PreToolUse
-guard denies browser-targeted calls; the rule also binds untargeted calls it cannot see.
+guard denies browser-targeted calls and also binds untargeted calls it cannot see. Screenshot before typing into
+whatever window is focused, and never type secrets into unverified windows.
 
-On macOS, use the shared `desktop-computer-use` MCP: `windows` lists windows, `open` starts an app behind the others,
-`view` shows controls with refs, and `act` performs several steps in one call and reports what changed. Prefer refs and
-names over places, and use `look` only for what words do not show. The terminal or agent host needs macOS Accessibility
-and Screen Recording grants; installation alone cannot grant them.
+On macOS use the `desktop-computer-use` MCP (`windows`, `open`, `view`, `act`). It works behind the user's windows; set
+`front: true` on a step only when the user agrees, because it takes their focus and pointer. The agent host needs
+macOS Accessibility and Screen Recording grants; installation alone cannot grant them. For macOS traps read
+[knowledge](references/knowledge.md).
 
-It works behind the user's windows. A pop-up menu still draws on screen. Set `front: true` on a step only when the user
-agrees, because it takes their focus and pointer.
+On Hyprland run `hypruse` from the shell; `hypruse VERB --help` is the ground truth. Start with `hypruse desktop`, act
+on window addresses (`hypr` and `launch` for windows, `click_ui NAME --window ADDR` for named controls, `--window ADDR`
+on every `keyboard` call). Agents share `marks` numbering, so run `marks` right before `click_ui --mark N`. A capture
+prints an image path and geometry: read that file to see it. Exit 3 is a final refusal to report, never to route
+around. Verify the visible result after every action. `hypruse clipboard` needs `HYPRUSE_CLIPBOARD=1`.
 
-On Hyprland, run the `hypruse` CLI from the shell; `hypruse VERB --help` is the ground truth for flags. Start with
-`hypruse desktop` and act on window addresses: `hypr` and `launch` for windows, `click_ui NAME --window ADDR` for a
-named control, `--window ADDR` on every `keyboard` call. Agents share the `marks` numbering, so run `marks` right before
-`click_ui --mark N`. A capture prints an image path and its geometry; read that file to see it. Exit 3 is a final
-refusal to report, never to route around. Verify the visible result after every action.
+### Linux helper scripts
 
-### Cross platform capability routing
+Wayland-only except where noted; they need the compositor socket (the scripts set `WAYLAND_DISPLAY=wayland-1` and
+`XDG_RUNTIME_DIR` but fail silently from a container or SSH session without it). `scripts/clipboard.sh read|write|watch
+[--type MIME]` (watch runs until interrupted; never in unattended one-shot automation). `scripts/keyboard.sh type
+"text"` or `key "ctrl+s"` through wtype: key names are XKB keysyms (common aliases are normalized), it does not work in
+X11 or headless sessions, and browser typing belongs to the browser skill. `scripts/mouse.sh click X Y [--button
+left|right|middle] [--double]`, `move`, `scroll DIRECTION [AMOUNT]`, `drag X1 Y1 X2 Y2` use ydotool with absolute
+pixels from the top-left of the virtual display spanning all monitors, work on X11 too, and need the user in the
+`input` group or ydotoold as root; screenshot first, never click blindly.
 
-For full, region, or active-window screenshots, read [screenshot](references/screenshot.md). For clipboard read, write,
-or watch, read [clipboard](references/clipboard.md); watch is Linux-only. For playback and volume through MPRIS on Linux
-or system audio and Music.app on macOS, read [media control](references/media-control.md).
+`scripts/screenshot.sh [--region|--active] [--output PATH]` uses grim: `--region` is interactive slurp and `--active`
+fails without a focused window, so neither suits unattended runs. `scripts/media-control.sh` (status, play, pause,
+toggle, next, previous, volume VALUE, list; `--player NAME`) drives MPRIS on Linux or Music.app and system audio on
+macOS. It needs `DBUS_SESSION_BUS_ADDRESS`, which containers without D-Bus lack. Run `list` first when several players
+run; volume is 0.0-1.0 with `+`/`-` prefix for relative; Brave and Chrome ignore MPRIS volume, so use system volume.
 
-### Window video routing
+### Window recording
 
-To record a demo or evidence video of a macOS window, read [window recording](references/window-recording.md).
+On macOS `window-recording` saves one window as an MP4 that zooms on each click; `window-recording VERB --help` owns
+the flags. Get the ID from `windows`, then `start`, act, `stop`, which prints the saved path. The window may stay behind
+others: never raise it or take the user's focus for a take. The recorder does not see browser tool clicks or
+`desktop-computer-use` clicks in other windows: for each, call `move`, then `click`, then perform the action.
+Coordinates are fractions of the whole window, title bar included, so page viewport fractions land too high until you
+add that offset.
 
-### Linux wayland capability routing
-
-For keyboard input through wtype, read [keyboard](references/keyboard.md). For mouse clicks, movement, scrolling, or
-dragging through ydotool, read [mouse](references/mouse.md).
-
-### Macos debugging routing
-
-For macOS desktop traps that cost real debugging: window and application queries that report confidently wrong state,
-accessibility under-reporting, Hammerspoon probe pitfalls, applications that rewrite their own settings, and the absence
-of screen capture over SSH; read [knowledge](references/knowledge.md).
+A take can freeze for a moment on a busy machine and still report success without a `warning`: extract frames after
+each action and look at them before presenting, and never use the video as the only proof for QA. A high
+`largest_source_gap_ms` is only a hint, since a still window also raises it. Record a window with harmless content;
+`--blur` can leave large text readable, so hide secrets at their source.
