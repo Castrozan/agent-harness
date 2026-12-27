@@ -36,8 +36,7 @@ its thresholds.
 ## Model and effort
 
 The model is runtime-owned: `model` stays in the mutable `settings.json` across rebuilds, the `claude` wrapper passes no
-`--model`, and an agent needing another model passes `--model` at launch. `/model <alias>` switches mid-session with the
-history intact. Claude Code has no autonomous model switching beyond `opusplan`.
+`--model`, and an agent needing another model passes `--model` at launch. `/model <alias>` keeps the history.
 
 ## Cost and cache
 
