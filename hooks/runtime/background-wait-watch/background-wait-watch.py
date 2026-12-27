@@ -18,8 +18,8 @@ from interactive_session_detection import (
 )
 from process_table import current_process_table
 
-FIRST_QUIET_WINDOW_SECONDS = 180
-LONGEST_QUIET_WINDOW_SECONDS = 2880
+FIRST_QUIET_WINDOW_SECONDS = 60
+LONGEST_QUIET_WINDOW_SECONDS = 3840
 RESUMPTION_CHECK_SECONDS = 15
 WAKE_EXIT_CODE = 2
 TURN_ENTRY_TYPES = ("user", "assistant")
@@ -121,7 +121,7 @@ def stayed_idle_for(seconds: int, transcript_path: str, stopped_at: datetime) ->
 
 def stall_report(tasks: list[dict], snapshots: dict, quiet_seconds: int) -> str:
     lines = [
-        f"Nothing you are waiting on has progressed for {quiet_seconds // 60} minutes: "
+        f"Nothing you are waiting on has progressed for {quiet_seconds} seconds: "
         "no output, no processor use, no change in what it waits for."
     ]
     lines += [

@@ -113,7 +113,7 @@ def _clipped(command: str) -> str:
 
 def describe_blockage(snapshot: TaskSnapshot) -> str:
     if not snapshot.process_ids:
-        return "no process of it is left"
+        return "none of its processes could be found"
     leaves = "; ".join(
         f"pid {leaf.process_id} `{_clipped(leaf.command)}`"
         for leaf in snapshot.leaves[:MAXIMUM_REPORTED_LEAVES]
