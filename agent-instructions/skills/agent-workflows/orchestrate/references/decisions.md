@@ -19,10 +19,10 @@ mark irreversible or `human_only` cards, never treat your relay as Lucas's conse
 
 ### Relaying and watching
 
-`orchestrator relay` sends only what a session cannot learn itself: Lucas's words verbatim, or one fact, such as the one
-that shows a gap, never the fix. When a recommendation lacks context you hold, send that and wait for the revised
-heartbeat before telling Lucas. Record every ask and fact he gives with `orchestrator ledger`; close an ask only on live
-evidence.
+`orchestrator relay` sends only what a session cannot learn itself: Lucas's words verbatim with `--words`, or one
+missing fact with `--fact`, never the fix. When a recommendation lacks context you hold, send that and wait for the
+revised heartbeat before telling Lucas. Record every ask and fact he gives with `orchestrator ledger`; close an ask only
+on live evidence.
 
 Run `orchestrator watch` in the background and restart it when it expires. On `TIMEOUT`, or a stale, silent or blocked
 session, run `orchestrator relay <session> --status-check`, and tell Lucas about one that times out twice. After
@@ -31,10 +31,11 @@ launch.
 
 ### Deciding as Lucas
 
-For each card read `orchestrator user list`. When a directive covers it, answer `--by orchestrator --directive <id>`.
-Escalate human-only, irreversible or uncovered cards with `orchestrator decision escalate <id> --reason --missing`, and
-show them in the round, never in a question tool. Use `--by human` only for an option he named, with his releasing words
-in `--human-said` when the card is human-only or escalated. When he takes a session over, run
+For each card read `orchestrator user list`. When a directive covers it, run
+`orchestrator decision answer <id> --by orchestrator --directive <id>`, which also notifies the session. Escalate
+human-only, irreversible or uncovered cards with `orchestrator decision escalate <id> --reason --missing`, and show them
+in the round, never in a question tool. Use `--by human` only for an option he named, with his releasing words in
+`--human-said` when the card is human-only or escalated. When he takes a session over, run
 `orchestrator handover <pane>` and leave it alone until he gives it back.
 
 After each escalation he answers, each override and each `DONE`, run `orchestrator learn scan`, infer the preference

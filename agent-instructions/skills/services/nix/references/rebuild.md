@@ -22,6 +22,5 @@ scripts another app or edits an app bundle from `backend_after_switch`, or it ha
 When a new secret does not decrypt but older ones do, the agenix agent is looping on a stale temporary file its log
 names: remove it and kickstart the agent. Recipients are each machine's `~/.ssh/id_ed25519.pub`, not the host key.
 
-Phase seconds are in `~/.local/state/dotfiles/rebuild-memory/history.jsonl`. A package whose `src` filters a flake input
-copies it on every commit: override `src` with the input itself. Guard a new `home.activation` step with
-`pkgs.runWhenChanged`.
+A package whose `src` filters a flake input copies it on every commit: override `src` with the input itself. Guard a new
+`home.activation` step with `pkgs.runWhenChanged`.

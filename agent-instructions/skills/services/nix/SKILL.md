@@ -5,12 +5,12 @@ description: This repo's Nix, file placement, secrets, rebuild, containers.
 
 ### Placement
 
-A module lives in `machine-configuration/<domain>/<capability>/` with its config and `scripts/`; the suffix `-nixos`,
-`-nix-darwin` or `-home-manager` names how it deploys. Machines live in `machine-configuration/machines/<alias>/`, where
-`home.nix` only imports; private values in `private-configuration/`, which mirrors the domains. A new host is one more
-factory call in `repository/flake-assembly/outputs.nix`, never a list or a scan. Take `isNixOS` and `isDarwin` as
-arguments and guard with `lib.mkIf`. A harness change reaches Claude Code, Codex and OpenCode together, then Pi. Read
-`tools/neovim/KEYMAPS_POLICY.md` before any Neovim keybind.
+A module lives in `machine-configuration/<domain>/<capability>/` with its config and `scripts/`; the Nix file's suffix
+`-nixos`, `-nix-darwin` or `-home-manager` names how it deploys. Machines live in
+`machine-configuration/machines/<alias>/`, where `home.nix` only imports; private values in `private-configuration/`,
+which mirrors the domains. A new host is one more factory call in `repository/flake-assembly/outputs.nix`, never a list
+or a scan. Take `isNixOS` and `isDarwin` as arguments and guard with `lib.mkIf`. A harness change reaches Claude Code,
+Codex and OpenCode together, then Pi. Read `tools/neovim/KEYMAPS_POLICY.md` before any Neovim keybind.
 
 ### Live files
 
