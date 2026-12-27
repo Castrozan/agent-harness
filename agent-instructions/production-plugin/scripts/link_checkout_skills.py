@@ -21,11 +21,8 @@ def link_checkout_skills(bundle: Path, manifest: dict) -> None:
         if not generated_skill.is_dir():
             raise ValueError(f"generated skill is missing: {skill_path}")
         replace_with_link(generated_skill, checkout_path)
-        opencode_skill = opencode / "skills" / generated_skill.name
-        if opencode_skill.exists():
-            replace_with_link(opencode_skill, checkout_path)
 
-    skill_parents = [plugin, plugin / "library", opencode]
+    skill_parents = [plugin, plugin / "library", bundle / ".opencode"]
     for skill_parent in skill_parents:
         for name, checkout_path in manifest["skillCategories"].items():
             replace_with_link(skill_parent / name, checkout_path)
