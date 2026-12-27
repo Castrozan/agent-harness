@@ -21,8 +21,9 @@ duplicated policy and pointers across core, project context, skills, agents, hoo
 
 4\) long scripts embedded in nix, compatibility shims, aliases, re-exports, bash used for stateful logic, and unguarded
 platform-specific configuration; 5) committed private submodule gitlinks that point to unpushed commits, orphaned agent
-sessions, settings seed ownership gaps, and flake evaluations that omit required submodules; 6\) real defects: inverted or off-by-one comparisons, wrong boolean operators, dropped negations, wrong defaults or
-constants, and broken empty-input handling.
+sessions, settings seed ownership gaps, and flake evaluations that omit required submodules; 6) real defects: inverted
+or off-by-one comparisons, wrong boolean operators, dropped negations, wrong defaults or constants, and broken
+empty-input handling.
 
 ### Coverage exclusions
 
