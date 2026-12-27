@@ -41,8 +41,7 @@ with an always-on debugging port or automation launch flags on the user's browse
 
 Reuse the task's worker for its lifetime, since reconnecting creates another grant; do not expose a debugging port,
 change settings or keep workers across unrelated tasks. Serialize consent and commands within a worker; separate workers
-may run concurrently on their own tabs. Stopping a worker disconnects attached Chrome and closes a worker-launched
-headless browser, never the user's regular Chrome. A throttled background tab can delay rendering until visible.
+may run concurrently on their own tabs. Stopping a worker never closes the user's regular Chrome.
 
 A herdr pane, Rex pane or Codex thread owns its worker; subagents share their parent's. The completion hook closes that
 owner's headless worker and keeps an attached one 30 minutes after the last browser call to preserve consent between
