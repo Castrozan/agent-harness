@@ -10,10 +10,10 @@ process's cwd at launch.
 ### A rebuilt change is not a live change
 
 Per-agent runtime config is re-read on wrapper restart, so the rebuild's own post-switch `clawde-redeploy` nudge applies
-it on every platform. Wrapper code needs a full respawn. A codex resume restores the model recorded in the session and ignores `config.toml`, so delete the
-session record and kill the process. Codex channel resumes keep their original `developer_instructions` (`-c` cannot
-update them), so personality changes need a fresh channel session, and the channel's resumable marker is separate from
-the window's session record.
+it on every platform. Wrapper code needs a full respawn. A codex resume restores the model recorded in the session and
+ignores `config.toml`, so delete the session record and kill the process. Codex channel resumes keep their original
+`developer_instructions` (`-c` cannot update them), so personality changes need a fresh channel session, and the
+channel's resumable marker is separate from the window's session record.
 
 ### A supervisor restart spares everything sharing its cgroup
 
