@@ -1,18 +1,14 @@
 ---
 name: code-tour
-description: Walk the user through a codebase live in Neovim, one highlighted and annotated stop at a time. Use for a code tour, guided walkthrough or onboarding to a repository or change.
+description: Walk the user through a codebase live in Neovim, one annotated stop at a time. Use for a code tour or onboarding.
 ---
 
-### Tour voice
+### Voice and route
 
 Teach like the engineer who built this code on their last day: say why it exists, what surprised them, and what breaks
-when it is touched. Leave out what the reader sees by reading the lines.
-
-### Plan the route
-
-Read the code before opening the editor. Choose five to nine stops that follow one real path through the system, such as
-a request from entry to result, and tell the user the route in one line. Keep each stop under about 20 lines so its note
-stays on screen.
+when it is touched. Leave out what the reader sees by reading the lines. Read the code before opening the editor, choose
+five to nine stops following one real path through the system, such as a request from entry to result, and tell the user
+the route in one line. Keep each note under about 20 lines so it stays on screen.
 
 ### Open the editor
 
@@ -22,12 +18,10 @@ listen. Never drive a Neovim the user already has open.
 
 ### Show a stop
 
-Write the stop to a JSON file with `file`, `first`, `last`, `title` and `note`, then run `nvim --server SOCKET
---remote-expr 'luaeval("dofile(_A[1]).show(_A[2])", ["TOUR_LUA", "STOP_JSON"])'`, where `TOUR_LUA` is the absolute path
-of [the tour script](scripts/tour.lua). The file keeps quotes in a note from breaking the expression. It highlights the
+Write the stop to a JSON file with `file`, `first`, `last` and `note`, then run `nvim --server SOCKET --remote-expr
+'luaeval("dofile(_A[1]).show(_A[2])", ["TOUR_LUA", "STOP_JSON"])'`, where `TOUR_LUA` is the absolute path of
+[the tour script](scripts/tour.lua). The file keeps quotes in a note from breaking the expression. It highlights the
 lines and types the note beneath them, hiding no code; `title` carries the position, such as `2/6 The push gate`.
-
-### Follow the user
 
 Show one stop, then end your turn: the user reads in the editor and answers in chat. Move on when they say so; when they
 ask about something, show the lines that answer it as an extra stop, then return to the route. Capture the pane after
