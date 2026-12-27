@@ -2,34 +2,16 @@
 
 from __future__ import annotations
 
-import os
 import sys
 
-hook_script_directory = os.path.dirname(os.path.realpath(__file__))
-hooks_root_directory = os.path.dirname(hook_script_directory)
-for importable_directory in (
-    hook_script_directory,
-    os.path.join(hooks_root_directory, "common"),
-    os.path.join(hooks_root_directory, "regex-program-cache"),
-    os.path.join(hooks_root_directory, "session-start"),
-    os.path.join(hooks_root_directory, "supervised-session"),
-):
-    if os.path.isdir(importable_directory) and importable_directory not in sys.path:
-        sys.path.insert(0, importable_directory)
-
-import compiled_regex_program_cache  # noqa: E402
-
-if __name__ == "__main__":
-    compiled_regex_program_cache.install()
-
-from hook_dispatch import (  # noqa: E402
+from hook_dispatch import (
     CODEX_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
     requested_hook_surface,
     run_handlers,
 )
-from hook_event_output import emit_context_injection  # noqa: E402
+from hook_event_output import emit_context_injection
 
 USER_PROMPT_SUBMIT_HANDLERS = [
     HookHandler(

@@ -15,6 +15,23 @@ def finished_turn_can_own_a_worker(hook_input):
     )
 
 
+def agent_worker_state_file():
+    import hashlib
+
+    agent_scope = next(
+        f"{variable}:{os.environ[variable]}"
+        for variable in AGENT_SCOPE_VARIABLES
+        if os.environ.get(variable)
+    )
+    state_home = os.environ.get("XDG_STATE_HOME") or os.path.expanduser(
+        "~/.local/state"
+    )
+    session_identifier = hashlib.sha256(agent_scope.encode()).hexdigest()[:32]
+    return os.path.join(
+        state_home, "chrome-devtools-cli", "sessions", f"{session_identifier}.json"
+    )
+
+
 def cleanup_failure_reason(command):
     import subprocess
 
@@ -41,6 +58,8 @@ def cleanup_failure_reason(command):
 
 def handle(hook_input):
     if not finished_turn_can_own_a_worker(hook_input):
+        return None
+    if not os.path.exists(agent_worker_state_file()):
         return None
     import shutil
 

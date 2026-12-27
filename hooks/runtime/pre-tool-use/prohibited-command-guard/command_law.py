@@ -9,36 +9,44 @@ KILL_SIGNAL = 9
 STANDARD_INPUT, STANDARD_OUTPUT, STANDARD_ERROR = range(3)
 
 
-def broken_law(command: str, directory: str, may_destroy: bool) -> str:
+def start_judging(command: str, directory: str, may_destroy: bool):
     restrictions = [] if may_destroy else ["--no-destruction"]
     arguments = [FLEET_KERNEL_COMMAND, "command", directory, *restrictions]
     try:
-        exit_status, answer = _judged_without_loading_subprocess(arguments, command)
+        kernel, answer_stream = _kernel_judging(arguments, command)
     except OSError:
+        return lambda: ""
+    return lambda: _broken_law_answered_by(kernel, answer_stream)
+
+
+def _broken_law_answered_by(kernel: int, answer_stream: io.TextIOWrapper) -> str:
+    with answer_stream:
+        if not select.select([answer_stream], [], [], JUDGING_TIMEOUT_SECONDS)[0]:
+            os.kill(kernel, KILL_SIGNAL)
+        answer = answer_stream.read()
+    _, wait_status = os.waitpid(kernel, 0)
+    if os.waitstatus_to_exitcode(wait_status) != REFUSED_EXIT_STATUS:
         return ""
-    return answer.strip() if exit_status == REFUSED_EXIT_STATUS else ""
+    return answer.strip()
 
 
-def _judged_without_loading_subprocess(
+def _kernel_judging(
     arguments: list[str], request: str
-) -> tuple[int, str]:
+) -> tuple[int, io.TextIOWrapper]:
     request_reader, request_writer = os.pipe()
     answer_reader, answer_writer = os.pipe()
-    with (
-        open(request_writer, "wb") as request_stream,
-        open(answer_reader, encoding="utf-8", errors="replace") as answer_stream,
-    ):
+    answer_stream = open(answer_reader, encoding="utf-8", errors="replace")
+    with open(request_writer, "wb") as request_stream:
         try:
             kernel = _started_kernel(arguments, request_reader, answer_writer)
+        except OSError:
+            answer_stream.close()
+            raise
         finally:
             os.close(request_reader)
             os.close(answer_writer)
         _send_until_the_kernel_stops_reading(request_stream, request)
-        if not select.select([answer_stream], [], [], JUDGING_TIMEOUT_SECONDS)[0]:
-            os.kill(kernel, KILL_SIGNAL)
-        answer = answer_stream.read()
-        _, wait_status = os.waitpid(kernel, 0)
-    return os.waitstatus_to_exitcode(wait_status), answer
+    return kernel, answer_stream
 
 
 def _send_until_the_kernel_stops_reading(

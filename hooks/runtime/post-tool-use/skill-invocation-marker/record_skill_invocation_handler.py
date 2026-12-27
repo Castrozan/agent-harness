@@ -1,20 +1,6 @@
 from __future__ import annotations
 
-import os
-import sys
-
-_MODULE_DIRECTORY = os.path.dirname(os.path.realpath(__file__))
-for _shared_module_candidate_directory in (
-    _MODULE_DIRECTORY,
-    os.path.join(os.path.dirname(os.path.dirname(_MODULE_DIRECTORY)), "common"),
-):
-    if (
-        os.path.isdir(_shared_module_candidate_directory)
-        and _shared_module_candidate_directory not in sys.path
-    ):
-        sys.path.insert(0, _shared_module_candidate_directory)
-
-import skill_loaded_marker  # noqa: E402
+import skill_loaded_marker
 
 
 def invoked_skill_name(tool_input):

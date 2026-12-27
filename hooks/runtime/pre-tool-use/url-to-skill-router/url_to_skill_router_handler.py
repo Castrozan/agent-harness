@@ -1,21 +1,8 @@
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from urllib.parse import urlparse
 
-_MODULE_DIRECTORY = Path(__file__).resolve().parent
-for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
-    ancestor / "common" for ancestor in _MODULE_DIRECTORY.parents
-]:
-    _shared_module_candidate_path = str(_shared_module_candidate_directory)
-    if (
-        _shared_module_candidate_directory.is_dir()
-        and _shared_module_candidate_path not in sys.path
-    ):
-        sys.path.insert(0, _shared_module_candidate_path)
-
-from hook_dispatch import HandlerResult  # noqa: E402
+from hook_dispatch import HandlerResult
 
 TWITTER_HOSTS = {
     "x.com",

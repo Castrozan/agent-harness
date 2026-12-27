@@ -3,22 +3,9 @@ from __future__ import annotations
 import json
 import re
 import subprocess
-import sys
 from dataclasses import dataclass
-from pathlib import Path
 
-_MODULE_DIRECTORY = Path(__file__).resolve().parent
-for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
-    ancestor / "common" for ancestor in _MODULE_DIRECTORY.parents
-]:
-    _shared_module_candidate_path = str(_shared_module_candidate_directory)
-    if (
-        _shared_module_candidate_directory.is_dir()
-        and _shared_module_candidate_path not in sys.path
-    ):
-        sys.path.insert(0, _shared_module_candidate_path)
-
-from hook_dispatch import HandlerResult  # noqa: E402
+from hook_dispatch import HandlerResult
 
 COMPUTER_USE_TOOL_NAME_PREFIX = re.compile(r".*desktop[-_]computer[-_]use[-_]+")
 WEB_ADDRESS = re.compile(r"\s*https?:", re.IGNORECASE)

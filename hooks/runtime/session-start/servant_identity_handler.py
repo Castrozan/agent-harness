@@ -2,28 +2,9 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-hook_script_directory = Path(__file__).resolve().parent
-shared_common_hook_modules_directory = hook_script_directory.parent / "common"
-
-servants_domain_directory = Path("@servantsDomainDirectory@")
-if not servants_domain_directory.is_dir():
-    servants_domain_directory = hook_script_directory.parents[2] / "servants"
-
-for importable_directory in (
-    hook_script_directory,
-    shared_common_hook_modules_directory,
-    servants_domain_directory,
-):
-    importable_directory_string = str(importable_directory)
-    if importable_directory.is_dir() and importable_directory_string not in sys.path:
-        sys.path.insert(0, importable_directory_string)
-
-from catalog import select_servant_for_session  # noqa: E402
-from hook_dispatch import HandlerResult  # noqa: E402
-from interactive_session_detection import (  # noqa: E402
+from catalog import select_servant_for_session
+from hook_dispatch import HandlerResult
+from interactive_session_detection import (
     is_clawde_background_agent_session,
     is_keyboard_driven_interactive_session,
 )

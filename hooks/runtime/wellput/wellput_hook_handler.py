@@ -1,6 +1,6 @@
-import json
+import importlib
 import os
-import subprocess
+import signal
 import sys
 
 from hook_dispatch import HandlerResult
@@ -10,31 +10,23 @@ from interactive_session_detection import is_keyboard_driven_interactive_session
 PUBLIC_HOOK_TIMEOUT_SECONDS_BY_EVENT = {"SessionStart": 5, "Stop": 8}
 
 
-def hook_bytecode_cache_arguments():
-    if not sys.pycache_prefix:
-        return []
-    return ["-X", f"pycache_prefix={sys.pycache_prefix}"]
+def raise_hook_timeout(signal_number, frame):
+    raise TimeoutError("Wellput took too long")
 
 
-def public_hook_command():
-    return [
-        sys.executable,
-        "-S",
-        *hook_bytecode_cache_arguments(),
-        os.environ["DOTFILES_WELLPUT_HOOK"],
-    ]
+def load_public_hook():
+    hook_path = os.environ["DOTFILES_WELLPUT_HOOK"]
+    sys.path.insert(0, os.path.dirname(hook_path))
+    return importlib.import_module(os.path.splitext(os.path.basename(hook_path))[0])
 
 
 def run_public_hook(hook_input):
-    completed = subprocess.run(
-        public_hook_command(),
-        input=json.dumps(hook_input),
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=PUBLIC_HOOK_TIMEOUT_SECONDS_BY_EVENT[hook_input["hook_event_name"]],
-    )
-    output = json.loads(completed.stdout)
+    signal.signal(signal.SIGALRM, raise_hook_timeout)
+    signal.alarm(PUBLIC_HOOK_TIMEOUT_SECONDS_BY_EVENT[hook_input["hook_event_name"]])
+    try:
+        output = load_public_hook().hook_output(hook_input)
+    finally:
+        signal.alarm(0)
     if not isinstance(output, dict):
         raise ValueError("Wellput hook output must be an object")
     return output
@@ -64,7 +56,7 @@ def handle(hook_input):
         return None
     try:
         return public_hook_result(run_public_hook(hook_input))
-    except Exception as error:
+    except (Exception, SystemExit) as error:
         return HandlerResult(
             decision="block",
             reason=f"Wellput could not run: {type(error).__name__}: {error}",

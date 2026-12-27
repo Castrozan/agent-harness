@@ -8,8 +8,8 @@ import unicodedata
 from collections import Counter
 
 from servant_identity_handler import servant_for_hook_input
-from catalog import SERVANT_CATALOG  # noqa: E402
-from hook_dispatch import HandlerResult  # noqa: E402
+from catalog import SERVANT_CATALOG
+from hook_dispatch import HandlerResult
 
 PEER_DIRECTORY_COMMAND = ("a2a", "list", "--json")
 PEER_DIRECTORY_TIMEOUT_SECONDS = 1.0

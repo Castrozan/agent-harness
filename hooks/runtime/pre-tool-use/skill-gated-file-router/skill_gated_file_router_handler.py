@@ -1,28 +1,9 @@
 from __future__ import annotations
 
-import os
-import re
-import sys
-
-_MODULE_DIRECTORY = os.path.dirname(os.path.realpath(__file__))
-_ANCESTOR_DIRECTORY = _MODULE_DIRECTORY
-_SHARED_MODULE_CANDIDATE_DIRECTORIES = [_MODULE_DIRECTORY]
-while _ANCESTOR_DIRECTORY != os.path.dirname(_ANCESTOR_DIRECTORY):
-    _ANCESTOR_DIRECTORY = os.path.dirname(_ANCESTOR_DIRECTORY)
-    _SHARED_MODULE_CANDIDATE_DIRECTORIES.append(
-        os.path.join(_ANCESTOR_DIRECTORY, "common")
-    )
-for _shared_module_candidate_directory in _SHARED_MODULE_CANDIDATE_DIRECTORIES:
-    if (
-        os.path.isdir(_shared_module_candidate_directory)
-        and _shared_module_candidate_directory not in sys.path
-    ):
-        sys.path.insert(0, _shared_module_candidate_directory)
-
-import skill_loaded_marker  # noqa: E402
-from changed_file_paths import collect_changed_file_paths  # noqa: E402
-from file_path_components import path_components  # noqa: E402
-from hook_dispatch import HandlerResult  # noqa: E402
+import skill_loaded_marker
+from changed_file_paths import collect_changed_file_paths
+from file_path_components import path_components
+from hook_dispatch import HandlerResult
 
 DOCUMENTATION_FILENAME_ALWAYS_A_DOCUMENT = "readme.md"
 
@@ -45,6 +26,7 @@ DOCUMENTATION_AUTHORING_DIRECTIVE = (
     "Then re-attempt this edit applying those standards."
 )
 
+
 def is_documentation_file(file_path):
     path_parts = list(map(str.lower, path_components(file_path)))
     if not file_path.lower().endswith(".md"):
@@ -57,9 +39,7 @@ def is_documentation_file(file_path):
     )
 
 
-SKILL_GATES = (
-    ("humanize", is_documentation_file, DOCUMENTATION_AUTHORING_DIRECTIVE),
-)
+SKILL_GATES = (("humanize", is_documentation_file, DOCUMENTATION_AUTHORING_DIRECTIVE),)
 
 
 def _requires_unloaded_skill(gate, edited_paths, session_id):

@@ -6,11 +6,13 @@
 #define PYTHON_ENVIRONMENT "@pythonEnvironment@"
 #define PYTHON_LIBRARY PYTHON_ENVIRONMENT "/lib/python3.12"
 
+#include "builtin_extension_modules.h"
+
 extern const struct _frozen embedded_python_modules[];
 
-static const char *const run_embedded_module =
-    "import sys, _imp\n"
-    "exec(_imp.get_frozen_object(sys.argv[0]))\n";
+static const char *const launch_hook_module =
+    "import hook_module_launcher\n"
+    "hook_module_launcher.main()\n";
 
 static void exit_on_failure(PyStatus status) {
   if (PyStatus_Exception(status)) {
@@ -19,6 +21,7 @@ static void exit_on_failure(PyStatus status) {
 }
 
 static void export_tool_paths(void) {
+  setenv("DOTFILES_HOOK_RUNNER", HOOK_RUNNER_PATH, 1);
   setenv("DOTFILES_WELLPUT_HOOK", "@wellputReplyHook@", 1);
   setenv("DOTFILES_CODE_SHAPE_RUFF", "@codeShapeRuff@", 1);
   setenv("DOTFILES_CODE_SHAPE_BIOME", "@codeShapeBiome@", 1);
@@ -77,9 +80,8 @@ int main(int argument_count, char **arguments) {
     return 1;
   }
   export_tool_paths();
+  register_builtin_extension_modules();
   PyImport_FrozenModules = embedded_python_modules;
   initialize_interpreter(argument_count - 1, arguments + 1);
-  int hook_failed = PyRun_SimpleString(run_embedded_module) != 0;
-  int flush_failed = Py_FinalizeEx() < 0;
-  return hook_failed ? 1 : flush_failed ? 120 : 0;
+  return PyRun_SimpleString(launch_hook_module) != 0;
 }

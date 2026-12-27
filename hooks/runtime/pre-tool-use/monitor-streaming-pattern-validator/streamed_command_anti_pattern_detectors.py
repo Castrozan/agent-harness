@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
 
 import re
-import sys
-from pathlib import Path
 
-hook_script_directory = Path(__file__).resolve().parent
-sys.path.insert(0, str(hook_script_directory))
-shared_common_hook_modules_directory = hook_script_directory.parent / "common"
-if shared_common_hook_modules_directory.is_dir():
-    sys.path.insert(0, str(shared_common_hook_modules_directory))
-
-from interactive_command_hang_detectors import (  # noqa: E402
+from interactive_command_hang_detectors import (
     command_invokes_hammerspoon_ipc_without_timeout,
     command_launches_interactive_full_screen_program,
     command_runs_git_subcommand_that_opens_an_editor,

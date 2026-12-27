@@ -2,28 +2,9 @@
 
 from __future__ import annotations
 
-import os
 import sys
 
-hook_script_directory = os.path.dirname(os.path.realpath(__file__))
-hooks_root_directory = os.path.dirname(hook_script_directory)
-for importable_directory in (
-    hook_script_directory,
-    os.path.join(hooks_root_directory, "common"),
-    os.path.join(hooks_root_directory, "regex-program-cache"),
-    os.path.join(hooks_root_directory, "wellput"),
-    os.path.join(hooks_root_directory, "nix-rebuild"),
-    os.path.join(hooks_root_directory, "supervised-session"),
-):
-    if os.path.isdir(importable_directory) and importable_directory not in sys.path:
-        sys.path.insert(0, importable_directory)
-
-import compiled_regex_program_cache  # noqa: E402
-
-if __name__ == "__main__":
-    compiled_regex_program_cache.install()
-
-from hook_dispatch import (  # noqa: E402
+from hook_dispatch import (
     CLAUDE_SURFACE,
     CODEX_SURFACE,
     GROK_SURFACE,
@@ -34,13 +15,19 @@ from hook_dispatch import (  # noqa: E402
     requested_hook_surface,
     run_handlers,
 )
-from hook_event_output import emit_stop_decision  # noqa: E402
+from hook_event_output import emit_stop_decision
 
 STOP_HANDLERS = [
     HookHandler(handler_module_name="nix_rebuild_reminder_handler"),
     HookHandler(
         handler_module_name="wellput_hook_handler",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, PI_SURFACE, GROK_SURFACE),
+        surfaces=(
+            CLAUDE_SURFACE,
+            CODEX_SURFACE,
+            OPENCODE_SURFACE,
+            PI_SURFACE,
+            GROK_SURFACE,
+        ),
     ),
     HookHandler(
         handler_module_name="herdr_agent_session_report_handler",

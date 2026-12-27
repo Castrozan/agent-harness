@@ -68,12 +68,24 @@ def _worsened(
     return sorted(worsened, key=lambda finding: finding.line)
 
 
-def _findings_in_isolation(file_name: str, contents: bytes) -> list[ShapeFinding]:
+def _findings_before_and_after(
+    file_name: str, committed: bytes, current: bytes
+) -> tuple[list[ShapeFinding], list[ShapeFinding]]:
     with tempfile.TemporaryDirectory() as temporary_directory:
         directory = Path(temporary_directory)
-        (directory / file_name).write_bytes(contents)
+        for version, contents in (("before", committed), ("after", current)):
+            (directory / version).mkdir()
+            (directory / version / file_name).write_bytes(contents)
         extension = Path(file_name).suffix.lower()
-        return comment_findings(directory) + shape_findings(directory, extension)
+        findings = comment_findings(directory) + shape_findings(directory, extension)
+    return (
+        [finding for finding in findings if _is_in_version(finding, "before")],
+        [finding for finding in findings if _is_in_version(finding, "after")],
+    )
+
+
+def _is_in_version(finding: ShapeFinding, version: str) -> bool:
+    return Path(finding.relative_path).parts[0] == version
 
 
 class IntroducedShape(NamedTuple):
@@ -95,8 +107,9 @@ def _without_allowed_comments(
 
 def introduced_shape(file_path: Path) -> IntroducedShape:
     committed, current = committed_contents(file_path), file_path.read_bytes()
-    before = _findings_in_isolation(file_path.name, committed)
-    after = _findings_in_isolation(file_path.name, current)
+    if committed == current:
+        return IntroducedShape([], 0)
+    before, after = _findings_before_and_after(file_path.name, committed, current)
     allowed_comments = allowed_new_comments(committed, current, _comment_count(before))
     if file_path.suffix.lower() in JAVASCRIPT_EXTENSIONS:
         cycles_before, cycles_after = import_cycles_before_and_after(file_path)

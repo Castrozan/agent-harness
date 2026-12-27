@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import re
 import shlex
 
@@ -57,10 +56,9 @@ def session_title_needs_generation(
 def session_title_command(
     thread_identifier: str, thread_title: CodexThreadTitle
 ) -> str:
-    scripts_directory = Path(__file__).resolve().parent
     return shlex.join(
         [
-            str(scripts_directory / "run-hook"),
+            os.environ["DOTFILES_HOOK_RUNNER"],
             "codex_session_title",
             "--thread-id",
             thread_identifier,

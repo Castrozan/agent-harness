@@ -1,39 +1,21 @@
 from __future__ import annotations
 
-import os
-import sys
-
-_MODULE_DIRECTORY = os.path.dirname(os.path.realpath(__file__))
-_ANCESTOR_DIRECTORY = _MODULE_DIRECTORY
-_SHARED_MODULE_CANDIDATE_DIRECTORIES = [_MODULE_DIRECTORY]
-while _ANCESTOR_DIRECTORY != os.path.dirname(_ANCESTOR_DIRECTORY):
-    _ANCESTOR_DIRECTORY = os.path.dirname(_ANCESTOR_DIRECTORY)
-    _SHARED_MODULE_CANDIDATE_DIRECTORIES.append(
-        os.path.join(_ANCESTOR_DIRECTORY, "common")
-    )
-for _shared_module_candidate_directory in _SHARED_MODULE_CANDIDATE_DIRECTORIES:
-    if (
-        os.path.isdir(_shared_module_candidate_directory)
-        and _shared_module_candidate_directory not in sys.path
-    ):
-        sys.path.insert(0, _shared_module_candidate_directory)
-
-from background_bash_fake_success_detectors import (  # noqa: E402
+from background_bash_fake_success_detectors import (
     command_filters_by_hardcoded_long_literal_used_in_count_or_test,
     command_pipes_count_into_test_against_literal_zero,
 )
-from background_daemon_spawner_detectors import (  # noqa: E402
+from background_daemon_spawner_detectors import (
     command_starts_a_lingering_daemon_or_service,
 )
-from foreground_ci_wait_detectors import (  # noqa: E402
+from foreground_ci_wait_detectors import (
     command_waits_on_ci_in_the_foreground,
 )
-from hook_dispatch import HandlerResult  # noqa: E402
-from interactive_command_hang_detectors import (  # noqa: E402
+from hook_dispatch import HandlerResult
+from interactive_command_hang_detectors import (
     command_launches_interactive_full_screen_program,
     command_runs_git_subcommand_that_opens_an_editor,
 )
-from shell_read_only_inspection_command import (  # noqa: E402
+from shell_read_only_inspection_command import (
     command_text_the_shell_executes,
 )
 

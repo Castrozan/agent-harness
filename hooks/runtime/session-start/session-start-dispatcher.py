@@ -2,43 +2,20 @@
 
 from __future__ import annotations
 
-import os
 import sys
 
-hook_script_directory = os.path.dirname(os.path.realpath(__file__))
-importable_directories = [
-    hook_script_directory,
-    os.path.join(hook_script_directory, "session-guidance"),
-    os.path.join(os.path.dirname(hook_script_directory), "common"),
-    os.path.join(os.path.dirname(hook_script_directory), "regex-program-cache"),
-    os.path.join(os.path.dirname(hook_script_directory), "wellput"),
-]
-importable_directories.extend(
-    child_entry.path
-    for child_entry in os.scandir(hook_script_directory)
-    if child_entry.is_dir()
-)
-for importable_directory in importable_directories:
-    if os.path.isdir(importable_directory) and importable_directory not in sys.path:
-        sys.path.insert(0, importable_directory)
-
-import compiled_regex_program_cache  # noqa: E402
-
-if __name__ == "__main__":
-    compiled_regex_program_cache.install()
-
-from hook_dispatch import (  # noqa: E402
+from hook_dispatch import (
     CLAUDE_SURFACE,
     CODEX_SURFACE,
     GROK_SURFACE,
-    HookHandler,
     OPENCODE_SURFACE,
     PI_SURFACE,
+    HookHandler,
     dispatched_hook_input_or_exit,
     requested_hook_surface,
     run_handlers,
 )
-from hook_event_output import emit_context_injection  # noqa: E402
+from hook_event_output import emit_context_injection
 
 SESSION_START_HANDLERS = [
     HookHandler(handler_module_name="wellput_hook_handler"),

@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 import os
-import sys
 import time
 
 shared_common_hook_modules_directory = os.path.dirname(os.path.realpath(__file__))
-if shared_common_hook_modules_directory not in sys.path:
-    sys.path.insert(0, shared_common_hook_modules_directory)
 
-from herdr_pane_client import (  # noqa: E402
+from herdr_pane_client import (
     ask_herdr,
     belongs_to_a_subagent,
     owned_by_the_clawde_supervisor,
@@ -18,7 +15,7 @@ from herdr_pane_client import (  # noqa: E402
     running_inside_a_herdr_pane,
     surrounding_pane_id,
 )
-from hook_dispatch import requested_hook_surface  # noqa: E402
+from hook_dispatch import requested_hook_surface
 
 HERDR_REPORT_AGENT_SESSION_METHOD = "pane.report_agent_session"
 CODEX_AGENT_NAME = "codex"

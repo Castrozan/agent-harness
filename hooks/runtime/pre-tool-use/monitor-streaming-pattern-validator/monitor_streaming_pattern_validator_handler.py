@@ -1,29 +1,15 @@
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-_MODULE_DIRECTORY = Path(__file__).resolve().parent
-for _shared_module_candidate_directory in [_MODULE_DIRECTORY] + [
-    ancestor / "common" for ancestor in _MODULE_DIRECTORY.parents
-]:
-    _shared_module_candidate_path = str(_shared_module_candidate_directory)
-    if (
-        _shared_module_candidate_directory.is_dir()
-        and _shared_module_candidate_path not in sys.path
-    ):
-        sys.path.insert(0, _shared_module_candidate_path)
-
-from background_wait_shape_classifier import (  # noqa: E402
+from background_wait_shape_classifier import (
     build_unlisted_background_wait_deny_reason,
     find_unlisted_background_wait_rules,
 )
-from hook_dispatch import HandlerResult  # noqa: E402
-from shell_read_only_inspection_command import (  # noqa: E402
+from hook_dispatch import HandlerResult
+from shell_read_only_inspection_command import (
     command_text_outside_inert_heredoc_bodies,
     command_text_the_shell_executes,
 )
-from streamed_command_anti_pattern_detectors import (  # noqa: E402
+from streamed_command_anti_pattern_detectors import (
     find_hang_anti_patterns_in_command,
     find_streaming_anti_patterns_in_command,
 )

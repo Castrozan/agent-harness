@@ -10,13 +10,23 @@ explicit allow. Executable contracts cover these boundaries independently of reg
 
 ## Compiled runner
 
-The sources stay Python. `flat-hook-scripts-directory.nix` compiles every hook module, plus each library module they
-import at load time, into one executable, `run-hook`, that embeds the interpreter. Every harness calls
-`run-hook <module> [args]`, such as `run-hook pre-tool-use-dispatcher --surface=claude`, so a hook starts without a
-shell wrapper, `site`, or a file lookup per import. A module that fails to import fails the build.
+`flat-hook-scripts-directory.nix` builds one executable, `run-hook`, that embeds the interpreter, the standard library
+modules hooks import and their C extensions. Every harness calls `run-hook <module> [args]`, such as
+`run-hook pre-tool-use-dispatcher --surface=claude`, so a hook starts without a shell wrapper or `site`.
 
-Compiling the modules to C with Cython was measured and was no faster than embedding their bytecode, because a hook
-spends its time starting the interpreter and importing, not computing.
+Hook modules load by name from this checkout, so an edit applies to the next tool call without a rebuild. Module names
+must stay unique across `runtime/`, `integrations/opencode/policy-transport/` and `../servants/`, and no module needs to
+extend `sys.path`. Editing `compiled-runner/` or a pinned tool still needs a rebuild.
+
+A broken edit does not open a guard. The build embeds the hook modules it saw; when a live one fails to
+import, is empty or is missing, the whole event reruns from that last built copy and stderr names the broken file. A
+module that imports cleanly but decides wrongly, or that calls `os._exit` while loading, is not detected.
+
+`cached_regular_expressions.py` stands in for `re` inside the runner. It loads compiled patterns from the user's cache
+and reaches the standard compiler only for a pattern it has not seen.
+
+A handler may return a callable instead of a result. `hook_dispatch` calls it after starting the other handlers, so a
+guard that waits on another process does not hold them up.
 
 ## Capability limits
 

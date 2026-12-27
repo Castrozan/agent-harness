@@ -60,7 +60,14 @@ class HookHandler:
 
     def imported_handle(self):
         if self.handle is None:
-            self.handle = __import__(self.handler_module_name).handle
+            handler_module = __import__(self.handler_module_name)
+            if not hasattr(handler_module, "handle"):
+                raise ImportError(
+                    "the handler module defines no handle function",
+                    name=self.handler_module_name,
+                    path=handler_module.__file__,
+                )
+            self.handle = handler_module.handle
         return self.handle
 
 
@@ -153,25 +160,30 @@ def describe_handler(handler) -> str:
 def run_handlers(hook_input: dict, handlers, surface=CLAUDE_SURFACE):
     outcome = MergedHookOutcome()
     tool_name = _normalized_tool_name(hook_input)
-    for handler in handlers:
-        if handler_runs_on_surface(handler, surface) and handler_matches_tool(
-            handler, tool_name
-        ):
-            _collect_handler_result(outcome, handler, hook_input)
+    started_handlers = [
+        (handler, _result_or_skip_message(handler, handler.imported_handle(), hook_input))
+        for handler in handlers
+        if handler_runs_on_surface(handler, surface)
+        and handler_matches_tool(handler, tool_name)
+    ]
+    for handler, result in started_handlers:
+        if callable(result):
+            result = _result_or_skip_message(handler, result)
+        if result is not None:
+            _merge_handler_result(outcome, result)
     return outcome
 
 
-def _collect_handler_result(outcome, handler, hook_input: dict) -> None:
+def _result_or_skip_message(handler, produce_result, *arguments):
     try:
-        result = handler.imported_handle()(hook_input)
+        return produce_result(*arguments)
+    except ImportError:
+        raise
     except Exception as handler_error:
-        outcome.system_message_fragments.append(
-            f"Hook handler {describe_handler(handler)} failed and was skipped: "
-            f"{type(handler_error).__name__}: {handler_error}"
+        return HandlerResult(
+            system_message=f"Hook handler {describe_handler(handler)} failed and was "
+            f"skipped: {type(handler_error).__name__}: {handler_error}"
         )
-        return
-    if result is not None:
-        _merge_handler_result(outcome, result)
 
 
 def _normalized_tool_name(hook_input: dict) -> str:

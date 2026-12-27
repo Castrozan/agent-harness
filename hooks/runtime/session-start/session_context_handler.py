@@ -2,41 +2,29 @@
 
 from __future__ import annotations
 
-import sys
 from datetime import datetime
-from pathlib import Path
 
-hook_script_directory = Path(__file__).resolve().parent
-shared_common_hook_modules_directory = hook_script_directory.parent / "common"
-for importable_directory in (
-    hook_script_directory,
-    shared_common_hook_modules_directory,
-):
-    importable_directory_string = str(importable_directory)
-    if importable_directory.is_dir() and importable_directory_string not in sys.path:
-        sys.path.insert(0, importable_directory_string)
-
-from hook_dispatch import HandlerResult  # noqa: E402
-from session_context_banner_formatter import (  # noqa: E402
+from hook_dispatch import HandlerResult
+from session_context_banner_formatter import (
     format_environment_section,
     format_git_section,
     format_project_context_section,
     format_system_info_section,
     format_time_sections,
 )
-from session_context_concurrent_gathering import gather_concurrently  # noqa: E402
-from session_context_environment import check_environment  # noqa: E402
-from session_context_git_status import get_git_status  # noqa: E402
-from session_context_hyprland import (  # noqa: E402
+from session_context_concurrent_gathering import start_gathering
+from session_context_environment import check_environment
+from session_context_git_status import get_git_status
+from session_context_hyprland import (
     detect_hyprland_workspace_context,
     format_hyprland_workspace_section,
 )
-from session_context_project_context import check_project_context  # noqa: E402
-from session_context_system_info import get_system_info  # noqa: E402
+from session_context_project_context import check_project_context
+from session_context_system_info import get_system_info
 
 
 def handle(hook_input: dict):
-    gathered = gather_concurrently(
+    finish_gathering = start_gathering(
         {
             "git": get_git_status,
             "environment": check_environment,
@@ -45,7 +33,10 @@ def handle(hook_input: dict):
             "system": get_system_info,
         }
     )
+    return lambda: session_context_result(finish_gathering())
 
+
+def session_context_result(gathered: dict):
     sections = []
     for formatter, gathered_key in (
         (format_git_section, "git"),
