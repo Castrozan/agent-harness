@@ -19,9 +19,9 @@ listen. Never drive a Neovim the user already has open.
 ### Show a stop
 
 Write the stop to a JSON file with `file`, `first`, `last` and `note`, then run `nvim --server SOCKET --remote-expr
-'luaeval("dofile(_A[1]).show(_A[2])", ["TOUR_LUA", "STOP_JSON"])'`, where `TOUR_LUA` is the absolute path of
-[the tour script](scripts/tour.lua). The file keeps quotes in a note from breaking the expression. It highlights the
-lines and types the note beneath them, hiding no code; `title` carries the position, such as `2/6 The push gate`.
+'luaeval("dofile(_A[1]).show(_A[2])", ["TOUR_LUA", "STOP_JSON"])'`, where `TOUR_LUA` is the absolute path of [the tour
+script](scripts/tour.lua). The file keeps quotes in a note from breaking the expression. It highlights the lines and
+types the note beneath them, hiding no code; `title` carries the position, such as `2/6 The push gate`.
 
 Show one stop, then end your turn: the user reads in the editor and answers in chat. Move on when they say so; when they
 ask about something, show the lines that answer it as an extra stop, then return to the route. Capture the pane after
