@@ -36,8 +36,8 @@ entry point or shared core because several machines import a capability. Machine
 `secrets/*.age` are agenix secrets mapped by `secrets/secrets.nix`; `private-configuration/` is a private submodule
 mirroring these domains and holding per-host `git-user.nix` and `ssh.nix`.
 
-Reject: config in `home.nix` instead of a module, packages through `specialArgsBase` instead of inputs, secrets without a
-`pathExists` guard, new files without an import, hardcoded usernames, rebuild without staging.
+Reject config in `home.nix` instead of a module, packages through `specialArgsBase`, secrets without a `pathExists`
+guard, new files without an import, and hardcoded usernames.
 
 Nix supplies a script's interpreter and libraries; the script runs from the checkout. Write a thin
 `pkgs.writeShellScriptBin` ending in `exec ${python}/bin/python3 ${pkgs.liveCheckoutPath ./scripts/name.py} "$@"`, with
