@@ -39,7 +39,7 @@ let
   ];
 
   indexedSkillHints = {
-    deliver = " (build a goal end to end)";
+    deliver = " (goals, cron prompts)";
     herdr = " (panes)";
     process-design = " (agent pipelines)";
     ui = " (design screens)";

@@ -1,6 +1,6 @@
 ---
 name: instructions
-description: Write or fix SKILL.md, CLAUDE.md, AGENTS.md, agent briefs.
+description: Write or fix SKILL.md, CLAUDE.md, AGENTS.md, subagent briefs.
 ---
 
 ### What earns its tokens
@@ -12,7 +12,7 @@ the user's preferences, the reason behind a surprising choice.
 
 `###` headings over prose with only inline code and links, 120 columns, at most six lines a paragraph. A skill is
 `skills/<group>/<name>/SKILL.md`, with `references/` only for what most uses skip and `scripts/` for code whose `--help`
-holds the commands. Its description loads into every session: a few trigger words, without a colon followed by a space,
+holds the commands. Its description loads into every session: a few trigger words, without a colon and space,
 which breaks the YAML.
 
 A subagent brief gives the goal, what you ruled out, constraints, paths, and a template naming the report's fields in
