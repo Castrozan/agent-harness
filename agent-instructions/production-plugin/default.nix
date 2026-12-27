@@ -73,7 +73,8 @@ let
     ]
   );
 in
-pkgs.runCommandLocal "dotfiles-agent-plugin" { } ''
-  mkdir -p "$out"
-  cp -rL ${sourceParts}/. "$out"/
-''
+pkgs.runCommandLocal "dotfiles-agent-plugin" { passthru = { inherit (artifacts) checkoutSkills; }; }
+  ''
+    mkdir -p "$out"
+    cp -rL ${sourceParts}/. "$out"/
+  ''
