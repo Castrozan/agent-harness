@@ -28,7 +28,7 @@ in
     "codex/requirements.toml".source = codexManagedHooksRequirements;
     "codex/hooks".source = hookScripts;
     "codex/rex-resume".source = pkgs.writeShellScript "codex-rex-resume" ''
-      exec ${pkgs.python312}/bin/python3 ${hookScripts}/codex_rex_resume_handler.py "$@"
+      exec ${hookScripts}/run-hook codex_rex_resume_handler "$@"
     '';
   };
 }

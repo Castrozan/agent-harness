@@ -23,7 +23,7 @@ let
   hookCommand =
     event:
     (lib.optionalString (event == "PreToolUse") allowlistAssignment)
-    + "${hookScripts}/run-hook.sh ${hookScripts}/${dispatchers.${event}} --surface=grok";
+    + "${hookScripts}/run-hook ${dispatchers.${event}} --surface=grok";
   hookEntry =
     event: timeout: matcher:
     (lib.optionalAttrs (matcher != null) { inherit matcher; })

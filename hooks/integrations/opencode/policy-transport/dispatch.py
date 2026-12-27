@@ -28,7 +28,7 @@ def main():
     sys.argv = sys.argv[1:]
     with redirect_stdout(captured):
         try:
-            runpy.run_path(sys.argv[0], run_name="__main__")
+            runpy.run_module(sys.argv[0], run_name="__main__")
         except SystemExit as result:
             if result.code not in (None, 0):
                 raise

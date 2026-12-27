@@ -1,39 +1,41 @@
 { pkgs, lib }:
 let
-  hooksRootDirectory = ./runtime;
   wellputSource = import ../agent-instructions/wellput-plugin/upstream.nix { inherit pkgs; };
 
   listHookScriptsRecursively = import ./list-hook-scripts-recursively.nix { inherit lib; };
 
-  allHookScriptsAcrossSubdirectories = listHookScriptsRecursively hooksRootDirectory;
-
-  installModeForHookScript = filename: if lib.hasSuffix ".sh" filename then "0755" else "0644";
-
-  installCommandForHookScript =
-    entry:
-    "install -m ${installModeForHookScript entry.flatDeploymentFilename} "
-    + "${hooksRootDirectory + "/${entry.relativePathToHooksRoot}"} "
-    + ''"$out/${entry.flatDeploymentFilename}"'';
+  installCommandsForHookDirectory =
+    hookDirectory:
+    lib.concatMapStringsSep "\n" (
+      entry:
+      ''install -m 0644 ${
+        hookDirectory + "/${entry.relativePathToHooksRoot}"
+      } "$out/${entry.flatDeploymentFilename}"''
+    ) (listHookScriptsRecursively hookDirectory);
 
   hookPython = pkgs.python312.withPackages (pythonPackages: [
     pythonPackages.websockets
   ]);
-  hookPythonInterpreter = "${hookPython}/bin/python3";
+
+  hookRunnerSource = pkgs.replaceVars ./compiled-runner/run_hook.c {
+    pythonEnvironment = hookPython;
+    codeShapeRuff = lib.getExe pkgs.ruff;
+    codeShapeBiome = lib.getExe pkgs.biome;
+    codeShapeAstGrep = lib.getExe pkgs.ast-grep;
+    wellputReplyHook = "${wellputSource}/hooks/reply_hook.py";
+  };
 
   servantsDomainDirectory = ../servants;
 in
-pkgs.runCommandLocal "agent-hook-scripts" { } ''
+pkgs.runCommandCC "agent-hook-scripts" { preferLocalBuild = true; } ''
   mkdir -p "$out"
-  ${lib.concatMapStringsSep "\n" installCommandForHookScript allHookScriptsAcrossSubdirectories}
-  patchShebangs "$out/run-hook.sh"
-  substituteInPlace "$out/run-hook.sh" \
-    --replace-fail "@hookPythonInterpreter@" "${hookPythonInterpreter}" \
-    --replace-fail "@codeShapeRuff@" "${lib.getExe pkgs.ruff}" \
-    --replace-fail "@codeShapeBiome@" "${lib.getExe pkgs.biome}" \
-    --replace-fail "@codeShapeAstGrep@" "${lib.getExe pkgs.ast-grep}" \
-    --replace-fail "@wellputReplyHook@" "${wellputSource}/hooks/reply_hook.py"
+  ${installCommandsForHookDirectory ./runtime}
+  ${installCommandsForHookDirectory ./integrations/opencode/policy-transport}
   substituteInPlace "$out/servant_identity_handler.py" \
     --replace-fail "@servantsDomainDirectory@" "${servantsDomainDirectory}"
-  PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$out" ${hookPythonInterpreter} -c \
-    'import wellput_hook_handler'
+  ${hookPython}/bin/python3 -I -S -B ${./compiled-runner/embed_python_modules.py} \
+    "$out" "${hookPython}/${pkgs.python312.sitePackages}" embedded_python_modules.c
+  $CC -O2 -I${pkgs.python312}/include/python3.12 \
+    ${hookRunnerSource} embedded_python_modules.c \
+    -L${pkgs.python312}/lib -lpython3.12 -o "$out/run-hook"
 ''

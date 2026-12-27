@@ -1,12 +1,10 @@
 {
-  pkgs,
   lib,
   hostname,
   isDarwin ? false,
   privateConfigRoot ? ../../../../private-configuration,
 }:
 let
-  scripts = import ../../../hooks/flat-hook-scripts-directory.nix { inherit pkgs lib; };
   dispatchers = (import ../../../hooks/runtime/event-to-dispatcher-map.nix).dispatchersByEvent;
   registry = privateConfigRoot + "/machines.nix";
   allowlist = privateConfigRoot + "/machines/${hostname}/claude-prohibited-words-allowed.nix";
@@ -21,7 +19,7 @@ let
   command =
     event:
     (lib.optionalString (event == "PreToolUse") allowlistAssignment)
-    + "@runner@ ${scripts}/${dispatchers.${event}} --surface=@surface@";
+    + "@runner@ ${dispatchers.${event}} --surface=@surface@";
   registration = event: timeout: {
     type = "command";
     inherit timeout;

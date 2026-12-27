@@ -60,8 +60,8 @@ def session_title_command(
     scripts_directory = Path(__file__).resolve().parent
     return shlex.join(
         [
-            str(scripts_directory / "run-hook.sh"),
-            str(scripts_directory / "codex_session_title.py"),
+            str(scripts_directory / "run-hook"),
+            "codex_session_title",
             "--thread-id",
             thread_identifier,
             "--expected-name-digest",

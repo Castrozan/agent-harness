@@ -10,7 +10,6 @@ let
   hookScripts = import ../../../hooks/flat-hook-scripts-directory.nix { inherit pkgs lib; };
   canonical = import ./source.nix {
     inherit
-      pkgs
       lib
       hostname
       isDarwin
@@ -23,8 +22,8 @@ let
     runner = null;
     surface = null;
   };
-  runner = "${hookScripts}/run-hook.sh";
-  opencodeRunner = "${runner} ${../../../hooks/integrations/opencode/policy-transport}/dispatch.py";
+  runner = "${hookScripts}/run-hook";
+  opencodeRunner = "${runner} dispatch";
 in
 pkgs.runCommand "rulesync-native-hooks"
   {

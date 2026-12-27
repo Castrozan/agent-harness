@@ -3,7 +3,6 @@ let
   isHookScriptFilename =
     filename:
     lib.hasSuffix ".py" filename
-    || lib.hasSuffix ".sh" filename
     || lib.hasSuffix ".md" filename
     || lib.hasSuffix ".json" filename
     || lib.hasSuffix ".js" filename;

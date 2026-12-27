@@ -8,6 +8,16 @@ Arbitrary MCP arguments and nested tool values remain opaque. Transports transla
 native tool schema. A denied operation carries its reason and cannot carry an input rewrite; rewrites require an
 explicit allow. Executable contracts cover these boundaries independently of registration generation.
 
+## Compiled runner
+
+The sources stay Python. `flat-hook-scripts-directory.nix` compiles every hook module, plus each library module they
+import at load time, into one executable, `run-hook`, that embeds the interpreter. Every harness calls
+`run-hook <module> [args]`, such as `run-hook pre-tool-use-dispatcher --surface=claude`, so a hook starts without a
+shell wrapper, `site`, or a file lookup per import. A module that fails to import fails the build.
+
+Compiling the modules to C with Cython was measured and was no faster than embedding their bytecode, because a hook
+spends its time starting the interpreter and importing, not computing.
+
 ## Capability limits
 
 | #   | Harness     | Integration                                     | Supported behavior                                                                  |
