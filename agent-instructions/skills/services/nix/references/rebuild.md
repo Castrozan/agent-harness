@@ -1,46 +1,26 @@
-### When and how
+### Running it
 
-Rebuild only for a changed Nix file, lock file, package, service or secret, or to link a newly added file; edits to
-files already linked or run through `pkgs.liveCheckoutPath` are live on save. Nix reads the git index: stage each new
-file by name before rebuilding, never `git add -A` or `git add .`, since parallel work shares the index.
+Rebuild only for a changed Nix file, lock file, package, service, secret or newly linked file. Stage new files by name:
+untracked ones are silently left out, and a submodule builds at its committed gitlink. Commit, run `rebuild`, then
+`rebuild wait` in the background; `rebuild log` has the output. A second `rebuild` restarts the running one from the
+current checkout, so never cancel a peer's. Fix or revert the commit of yours that broke it; tell a peer about theirs.
 
-`rebuild`
-detects the platform, sources `nix-daemon.sh` when `nix` is missing, starts in the background and returns at
-once; its exit status only says it started. `rebuild wait` blocks and exits with the build's status, `rebuild status`,
-`rebuild log [--follow]` and `rebuild cancel` do what they say, and `--foreground` is start plus wait. `rebuild boot`
-stages a boot generation on NixOS only. First it runs `git submodule update --init --recursive --merge`, leaving
-diverged submodules alone, so the build uses their pinned commits.
+On NixOS it stashes tracked changes idle over a minute: look there for vanished edits. Leave other machines to their
+stewards unless the task needs them.
 
-Builds from source can exceed 10 minutes: run `rebuild wait` in the background, read `rebuild log` once it returns, and
-never poll with a timeout above 60000ms, which eats the agent's timeout budget and bricks the session. Never pipe the
-background build through `tail`; it buffers everything.
+### When it did not land
 
-### Contention
+Check the running artifact, never the exit code. If the store path never changes, delete
+`~/.cache/nix/fetcher-cache-v*.sqlite`; no flag clears that cache. If `current-system` keeps an old mtime, an activation
+step failed silently: rerun it capturing both streams.
 
-There is no queue. A `rebuild` while another is building stops that build and starts one from the current checkout,
-which holds everyone's work. Never stopped: an activation, and a build whose oldest unserved requester has already
-waited 20 seconds. Commit, run `rebuild`, then `rebuild wait`: it ends with the first finished build containing your
-request and says whether your change is active. Never cancel a peer's build. Every rebuild builds the shared `main`, so
-rebuild only when you need the result live to verify your own work. Standalone home-manager takes no exclusive lock.
+chise builds through `~/zanoni-system`, a private wrapper flake: read it before calling a chise service, secret or option
+undeclared. Activation waits for a restarted `Type=oneshot`, so a timer-driven one needs `restartIfChanged = false` and
+`stopIfChanged = false`; its limit is `TimeoutStartSec`, not `RuntimeMaxSec`.
 
-The `prepare-commit-msg` hook stamps each agent commit with an `Agent-Name` trailer; never write it by hand. The agent
-whose commit broke a build repairs it first: fix forward and push when the fix needs no full rebuild, otherwise
-`git revert` your commit, push, and redo the change off `main`. Never repair or revert a peer's commit; `a2a send` its
-author the log path. Tell the lock holder over `a2a` when you push behind its running rebuild, and tell peers when your
-commit broke a build or you reverted it.
+On a Mac, a new multiplexer store hash kills its server and every session. launchd can drop a rewritten agent without an
+error: check `launchctl`, and build agents with `mkRebuildSafeLaunchAgent`. `/usr/bin` precedes the user profile, so a
+command that must beat a macOS one goes in `environment.systemPackages`.
 
-### Stale fetcher cache
-
-The git fetcher (`?submodules=1`) caches the repo revision in `~/.cache/nix/fetcher-cache-v*.sqlite` and can pin an old
-commit. Symptom: `rebuild` exits 0 but the change is not live and the built store path never changes; confirm by
-comparing `builtins.getFlake`'s `.rev` to `git rev-parse HEAD`. `--refresh`, `--option eval-cache false` and
-`--option tarball-ttl 0` do not clear it. Fix: `rm -f ~/.cache/nix/fetcher-cache-v*.sqlite` and rebuild; delete only
-those files, not all of `~/.cache/nix`.
-
-Verify a deploy from the installed artifact, not the exit code. The hyprland python scripts are `writeShellScriptBin`
-wrappers that `exec` a separate `<hash>-source.py`: grep that file, since the wrapper lacks your change.
-
-### Troubleshooting
-
-An import error means a file is not staged; attribute not found means a module is not imported in `home.nix` or
-`configuration.nix`. Rebuild sets `NIXPKGS_ALLOW_UNFREE=1`.
+When a new secret does not decrypt but older ones do, the agenix agent is looping on a stale temporary file its log
+names: remove it and kickstart the agent. Recipients are each machine's `~/.ssh/id_ed25519.pub`, not the host key.
