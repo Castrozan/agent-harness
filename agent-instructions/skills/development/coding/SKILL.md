@@ -18,11 +18,6 @@ state or failure ownership, or introducing implementation detail whose correct o
 Define the representative workload, metric, baseline, and bounded expectation before optimizing. Compare the changed
 path before and after, and inspect render or polling paths for unbounded work and repeated whole-state recomputation.
 
-### Verification routing
-
-Read [testing](references/testing.md) before changing code. It owns the bounded reproducer, coverage, execution-order,
-and delivery procedure; repository-local instructions may add stronger gates.
-
 ### Swarm routing
 
 Read [swarm](references/swarm.md) before fanning a decided change out to parallel engineer agents. It owns the brief,

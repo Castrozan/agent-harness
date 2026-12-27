@@ -27,8 +27,7 @@ before and after, and confirm the same number of tests ran. Until real runs show
 
 ### Chapters
 
-Read [speed](references/speed.md) before changing how long CI takes, and [tests](references/tests.md) before writing or
-repairing tests that run there. Read [workflows](references/workflows.md) before editing a workflow file, and
+Read [speed](references/speed.md) before changing how long CI takes. Read [workflows](references/workflows.md) before editing a workflow file, and
 [watching](references/watching.md) before waiting for a run, a merge or a deploy.
 
 ### Delegating the diagnosis

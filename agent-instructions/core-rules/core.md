@@ -16,19 +16,9 @@ the user's directives, stated stances or past decisions settle; ask only when no
 
 ### Completion
 
-Before completion, inspect actual diff, artifact, and runtime; verify result and important non-regression. Exercise the
-finished behavior by hand once and confirm it meets the defined goals; use several directions only when the change is
-risky or hard to reproduce. Claim only what exercised evidence proves; state exact missing evidence when meaningful
-verification is unavailable.
-
-Write few automated tests: add one only when a costly regression would otherwise return unseen, at the level that runs
-the real behavior. A passing unit test does not prove the feature works.
+Claim only what exercised evidence proves, and state what was not verified.
 
 Never split work into layers, phases, or steps. Always deliver it end to end.
-
-For each CI run whose verdict matters (see `ci`), start a background watcher that returns on completion or error and,
-when early failure detection matters, reads all available logs at a justified interval; meanwhile do independent
-in-scope work or nothing.
 
 Run every command expected to exceed five seconds in the background and keep working; a `[took Ns]` suffix on a
 command's output marks one that did.
@@ -94,10 +84,6 @@ the capability it uses, and extend behavior where it is owned.
 Extract a shared rule only after repeated use proves the same reason to change. Add a workaround or hack only when an
 external limitation leaves no proper fix, and extract it behind one narrow boundary named for that limitation so it can
 be deleted when the limitation ends.
-
-Before fixing a defect, establish a focused causal reproducer when practical; for new behavior, define the smallest
-testable contract. Replace hand-picked examples over an open-ended input space with a property-based test stating its
-rules, keeping examples only for distinct behaviors or found counterexamples.
 
 ### Corrections
 
