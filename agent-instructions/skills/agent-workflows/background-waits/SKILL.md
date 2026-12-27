@@ -1,6 +1,6 @@
 ---
 name: background-waits
-description: Track background Bash and Monitor waits that stayed silent, and fix the wait guard when it denies a sound wait or lets a bad one by.
+description: Track silent background Bash and Monitor waits; fix the wait guard when it denies a sound wait or passes a bad one.
 ---
 
 ### Guard
