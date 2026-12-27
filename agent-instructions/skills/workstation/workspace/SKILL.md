@@ -1,39 +1,22 @@
 ---
 name: workspace
-description: Switch the Bash working directory to another repo, or enter a project's devenv shell, update its lock, or clear its stale state. Use when work runs outside the primary repo or needs devenv.
+description: Switch the Bash working directory to another repo or a project's devenv shell, update its lock, or clear stale state.
 ---
 
-### Mechanism
+### Switching
 
-Write an absolute path to `${XDG_STATE_HOME:-$HOME/.local/state}/agent-hooks/workspace-cwd` to switch. Create its parent
-directory with mode 0700 first. A PreToolUse hook prepends `cd <dir> && direnv export` to every Bash command. Delete the
-file to return to the original directory. Verify with `pwd` after switching.
+Write an absolute path to `${XDG_STATE_HOME:-$HOME/.local/state}/agent-hooks/workspace-cwd` (create the parent with mode
+0700 first). A PreToolUse hook then prepends `cd <dir> && direnv export` to every Bash command. Delete the file to
+return to the original directory, always when done: it persists across sessions and restarts, and leaving it silently
+redirects all future Bash commands in any session. Verify with `pwd`.
 
-### File operations trap
+The hook only affects Bash. Read, Edit, Write, Glob and Grep resolve relative paths from the original session directory,
+so use absolute paths with them in a switched workspace.
 
-The hook only affects Bash. Read, Edit, Write, Glob, and Grep resolve relative paths from the original session directory
-regardless of workspace state. Always use absolute paths for these tools when working in a switched workspace.
+### Devenv
 
-### Cleanup trap
-
-The state file persists across sessions and survives restarts. Always delete the workspace state file when done with the
-alternate workspace: leaving it active silently redirects all future Bash commands in any session.
-
-### Devenv shell
-
-`devenv shell` activates the environment interactively; `devenv shell -- <command>` runs one command and exits. Prefer
-the second form in scripts and CI, where an interactive shell never returns.
-
-### Devenv update trap
-
-`devenv update` rewrites `devenv.lock`, and a newer version regularly breaks a project that was working, so update only
-when something needs it. Recover by restoring the previous lock from git or copying a working one from another project.
-
-### Devenv stale state
-
-When a build fails for no visible reason, `rm -rf .devenv/ .devenv.flake.nix` drops the cached state and the next
-`devenv shell` rebuilds it.
-
-### Direnv
-
-Never use direnv. It is unreliable here and costs more debugging than it saves; call `devenv shell` directly.
+`devenv shell -- <command>` runs one command and exits; prefer it in scripts and CI, where an interactive shell never
+returns. `devenv update` rewrites `devenv.lock` and a newer version regularly breaks a working project: update only when
+something needs it, and recover by restoring the lock from git or another project. When a build fails for no visible
+reason, `rm -rf .devenv/ .devenv.flake.nix` drops cached state and the next `devenv shell` rebuilds it. Never use
+direnv; it is unreliable here, so call `devenv shell` directly.
