@@ -21,7 +21,7 @@ in
   packages = [
     chromeDevtoolsCli
     (pkgs.writeShellScriptBin "browser-task" ''
-      exec ${pkgs.python312}/bin/python3 ${../scripts/browser_task.py} "$@"
+      exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/browser_task.py} "$@"
     '')
   ]
   ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
