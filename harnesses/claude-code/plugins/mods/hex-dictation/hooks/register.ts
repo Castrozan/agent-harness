@@ -78,7 +78,7 @@ async function askStarter($: EngineInterface): Promise<string> {
     const token = await keepStarterReady($);
     await $.process.send({ token, text: "pressed\n" });
     const answer = await $.process.read({ token });
-    if ("exit" in answer) throw new Error("The Hex starter stopped");
+    if (!("text" in answer)) throw new Error("The Hex starter stopped");
     return answer.text.trim();
   } catch (failure) {
     starter = undefined;
