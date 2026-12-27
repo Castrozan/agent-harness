@@ -6,16 +6,15 @@ description: Read Hex dictation history and meeting transcripts, transcribe audi
 ### Guides
 
 Read `~/.local/share/hex-agent-guide/SKILL.md` for dictation, history, meetings, vocabulary and the app, and
-`~/.local/share/hex-annotate-guide/SKILL.md` when a message names or attaches a `.hexannotation` capture. Both come from
-the pinned Hex release. Where the installed command differs, trust `hex --help`.
+`~/.local/share/hex-annotate-guide/SKILL.md` when a message names or attaches a `.hexannotation` capture. Where the
+installed command differs, trust `hex --help`.
 
 ### Editions
 
-`kira` can dictate with Blood Hex, the 4.0 beta, or classic Hex 3.9.1: `hex-edition status` tells which one runs, and
-`hex-edition blood` or `hex-edition classic` switches. Every other machine runs classic. Blood Hex keeps its own history
-in `~/.blood-hex`, so `hex history` misses what was dictated in it: read it with
-`"/Applications/Blood Hex.app/Contents/MacOS/blood-hex" --history QUERY`, which has none of the `hex` subcommands. Start
-and stop dictation through `hex-dictation`, which drives whichever edition runs.
+`kira` can dictate with Blood Hex (4.0 beta) or classic Hex 3.9.1: `hex-edition status` shows which runs and
+`hex-edition blood|classic` switches; every other machine runs classic. Blood Hex keeps its history in `~/.blood-hex`, so
+`hex history` misses it: use `"/Applications/Blood Hex.app/Contents/MacOS/blood-hex" --history QUERY`, which has none of
+the `hex` subcommands. Start and stop dictation through `hex-dictation`, which drives whichever edition runs.
 
 ### Working with Lucas
 
@@ -23,20 +22,17 @@ When he points at something he said, showed or discussed, look it up before aski
 dictations, `hex annotate list` for screen captures, `hex meetings search` for calls. When dictation mishears a term,
 offer to add it to the vocabulary.
 
-### Configuration
+`machine-configuration/voice/` owns Hex configuration: `hex-settings.json` (all machines), `hex-darwin-settings.json`
+(macOS) and `hex-vocabulary.json` (each term with misheard spellings). Change them there and rebuild, since
+`hex settings set` and `hex labs on` create drift. Removing a vocabulary term from the file leaves it in Hex, so also run
+`hex vocabulary remove`. Blood Hex takes `blood-hex-settings.json` and the vocabulary file on each `hex-edition blood`.
 
-`machine-configuration/voice/` in the dotfiles owns Hex: `hex-settings.json` applies to every machine,
-`hex-darwin-settings.json` to macOS, and `hex-vocabulary.json` holds each term with its misheard spellings. Change them
-there and rebuild, because `hex settings set` and `hex labs on` create drift. Removing a term from the file leaves it in
-Hex, so also run `hex vocabulary remove`. Blood Hex takes `blood-hex-settings.json` and the same vocabulary file each
-time `hex-edition blood` runs, without a rebuild.
-
-Holding the voice key in an interactive Claude Code prompt records through Hex; the mod at
-`agent-harness/harnesses/claude-code/plugins/mods/hex-dictation` owns that, with the built-in voice mode turned off.
-Releasing the key sends the text when the box held nothing else; a draft typed first waits for Enter.
+Holding the voice key in an interactive Claude Code prompt records through Hex, owned by the mod at
+`agent-harness/harnesses/claude-code/plugins/mods/hex-dictation` with built-in voice mode off. Releasing sends the text
+when the box held nothing else; a draft typed first waits for Enter.
 
 ### Privacy
 
-History, captures and meetings hold private speech and other people's voices. Read only what the task needs, and keep
-their content out of commits, public repositories and outside services. Start a recording, or clear or delete any of
-them, only when he asks.
+History, captures and meetings hold private speech and other people's voices. Read only what the task needs, keep their
+content out of commits, public repositories and outside services, and start a recording or clear or delete any of them
+only when he asks.
