@@ -1,74 +1,57 @@
 ---
 name: herdr
-description: Operate herdr workspaces, tabs, panes, processes, and persistent interactive agent sessions. Use for layout, process control, inspection, input, waiting, and takeover; on macOS use rex instead.
+description: Operate herdr workspaces, tabs, panes and persistent agent sessions on chise: layout, input, waiting, takeover. macOS uses rex.
 ---
 
 ### Orientation
 
-herdr is the multiplexer on chise alone; the Macs run Rex, which the `rex` skill covers. Its CLI is self-documenting, so
-run `herdr <noun> --help` for exact flags rather than memorizing them: nouns are `workspace`, `tab`, `pane`, `agent`,
-and `wait`. They nest - a workspace holds tabs, a tab holds panes, and an agent is a harness process reported against a
-pane.
-
-### Placing work
+herdr is the multiplexer on chise only; the Macs run Rex (the `rex` skill). The CLI is self-documenting: run
+`herdr <noun> --help` rather than memorizing flags. Workspaces hold tabs, tabs hold panes, and an agent is a harness
+process reported against a pane.
 
 Put work unrelated to the current goal in a new tab: `herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd <dir>
 --no-focus` answers with the tab and its root pane id, and `herdr pane run <root pane id> <command>` starts the work
-there. Carry the working directory and any environment on the create, because `pane run` takes neither. Keep work for
-the current goal in panes of the existing tab. Before delegating any part of that goal to another agent or harness, load
-`orchestrate`; it owns the pinned same-tab launch and drive loop.
+there. Keep work for the current goal in panes of the existing tab. Before delegating part of the goal to another agent
+or harness, load `orchestrate`; it owns the same-tab launch and drive loop.
 
-### Agent observation
+### Agents
 
-`pane run` starts no named agent, so name one afterwards with `herdr agent rename <pane id> <name>`; until then the pane
-id is the only target that resolves, because `agent list` does not carry the pane the instant `pane run` returns.
+`pane run` starts no named agent: name it afterwards with `herdr agent rename <pane id> <name>`; until then the pane id
+is the only target that resolves. `herdr agent wait <target> --until idle|working|blocked|done|unknown [--timeout MS]`
+blocks on reported state; without `--until` it matches idle, done or blocked. Wait for idle to cover harness boot before
+the first prompt and after every turn instead of polling `agent read`. `herdr agent read <target> [--source
+visible|recent|recent-unwrapped|detection] [--lines N]` reads output. A target is the agent name, a terminal id or a
+pane id.
 
-Synchronize on reported state, not scraped output. `herdr agent wait <target> --status idle|working|blocked [--timeout
-MS]` blocks until the agent reaches that state and takes a pane id before detection lands. Wait for `idle` to cover the
-harness boot before the first prompt and after every turn instead of polling `agent read`.
-
-Read output with `herdr agent read <target> [--source visible|recent|recent-unwrapped] [--lines N]`. A target is the
-agent name, a terminal id, or a pane id.
-
-### Prompt submission trap
-
-`herdr agent send <target> <text>` writes literal text and does not press Enter, so a prompt sits unsubmitted until you
-send Enter separately with `herdr pane send-keys <pane> Enter`; `pane run` appends Enter but is for shell command lines,
-not prompt prose. Never send a multi-line prompt as-is: each embedded newline submits mid-thought. Write a task to a
-file and send a one-line `read <file> and implement it` so nothing submits early.
+`herdr agent prompt <target> <text> [--wait]` submits a prompt. `herdr agent send-keys` and `herdr pane send-keys`
+send keys; `pane run` appends Enter but is for shell command lines, not prompt prose. Never send a multi-line prompt
+as is, since each embedded newline submits mid-thought: write the task to a file and send a one-line
+`read <file> and implement it`.
 
 ### When to spawn
 
-Spawn a herdr agent when the user must watch or take over the work, when it needs a persistent interactive session, or
-when it must outlive this conversation. For read-only research, exploration, or search, use the builtin Agent tool with
-no herdr. Before dispatching concurrent code editors, including native subagents, load the coding [worktree
-procedure](../../development/coding/references/worktrees.md) and give each editor its own worktree; non-overlapping file
-assignments do not isolate the shared Git index. Delegating part of the current goal to another agent and driving it,
-here or on another machine or harness, belongs to the `orchestrate` skill.
+Spawn a herdr agent when the user must watch or steer the work, it needs a persistent interactive session, or it must
+outlive this conversation. For read-only research, exploration or search use the builtin Agent tool, not herdr. Before
+dispatching concurrent code editors, load the coding [worktree procedure](../../development/coding/references/worktrees.md)
+and give each its own worktree: non-overlapping file assignments do not isolate the shared Git index.
 
-### Resume and liveness
-
-Restart the current supported session with `agent-session restart`; Herdr resumes its exact recorded conversation in the
-same pane. Quitting inside a harness can leave its pane as an idle shell, so a later reference can focus a dead pane;
-detect liveness by process, not presence. A pane is idle when its `foreground_process_group_id` equals its `shell_pid`
-in `herdr pane process-info`; relaunch into it instead of assuming the agent is alive.
-
-### Oneshot is gated
+Restart the current supported session with `agent-session restart`; herdr resumes its exact recorded conversation in
+the same pane. Quitting inside a harness can leave an idle shell pane that a later reference focuses as if alive: detect
+liveness by process, since a pane is idle when its `foreground_process_group_id` equals its `shell_pid` in
+`herdr pane process-info`; relaunch into it.
 
 Headless `claude --print` is blocked by a guard because interactive herdr agents are the sanctioned path; for a
 genuinely sanctioned one-off, prefix the command with `CLAUDE_HEADLESS_SANCTIONED=1`.
 
 ### Owned pane cleanup
 
-Close every pane or tab you create when its work finishes. Keep it only when the user explicitly asks to preserve or
-take over that session, and never close a pre-existing pane. A close carries a literal target id or a guard blocks it:
+Close every pane or tab you create when its work finishes. Keep it only when the user asks to preserve or take over
+that session, and never close a pre-existing pane. A close carries a literal target id or a guard blocks it:
 `herdr workspace|tab|pane close <id>` is yours to run, a bare verb or a `$VAR` the guard cannot resolve is not. Ids are
-stable and are not reused after a close, but a close takes every agent inside with no undo. Re-list and match your own
-label immediately before closing to prove that the target still exists and remains yours.
+stable and not reused after a close, but a close takes every agent inside with no undo: re-list and match your own label
+immediately before closing to prove the target still exists and remains yours.
 
-### Knowledge
+### Traps
 
-For traps that cost real debugging: per-client view isolation, why a CLI focus call hijacks the human's view, stable
-structural ids versus rotating terminal ids, destructive shifted-digit chords, the pane-run paste wedge, and native
-agent resume; read [knowledge](references/knowledge.md). Read the chord entry before typing any chord into a pane you do
-not own.
+Read [knowledge](references/knowledge.md) before typing any chord into a pane you do not own, before steering a view
+from the CLI, or when pane state, reboot resume or the idle gate misbehaves.
