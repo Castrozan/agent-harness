@@ -52,7 +52,7 @@ Keep MCP tools deferred through Tool Search so a server connecting or disconnect
 upfront or add an `alwaysLoad` exemption.
 
 Measure token use and replay a compaction threshold against real sessions with the
-[token analysis](../../../agent-instructions/skills/agent-workflows/agent-harness/references/token-analysis.md) chapter.
+[measuring](../../../agent-instructions/skills/agent-workflows/agent-harness/references/measuring.md) chapter.
 
 ## Scrollback
 
