@@ -17,11 +17,11 @@ let
 
   unsupportedComponentsIn =
     package:
-    builtins.filter (component: builtins.pathExists "${package}/${component}") unsupportedComponents;
+    builtins.filter (component: builtins.pathExists (package + "/${component}")) unsupportedComponents;
 
   skillsShippedBy =
     package:
-    if !(builtins.pathExists "${package}/plugin.json") then
+    if !(builtins.pathExists (package + "/plugin.json")) then
       throw "${package} ships skills without a plugin.json at its root"
     else if unsupportedComponentsIn package != [ ] then
       throw "${package} ships ${builtins.concatStringsSep ", " (unsupportedComponentsIn package)}, which this list does not deploy"
@@ -29,11 +29,11 @@ let
       map
         (skillName: {
           name = skillName;
-          value = "${package}/skills/${skillName}";
+          value = (package + "/skills/${skillName}");
         })
         (
-          builtins.filter (skillName: builtins.pathExists "${package}/skills/${skillName}/SKILL.md") (
-            builtins.attrNames (builtins.readDir "${package}/skills")
+          builtins.filter (skillName: builtins.pathExists (package + "/skills/${skillName}/SKILL.md")) (
+            builtins.attrNames (builtins.readDir (package + "/skills"))
           )
         );
 

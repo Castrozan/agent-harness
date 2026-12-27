@@ -36,13 +36,7 @@ let
       "${toString ../core-rules/core.md}" = "/plugin/skills/core/SKILL.md";
       "${toString ../interactive-communication.md}" = "/plugin/instructions/interactive.md";
     };
-  runsFromCheckout =
-    name:
-    !(builtins.elem name [
-      "wellput"
-      "improve"
-    ])
-    && !(builtins.hasAttr name componentSkillSourceDirectoryByName);
+  runsFromCheckout = name: builtins.isPath skillCatalog.skillSourceDirectoryByName.${name};
 
   skillFrontmatter = name: description: ''
     ---

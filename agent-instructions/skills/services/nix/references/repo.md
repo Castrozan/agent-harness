@@ -9,6 +9,9 @@ The dependencies sub-flake owns every input and the root `flake.nix` takes it as
 to force a thunk for `inputs` and a sub-flake is the only indirection it accepts. Bump one input with `nix flake update
 dependencies/<name>`; the bare name matches nothing and only warns.
 
+Tools made only of scripts or configuration are submodules under `tools/` and run live from there. Commit and push
+inside the tool, then commit its gitlink here; other machines get it on their next pull, without a rebuild.
+
 `repository/flake-assembly/outputs.nix` owns outputs: it names every host explicitly and calls
 `nixos-machine-factory.nix` or `darwin-machine-factory.nix` once per host to build `nixosConfigurations.<alias>` (full
 NixOS system, e.g. chise) and `darwinConfigurations.<alias>` (nix-darwin macOS, e.g. rin, kira). Adding a host is one

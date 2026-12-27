@@ -33,7 +33,8 @@ Add `.claude-plugin/` or `.codex-plugin/` manifests only when people install the
 
 1. Pin the repository as an input in `repository/flake-assembly/dependencies/flake.nix`, then run
    `nix flake update dependencies/NAME`. A repository that is not a flake sets `flake = false`.
-2. Add `inputs.NAME` to `skillPackages` in
+   A repository of scripts only becomes a submodule under `tools/` instead, and runs live from there.
+2. Add `inputs.NAME`, or the `tools/NAME` path, to `skillPackages` in
    [`component-skills.nix`](../agent-instructions/interactive-skill-catalog/component-skills.nix).
 3. To list a skill in every session, add its name to `defaultInteractiveSkillNames` in
    [`interactive-agent-skills.nix`](../agent-instructions/interactive-skill-catalog/interactive-agent-skills.nix).
