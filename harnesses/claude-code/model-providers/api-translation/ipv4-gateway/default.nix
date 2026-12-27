@@ -1,8 +1,6 @@
 { pkgs }:
 let
-  ipv4GatewaySource = pkgs.writeText "cli-proxy-api-ipv4-gateway.py" (
-    builtins.readFile ./scripts/cli_proxy_api_ipv4_gateway.py
-  );
+  ipv4GatewaySource = pkgs.liveCheckoutPath ./scripts/cli_proxy_api_ipv4_gateway.py;
 in
 {
   outboundProxyUrlFor =
