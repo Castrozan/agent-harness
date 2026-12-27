@@ -1,4 +1,5 @@
-{ config, ... }:
-{
-  home.file.".codex/AGENTS.md".source = "${config.agentPlugins.bundle}/plugin/native/codex/AGENTS.md";
+{ config, pkgs, ... }: {
+  home.file.".codex/AGENTS.md".source = config.lib.file.mkOutOfStoreSymlink (
+    pkgs.liveCheckoutPath ../../agent-instructions/core-rules/core.md
+  );
 }

@@ -24,7 +24,7 @@ let
   );
 
   hookTrustExecutable = pkgs.writeShellScript "codex-approve-discovered-hooks" ''
-    exec ${pkgs.python312}/bin/python3 ${../scripts/hook_trust}/approve.py "$@"
+    exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/hook_trust}/approve.py "$@"
   '';
 
   sessionPython = pkgs.python312.withPackages (pythonPackages: [
@@ -32,15 +32,8 @@ let
     pythonPackages.websockets
   ]);
 
-  sessionScripts = pkgs.runCommandLocal "codex-private-session-scripts" { } ''
-    mkdir -p "$out"
-    cp ${../scripts/session_server}/*.py "$out/"
-    cp ${../scripts/hook_trust}/*.py "$out/"
-    PYTHONPATH="$out" PYTHONDONTWRITEBYTECODE=1 ${sessionPython}/bin/python3 -c 'import launch_private_session'
-  '';
-
   sessionExecutable = pkgs.writeShellScript "codex-private-session" ''
-    exec ${sessionPython}/bin/python3 ${sessionScripts}/launch_private_session.py "$@"
+    exec ${sessionPython}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/session_server}/launch_private_session.py "$@"
   '';
 
   codex = pkgs.writeShellApplication {
@@ -54,7 +47,7 @@ let
       CODEX_LAUNCHER_SESSION_EXECUTABLE = "${sessionExecutable}";
       CODEX_LAUNCHER_REX_RESUME_EXECUTABLE = "/etc/codex/rex-resume";
     };
-    text = builtins.readFile ../scripts/codex;
+    text = ''exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ../scripts/codex} "$@"'';
   };
 in
 {

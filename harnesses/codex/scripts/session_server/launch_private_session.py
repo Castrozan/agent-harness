@@ -7,6 +7,8 @@ import tempfile
 import threading
 import time
 
+sys.path.append(str(Path(__file__).resolve().parent.parent / "hook_trust"))
+
 from approve import approve_private_launch_hooks
 from native_codex_fallback import exec_native_codex_after_readiness_timeout
 from profile_connection import profile_connection_path

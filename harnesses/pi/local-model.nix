@@ -46,7 +46,7 @@ in
     home.packages = [ launcher ];
     home.file = {
       ".local/bin/local-agent".source = "${launcher}/bin/local-agent";
-      ".local/share/pi-local/AGENTS.md".text = config.home.file.".pi/agent/AGENTS.md".text;
+      ".local/share/pi-local/AGENTS.md".source = config.home.file.".pi/agent/AGENTS.md".source;
       ".local/share/pi-local/models.json".text = builtins.toJSON {
         providers.chise = {
           inherit baseUrl;

@@ -29,7 +29,6 @@ AGENT_DIRECTED_INSTRUCTION_RELATIVE_PATHS = {
     "agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md",
     "agent-harness/agent-instructions/core-rules/core.md",
     "agent-harness/agent-instructions/core-rules/core-skill-frontmatter.md",
-    "agent-harness/agent-instructions/rebuild-guidance/rebuild-agent-instructions.md",
 }
 
 AUTHORING_STANDARDS_DIRECTIVE = (

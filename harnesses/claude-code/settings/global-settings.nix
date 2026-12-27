@@ -137,13 +137,20 @@ in
 
     file = {
       ".claude/.keep".text = "";
-      ".claude/statusline-command.sh".source = ./statusline/statusline-command.sh;
-      ".claude/statusline-command-git-segment.sh".source = ./statusline/statusline-command-git-segment.sh;
-      ".claude/statusline-command-json-segments.sh".source =
-        ./statusline/statusline-command-json-segments.sh;
+      ".claude/statusline-command.sh".source = config.lib.file.mkOutOfStoreSymlink (
+        pkgs.liveCheckoutPath ./statusline/statusline-command.sh
+      );
+      ".claude/statusline-command-git-segment.sh".source = config.lib.file.mkOutOfStoreSymlink (
+        pkgs.liveCheckoutPath ./statusline/statusline-command-git-segment.sh
+      );
+      ".claude/statusline-command-json-segments.sh".source = config.lib.file.mkOutOfStoreSymlink (
+        pkgs.liveCheckoutPath ./statusline/statusline-command-json-segments.sh
+      );
       ".claude/settings.json.nix-source".source = claudeGlobalSettingsJson;
       ".claude/keybindings.json".text = builtins.toJSON claudeKeybindings;
-      ".claude/CLAUDE.md".source = "${config.agentPlugins.bundle}/plugin/native/claude/CLAUDE.md";
+      ".claude/CLAUDE.md".source = config.lib.file.mkOutOfStoreSymlink (
+        pkgs.liveCheckoutPath ../../agent-instructions/core-rules/core.md
+      );
     };
   };
 }

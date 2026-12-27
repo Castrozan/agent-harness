@@ -1,4 +1,5 @@
-{ config, ... }:
-{
-  home.file.".grok/AGENTS.md".source = "${config.agentPlugins.bundle}/plugin/instructions/core.md";
+{ config, pkgs, ... }: {
+  home.file.".grok/AGENTS.md".source = config.lib.file.mkOutOfStoreSymlink (
+    pkgs.liveCheckoutPath ../../agent-instructions/core-rules/core.md
+  );
 }

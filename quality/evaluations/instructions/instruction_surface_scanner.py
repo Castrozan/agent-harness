@@ -119,7 +119,6 @@ def instruction_surface_files() -> list[Path]:
         REPO_ROOT / "agent-harness/harnesses/codex/session-title-instructions.md",
     ]
     surfaces += sorted((instruction_root / "core-rules").glob("**/*.md"))
-    surfaces += sorted((instruction_root / "rebuild-guidance").glob("*.md"))
     surfaces += sorted((instruction_root / "commands").glob("**/*.md"))
     surfaces += subagent_definition_files()
     surfaces += agent_runtime_instruction_files()

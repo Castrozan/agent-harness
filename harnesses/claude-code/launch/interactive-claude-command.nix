@@ -41,7 +41,7 @@ let
       CLAUDE_LAUNCHER_MANAGED_PLUGIN_DIRECTORY = "${claudeMods.managedSessionModsDirectory}";
       CLAUDE_LAUNCHER_JQ = lib.getExe pkgs.jq;
     };
-    text = builtins.readFile ../scripts/launch-interactive-claude.sh;
+    text = ''exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ../scripts/launch-interactive-claude.sh} "$@"'';
   };
 in
 {

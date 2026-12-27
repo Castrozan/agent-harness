@@ -1,4 +1,5 @@
-_: {
-  home.file.".pi/agent/AGENTS.md".text =
-    builtins.readFile ../../../agent-harness/agent-instructions/core-rules/core.md;
+{ config, pkgs, ... }: {
+  home.file.".pi/agent/AGENTS.md".source = config.lib.file.mkOutOfStoreSymlink (
+    pkgs.liveCheckoutPath ../../agent-instructions/core-rules/core.md
+  );
 }
