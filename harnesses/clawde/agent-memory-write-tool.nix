@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  memoryScripts = ./scripts;
+  memoryScripts = pkgs.liveCheckoutPath ./scripts;
   appendAgentMemoryFact = pkgs.writeShellScriptBin "clawde-agent-memory-append" ''
     exec ${pkgs.python312}/bin/python3 ${memoryScripts}/append_agent_memory_fact.py "$@"
   '';
