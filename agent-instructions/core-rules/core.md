@@ -26,12 +26,13 @@ the real behavior. A passing unit test does not prove the feature works.
 
 Never split work into layers, phases, or steps. Always deliver it end to end.
 
-For each CI run whose verdict matters (see `ci`), start a background watcher that returns on completion or error and,
-when early failure detection matters, reads all available logs at a justified interval; meanwhile do independent
-in-scope work or nothing.
+Never wait on a machine. Push and finish without watching CI, and never wait for a rebuild, build, check or deploy to
+report: start it, then finish, naming what is still unverified. A failure comes back as a new task. This overrides any
+rule to verify before completion whenever verifying would mean waiting.
 
 Run every command expected to exceed five seconds in the background and keep working; a `[took Ns]` suffix on a
-command's output marks one that did.
+command's output marks one that did. Wait on a long job only when its output is the deliverable and no other work
+remains, and give every wait on a process, event or agent a timeout of 15 minutes or less.
 
 Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it looks like a
 work-in-progress blip.
