@@ -79,7 +79,7 @@ let
     skillEntries
     ++ [
       (generatedSkill "core" "Display the canonical core agent instructions."
-        "Read the complete [core instructions](${toString ../core-rules/core.md}) and follow them."
+        "### Core instructions\n\nRead the complete [core instructions](${toString ../core-rules/core.md}) and follow them."
       )
       (generatedSkill "all-skills" allSkillsIndex.description allSkillsIndex.body)
       {
