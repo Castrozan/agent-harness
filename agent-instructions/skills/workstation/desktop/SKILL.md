@@ -41,9 +41,9 @@ run; volume is 0.0-1.0 with `+`/`-` prefix for relative; Brave and Chrome ignore
 
 On macOS `window-recording` saves one window as an MP4 that zooms on each click; `window-recording VERB --help` owns
 the flags. Get the ID from `windows`, then `start`, act, `stop`, which prints the saved path. The window may stay behind
-others: never raise it or take the user's focus for a take. The recorder does not see browser tool clicks or
-`desktop-computer-use` clicks in other windows: for each, call `move`, then `click`, then perform the action.
-Coordinates are fractions of the whole window, title bar included, so page viewport fractions land too high until you
+others: never raise it or take the user's focus for a take. `desktop-computer-use` draws its own clicks into the
+recording of the window it works in, so only act. The recorder does not see browser tool clicks: for each, call `move`,
+then `click`, then perform the action. Coordinates are fractions of the whole window, title bar included, so page viewport fractions land too high until you
 add that offset.
 
 A take can freeze for a moment on a busy machine and still report success without a `warning`: extract frames after
