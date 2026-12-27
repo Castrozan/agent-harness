@@ -5,7 +5,7 @@ from pathlib import Path
 
 from hook_dispatch import HandlerResult
 
-HOST_IDENTITY_PATH = Path.home() / ".claude" / "host-identity.json"
+HOST_IDENTITY_PATH = Path.home() / "clawde" / "host-identity.json"
 
 
 def host_alias() -> str | None:
