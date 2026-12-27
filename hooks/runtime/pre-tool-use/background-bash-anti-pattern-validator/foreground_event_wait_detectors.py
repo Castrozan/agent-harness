@@ -152,7 +152,7 @@ def build_foreground_event_wait_deny_reason(foreground_event_wait, reference_pat
     limit_sentence = (
         "A CI wait always runs in the background, whatever its bound."
         if foreground_event_wait.waits_on_ci
-        else f"Foreground waits must be bounded to {FOREGROUND_WAIT_CEILING_SECONDS:g} s or less."
+        else f"Foreground waits must be bounded to {FOREGROUND_WAIT_CEILING_SECONDS:g} seconds or less."
     )
     return (
         f"This command parks the session on {foreground_event_wait.waiter_name} "
