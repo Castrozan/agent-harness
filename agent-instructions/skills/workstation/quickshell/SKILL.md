@@ -1,69 +1,36 @@
 ---
 name: quickshell
-description: Implement, debug, and test the Impasto shell integration and the Quickshell window switcher and workspace overview. Use for QML changes, rendering failures, IPC calls, or live visual verification.
+description: Implement, debug and test the Impasto shell and Quickshell window switcher and workspace overview on chise (QML, IPC).
 ---
 
-### Silent failure traps
+### Desktop shell
 
-Multiple shape files trace the same geometry for different purposes (fill vs stroke). They share the same property
-interface but are not programmatically linked. Changing one without the other compiles fine, renders with mismatched
-fill and border.
+Impasto is the only desktop shell on chise: built from the `impasto` flake input (the Castrozan/impasto fork, edited in
+its own clone) and run as `impasto-shell.service`. Call it with `impasto-shell ipc --any-display call TARGET FUNCTION`.
+Its notes and feature map live in `machine-configuration/desktop/desktop-environments/quickshell/impasto/README.md`.
 
-Multiple color systems coexist across different UI layers. Mixing them compiles fine, produces wrong colors at runtime
-with no error. Read imports at the top of the file you're editing to know which system that layer uses.
+Two Quickshell services run beside it. `quickshell-switcher.service` is the window switcher (`qs -c switcher ipc
+--any-display call switcher open|next|prev|confirm|cancel`). `quickshell-overview.service` is the workspace overview
+(`qs -c overview ipc --any-display call overview toggle|open|close`); it reads colors from
+`~/.config/hypr-theme/current/theme/quickshell-overview-colors.json` (the switcher has its own
+`quickshell-switcher-colors.json`) with live file watching, and its grid config lives in `overview/config.json` of the
+Castrozan quickshell-workspace-tools repo. Theme-to-M3 mapping is in `Appearance.qml:applyHyprTheme()`.
 
-Region masking controls click-through. Adding a new visual element without adding it to the mask list makes it visible
-but unclickable. Read the mask region list when adding new interactive areas.
+### Traps
 
-PathArc direction (Clockwise vs Counterclockwise) compiles and renders either way: wrong direction takes the long way
-around, producing visual artifacts. Read existing arcs in the same file to match the convention before adding new ones.
+Always pass `ipc --any-display`: the systemd service registers its display as `wayland,wayland-1` while callers see
+only `wayland-1`, so the default filter rejects the match with "No running instances". Discover targets with
+`qs ipc --any-display -c switcher show`. Prefer IPC show commands over hover simulation for popouts.
 
-qmldir files register types for cross-directory imports. Missing entries produce "module not installed" errors that look
-like missing packages but are just registration. Check existing qmldir files in the directory when adding new types.
+Config directories are nix-managed symlinks: change files in the repo, use the nix skill to rebuild, then restart the
+service via systemctl. Never use pkill on quickshell processes. After a restart verify the symlinks still point at
+current dotfiles, not a cached store path. A QML syntax error in any imported file prevents the whole shell from loading:
+read the journal first. Invisible components: check z-order, dimensions and the Region mask list. Adding an interactive
+area without adding it to the mask list makes it visible but unclickable.
 
-### Service lifecycle
+Mixing color systems or shape-fill versus stroke properties compiles fine and renders wrong with no error; read the
+imports and neighboring code to learn which system a layer uses. A `PathArc` direction (Clockwise or Counterclockwise)
+renders either way but the wrong one takes the long way around: match the convention of existing arcs. Missing `qmldir`
+entries produce "module not installed" errors that look like missing packages.
 
-Config directories are nix-managed symlinks. After changes: use the nix skill's rebuild capability to regenerate
-symlinks, then restart the service via systemctl. Never use pkill on quickshell processes.
-
-Discover IPC targets dynamically with `qs ipc --any-display -c switcher show`. Call with `qs ipc --any-display -c
-switcher call TARGET FUNCTION [ARGS]`. Use IPC to trigger UI states for testing: more reliable than mouse simulation.
-Always pass `ipc --any-display`: the systemd service registers its display as `wayland,wayland-1` while callers see only
-`wayland-1`, so the default display filter rejects the match and the call fails with "No running instances".
-
-### Active desktop shell
-
-Impasto is the only desktop shell on chise. It is built from the `impasto` flake input (the Castrozan/impasto fork,
-edited in its own clone) and runs as `impasto-shell.service`; call it with `impasto-shell ipc --any-display call TARGET
-FUNCTION`. It shows its own bar, notifications, launcher, volume and brightness OSD. Its notes and feature map live in
-`machine-configuration/desktop/desktop-environments/quickshell/impasto/README.md`.
-
-### Quickshell services
-
-Two quickshell services run beside Impasto, independently of it:
-
-`quickshell-switcher.service`: window switcher (`qs -c switcher ipc --any-display call switcher
-open/next/prev/confirm/cancel`)
-
-`quickshell-overview.service`: workspace overview (`qs -c overview ipc --any-display call overview toggle/open/close`)
-The overview reads colors from `~/.config/hypr-theme/current/theme/quickshell-overview-colors.json` via FileView with
-live file watching. Colors auto-update on theme change. Grid config (rows, columns, scale, effects) lives in
-[Quickshell workspace tools](https://github.com/Castrozan/quickshell-workspace-tools) under `overview/config.json`.
-Theme-to-M3 mapping is in `Appearance.qml:applyHyprTheme()`. The switcher reads its own
-`quickshell-switcher-colors.json` with the same file watcher.
-
-### Visual verification
-
-After visual changes: restart, wait 2 seconds, trigger UI state via IPC if needed, screenshot with grim, read the file
-to inspect. Prefer IPC show commands over hover simulation for popouts.
-
-### Debugging
-
-Journal logs first: a QML syntax error in any imported file prevents the entire shell from loading. Invisible
-components: check z-order, dimensions, and the Region mask list. Stale code after restart: verify nix symlinks still
-point to current dotfiles, not a cached store path.
-
-### Development workflow
-
-Read existing code. Make changes. Commit. Rebuild (use the nix skill). Restart service. Trigger UI via IPC. Screenshot
-and verify. Check logs. If broken: logs, fix, commit, rebuild, restart, repeat.
+After visual changes: restart, wait 2 seconds, trigger the state via IPC, screenshot with grim and read the file.
