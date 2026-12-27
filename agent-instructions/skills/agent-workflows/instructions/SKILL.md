@@ -24,7 +24,7 @@ exempt from the prose wrap. Split a concern into sibling sections when it exceed
 ### File size
 
 Keep each instruction file at or below 150 prose lines. Exclude blank lines, frontmatter delimiters and values, and
-heading lines from that count. The repository's independent physical-file limit remains 200 lines.
+heading lines from that count. The repository's independent physical-file limit remains 300 lines.
 
 ### Never over explain
 

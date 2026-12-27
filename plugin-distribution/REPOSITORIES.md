@@ -22,7 +22,7 @@ so a repository needs no marketplace or install code of its own to reach them.
    dotfiles and every listed repository.
 3. Write each skill's Markdown in the dotfiles' instruction format, or the rebuild or the dotfiles CI fails. The body
    holds only `###` headings followed by paragraphs, with inline code and inline links: no lists, tables or code blocks.
-   Limits are 6 prose lines a paragraph, 20 a section and 150 a file, 200 lines a file in all, 120 characters a line, 40
+   Limits are 6 prose lines a paragraph, 20 a section and 150 a file, 300 lines a file in all, 120 characters a line, 40
    words a sentence, and a `description` of at most 35 words in two sentences. Move longer detail into
    `skills/NAME/references/`. The rules live in
    [`ai_instruction_format.py`](../quality/evaluations/instructions/ai_instruction_format.py).

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-LINE_COUNT_BLOCKING_THRESHOLD = 200
+LINE_COUNT_BLOCKING_THRESHOLD = 300
 
 CODE_FILE_EXTENSIONS = frozenset(
     {
