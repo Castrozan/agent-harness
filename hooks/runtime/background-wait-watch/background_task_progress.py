@@ -70,11 +70,11 @@ def _file_size(path: str) -> int:
         return -1
 
 
-def _awaited_files(leaves) -> set[str]:
+def _awaited_files(processes) -> set[str]:
     return {
         word
-        for leaf in leaves
-        for word in _words_of(leaf.command)[1:]
+        for process in processes
+        for word in _words_of(process.command)[1:]
         if word.startswith("/") and os.path.isfile(word)
     }
 
@@ -99,7 +99,7 @@ def snapshot_task(
     ]
     return TaskSnapshot(
         sum(process.processor_seconds for process in tree + awaited),
-        {path: _file_size(path) for path in _awaited_files(leaves) | output_paths},
+        {path: _file_size(path) for path in _awaited_files(leaves + awaited) | output_paths},
         own_process_ids | {process.process_id for process in awaited},
         leaves,
         awaited,
