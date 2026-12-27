@@ -127,7 +127,9 @@ let
       CLAUDEX_LAUNCHER_CLAUDE_BINARY = "${config.claude.package}/bin/claude";
       CLAUDEX_LAUNCHER_MODEL = gptModelForOpusTier;
     };
-    text = builtins.readFile ./scripts/claudex;
+    text = ''
+      exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/claudex} "$@"
+    '';
   };
 
   claudexLoginLauncher = pkgs.writeShellScriptBin "claudex-login" ''
