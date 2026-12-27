@@ -41,10 +41,7 @@ history intact. Claude Code has no autonomous model switching beyond `opusplan`.
 
 ## Cost and cache
 
-Re-reading history (`cache_read`) dominates cost: every tool result is re-sent on each later turn until compaction or
-`/clear`. Keep the working set small, delegate heavy reads to subagents, and `/clear` at task boundaries. Output caps
-(`MAX_MCP_OUTPUT_TOKENS`, `BASH_MAX_OUTPUT_LENGTH`) are in `environment-variables.nix`.
-
+Re-reading history (`cache_read`) dominates cost, so delegate heavy reads to subagents and `/clear` at task boundaries.
 Never set `FORCE_PROMPT_CACHING_5M`: a subscription gets the 1-hour TTL for free and this shortens it. The cache key
 includes model and effort, so switching either mid-session, or using `opusplan`, reprocesses the whole history uncached.
 Keep MCP tools deferred through Tool Search so a server connecting or disconnecting only appends; never force tools
