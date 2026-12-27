@@ -1,6 +1,6 @@
 ---
 name: media-generation
-description: Generate images, speech, narration, movies with media-image and kin.
+description: Generate images, speech, narration or movies.
 ---
 
 ### Using it
