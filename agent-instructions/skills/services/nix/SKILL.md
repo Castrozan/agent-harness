@@ -40,7 +40,7 @@ Machine layout in `machine-configuration/machines/`: `shared-home-manager-core.n
 `private-configuration/` is a private submodule mirroring these domains and holding per-host `git-user.nix` and
 `ssh.nix`.
 
-Reject config in `home.nix` instead of a module, packages through `specialArgsBase`, secrets without a `pathExists`
+Reject config in `home.nix` instead of a module, packages through `specialArgs`, secrets without a `pathExists`
 guard, new files without an import, and hardcoded usernames.
 
 Nix supplies a script's interpreter and libraries; the script runs from the checkout. Write a thin
