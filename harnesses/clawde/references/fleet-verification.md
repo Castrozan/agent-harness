@@ -16,20 +16,11 @@ it can match in one invocation and not the next. A kill then terminates your own
 reads your own shell as a live worker, so a finished detached job looks still running. Write the bracket form,
 `validate-runner[.]py`, and read the matched command line rather than the pid count.
 
-### A check you have only seen pass is untested
-
-An unconditional ok line prints beside the violation it should catch, and a checker pointed at a mistyped path reports a
-silence that reads as clean. Make success conditional on finding zero violations, fail loudly on an unreadable target,
-and prove the failure path once by tightening the threshold until it fires or aiming it at a nonexistent file.
-
-### Which tree a prose edit lands in decides whether it owes an activation
-
-Part of the instruction tree is materialized into the system closure and part is read from the checkout at runtime. The
-skills tree ships in a closure, while the harness tree is reached by repo-relative path from an instruction file that is
-itself in a closure, so it is read live. Editing `agent-harness/agent-instructions/skills/<skill>/references/knowledge.md`
-therefore owes a switch, and editing `agent-harness/harnesses/<harness>/knowledge.md` does not.
+### Compare toplevels, not commits
 
 Resolve the wrapper toplevel and compare against the running system rather than assuming a docs commit changes nothing.
+Instruction and skill edits are read live from the checkout and need no switch.
+
 Where a wrapper flake sits between repo and deploy, the toplevel a validation result records is the revision-pinned bare
 build, a different derivation that never equals the running system. Pin the revision into the deployed flake instead:
 `nix eval --override-input dotfiles <repo>?rev=<sha>` against the wrapper answers for any revision without moving the
@@ -54,9 +45,3 @@ countdown for days).
 Before suspecting the supervisor, resume chain or heartbeat driver, read the pane wide enough to catch that row and
 check the quota; a stack of submitted heartbeats with no replies is the signature. The row wraps mid-word at agent
 widths (`esc interrupt` splits across lines), so any indicator matched against it must ignore whitespace.
-
-### The CI sandbox lacks pgrep
-
-The nix build sandbox provides no `pgrep` on either platform, so a test that shells out to it fails the flake check on
-both runners. Stub it in the unit `conftest.py` as an autouse fixture exiting non-zero with no output, rather than
-skipping the tests or reaching for the real binary.
