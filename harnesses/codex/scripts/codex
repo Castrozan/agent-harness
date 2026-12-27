@@ -2,6 +2,7 @@
 
 interactivePreferencesArguments=()
 nativeTerminalArguments=()
+folderScopeArguments=()
 codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
 unset CODEX_SESSION_SOCKET_PATH
 unset CODEX_REX_AUTORESTORE
@@ -37,8 +38,12 @@ for argument in "$@"; do
 	esac
 done
 case "$codexCommand" in
-agents | exec | e | review | login | logout | mcp | plugin | app-server | remote-control | app | completion | update | doctor | sandbox | debug | apply | a | queue | archive | delete | migrate-rollouts | unarchive | cloud | exec-server | features | help) ;;
+agents | exec | e | review | debug)
+	source "$(dirname "${BASH_SOURCE[0]}")/folder-scope-arguments.sh"
+	;;
+login | logout | mcp | plugin | app-server | remote-control | app | completion | update | doctor | sandbox | apply | a | queue | archive | delete | migrate-rollouts | unarchive | cloud | exec-server | features | help) ;;
 *)
+	source "$(dirname "${BASH_SOURCE[0]}")/folder-scope-arguments.sh"
 	export AGENT_INTERACTIVE_PREFERENCES_PATH="$CODEX_LAUNCHER_DEVELOPER_INSTRUCTIONS_FILE"
 	interactivePreferencesArguments=(--profile dotfiles-interactive)
 	codexLaunchExecutable="$CODEX_LAUNCHER_SESSION_EXECUTABLE"
@@ -70,7 +75,7 @@ agents | exec | e | review | login | logout | mcp | plugin | app-server | remote
 	;;
 esac
 if [[ "$codexLaunchExecutable" == "$CODEX_LAUNCHER_BINARY" ]]; then
-	hookTrustArguments=("${nativeTerminalArguments[@]}")
+	hookTrustArguments=("${folderScopeArguments[@]}" "${nativeTerminalArguments[@]}")
 	rexResumeIdentifier=""
 	if [[ "${CODEX_REX_AUTORESTORE:-}" == 1 && "${1:-}" == resume && "$#" == 2 &&
 		"$2" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
@@ -85,6 +90,7 @@ fi
 exec "$codexLaunchExecutable" \
 	--config 'default_permissions=":danger-full-access"' \
 	--ask-for-approval "never" \
+	"${folderScopeArguments[@]}" \
 	"${interactivePreferencesArguments[@]}" \
 	"${nativeTerminalArguments[@]}" \
 	"$@"

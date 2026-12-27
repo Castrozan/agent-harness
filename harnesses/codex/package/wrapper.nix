@@ -2,9 +2,13 @@
   pkgs,
   lib,
   config,
+  hostname ? "",
   ...
 }:
 let
+  folderScopeEnvironment = import ../../folder-scoped-tools/environment.nix {
+    inherit pkgs lib hostname;
+  };
   codex-unwrapped = import ./unwrapped.nix { inherit pkgs; };
 
   interactiveInstructions = import ../interactive-instructions.nix {
@@ -50,7 +54,8 @@ let
       CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE = "${hookTrustExecutable}";
       CODEX_LAUNCHER_SESSION_EXECUTABLE = "${sessionExecutable}";
       CODEX_LAUNCHER_REX_RESUME_EXECUTABLE = "/etc/codex/rex-resume";
-    };
+    }
+    // folderScopeEnvironment;
     text = ''exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ../scripts/codex} "$@"'';
   };
 in
