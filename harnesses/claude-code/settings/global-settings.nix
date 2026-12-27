@@ -70,7 +70,7 @@ in
         pkgs.liveCheckoutPath ./keybindings.json
       );
       ".claude/CLAUDE.md".source = config.lib.file.mkOutOfStoreSymlink (
-        pkgs.liveCheckoutPath ../../agent-instructions/core-rules/core.md
+        pkgs.liveCheckoutPath ../../../agent-instructions/core-rules/core.md
       );
     };
   };
