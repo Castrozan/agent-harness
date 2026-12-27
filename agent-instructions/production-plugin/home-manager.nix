@@ -57,10 +57,7 @@ in
     };
     bundle = lib.mkOption {
       type = lib.types.package;
-      default = distribution.buildPlugin {
-        inherit source;
-        inherit (config.agentPlugins) opencodeDataRoot;
-      };
+      default = checkoutLinkedBundle;
       readOnly = true;
       description = "Complete production plugin and native discovery projections.";
     };
