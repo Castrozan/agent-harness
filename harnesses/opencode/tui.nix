@@ -1,5 +1,13 @@
-{ lib, pkgs, ... }: {
-  home.file.".config/opencode/rex-session/tui.js".source = ./scripts/rex-session.js;
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  home.file.".config/opencode/rex-session/tui.js".source = config.lib.file.mkOutOfStoreSymlink (
+    pkgs.liveCheckoutPath ./scripts/rex-session.js
+  );
   home.file.".config/opencode/cli.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/v2/cli.json";
     theme.name = "kanagawa";
