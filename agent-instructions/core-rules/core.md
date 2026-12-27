@@ -20,7 +20,7 @@ Claim only what exercised evidence proves, and state what was not verified.
 
 Never split work into layers, phases, or steps. Always deliver it end to end.
 
-Run every command expected to exceed five seconds in the background and keep working; a `[took Ns]` suffix on a
+Run every command expected to exceed ten seconds in the background and keep working; a `[took Ns]` suffix on a
 command's output marks one that did.
 
 Preserve unrelated work and never overwrite, revert, or absorb it; leave it unreported when it looks like a

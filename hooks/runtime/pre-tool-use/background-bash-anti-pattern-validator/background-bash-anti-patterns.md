@@ -121,13 +121,13 @@ it, otherwise `launch-command-detached-into-new-session <log> <command>`.
 - Wrong: `herdr agent wait <pane> --until done`, `herdr pane wait-output <pane>
   --match X --timeout 600000`, `wait-for-event process <pid>`, `docker wait
   <name>`, `hypruse wait_for ... --timeout 60`,
-  `dotfiles-workflow-wait <run>`, or any command under a `timeout` above five
+  `dotfiles-workflow-wait <run>`, or any command under a `timeout` above ten
   seconds, in the foreground
 - Right: the same command in the background; keep working and act on its
   completion.
 
 A blocking wait is the right primitive and the wrong place: in the foreground
-it parks the session for the whole wait. Only a wait bounded to five seconds or
+it parks the session for the whole wait. Only a wait bounded to ten seconds or
 less, by a `timeout` wrapper or the tool's own timeout flag, stays in the
 foreground. A CI wait never qualifies.
 
