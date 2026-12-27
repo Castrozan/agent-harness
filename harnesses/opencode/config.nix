@@ -102,7 +102,7 @@ in
       '';
 
       retireOpenCodePluginProjections = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        ${pkgs.python312}/bin/python3 ${../../agent-instructions/production-plugin/scripts/retire-projections.py} \
+        ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../../agent-instructions/production-plugin/scripts/retire-projections.py} \
           opencode "${config.home.homeDirectory}" ${config.agentPlugins.bundle}
       '';
     };
