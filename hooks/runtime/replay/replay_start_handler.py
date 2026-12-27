@@ -20,11 +20,13 @@ def handle(hook_input: dict) -> None:
         return
     import subprocess
 
+    from hook_dispatch import requested_hook_surface
+
     for changed in changed_surfaces:
         keep_uncommitted_writes(session_id, changed)
         subprocess.Popen(
             ["sh", "-c", REPLAY_INTO_REPORT, "replay", report_path(session_id)]
-            + changed.names,
+            + ["--reader", requested_hook_surface(), *changed.names],
             cwd=changed.repository,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
