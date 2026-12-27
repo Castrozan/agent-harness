@@ -21,7 +21,7 @@ in
     (pkgs.writeShellScriptBin "ui-look" ''
       export UI_LOOK_CHROME=${pkgs.lib.escapeShellArg chromeExecutable}
       export UI_LOOK_AXE_SCRIPT=${axeCore}/axe.min.js
-      exec ${python}/bin/python3 ${../scripts/ui_look.py} "$@"
+      exec ${python}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/ui_look.py} "$@"
     '')
   ];
 }
