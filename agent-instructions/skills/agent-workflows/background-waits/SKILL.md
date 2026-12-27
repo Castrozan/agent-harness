@@ -5,9 +5,8 @@ description: Fix the wait guard when it blocks a sound wait or passes a silent o
 
 ### Guard
 
-The hook that denies sleeping waits judges in `hooks/runtime/pre-tool-use/common/background_wait_shape_classifier.py`
-and suggests from `wait_target_event_replacements.py` beside it. A denial naming target `unknown` means a missing entry
-there, not an exception.
+The hook that denies sleeping waits judges in `hooks/runtime/pre-tool-use/common/background_wait_shape_classifier.py`. A
+denial naming target `unknown` means a missing entry in `wait_target_event_replacements.py` beside it, not an exception.
 
 ### Silent waits
 

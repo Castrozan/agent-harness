@@ -11,7 +11,7 @@ page. Use a peer for another harness or machine, or a context it already holds; 
 `a2a list` is the live directory, `a2a ask` waits for the answer, `a2a send` returns an id for `status`. Resolve the
 peer right before each dispatch, because labels move and two peers can hold one Servant. A dispatch to a busy peer is
 typed into its turn, and cancelling one task cancels every task in that turn. For another machine run `a2a` there over
-ssh, naming only paths it has and stating who you are. Never expose the daemon's port: it is unauthenticated.
+ssh, naming only paths it has and stating who you are. Never expose the daemon's port.
 
 ### Launching one
 

@@ -15,10 +15,8 @@ the user's preferences, the reason behind a surprising choice.
 holds the commands. Its description loads into every session: a few trigger words, without a colon followed by a space,
 which breaks the YAML.
 
-### Subagent briefs
-
-Give the goal, what you ruled out, constraints, paths, and a template naming the report's fields in order. Give a lookup
-the exact command, an investigation the question.
+A subagent brief gives the goal, what you ruled out, constraints, paths, and a template naming the report's fields in
+order.
 
 ### Refining a file with the user
 

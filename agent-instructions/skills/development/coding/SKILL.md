@@ -13,7 +13,7 @@ Follow the repository's convention, otherwise Conventional Commits: imperative, 
 characters. Peers share the index: commit explicit pathspecs, and check that `HEAD` is still yours before `--amend`.
 
 To find past changes run `git-history dump`, then grep the file `git-history path` prints, several keywords at once;
-`--layer 2` holds full patches. Repeated `git log --grep` or `-G` rescans every object each time.
+`--layer 2` holds full patches.
 
 ### Chapters
 

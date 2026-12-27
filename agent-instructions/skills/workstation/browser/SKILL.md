@@ -18,5 +18,5 @@ stop if the profile's window is missing. Then run `chrome-devtools connect --pre
 `browser-task --profile NAME URL`. Check the signed-in account before editing anything.
 
 Each new worker asks for consent again, so keep one for the task and never add a debugging port. When connecting fails,
-read the reported cause and reconnect once. Read each `chrome-devtools` output even on exit zero. Long threads keep only
-visible nodes in the page: scroll in steps, collect unique nodes and check the count.
+reconnect once. Read each `chrome-devtools` output even on exit zero. Long threads keep only visible nodes in the page:
+scroll in steps and collect unique nodes.

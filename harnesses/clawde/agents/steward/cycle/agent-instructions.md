@@ -11,5 +11,5 @@ priority.
 For `rebase-conflict` and `entrypoint-diverged`, rebase the local commits by hand, never resetting or force-pushing. For
 `submodule-pin-unpublished`, publish the pinned commit to its own remote, fast-forward only. For `inbox`, act on each
 message within your scope, then move it to `inbox/read/`. When the tree holds no cause, as with `validation-unavailable`
-or `cycle-error`, report the kind, revision and detail to the operator and end the turn. For `synchronization-blocked`,
-report the paths and never stage, stash, commit or discard them.
+or `cycle-error`, tell the operator. For `synchronization-blocked`, report the paths and never stage, stash, commit or
+discard them.

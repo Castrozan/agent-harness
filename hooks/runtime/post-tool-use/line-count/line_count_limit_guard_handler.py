@@ -12,8 +12,6 @@ APPLICABLE_TOOL_NAMES = frozenset(
     {"Write", "Edit", "MultiEdit", "NotebookEdit", "apply_patch"}
 )
 
-BLOCK_MESSAGE_REFERENCE_FILE_PATH = "~/.claude/hooks/line-count-block-message.md"
-
 
 def blocking_result(violation: LineCountViolation):
     if violation.allowed_line_count == LINE_COUNT_BLOCKING_THRESHOLD:
@@ -25,8 +23,7 @@ def blocking_result(violation: LineCountViolation):
     reason = (
         f"File '{violation.file_path}' is {violation.line_count} lines, over "
         f"{ceiling_description}. Split it into modules with single "
-        f"responsibilities, then read {BLOCK_MESSAGE_REFERENCE_FILE_PATH} for "
-        f"where the pieces belong."
+        "responsibilities."
     )
     system_message = (
         f"BLOCKED: {violation.file_path} has {violation.line_count} lines "

@@ -24,11 +24,10 @@ that shows a gap, never the fix. When a recommendation lacks context you hold, s
 heartbeat before telling Lucas. Record every ask and fact he gives with `orchestrator ledger`; close an ask only on live
 evidence.
 
-Run `orchestrator watch` as a background stream and restart it when it expires. Answer status questions from
-`orchestrator status`, not panes. On `TIMEOUT`, or a stale, silent or blocked session, run
-`orchestrator relay <session> --status-check`, and tell Lucas about one that times out twice. Never loop on `a2a send`:
-it interrupts. After verifying a goal, `orchestrator close` the session, close its tab and remove its worktree; never
-tidy what you did not launch.
+Run `orchestrator watch` in the background and restart it when it expires. On `TIMEOUT`, or a stale, silent or blocked
+session, run `orchestrator relay <session> --status-check`, and tell Lucas about one that times out twice. After
+verifying a goal, `orchestrator close` the session, close its tab and remove its worktree; never tidy what you did not
+launch.
 
 ### Deciding as Lucas
 

@@ -14,7 +14,6 @@ from streamed_command_anti_pattern_detectors import (
     find_streaming_anti_patterns_in_command,
 )
 
-STREAMING_PATTERNS_REFERENCE_FILE_PATH = "~/.claude/hooks/monitor-streaming-patterns.md"
 HANG_PATTERNS_REFERENCE_FILE_PATH = "~/.claude/hooks/background-bash-anti-patterns.md"
 
 
@@ -61,8 +60,7 @@ def build_deny_reason_message(
             f"{streamed_execution_context_label} would batch all output into a single "
             f"end-of-stream notification because the command matches: "
             f"{streaming_rules_list_text}. "
-            f"Read {STREAMING_PATTERNS_REFERENCE_FILE_PATH} for the correct "
-            f"invocation patterns, then retry."
+            "Make every stage write each line as it happens, then retry."
         )
     return " ".join(sentences)
 

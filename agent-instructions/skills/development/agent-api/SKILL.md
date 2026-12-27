@@ -14,5 +14,5 @@ footage or another voice.
 
 ### Compute jobs
 
-A job receives nothing from this session, neither files nor environment. Size its memory, CPU and time, because the
-defaults fit one small core, and cancel it once read: a finished job holds its unit.
+A job receives no files or environment. Size its memory, CPU and time, because the defaults fit one small core, and
+cancel it once read: a finished job holds its unit.

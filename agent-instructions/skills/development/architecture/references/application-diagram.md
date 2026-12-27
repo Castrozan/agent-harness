@@ -9,8 +9,9 @@ find `unverified`. Include stored state, external systems and the failure a user
 ### Draw and send
 
 Never type boxes yourself. Write a throwaway script shaped like the example against
-[Drawing](../scripts/terminal_drawing.py), sized by `scripts/terminal_width.py`, and run it with `PYTHONPATH` set to
-`scripts`. Three to eight parts, at most 30 rows, each with a plain name and one short line a newcomer knows, no paths.
+[Drawing](../scripts/terminal_drawing.py), with `PYTHONPATH` set to `scripts` and the width from
+`scripts/terminal_width.py`: three to eight parts, at most 30 rows, each with a plain name and one short line a newcomer
+knows, no paths.
 
-Paste the output character for character, color tags and trailing spaces included, with no fence of your own and at most
-two sentences. Write no file.
+Paste the output character for character, color tags and trailing spaces included, with no fence and at most two
+sentences.

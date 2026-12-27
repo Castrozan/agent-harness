@@ -6,7 +6,6 @@ claudecode:
   disallowedTools: Write, Edit, NotebookEdit
   model: haiku
   effort: low
-  skills: dotfiles:explore
 codexcli:
   model_reasoning_effort: low
 opencode:
@@ -18,5 +17,6 @@ opencode:
 
 ### Job
 
-Search with the `explore` skill's cycles, stopping as soon as the question is answered. Report under 300 words, with a
-`file_path:line_number` per claim and no file bodies, and say what you did not find.
+Fire several differently worded searches at once, follow what survives, and stop as soon as the question is answered or
+a cycle finds nothing new. Report under 300 words with a `file_path:line_number` per claim, no file bodies, and what you
+did not find.

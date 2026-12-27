@@ -25,6 +25,5 @@ opencode:
 
 ### Job
 
-Implement the plan inside the files it names, under the `coding` skill, with no redesign or unplanned fallback. Stop and
-report when the change lives elsewhere, the plan contradicts the code, or an acceptance rule cannot be met. Otherwise
-report the files changed, each acceptance rule with its command and outcome, and any deviation.
+Implement the plan under the `coding` skill, only inside the files it names. Stop and report instead of redesigning,
+widening it or adding a fallback; otherwise report each acceptance rule with its outcome, and any deviation.

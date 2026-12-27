@@ -16,8 +16,8 @@ arguments and guard with `lib.mkIf`. A harness change reaches Claude Code, Codex
 Link config with `config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./file)`, a whole directory when files will
 be added, and wrap a script as `exec ${python}/bin/python3 ${pkgs.liveCheckoutPath ./scripts/name.py} "$@"`. Use
 `.text`, `readFile` or a bare store path only for what root runs, a build reads, or must work while the checkout is
-broken. Scripts are Python 3.12 run by Nix, without uv, venv or pip. Fix a problem at its source before adding a daemon,
-unit or timer.
+broken. Scripts are Python 3.12 without uv, venv or pip. Fix a problem at its source before adding a daemon, unit or
+timer.
 
 ### Inputs and secrets
 
@@ -26,5 +26,5 @@ submodules under `tools/`: push inside the tool, then commit the gitlink. Set up
 `secrets/`, register in `secrets/secrets.nix`, guard the consumer with `pathExists`, deploy. Clear state left by removed
 configuration with a one-off command per machine, never committed code.
 
-Use `scripts/docker-manager --help`, never raw `docker` or `podman`: it orders stops and backs up volumes. Read
-[rebuild](references/rebuild.md) before running `rebuild`, or when a change did not land.
+Use `scripts/docker-manager --help`, never raw `docker` or `podman`. Read [rebuild](references/rebuild.md) before
+running `rebuild`, or when a change did not land.

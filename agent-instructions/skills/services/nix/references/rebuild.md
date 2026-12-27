@@ -14,14 +14,12 @@ option undeclared. Activation waits for a restarted `Type=oneshot`, so a timer-d
 `restartIfChanged = false` and `stopIfChanged = false`.
 
 On a Mac, a new multiplexer store hash kills its server and every session. launchd can drop a rewritten agent without an
-error: check `launchctl`, and build agents with `mkRebuildSafeLaunchAgent`. `/usr/bin` precedes the user profile, so a
-command that must beat a macOS one goes in `environment.systemPackages`.
+error: build agents with `mkRebuildSafeLaunchAgent`. `/usr/bin` precedes the user profile, so a command that must beat a
+macOS one goes in `environment.systemPackages`.
 
 When a new secret does not decrypt but older ones do, the agenix agent is looping on a stale temporary file its log
 names: remove it and kickstart the agent. Recipients are each machine's `~/.ssh/id_ed25519.pub`, not the host key.
 
-### Slow rebuilds
-
-Phase seconds are in `~/.local/state/dotfiles/rebuild-memory/history.jsonl`. A long prefetch means a pinned commit is
-missing locally. A package whose `src` filters a flake input copies that input on every commit: override `src` with the
-input itself. Every `home.activation` step runs each time, so guard a new one with `pkgs.runWhenChanged`.
+Phase seconds are in `~/.local/state/dotfiles/rebuild-memory/history.jsonl`. A package whose `src` filters a flake input
+copies it on every commit: override `src` with the input itself. Guard a new `home.activation` step with
+`pkgs.runWhenChanged`.

@@ -4,8 +4,8 @@
 subtitles, because `opencli youtube transcript` returns empty captions; when the single job slot is held, search with
 `yt-dlp --flat-playlist -J "ytsearchN:QUERY"`.
 
-An authentication error means that profile lacks the login. X has the `twitter` skill. LinkedIn and Instagram stay
-unreadable until Lucas signs in: report it without asking him to. Reddit, Google search and Medium refuse the headless
-browser with a generic error: report the block, never disguise the browser.
+X has the `twitter` skill. LinkedIn and Instagram stay unreadable until Lucas signs in: report it without asking him to.
+Reddit, Google search and Medium refuse the headless browser with a generic error: report the block, never disguise the
+browser.
 
 Put every step of a browser workflow inside one `opencli-run`, or each call starts a new browser and loses its state.

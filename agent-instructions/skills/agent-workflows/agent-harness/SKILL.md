@@ -20,10 +20,7 @@ before shipping another repository's skill, `plugin-distribution/REPOSITORIES.md
 A resumed session keeps what it started with, so prove a change in a fresh one. Codex silently skips a skill whose
 `SKILL.md` is a symlink; link the directory. A Team or Enterprise login withholds some mod events.
 
-A workflow that calls models stays at two calls unless Lucas accepted more. Its `agent()` silently drops unknown
-options, so state limits in the prompt. Dotfiles workflows are YAML under `workflows/definitions/`.
-
-### Measuring
-
-`scripts/transcript_token_analysis/main.py` reports tokens and skill use, `session-latency` time per phase,
-`latency-baseline` a fixed task. Only scripts read transcripts, which are gigabytes.
+A workflow, YAML under `workflows/definitions/`, stays at two model calls unless Lucas accepted more. Its `agent()`
+silently drops unknown options, so state limits in the prompt. Only scripts read transcripts:
+`transcript_token_analysis/main.py` for tokens and skill use, `session-latency` for time per phase, `latency-baseline`
+for a fixed task.
