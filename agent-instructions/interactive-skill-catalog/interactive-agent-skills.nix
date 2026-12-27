@@ -114,7 +114,10 @@ let
         skillName:
         "[${skillName}](${toString skillSourceDirectoryByName.${skillName}}/SKILL.md): ${readSkillDescription skillName}";
       indexedSkillNamesByCategory = builtins.groupBy (
-        skillName: baseNameOf (dirOf (toString skillSourceDirectoryByName.${skillName}))
+        skillName:
+        baseNameOf (
+          dirOf (builtins.unsafeDiscardStringContext (toString skillSourceDirectoryByName.${skillName}))
+        )
       ) indexedSkillNames;
       renderedIndexSections = builtins.concatStringsSep "\n\n" (
         builtins.attrValues (
