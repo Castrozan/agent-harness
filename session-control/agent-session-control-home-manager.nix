@@ -27,7 +27,9 @@ let
   agentSessionCompactWhenIdle = pkgs.writeShellApplication {
     name = "agent-session-compact-when-idle";
     runtimeInputs = [ herdrClientPackage ];
-    text = builtins.readFile ./agent-session-compact-when-idle;
+    text = ''
+      exec ${pkgs.bash}/bin/bash -euo pipefail ${pkgs.liveCheckoutPath ./agent-session-compact-when-idle} "$@"
+    '';
   };
   agentSessionRexPaneScripts = pkgs.runCommandLocal "agent-session-rex-pane-scripts" { } ''
     mkdir -p "$out/agent_session"
