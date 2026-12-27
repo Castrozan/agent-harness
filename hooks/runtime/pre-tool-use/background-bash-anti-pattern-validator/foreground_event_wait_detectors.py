@@ -156,8 +156,8 @@ def build_foreground_event_wait_deny_reason(foreground_event_wait, reference_pat
     )
     return (
         f"This command parks the session on {foreground_event_wait.waiter_name} "
-        "(foreground-event-wait). Run it in the background and keep working: "
-        "run_in_background where the harness has it, otherwise "
-        "launch-command-detached-into-new-session <log> <command>. "
+        "(foreground-event-wait). Run it with "
+        "run_in_background where the harness has it, otherwise with "
+        "launch-command-detached-into-new-session <log> <command>, and keep working. "
         f"{limit_sentence} See {reference_path}."
     )
