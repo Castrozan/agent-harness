@@ -48,6 +48,14 @@ let
     source ${pkgs.liveCheckoutPath ../scripts/keep-plugins-in-their-folders.sh}
   '';
 
+  pluginDirectoriesOfEverySession =
+    lib.concatMapStringsSep " " (mod: "--plugin-dir ${pkgs.liveCheckoutPath mod}")
+      [
+        ../plugins/mods/compaction-brief
+        ../plugins/mods/rarely-used-tools
+        ../plugins/mods/show-what-prompts-name
+      ];
+
   claude-code = pkgs.writeShellScriptBin "claude" ''
     ${exportLinesForClaudeEnvironment}
     if [ -z "''${ANTHROPIC_BASE_URL:-}" ]; then
@@ -63,7 +71,7 @@ let
     case "''${1:--}" in
       -*)
         ${keepPluginsInTheirFolders}
-        set -- --plugin-dir ${pkgs.liveCheckoutPath ../plugins/mods/compaction-brief} --plugin-dir ${pkgs.liveCheckoutPath ../plugins/mods/rarely-used-tools} "$@"
+        set -- ${pluginDirectoriesOfEverySession} "$@"
         ;;
     esac
     exec ${claude-code-unwrapped}/bin/claude "$@"

@@ -1,0 +1,8 @@
+{
+  "name": "show-what-prompts-name",
+  "version": "0.1.0",
+  "description": "Gives each prompt the files, data shapes and code places it names, so the agent does not look them up.",
+  "author": {
+    "name": "Castrozan"
+  }
+}
