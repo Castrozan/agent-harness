@@ -16,7 +16,7 @@ MAXIMUM_REPORTED_COMMAND_LENGTH = 160
 MAXIMUM_REPORTED_LEAVES = 3
 
 TaskSnapshot = namedtuple(
-    "TaskSnapshot", "processor_seconds file_sizes process_ids leaves awaited"
+    "TaskSnapshot", "processor_seconds_by_id file_sizes process_ids leaves awaited"
 )
 
 
@@ -98,7 +98,10 @@ def snapshot_task(
         for process in process_table.tree_under(process_id)
     ]
     return TaskSnapshot(
-        sum(process.processor_seconds for process in tree + awaited),
+        {
+            process.process_id: process.processor_seconds
+            for process in tree + awaited
+        },
         {path: _file_size(path) for path in _awaited_files(leaves + awaited) | output_paths},
         own_process_ids | {process.process_id for process in awaited},
         leaves,
@@ -109,7 +112,10 @@ def snapshot_task(
 def has_progressed(
     earlier: TaskSnapshot, later: TaskSnapshot, elapsed_seconds: float
 ) -> bool:
-    processor_seconds = later.processor_seconds - earlier.processor_seconds
+    processor_seconds = sum(
+        seconds - earlier.processor_seconds_by_id.get(process_id, 0)
+        for process_id, seconds in later.processor_seconds_by_id.items()
+    )
     if processor_seconds > elapsed_seconds * IDLE_PROCESSOR_SHARE:
         return True
     return any(
