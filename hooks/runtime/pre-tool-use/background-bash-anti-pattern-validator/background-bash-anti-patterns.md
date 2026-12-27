@@ -61,7 +61,7 @@ event that ends the same wait:
 | Waited on | Wait on this instead |
 | --- | --- |
 | background task output file | the harness's completion notification |
-| CI run | `ci-watcher <run-id>`, backgrounded |
+| CI run | do not wait; push and finish |
 | peer agent | `a2a ask`, or `orchestrator watch` under Monitor; in herdr also `herdr agent wait`; one `orchestrator status` read when due |
 | pane output | Rex: `rex wait <block>` for its command's exit; herdr: `herdr pane wait-output <pane> --match <text>` |
 | process exit | background the command, or `wait-for-event process <pid>` |
@@ -71,7 +71,7 @@ event that ends the same wait:
 | local endpoint | `wait-for-event file <log> --match <ready line>`, or `curl --retry-connrefused` |
 | file content | `wait-for-event file <path> --match <regex>` |
 | file or directory change | one-shot `inotifywait -e <events> <path>` on Linux, backgrounded; never `-m` |
-| merge request | backgrounded `ci-watcher <pipeline-id>`, then one read; auto-merge when waiting to merge |
+| merge request | one read when due; auto-merge when waiting to merge |
 | remote API | one read when due, or one backgrounded `curl --retry N --retry-all-errors` |
 
 Named exceptions, the only delays allowed:
@@ -95,7 +95,7 @@ exits. Monitor delivers each line as an event.
 
 A backgrounded command that waits is allowed only in one of these shapes:
 
-- A native blocking wait: `ci-watcher`, `wait-for-event`, `wait <pid>`, `rex
+- A native blocking wait: `wait-for-event`, `wait <pid>`, `rex
   wait <block>`, or `herdr agent wait <pane> --until done` on herdr.
 - `peer-event-stream-under-monitor`: `orchestrator watch` under Monitor.
 
@@ -105,9 +105,8 @@ and stay allowed.
 ## foreground-wait-on-ci
 
 - Wrong: `gh run watch <id>`, `gh pr checks <n> --watch`
-- Right: background `ci-watcher <run-id>` and let the harness report its exit,
-  or read `gh run list --commit <sha> --json name,conclusion` once when a
-  verdict is actually due.
+- Right: push and finish. Read `gh run list --commit <sha> --json name,conclusion` once only when a verdict is
+  asked for.
 
 The wait is minutes long, and every progress redraw it prints lands in the
 context. Backgrounded it costs nothing; in the foreground it buys dead time
@@ -121,7 +120,7 @@ it, otherwise `launch-command-detached-into-new-session <log> <command>`.
 
 - Wrong: `herdr agent wait <pane> --until done`, `herdr pane wait-output <pane>
   --match X --timeout 600000`, `wait-for-event process <pid>`, `docker wait
-  <name>`, `hypruse wait_for ... --timeout 60`, `ci-watcher <run>`,
+  <name>`, `hypruse wait_for ... --timeout 60`,
   `dotfiles-workflow-wait <run>`, or any command under a `timeout` above five
   seconds, in the foreground
 - Right: the same command in the background; keep working and act on its

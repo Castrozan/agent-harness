@@ -26,9 +26,7 @@ let
 
   subagentJobs = {
     explore = "search and read";
-    ci-specialist = "diagnose slow or red CI";
     software-engineer = "implement a decided design";
-    quality-assurance = "judge finished work";
   };
 in
 {

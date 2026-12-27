@@ -60,8 +60,7 @@ EVENT_REPLACEMENT_BY_WAIT_TARGET = {
         "end the turn instead of reading its output file."
     ),
     "ci-run": (
-        "run `ci-watcher <run-id>`, backgrounded where the harness can, and act on "
-        "its exit code."
+        "do not wait for CI; push and finish."
     ),
     "peer-agent": (
         "`a2a ask`, or `orchestrator watch` under Monitor; in herdr also `herdr agent "
@@ -97,9 +96,7 @@ EVENT_REPLACEMENT_BY_WAIT_TARGET = {
         "line; if your own command writes it, background that command instead."
     ),
     "forge-merge-request": (
-        "background one `change-watcher <number>`: it follows the request's runs, its "
-        "merge and the runs after it, and notifies once. Add `--merge` only when "
-        "authorized to merge."
+        "read its state once when it is due, or finish."
     ),
     "remote-endpoint": (
         "read it once when the result is due, or background one `curl --retry <n> "

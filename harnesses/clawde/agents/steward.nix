@@ -39,13 +39,11 @@ in
 
   clawdeAgentSkillSets.steward = [
     "coding"
-    "ci"
     "nix"
     "deep-work"
     "workspace"
     (if pkgs.stdenv.hostPlatform.isDarwin then "rex" else "herdr")
     "agent-session"
-    "review"
   ];
 
   clawde.agents.steward = {

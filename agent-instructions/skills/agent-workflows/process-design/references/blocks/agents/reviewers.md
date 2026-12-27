@@ -18,8 +18,7 @@ first whenever a test, build, or probe can decide, so reviewers judge only what 
 ### Instruction
 
 Give each reviewer one lens, the artifact, and the acceptance criteria, never the maker's reasoning. Ask only for
-correctness and requirement gaps, filter findings against the user's goal, and return any BLOCK to the maker. The
-`review` skill's "Who reviews" section owns the round cap and what happens after it.
+correctness and requirement gaps, filter findings against the user's goal, and return any BLOCK to the maker.
 
 ### Pitfalls
 
@@ -28,5 +27,5 @@ and chasing them all over-engineers; self-review without outside feedback can ma
 
 ### Harness
 
-Quality-assurance subagents or a workflow script with schema-typed verdicts; the `review` skill for the method; agent
+A workflow script with schema-typed verdicts; agent
 team reviewers with distinct lenses.

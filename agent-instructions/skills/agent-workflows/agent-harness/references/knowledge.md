@@ -31,7 +31,7 @@ cheap, and re-read the vendor's current pricing page before quoting any figure, 
 
 The `subagent-budget-guard` hooks deny, in keyboard-driven sessions, any Agent spawn that would run above Haiku or
 Sonnet. A spawn passes `model` as `haiku` or `sonnet`, or names a pinned plugin type such as `dotfiles:explore`,
-`dotfiles:software-engineer` or `dotfiles:quality-assurance`. A per-call model overrides the definition's pin, so the
+`dotfiles:software-engineer`. A per-call model overrides the definition's pin, so the
 guard checks the call as well as the definition. A fork is always denied, since it inherits the session model and
 ignores any model setting.
 

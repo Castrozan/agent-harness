@@ -1,8 +1,7 @@
 ### When to use
 
 Use this when the user wants an existing instruction file made better rather than checked: core rules, a SKILL.md and
-its chapters, CLAUDE.md at any depth, or an agent definition. Auditing a change against the authoring standards belongs
-to the `review` skill's instruction-authoring chapter instead. This chapter owns the sentence-level breakdown and the
+its chapters, CLAUDE.md at any depth, or an agent definition. This chapter owns the sentence-level breakdown and the
 refinement pass the user drives from it.
 
 ### Break it down before proposing anything

@@ -13,5 +13,5 @@
       builtins.readFile ./machine-local-wrapper-instructions.md
     )
   );
-  repoCiToolingDirective = "\n" + builtins.readFile ./repository-ci-instructions.md;
+  repoCiToolingDirective = "";
 }

@@ -114,12 +114,6 @@ Message a sub-session only through `orchestrator`, whose notices queue until it 
 which interrupts a busy peer mid-turn. Name a session that times out twice running in your round. Restart the watch
 the moment its monitor expires, because a dead watch cannot fire.
 
-### Stage waits
-
-Leave stage waits to the session that owns the change. For a change you own, start one background `change-watcher`, per
-the [CI watcher](../../../development/ci/references/watching.md), never one wait per stage: each stage wakes your whole
-context to start the next.
-
 ### Status from heartbeats
 
 Answer every status question, Lucas's or your own, with `orchestrator status`. It reads your index, where dispatch adds

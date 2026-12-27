@@ -45,18 +45,6 @@ DOCUMENTATION_AUTHORING_DIRECTIVE = (
     "Then re-attempt this edit applying those standards."
 )
 
-CI_WORKFLOW_PATH_PATTERN = re.compile(
-    r"/\.github/(workflows|actions)/.*\.ya?ml$|/\.gitlab-ci\.yml$"
-)
-
-CI_WORKFLOW_AUTHORING_DIRECTIVE = (
-    "BLOCKED: this file defines CI, so load the ci skill into this session before "
-    "editing it. Use Skill(skill='dotfiles:ci') where supported; on Codex, run a "
-    "standalone cat ~/.local/share/agent-plugins/dotfiles/plugin/skills/ci/SKILL.md "
-    "and read its complete output. Then re-attempt this edit applying it."
-)
-
-
 def is_documentation_file(file_path):
     path_parts = list(map(str.lower, path_components(file_path)))
     if not file_path.lower().endswith(".md"):
@@ -69,14 +57,8 @@ def is_documentation_file(file_path):
     )
 
 
-def is_ci_workflow_file(file_path):
-    rooted_path = "/" + "/".join(path_components(file_path))
-    return CI_WORKFLOW_PATH_PATTERN.search(rooted_path) is not None
-
-
 SKILL_GATES = (
     ("humanize", is_documentation_file, DOCUMENTATION_AUTHORING_DIRECTIVE),
-    ("ci", is_ci_workflow_file, CI_WORKFLOW_AUTHORING_DIRECTIVE),
 )
 
 

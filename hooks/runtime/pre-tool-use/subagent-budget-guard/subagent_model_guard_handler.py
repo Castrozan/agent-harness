@@ -25,9 +25,7 @@ FORK_AGENT_TYPE = "fork"
 CHEAP_MODEL_TIERS = frozenset({"haiku", "sonnet"})
 CHEAP_PINNED_AGENT_TYPES = frozenset(
     {
-        "dotfiles:ci-specialist",
         "dotfiles:explore",
-        "dotfiles:quality-assurance",
         "dotfiles:software-engineer",
     }
 )
@@ -67,7 +65,7 @@ def build_unpinned_agent_type_message(subagent_type):
         f"BLOCKED: agent type '{shown_type}' carries no cheap model of its own, so it would inherit this "
         f"session's top-tier model. Re-attempt with the Agent model set to 'haiku' or 'sonnet', or use a "
         f"pinned type: dotfiles:explore for search, "
-        f"dotfiles:software-engineer for decided code changes, dotfiles:quality-assurance for review."
+        f"dotfiles:software-engineer for decided code changes."
     )
 
 
