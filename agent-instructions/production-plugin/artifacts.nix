@@ -36,28 +36,48 @@ let
       "${toString ../core-rules/core.md}" = "/plugin/skills/core/SKILL.md";
       "${toString ../interactive-communication.md}" = "/plugin/instructions/interactive.md";
     };
-  skillEntries = map (name: {
-    name = skillPath name;
-    path = projection.skillDirectory {
-      source = skillCatalog.skillSourceDirectoryByName.${name};
-      deployed = "/plugin/${skillPath name}";
-      inherit destinations;
-    };
-  }) skillCatalog.allSkillNames;
+  runsFromCheckout =
+    name:
+    !(builtins.elem name [
+      "wellput"
+      "improve"
+    ])
+    && !(builtins.hasAttr name componentSkillSourceDirectoryByName);
+
+  skillFrontmatter = name: description: ''
+    ---
+    name: ${name}
+    description: ${builtins.toJSON description}
+    ---
+  '';
+
+  skillEntries = map (
+    name:
+    if runsFromCheckout name then
+      {
+        name = "${skillPath name}/SKILL.md";
+        path = pkgs.writeText "dotfiles-${name}-checkout-placeholder.md" (
+          skillFrontmatter name (skillCatalog.readSkillDescription name)
+        );
+      }
+    else
+      {
+        name = skillPath name;
+        path = projection.skillDirectory {
+          source = skillCatalog.skillSourceDirectoryByName.${name};
+          deployed = "/plugin/${skillPath name}";
+          inherit destinations;
+        };
+      }
+  ) skillCatalog.allSkillNames;
+
   generatedSkill = name: description: body: {
     name = "skills/${name}/SKILL.md";
     path = projection.instructionText {
       name = "dotfiles-${name}-SKILL.md";
       deployed = "/plugin/skills/${name}/SKILL.md";
       inherit destinations;
-      text = ''
-        ---
-        name: ${name}
-        description: ${builtins.toJSON description}
-        ---
-
-        ${body}
-      '';
+      text = "${skillFrontmatter name description}\n${body}\n";
     };
   };
   allSkillsIndex = skillCatalog.renderAllSkillsIndexSkill interactiveSkillNames;
@@ -121,21 +141,10 @@ in
 {
   entries = artifactEntries;
   checkoutSkills = builtins.listToAttrs (
-    map
-      (name: {
-        name = skillPath name;
-        value = skillCatalog.skillSourceDirectoryByName.${name};
-      })
-      (
-        builtins.filter (
-          name:
-          !(builtins.elem name [
-            "wellput"
-            "improve"
-          ])
-          && !(builtins.hasAttr name componentSkillSourceDirectoryByName)
-        ) skillCatalog.allSkillNames
-      )
+    map (name: {
+      name = skillPath name;
+      value = skillCatalog.skillSourceDirectoryByName.${name};
+    }) (builtins.filter runsFromCheckout skillCatalog.allSkillNames)
   );
   discovery = {
     skills = interactiveSkillNames ++ [
