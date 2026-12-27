@@ -48,8 +48,7 @@ The daemon POSTs `application/json` to the URL, with `<secretPrefix><secret>` in
 every observation pass, so entry changes apply without a restart and an invalid file keeps the previous peers. A remote
 peer shadows a herdr peer with the same name.
 
-Remote peers show in `GET /agents` with `"transport": "webhook"`, so `a2a list`, `ask`, `send` and `notify` work
-unchanged. A task payload carries a `reply` block with a ready `curl` command to run on the daemon's host. The first
+Remote peers show in `GET /agents` with `"transport": "webhook"`, so `a2a` commands work unchanged. A task payload carries a `reply` block with a ready `curl` command to run on the daemon's host. The first
 reply finishes the task (`state` `completed` by default, or `failed`); later replies get 409 `task_already_finished`, an
 unknown task 404, a missing `output` or other state 400, and a body over 1 MiB 413. A 2xx answer is acceptance only.
 
