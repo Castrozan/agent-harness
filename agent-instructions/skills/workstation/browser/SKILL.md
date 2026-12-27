@@ -17,20 +17,24 @@ For public work without visible interaction or logins, run `browser-task --headl
 and snapshot (headless Chrome has separate logins). For the user's session, attach to Chrome Global. On macOS run
 `chrome-profile` first to list profiles and verified window IDs, and stop if the required window is missing or
 unverified. Follow [connection and consent](references/connection-consent.md), then `browser-task --profile NAME URL`
-with the verified display name. Check the signed-in account before editing, since the consent prompt does not identify
-each tab's profile. For duplicate names use `chrome-profile --open-directory` with the exact listed directory, and match
-the returned marker URL in `list_pages` before navigating. The native tab ID differs from a DevTools page ID. On
-Hyprland, use the desktop skill to focus the existing window and send `Control+t`; if the window is missing, stop.
+with the verified display name.
+
+Check the signed-in account before editing, since the consent prompt does not identify each tab's profile. For duplicate
+names use `chrome-profile --open-directory` with the exact listed directory, and match the returned marker URL in
+`list_pages` before navigating. The native tab ID differs from a DevTools page ID. On Hyprland, use the desktop skill to
+focus the existing window and send `Control+t`; if the window is missing, stop.
 
 ### Operate
 
 Run `chrome-devtools` commands sequentially (`chrome-devtools <command> --help`). Click and fill using current snapshot
 uids; refresh the snapshot after navigation or restart, since IDs and uids change, and check output for errors even on
 exit zero. For a stale connection or empty page list, reconnect once through the consent procedure and report a denial
-or unresolved failure; none of this permits probing OpenCLI. Navigate the owned task tab for links rather than opening a
-window. Bring the owned page forward before recording (`select_page --bringToFront true` for a background headless
-page), since background tabs may never produce a first frame, and stop recording before `chrome-devtools stop`. Read
-[knowledge](references/knowledge.md) for virtualized threads and nested scrolling.
+or unresolved failure; none of this permits probing OpenCLI.
+
+Navigate the owned task tab for links rather than opening a window. Bring the owned page forward before recording
+(`select_page --bringToFront true` for a background headless page), since background tabs may never produce a first
+frame, and stop recording before `chrome-devtools stop`. Read [knowledge](references/knowledge.md) for virtualized
+threads and nested scrolling.
 
 ### Chrome Global and workers
 

@@ -13,10 +13,10 @@ Never delete or rewrite persisted assignments based on such a result, which coll
 
 Hammerspoon timers are garbage collected unless held in a global, and a window-by-title lookup returns no value rather
 than nil. A parked window stays visible during the default animation: use a zero duration. A browser that rewrites its
-accelerator table at every launch drops keybinding overrides, so remap at the keystroke layer; its autoupdate policy is
-inert on a Mac without device management, and only removing the updater and blocking its install roots holds. A
-terminal emulator pins its config path at startup and a rebuild swaps the symlink to a new store path, so edits apply
-only after restart. Window titles carry a locale-dependent profile separator: match on the profile name alone.
+accelerator table at every launch drops keybinding overrides, so remap at the keystroke layer. Its autoupdate policy is
+inert on a Mac without device management, and only removing the updater and blocking its install roots holds. A terminal
+emulator pins its config path at startup and a rebuild swaps the symlink to a new store path, so edits apply only after
+restart. Window titles carry a locale-dependent profile separator: match on the profile name alone.
 
 A bouncing Dock icon is usually a bundled updater nag, not a restart. A headless Mac driven over SSH cannot screenshot
 rendered windows: verify from artifacts the renderer writes.

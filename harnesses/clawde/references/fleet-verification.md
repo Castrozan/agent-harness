@@ -46,12 +46,13 @@ throttle, and never add `MemorySwapMax` while swap is already full: it converts 
 
 ### A quota-dead agent reads as healthy
 
-When a model has exhausted its quota every layer reports fine: the supervisor finds a live wrapper, the watchdog finds a
-pane at its idle prompt, the change gate keeps firing, and each heartbeat submits cleanly and dies inside the harness with
-an empty assistant turn. The only tell is a banner in the pane's own status row (opencode parks behind a retry countdown
-for days). Before suspecting the supervisor, resume chain or heartbeat driver, read the pane wide enough to catch that row
-and check the quota; a stack of submitted heartbeats with no replies is the signature. The row wraps mid-word at agent
-widths (`esc interrupt` splits across lines), so any indicator matched against it must ignore whitespace.
+When a model has exhausted its quota every layer reports fine. The supervisor finds a live wrapper, the watchdog finds a
+pane at its idle prompt, the change gate keeps firing, and each heartbeat submits cleanly and dies inside the harness
+with an empty assistant turn. The only tell is a banner in the pane's own status row (opencode parks behind a retry
+countdown for days). Before suspecting the supervisor, resume chain or heartbeat driver, read the pane wide enough to
+catch that row and check the quota; a stack of submitted heartbeats with no replies is the signature. The row wraps
+mid-word at agent widths (`esc interrupt` splits across lines), so any indicator matched against it must ignore
+whitespace.
 
 ### The CI sandbox lacks pgrep
 

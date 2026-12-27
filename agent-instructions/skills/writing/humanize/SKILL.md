@@ -22,10 +22,11 @@ detached policy document rots.
 Pick the smallest form that carries the content: prose for a linear answer, numbered lists for steps, tables for
 comparisons, diffs for exact edits, trees for ownership, state models for transitions, diagrams for dependencies and
 failure paths. Never repeat a visual's contents in prose or wrap paragraphs in table rows. Use a cropped screenshot or
-short recording for visual state, never an image of text, code, or terminal output. Keep each Mermaid diagram small.
-Fold logs and long output into `<details>`, and use at most two alerts per document. Give every image alt text under
-155 characters that states its meaning, and pair a status emoji with a word, never color alone. GitHub and GitLab
-render Mermaid, `<details>` and alerts; chat apps do not, so attach an image there.
+short recording for visual state, never an image of text, code, or terminal output.
+
+Keep each Mermaid diagram small. Fold logs and long output into `<details>`, and use at most two alerts per document.
+Give every image alt text under 155 characters that states its meaning, and pair a status emoji with a word, never color
+alone. GitHub and GitLab render Mermaid, `<details>` and alerts; chat apps do not, so attach an image there.
 
 ### Length
 
@@ -36,18 +37,20 @@ move it into a linked document and leave a one-line summary in its place.
 
 README: one-line description under 120 characters, a quickstart of at most five commands, 300 to 1,500 words. Handoff:
 150 to 400 words for a shift and up to 800 for leave, one line per open item with an owner and a next action. Chat
-message: the ask in the first line, at most 60 words for a question and 150 for an update. Email: action and deadline
-in the subject, the ask in the first line, under 150 words. Status update: status word and needed decision first, 150
-to 400 words. Bug report: summary under 60 characters, numbered steps, expected against actual results. Release notes:
-breaking changes first and at most 20 words per entry. Long-lived documentation: one Diátaxis type per page, an ADR of
-one to two pages, a runbook entry that fits one screen.
+message: the ask in the first line, at most 60 words for a question and 150 for an update. Email: action and deadline in
+the subject, the ask in the first line, under 150 words.
+
+Status update: status word and needed decision first, 150 to 400 words. Bug report: summary under 60 characters,
+numbered steps, expected against actual results. Release notes: breaking changes first and at most 20 words per entry.
+Long-lived documentation: one Diátaxis type per page, an ADR of one to two pages, a runbook entry that fits one screen.
 
 ### Pull or merge requests
 
 Imperative standalone title under 72 characters ("Expire sessions on password change", not "Fix bug"), 50 to 300 words
-scaled by risk, past 1,000 changed lines too large to review well. In order: what changed and why, including the
-approach you rejected and the cost of the one you chose; the linked issue with enough context inline that the link is
-optional; before and after evidence for anything visible (a table or screenshot pair, a GIF for an interaction, a diff
-for a contract or config change, a benchmark table); numbered verification steps; the feedback you want; a release
-note or "none". Fold long evidence into `<details>`. Avoid an unfilled template, "see ticket", file-by-file narration,
-a terminal screenshot, and unmeasured claims like "faster".
+scaled by risk, past 1,000 changed lines too large to review well.
+
+In order: what changed and why, including the approach you rejected and the cost of the one you chose; the linked issue
+with enough context inline that the link is optional. Before and after evidence for anything visible (a table or
+screenshot pair, a GIF for an interaction, a diff for a contract or config change, a benchmark table); numbered
+verification steps; the feedback you want; a release note or "none". Fold long evidence into `<details>`. Avoid an
+unfilled template, "see ticket", file-by-file narration, a terminal screenshot, and unmeasured claims like "faster".

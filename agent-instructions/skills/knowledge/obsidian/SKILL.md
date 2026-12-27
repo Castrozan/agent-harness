@@ -11,10 +11,9 @@ filed.
 
 ### Capture inbox
 
-The inbox belongs to the `ril` skill and its `ril` CLI: it groups captures into pull requests where Lucas decides each
-one, then drops it, files it in the Second Brain or dispatches it to a work session, and only then marks it done.
-Never summarize, rate or tag a capture from here: an annotated capture reads as worked while nothing was learned or
-adopted.
+The inbox belongs to the `ril` skill and its `ril` CLI. It groups captures into pull requests where Lucas decides each
+one, then drops it, files it in the Second Brain or dispatches it to a work session, and only then marks it done. Never
+summarize, rate or tag a capture from here: an annotated capture reads as worked while nothing was learned or adopted.
 
 ### Second Brain
 

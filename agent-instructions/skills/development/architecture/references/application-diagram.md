@@ -43,7 +43,7 @@ tags and trailing spaces. Add no code fence of your own: the helper prints one w
 ### Correct it before sending
 
 Reopen the code behind each arrow for four errors that survive a first draft: one arrow covering several targets of
-which only some are started there, so split it; a cited function called only from tests, so find the production
-caller; a step that happens only under a setting, platform or mode, so write that condition on its line; a failure
-line that stops at the retry, so say what happens when retrying ends. Add at most two sentences outside the drawing,
-held to the same evidence. Draw it in the reply and write no file, because a committed diagram goes stale.
+which only some are started there, so split it. A cited function called only from tests, so find the production caller.
+A step that happens only under a setting, platform or mode, so write that condition on its line; a failure line that
+stops at the retry, so say what happens when retrying ends. Add at most two sentences outside the drawing, held to the
+same evidence. Draw it in the reply and write no file, because a committed diagram goes stale.

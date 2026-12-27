@@ -8,13 +8,15 @@ An implicit state machine moves through phases whose legal transitions no code m
 combinations, nullable fields used as markers, mode strings, callback ordering, timers or async tasks implying a
 phase, retries, marker files, runtime state on disk, and conditions spread across functions.
 
-Find every flag, field, file, pending await and unit status the behavior reads, name the phases (including
-combinations no code models), cross every phase with every event, and treat each cell without a rule as a suspect.
-Trace real commands or events into each suspect cell with `path:line` evidence and reproduce it against the real
-module in a scratch harness; drop what you cannot trace. Check: an async completion landing after a newer request, a
-counter or marker file outliving its process, shared cursors or locks assuming one consumer, two-step transitions
-failing halfway into the worse state, optional devices invalidating mandatory state, readiness checks blocked by stale
-failures of unused units, and expensive predicates re-run on every poll.
+Find every flag, field, file, pending await and unit status the behavior reads, name the phases (including combinations
+no code models), cross every phase with every event, and treat each cell without a rule as a suspect. Trace real
+commands or events into each suspect cell with `path:line` evidence and reproduce it against the real module in a
+scratch harness; drop what you cannot trace.
+
+Check: an async completion landing after a newer request, a counter or marker file outliving its process, shared cursors
+or locks assuming one consumer. Check also two-step transitions failing halfway into the worse state, optional devices
+invalidating mandatory state, readiness checks blocked by stale failures of unused units, and expensive predicates
+re-run on every poll.
 
 ### Report
 

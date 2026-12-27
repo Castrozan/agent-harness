@@ -36,9 +36,9 @@ accent.
 ### Refuse the default look
 
 Justify before using: tiles of big numbers above a table, grids of identical rounded cards, a coloured edge stripe,
-small capitals above headings, purple gradients, cream paper with serif and terracotta, near-black with one neon
-accent, monospace as technical costume, emoji as icons. Replace a removed one with something from your plan, not grey
-and white.
+small capitals above headings. The same goes for purple gradients, cream paper with serif and terracotta, near-black
+with one neon accent, monospace as technical costume, emoji as icons. Replace a removed one with something from your
+plan, not grey and white.
 
 ### Working content and states
 

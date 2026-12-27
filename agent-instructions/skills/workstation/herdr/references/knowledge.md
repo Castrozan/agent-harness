@@ -5,7 +5,7 @@ tab focus call over the CLI moves the human's view, not the caller's. A client m
 chord into its own pty. Create and agent-start verbs take a no-focus flag and are safe.
 
 A rebuild installs the new herdr client but leaves the running server binary unchanged, so a newer client can send a
-command the old server rejects as unknown: compare the server's executable with the installed store path before calling
+command the old server rejects as unknown. Compare the server's executable with the installed store path before calling
 a command unsupported. Workspace, tab and pane ids survive live handoff; terminal ids rotate, so take a fresh snapshot
 before controlling a pane.
 

@@ -25,9 +25,9 @@ requirements are hard. Quote Lucas verbatim, never summarized. Process is one li
 that breaks the template.
 
 The Contract tells the peer to file each decision it cannot make with `orchestrator decision file --to <you>` and keep
-working, mark irreversible or `human_only` ones honestly, never treat your relay as Lucas's consent, link commits with
-`orchestrator decision link`, publish `HEARTBEAT.md` with `orchestrator heartbeat file --to <you>`, and start long jobs
-detached. From another machine it adds `--sender <its name> --reply-host <your alias>`.
+working, mark irreversible or `human_only` ones honestly, never treat your relay as Lucas's consent. The peer must also
+link commits with `orchestrator decision link`, publish `HEARTBEAT.md` with `orchestrator heartbeat file --to <you>`,
+and start long jobs detached. From another machine it adds `--sender <its name> --reply-host <your alias>`.
 
 ### Messages
 

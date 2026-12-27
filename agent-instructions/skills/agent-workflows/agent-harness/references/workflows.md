@@ -9,9 +9,9 @@ model output. Fan out only when he asks for breadth, with every count capped.
 ### Calls
 
 Pin model and effort on each call; an unpinned one inherits the caller's session. The runner drops unknown options
-silently, so confirm a cap in a transcript. Use code for collection, filtering and aggregation. Write a diff or tree to a
-file once and pass its path, naming the single command that reads it and forbidding per-file inspection: rediscovery is
-where the time goes, and tool output past about 30 KB is cut to a preview.
+silently, so confirm a cap in a transcript. Use code for collection, filtering and aggregation. Write a diff or tree to
+a file once and pass its path, naming the single command that reads it and forbidding per-file inspection. Rediscovery
+is where the time goes, and tool output past about 30 KB is cut to a preview.
 
 ### Placement
 

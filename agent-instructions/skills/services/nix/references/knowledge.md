@@ -38,7 +38,7 @@ Home Manager's `copyApps` needs App Management permission and its failed check r
 existing grants; `linkApps` does not, and the shared Darwin configuration selects it. A rebuild still reporting
 `checkAppManagementPermission` is activating a generation with app copying enabled: inspect it, do not ask for a grant.
 
-Replacing a store path under a running ad-hoc-signed nix binary makes the kernel kill it: a rebuild that changes a
+Replacing a store path under a running ad-hoc-signed nix binary makes the kernel kill it. A rebuild that changes a
 terminal multiplexer's store hash kills its server and every session even at the same version, with no kill command in
 any history. The remedy is session restore.
 

@@ -1,6 +1,6 @@
 ### Virtualized threads return only the visible tail
 
-A long conversation thread on a modern chat site virtualizes its middle out of the DOM, so a one-shot query for message
+A long conversation thread on a modern chat site virtualizes its middle out of the DOM. A one-shot query for message
 nodes returns only what is near the viewport and gives no signal that anything is missing (once, a forty-nine message
 thread came back as eleven nodes). Scrolling to the top and re-querying does not fix it, since that swaps the head in
 and drops the tail. Recover the whole thread with an incremental scroll sweep that accumulates unique nodes across

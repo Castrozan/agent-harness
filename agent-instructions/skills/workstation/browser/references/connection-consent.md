@@ -19,10 +19,10 @@ cleanup error before retrying, and after a stale connection use one scoped recon
 
 Tokens expire after one minute and are consumed before native interaction, so prepare a fresh one per attempt. The
 helper supports the exact English Chrome warning on one visible, non-fullscreen Chrome Global window under Hyprland at
-display scale one, and on macOS only the Chrome process holding the Chrome Global profile with an open window (the agent
-host needs the Accessibility grant). A pre-existing dialog, changed layout, competing operation, or user focus or cursor
-movement fails closed. It uses a temporary input daemon with existing uinput permission: do not add permissions or
-enable a daemon when preparation fails.
+display scale one. On macOS it supports only the Chrome process holding the Chrome Global profile with an open window
+(the agent host needs the Accessibility grant). A pre-existing dialog, changed layout, competing operation, or user
+focus or cursor movement fails closed. It uses a temporary input daemon with existing uinput permission: do not add
+permissions or enable a daemon when preparation fails.
 
 Run the helper through an execution tool with a short initial yield so other tools stay available, and never launch
 another attached connection while it is pending. A worker restart, dropped transport or task change needs a new grant.
