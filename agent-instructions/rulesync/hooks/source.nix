@@ -31,6 +31,12 @@ let
     timeout = 5;
     command = "/bin/sh -c 'rex __internal session-start --agent ${agent} --feature-session-naming=false --autostart=false 2>/dev/null || true'";
   };
+  stalledWaitWakeRegistration = {
+    type = "command";
+    asyncRewake = true;
+    timeout = 86400;
+    command = "exec @runner@ background-wait-watch";
+  };
 in
 {
   version = 1;
