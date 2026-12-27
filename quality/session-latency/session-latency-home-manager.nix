@@ -29,7 +29,7 @@ let
     trendSnapshot="$(${pkgs.coreutils}/bin/mktemp)"
     trap '${pkgs.coreutils}/bin/rm -f "$trendSnapshot"' EXIT
     ${lib.getExe sessionLatency} --days ${toString publishedWindowDays} --snapshot > "$trendSnapshot"
-    ${pkgs.python312}/bin/python ${./scripts/publish_session_latency_snapshot.py} "$trendSnapshot"
+    ${pkgs.python312}/bin/python ${pkgs.liveCheckoutPath ./scripts/publish_session_latency_snapshot.py} "$trendSnapshot"
   '';
 
   publishEnvironment = {
