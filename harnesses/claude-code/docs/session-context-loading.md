@@ -7,8 +7,7 @@ and `agent-instructions/interactive-session`.
 
 Every harness reads `agent-instructions/core-rules/core.md` through a live symlink: `~/.claude/CLAUDE.md`,
 `~/.codex/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.pi/agent/AGENTS.md` and `~/.grok/AGENTS.md`. Editing
-`core.md` is live without a rebuild. Claude's auto memory is off (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` in
-`settings/environment-variables.nix`), so no per-directory memory index loads. The checkout's `AGENTS.md` links to
+`core.md` is live without a rebuild. The checkout's `AGENTS.md` links to
 `agent-instructions/project-context/dotfiles-agent-instructions.md`.
 
 ## Interactive-only rules
