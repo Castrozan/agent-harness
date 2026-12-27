@@ -29,9 +29,9 @@ confirming delivery, `a2a ack PANE_ID MESSAGE_ID` removes only that message, ide
 proves non-submission, acknowledge the old ID and send a new notification only when that send is authorized. No automatic
 retry or reset exists.
 
-Mailboxes are process-local: a daemon restart loses pending and uncertain entries without replaying them. Missing entries
-after a restart are not evidence of non-delivery and must never cause reposting. Preserve receipts before an approved
-restart, and never restart the daemon to clear uncertainty.
+Mailboxes are process-local: a daemon restart loses pending and uncertain entries without replaying them, and missing
+entries are not evidence of non-delivery, so never repost. Preserve receipts before an approved restart, and never
+restart the daemon to clear uncertainty.
 
 ## Remote webhook peers
 
