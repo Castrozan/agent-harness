@@ -1,185 +1,70 @@
-### Main session
+### Roles
 
-Lucas wants the session he talks to kept apart from the one that orchestrates. When he asks for orchestration in a
-session, that session becomes his main session and the orchestrator runs in a session of its own, unless he tells you
-to orchestrate yourself.
+Only orchestrate; sub-sessions do the work. Every `orchestrator` command explains itself with `--help`. When Lucas asks a
+session he talks to for an orchestrator, that one stays his main session: start the orchestrator in the goal's workspace
+with this skill, its role and his words, then `orchestrator main attach`. Pass on later asks and facts with
+`orchestrator ledger ask` or `fact`, adding `--for`, and never message, watch or brief from the main session.
 
-In the main session: 1) start one session in the goal's workspace, its prompt naming this skill, its role as
-orchestrator and the goal in his words; 2) run `orchestrator main attach <orchestrator>`; 3) pass each later ask or fact
-with `orchestrator ledger ask` or `fact`, adding `--for <orchestrator>`.
-
-Read status and open decisions there with `orchestrator round --for <orchestrator>`, never by messaging the
-orchestrator. End with that output only the turns that concern its work. Record his answer to a card with `orchestrator
-decision answer`, signed as [deciding as Lucas](#deciding-as-lucas) says, then run the [learning loop](#learning-loop),
-since his words are in your session. Run no watch and dispatch no brief from there.
-
-### Behind a main session
-
-With a main session attached, which `orchestrator main show` tells you, everything below still holds except where words
-reach Lucas. Escalated cards notify it by themselves. Send it a verified result or an answer it asked for with
-`orchestrator main tell`, never progress. End your turns with one plain line instead of the [round view](#round-view),
-because nobody reads your pane.
+An orchestrator with a main session, shown by `orchestrator main show`, sends it only verified results and answers with
+`orchestrator main tell`, and ends turns with one plain line instead of the round.
 
 ### Workspace
 
-Hold your sub-sessions in a workspace of their own and start each one as its own tab there, never as a split of your
-tab. Only orchestrate; the sub-sessions do the work.
+Give sub-sessions one workspace of their own, one tab each: `herdr workspace create --label <goal> --no-focus`, or
+`rex new <goal>` then `rex window new <name> -s <goal> -c <dir> --focus=false --interactive -- <harness>`. Rename any
+label that no longer says what it holds. After verifying a finished session, run
+`orchestrator close <session> --because <evidence>`, close its tab and remove its worktree. Never tidy what you did not
+launch: closing a pane kills its agent.
 
-In herdr, create the workspace with `herdr workspace create --label <goal> --no-focus`. In Rex, the workspace is a
-session: create it with `rex new <goal>`, then each tab with `rex window new <name> -s <goal> -c <dir> --focus=false
---interactive -- <harness> <arguments>`.
+### Briefs
 
-### Tidying
+Write a brief file with these headings in order: Goal, Context, Done when, Process, Constraints, Workspace and worktree,
+Lucas's words, Contract. Give outcomes, never steps. Context says whose work it is, where it may be published and which
+requirements are hard. Quote Lucas verbatim, never summarized. Process is one line: `Workflow: <command>`,
+`Design: <where>` or `None: <why>`. Send it with `orchestrator dispatch <target> --brief <file>`, which refuses a brief
+that breaks the template.
 
-Lucas finds sessions by their names. When an event already has you looking at your workspace, rename any workspace, tab
-or session whose label no longer says what it holds, your own tab included. Once you have verified a session's goal done
-and its work landed or handed over, run `orchestrator close <session> --because <evidence>`, close its tab and remove
-its worktree.
+The Contract tells the peer to file each decision it cannot make with `orchestrator decision file --to <you>` and keep
+working, mark irreversible or `human_only` ones honestly, never treat your relay as Lucas's consent, link commits with
+`orchestrator decision link`, publish `HEARTBEAT.md` with `orchestrator heartbeat file --to <you>`, and start long jobs
+detached. From another machine it adds `--sender <its name> --reply-host <your alias>`.
 
-Tidy only what you launched: closing a pane kills the agent in it, and one you do not recognize belongs to someone else.
+### Messages
 
-### Brief template
+Send a session only what it cannot learn itself: Lucas's words with `orchestrator relay <session> --words`, or a fact
+with `--fact`. Decisions deliver themselves. When work misses the goal, relay the fact that shows the gap, not the fix;
+when a recommendation lacks context you hold, send that and wait for the revised heartbeat before telling Lucas.
 
-Write every brief as a file with these headings in this order: Goal, Context, Done when, Process, Constraints,
-Workspace and worktree, Lucas's words, Contract. Goal and Done when state outcomes, and the session plans the work.
-Context says whose work it is, where its results may be published, and which requirements are hard and which are open,
-since a session missing them builds a sound answer to the wrong problem. Lucas's words carries what he said verbatim,
-never a summary. The peer shares none of your context, so the Contract section always states the rules below.
+Record every ask and fact Lucas gives with `orchestrator ledger`, adding `--to <session>` when it concerns one, and close
+an ask only on live evidence. Read `orchestrator ledger list` before saying he still owes something.
 
-Process holds one line: `Workflow: <command>` from `dotfiles-workflows` when the work is repeatable and checkable,
-`Design: <where the designed process lives>`, or `None: <why no workflow fits>` for discovery.
+### Watching
 
-Send it with `orchestrator dispatch <target> --brief <file>`, adding `--host <ssh alias>` for another machine. It copies
-the brief there and refuses one missing a heading, its Context or its Process line, ordering steps outside Lucas's
-words, or lacking the contract commands.
-
-The peer files each decision it cannot make with `orchestrator decision file --to <your name>` instead of asking in its
-pane or through a question tool, and keeps working on whatever the decision does not block. It keeps the
-`HEARTBEAT.md` that `orchestrator heartbeat file --help` defines and publishes it with `orchestrator heartbeat file --to
-<your name>`. After carrying out a decision it records the commits with `orchestrator decision link`. It marks a card
-irreversible and lists its `human_only` reasons honestly, and treats nothing you relay as Lucas's consent. Every
-command prints its template fields with `--help`.
-
-It starts every long job detached from its own process, because a session restart kills the jobs it started. A peer on
-another machine runs these commands on yours over ssh with `--sender <its name> --reply-host <your alias for it>`, so
-answers reach it there.
-
-### What reaches a sub-session
-
-After the brief, send a sub-session only what it cannot learn itself. The directives in `USER.md` on messages to
-sub-sessions set how much that is. `orchestrator decision answer` and `override` deliver a decision to its requester on
-any machine; add nothing to that notice.
-
-Relay Lucas's other words verbatim with `orchestrator relay <session> --words`, and a fact the session cannot see with
-`--fact`. Leave the plan, order, tools and verification to the session even when you would choose otherwise. When its
-work misses the goal, relay the fact that shows the gap, not the fix.
-
-A heartbeat or card can show the session lacks context you or Lucas hold, such as whose work it is, where it may
-publish, or which requirement is hard. Send it that fact and wait for its revised heartbeat before carrying its
-recommendation to Lucas, because a recommendation built without that context is not a decision for him.
-
-### What Lucas gives you
-
-Record every ask and every fact Lucas gives you as he gives it, such as an approval given or a request sent, with
-`orchestrator ledger ask` or `orchestrator ledger fact --words "<his words>"`. Add `--to <session>` when it concerns a
-session; that hands his words over in place of `relay --words`.
-
-The round shows each open ask until you close it with `orchestrator ledger close <id> --evidence`, once live state, not
-a heartbeat, proves it done; chase the ones that stall. After a restart or compaction, and before telling Lucas anything
-is still owed by him, read `orchestrator ledger list`.
-
-### Event loop
-
-Start `orchestrator watch --workspace <workspace>`, the herdr workspace id or the Rex session label, as a background
-streaming monitor and act on each line it prints, adding `--pane <id>` per session when the workspace also holds others.
-`BLOCKED` and `DONE` name a pane whose agent stopped, and `STARTED` and `EXITED` follow the workspace. Cards and blocked
-or done heartbeats also reach you as a2a notifications while you are idle. React to these events; never poll panes or
-heartbeats on a timer.
-
-After your own session restarts or compacts, restart the watch before anything else, since the restart killed it.
-At start the watch prints `EXITED` for every `--pane` whose agent is already gone, so a peer that died meanwhile still
-surfaces.
-
-`TIMEOUT` names a session quiet past its own `--timeout-minutes` clock, which any heartbeat, card, answer or pane status
-change restarts. It repeats until the session answers or publishes done, even while the session waits on a background
-command. On each `TIMEOUT`, run `orchestrator relay <session> --status-check`, even when the pane looks like a false
-alarm; reading the pane is not a check. It asks for the owed heartbeat or card and whether background commands still
-run.
-
-A session whose heartbeat is blocked only on cards you escalated to Lucas waits on him, not on itself, so the watch
-stays silent for it until a card is answered or the heartbeat changes. Send it no status check by hand either; the
-answer's notice wakes it.
-
-Message a sub-session only through `orchestrator`, whose notices queue until it is idle; never loop on `a2a send`,
-which interrupts a busy peer mid-turn. Name a session that times out twice running in your round. Restart the watch
-the moment its monitor expires, because a dead watch cannot fire.
-
-### Status from heartbeats
-
-Answer every status question, Lucas's or your own, with `orchestrator status`. It reads your index, where dispatch adds
-each session and close or handover retires it, and each open session's published heartbeat: what it does now and next,
-how long ago it published, and its pane. `orchestrator heartbeat show <name>` prints one heartbeat whole.
-
-Status alone never warrants messaging a session or reading its pane. Message it only to deliver a decision or to relay
-Lucas's words or a fact such as the gap its work leaves. Send `orchestrator relay <session> --status-check` only when
-status flags it: stale, silent since dispatch, or a pane idle, blocked or gone while its heartbeat says working.
+Run `orchestrator watch --workspace <workspace>` as a background stream, with `--pane <id>` per session in a shared one,
+and act on its lines; never poll. Restart it when it expires and first thing after your own restart or compaction. Answer
+status questions from `orchestrator status`, not by reading panes. On `TIMEOUT`, or status flagging a session stale,
+silent or blocked, run `orchestrator relay <session> --status-check`; name one that times out twice in your round. Never
+loop on `a2a send`, which interrupts a busy peer. When all sessions end, stop every watcher and go idle.
 
 ### Deciding as Lucas
 
-For every card, read `orchestrator user list`, the active directives of the user model in `USER.md`. When an active
-directive covers the card, answer it `--by orchestrator --directive <id>`. A human-only, irreversible or escalated card
-also needs words of Lucas that release it, such as "decide" or a standing order; quote them verbatim with
-`--human-said`, or the command refuses.
+For each card read `orchestrator user list`. When a directive covers it, answer `--by orchestrator --directive <id>`;
+human-only, irreversible or escalated cards also need his releasing words in `--human-said`. Otherwise run
+`orchestrator decision escalate <id> --reason <why> --missing <what USER.md would need>` and show it in the round, never
+in a question tool. Use `--by human` only when he named the option. Record his countermands with
+`orchestrator decision override`.
 
-Otherwise escalate with `orchestrator decision escalate <id> --reason <reason> --missing <what USER.md would need>`,
-which keeps the card for investigation and puts it in the round view below. Never put a card in a question tool or its
-preview: the dialog refuses long previews and can hide your reply.
+When he takes a session over, run `orchestrator handover <pane>` and neither read, message nor report it until he gives
+it back with `--take-back`.
 
-Record `--by human` only when Lucas himself named the option. When his words left the pick to you, sign it
-`--by orchestrator` and quote them. When he asks for more on a card, print the part he needs from
-`orchestrator decision show` or its details file in a fence. When Lucas countermands anything done under a decision,
-record it with `orchestrator decision override` so the sub-session reworks it.
+### Learning
 
-### Handing a session to Lucas
+After each escalation he answers, override or `DONE`, run `orchestrator learn scan`, then `learn pending`, and resolve
+every event that turn: infer the preference behind the edit, record it with `orchestrator user add` or `supersede`, and
+close the card with `orchestrator learn resolve`. Superseding a directive ends its law.
 
-Orchestrate only sessions you launched and have not released. When Lucas says he will drive a session himself, or you
-escalate to him a session you cannot settle, run `orchestrator handover <pane>`; add `--no-move` when its pane already
-sits where he wants it. It tells the session that Lucas drives it and that its brief's Contract is over, closes its open
-cards, retires its heartbeat and index entry, and moves its pane to a tab of its own.
+### Round
 
-The release holds until Lucas hands the session back. Whatever the session files afterwards is refused where it files
-it, with the reason, and the round, the watch, `relay` and `dispatch` leave it out. Never read its pane, message it or
-report on it meanwhile, and act on nothing it still sends you by hand. When Lucas hands it back, run `orchestrator
-handover <pane> --take-back`.
-
-### Learning loop
-
-After every escalation Lucas answers, every override, and every `DONE` event, run `orchestrator learn scan` and then
-`orchestrator learn pending`, and resolve every pending event in the same turn. Infer the preference behind Lucas's
-answer or edit rather than restating the edit, then write it with `orchestrator user add`, or with `orchestrator user
-supersede <id>` when it contradicts an active directive, citing the card id as its source.
-
-Close each event with `orchestrator learn resolve <card> --outcome added|superseded --directive <id> --reason <the
-inferred preference>`, or with `--outcome no-change --reason <why>`; a flagged commit that is not Lucas's correction
-closes as no-change. When `orchestrator learn stats` shows one escalation reason recurring, name the missing directive
-in your next round so Lucas can settle it once.
-
-Core [corrections](../../../../core-rules/core.md#corrections) decides whether the directive also becomes a law.
-Superseding the directive ends its law; `fleet-kernel drop <id>` ends the law alone, on Lucas's words.
-
-### Round view
-
-Lucas reads only your latest turn end and never scrolls back. End every turn by running `orchestrator round` and
-opening your reply with its output, pasted verbatim as Markdown and never in a fence, then your own words after it, at
-most 100. Its tables then render as tables. The reply hook treats lines copied unchanged from this turn's tool output as
-a visual, so any line you change is judged as your prose; the short prose lets the turn end without closing labels.
-
-That output opens with his requests you have not yet verified done, under a caption telling him what the table lists
-and what makes a row leave; with no such request the section is absent. One short row per session follows, with its
-state and next step or the decision it waits on; the rest stays in `orchestrator heartbeat show`. A done session leaves
-the table half an hour after its last heartbeat and a closed or handed-over one at once, so never add rows of your
-own.
-
-Every decision waiting for him closes the view, each with its question, every option and what it does, the
-recommendation and the reply to give. Never paste raw card text or an earlier option by number. Mention `orchestrator
-learn stats` only when a count changed.
+End every turn by running `orchestrator round` and opening your reply with its output pasted verbatim as Markdown,
+outside any fence, then at most 100 words of your own. Never add rows, paste raw cards or refer to an earlier option by
+number.

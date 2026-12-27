@@ -1,72 +1,36 @@
 ---
 name: agent-harness
-description: Debug and configure the Claude Code, Codex, or OpenCode harness instead of the project it edits. Use for settings, skills, hooks, model routing, token usage, transcripts, MCPs, session state, or tool-targeting failures.
+description: Debug or configure Claude Code, Codex or OpenCode itself, including settings, skills, hooks, models, tokens, transcripts and MCPs.
 ---
 
-### Scope
+### Trust live state
 
-Treat the harness as runtime infrastructure, not application code. Use this when a setting, skill, hook, connector,
-subagent, model, transcript, session, or tool target behaves differently from the configured source.
+A deployed file does not prove a harness loaded it, and a resumed session keeps state from before a rebuild. Compare the
+declared source, the running process and the session before calling a documented behavior a defect. Restart a session
+with `agent-session`, after its replacement is ready.
 
-### Live state over files
+### Where configuration lives
 
-Apply core [evidence](../../../core-rules/core.md#evidence) and [completion](../../../core-rules/core.md#completion)
-while reading the declared source, running harness, process, and session. A deployed file does not prove a harness
-loaded it, and a resumed session can retain state from before a rebuild. Compare versions and live state before calling
-a documented behavior a defect.
+Shared MCP servers live in `agent-instructions/production-plugin/mcp-servers.nix`, agent-only Claude servers in
+`harnesses/claude-code/mcps/default.nix`, private Codex servers in `harnesses/codex/config.nix`. Codex's live config is
+seeded from Nix, which wins every key except model, projects, marketplaces and plugins.
 
-### Configuration ownership
+Kira's private marketplaces and their Git credential rule live in its `private-configuration` machine modules. Never use
+`/plugin marketplace add` or `remove`, hand-edit managed records under `~/.claude`, or put keys in URLs, settings,
+repositories or the keychain.
 
-Keep durable settings and instruction surfaces declarative. Preserve harness-owned mutable state where the deployment
-model requires it, and restart a session only after its replacement is available. Use `agent-session` for a generic
-restart or exit instead of assuming a harness-specific command.
+### Placing a rule
 
-Shared MCP servers belong to `agent-instructions/production-plugin/mcp-servers.nix`, agent-only Claude servers to
-`harnesses/claude-code/mcps/default.nix`, private Codex servers to `harnesses/codex/config.nix`. Codex seeds a mutable
-live config from its nix source; the source wins every key except the live model, projects, marketplaces and plugins.
+Universal session-long defaults go in core, repository facts in its `AGENTS.md`, harness mechanics in that harness's
+surface, bounded procedures in a skill. A rule needed across turns or compaction never lives only in a skill. Each rule
+has one owner; others link to it. Turn it into a hook only when its predicate and every exception are exact, or the hook
+becomes a rival policy engine.
 
-Kira's private marketplace sources and their Git credential rule live in its `private-configuration` machine modules;
-change them there and rebuild. Never use `/plugin marketplace add` or `remove`, hand-edit managed records under
-`~/.claude`, or put keys in URLs, settings, repositories or the keychain.
+Before moving a duplicated, missing or stale rule, trace it live: source, generated copy, injection, session cache,
+resume and compaction. Install the new owner before deleting the old, then test a fresh and a resumed session with an
+ordinary request that does not name the rule.
 
-### Place instructions by scope and authority
+### Chapters
 
-Place a rule by who needs it and how long it must remain available. Core, including
-[coding](../../../core-rules/core.md#coding), owns universal session-long defaults even when they activate only for one
-kind of work; repository context owns local facts and policy; path-scoped rules own matching-file constraints; harness
-surfaces own harness mechanics; skills own bounded procedures. Make every complementary source point to the canonical
-authority instead of restating it. Never leave behavior expected across turns or compaction solely inside an on-demand
-skill, because it disappears outside that skill's loading window.
-
-### Separate adherence evidence and enforcement
-
-Treat instruction salience, behavioral evidence, and enforcement as separate controls. Put persistent behavioral
-authority at its proper scope. Enforce it mechanically only when the forbidden state and material exceptions are precise
-enough to avoid unacceptable false results; otherwise an edit-parsing hook becomes a conflicting policy engine. Use
-evaluations to expose adherence regressions, not as proof that prose forces behavior.
-
-### Instruction authority diagnosis
-
-Before diagnosing or migrating duplicated, missing, stale, or wrong-horizon behavior, read [instruction
-authority](references/instruction-authority.md) and trace the rule through live delivery before selecting its owner.
-
-### Workflow authoring
-
-Before authoring or reviewing a workflow that calls agents or models, read [workflows](references/workflows.md) and
-budget its control flow.
-
-### Token usage analysis
-
-Before judging where tokens go or tuning compaction, read
-[token analysis](references/token-analysis.md). Run its script through a read-only `explore`
-subagent so transcript volume stays out of this context, and compare against the recorded baseline.
-
-### Session latency analysis
-
-Before judging where session time goes or claiming a speed change, read
-[session latency](references/session-latency.md) and run its script the same way.
-
-### Knowledge
-
-Read [knowledge](references/knowledge.md) for harness-specific traps, including transcript locations, configuration
-roots, model routing, hook protocols, skill discovery, connector gates, and command anchoring.
+Read [knowledge](references/knowledge.md) for harness traps, [workflows](references/workflows.md) before writing a
+workflow that calls models, and [measuring](references/measuring.md) before judging tokens, compaction or speed.

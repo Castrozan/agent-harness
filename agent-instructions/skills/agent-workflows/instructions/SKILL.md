@@ -1,72 +1,42 @@
 ---
 name: instructions
-description: Authoring AI instruction surfaces - SKILL.md, agent definitions, CLAUDE.md policies, and subagent briefs. Use when writing or editing any file that instructs an AI.
+description: Write or edit any file that instructs an AI, such as SKILL.md, agent definitions, CLAUDE.md, AGENTS.md and subagent briefs.
 ---
 
-### Density
+### What earns its tokens
 
-Context over quantity. Minimal high-signal tokens. Imperative voice ("Do X" not "You should do X"). Challenge each
-paragraph: does it justify its token/context cost? Cut anything the model can infer from reading the source.
+Keep a sentence only if a capable model would act differently without it: traps that fail silently, constraints the source
+does not show, the user's preferences, reasons behind a surprising choice. Cut what `--help`, the code or common knowledge
+says. State intent and patterns, not copies of paths, syntax or numbers that will change; a stale instruction is worse
+than none. Add a "do not" only for a concrete trap code cannot prevent, naming what goes wrong.
 
-### Markdown structure
+After writing, test every section: would behavior change without it, and could fewer words do the same?
 
-Write distinct concerns as sibling `###` headings followed by nonempty prose paragraphs. Use descriptive headings with
-unique anchors. Keep each paragraph at or below six source lines, each section at or below 20 prose lines, and wrap
-prose at word boundaries within 120 characters. Give each paragraph one idea. Insert blank lines at meaning boundaries,
-keeping conditions and exceptions with the rule they qualify. The formatter preserves authored paragraph boundaries.
+### Format
 
-Use inline code for literals, paths, commands, identifiers, and format examples. Use inline Markdown links for section
-references and skill chapters, resolved from the containing file; link to the owning file and its heading anchor. Keep
-sequential steps inline as "1) text; 2) text; 3) text". The accepted body contains only headings, prose, inline code,
-inline links, and soft wraps. Keep optional YAML mapping frontmatter outside the body, with each value on one line and
-exempt from the prose wrap. Split a concern into sibling sections when it exceeds the section limit.
+Write `###` headings with unique anchors over prose, using only inline code and inline links: no lists, tables, bold or
+fences. Wrap at 120 characters, at most six lines per paragraph, 20 per section and 150 per file. Write steps inline as
+"1) text; 2) text". Resolve links from the containing file. Give any output you expect from an agent a template naming its
+fields in order.
 
-### File size
+### Skills
 
-Keep each instruction file at or below 150 prose lines. Exclude blank lines, frontmatter delimiters and values, and
-heading lines from that count. The repository's independent physical-file limit remains 300 lines.
+Skills live at `skills/<group>/<name>/SKILL.md`, optional chapters in `references/`, code in `scripts/`. Every description
+loads into every session: at most 130 characters, saying what it does and the words that should trigger it, without a
+colon followed by a space, which breaks the YAML. Put exact commands in the script's `--help`. Split out a chapter only
+when most uses do not need it.
 
-### Never over explain
+### CLAUDE.md and AGENTS.md
 
-Instruct only non-obvious constraints, traps that cannot be hard fixed in scripts, reasons behind surprising direction
-choices.
-
-### Evergreen
-
-A stale instruction is worse than no instruction. Every specific detail that will change is a future liability. Fix
-with: 1) pointers over copies ("run the rebuild script" not the absolute path); 2) patterns over commands (document what
-to do, not how and exact syntax if that does not matter); 3) intent over implementation (what the user wants rarely
-changes, how to accomplish it evolves).
-
-### Name the failure trap
-
-Add a "do not" line only when a concrete foot-gun exists and cannot be avoided with code. Name the failure "X silently
-succeeds with wrong syntax" or "Y leaks credentials when Z is unset".
-
-### Output templates
-
-Give every output an instruction expects from an agent a template that names its fields and their order, and enforce
-it in code wherever a parser can check it; never ask for free-form text.
-
-### Authoring review
-
-You just used this skill, and now its reviewing it again? Do this: iterate each section and answer: would the model
-behave differently if this section were absent? If no, delete it. If yes, can the same behavior shift be achieved in
-fewer words? Density is not a stylistic preference; it is a cost control for every future session that loads this file.
-
-### Skill writing
-
-For SKILL.md files, reference layout, discovery, routing, and script extraction, read [skills](references/skills.md).
-
-### Claude md instructions
-
-For definitions of CLAUDE.md files per context and workspace, read [claude md](references/claude-md.md).
+These load into every session below them. Hold only policy and local facts every session needs, stated so they survive a
+rewrite of the code; route the rest to a skill.
 
 ### Subagent briefs
 
-For one-off prompts passed to other agents, read [subagent briefs](references/subagent-briefs.md).
+The agent knows nothing you know. Give it the goal, what you ruled out, constraints, paths, the skills to load and the
+shape and length of its report. Hand a lookup the exact command, an investigation the question. Never delegate the
+understanding: "based on your findings, fix it" means your analysis is unfinished.
 
-### Refining an existing file
+### Refining with the user
 
-To break an existing instruction file down sentence by sentence and refine it with the user, read
-[refine](references/refine.md).
+To refine an existing file together, read [refine](references/refine.md).

@@ -1,139 +1,55 @@
-### Claude project directory slug
+### Claude paths
 
-A Claude Code transcript lives at `~/.claude/projects/<slug>/<session-id>.jsonl` where the slug replaces every
-non-alphanumeric character in the absolute cwd with a dash, not just the separators. A dot in the username and a leading
-dot on the directory both become dashes and produce a double dash. Reproduce it with `re.sub(r"[^a-zA-Z0-9]", "-",
-path)`. Any code that reconstructs this path by replacing slashes alone will silently look in a directory that does not
-exist.
+A transcript is `~/.claude/projects/<slug>/<session-id>.jsonl`, the slug being
+`re.sub(r"[^a-zA-Z0-9]", "-", absolute_cwd)`; replacing only slashes finds nothing. `CLAUDE_CONFIG_DIR` relocates the
+whole tree, settings, plugins and `.claude.json`, while the login stays in the keychain, so it isolates a test launcher.
+OpenCode ignores it and uses `~/.config/opencode`.
 
-### Anchor every command to an absolute path
+### Working directory drift
 
-The Bash tool's shell cwd is not reliably the primary working directory even when the harness prints that it reset it,
-and it has silently drifted to an unrelated repository between two calls in one session. An unanchored push therefore
-lands on whatever remote the drifted repository has. Anchor every git command with `git -C /absolute/path`, and start
-nix, build and formatter invocations with an explicit absolute `cd`. Treat an unanchored push, commit or destructive
-command as a defect even when it happens to work, and when a push names a remote you did not expect, inspect that
-remote's refs before reverting anything.
+The Bash tool's directory can drift to another repository between calls. Use `git -C /absolute/path` and an absolute `cd`
+for nix and builds. When a push names a remote you did not expect, inspect that remote's refs before reverting anything.
 
-### Claude model routing and the split budget
+### Claude budgets and subagents
 
-Claude subscription plans meter a weekly budget for Opus alone plus a separate weekly budget for every other model, on
-top of a shared session limit, and all of it is shared with the web and desktop clients. Running out is therefore a
-routing outcome rather than a spending one: work parked on the top tier drains one budget while the other sits
-untouched.
+The subscription meters Opus separately from every other model, shared with web and desktop. Built-in subagents inherit
+the session model. The `subagent-budget-guard` hooks deny forks and any spawn above Haiku or Sonnet in keyboard-driven
+sessions; background sessions and workflow `agent()` calls bypass them. `agent()` silently drops unknown options,
+`maxTurns` included, so bound a call in its prompt and read its transcript under `subagents/workflows/wf_*`.
 
-Built-in subagents compound this, since the exploration and planning subagents inherit the session model rather than
-defaulting to a cheap tier, so a fan-out on a top-tier session silently runs at that tier with nothing in the interface
-saying so. A user or project subagent with the same name overrides the built-in. Never assume a built-in subagent runs
-cheap, and re-read the vendor's current pricing page before quoting any figure, since all of these numbers are dated.
+### Claude statusline
 
-### Claude subagent model guard
+It renders only when conversation state changes, so an idle pane showing a wrong number is a frozen frame. GNU `stat`
+flags fail on darwin.
 
-The `subagent-budget-guard` hooks deny, in keyboard-driven sessions, any Agent spawn that would run above Haiku or
-Sonnet. A spawn passes `model` as `haiku` or `sonnet`, or names a pinned plugin type such as `dotfiles:explore`,
-`dotfiles:software-engineer`. A per-call model overrides the definition's pin, so the
-guard checks the call as well as the definition. A fork is always denied, since it inherits the session model and
-ignores any model setting.
+### Claude connectors and mods
 
-Every rulesync subagent definition pins its own cheap Claude Code model, and a unit test holds the guard's pinned list
-equal to those definitions. Background agent sessions and workflow `agent()` calls fall outside the guard. The
-measurement behind the guard is in the [token analysis](token-analysis.md) chapter.
+Account connectors are switched on at the server; `deniedMcpServers` in
+`harnesses/claude-code/settings/global-settings.json` is the only declarative off switch.
 
-### Claude workflow agent calls take no turn ceiling
+A Team or Enterprise login, a managed settings file or a HIPAA policy seats `cc-plugin-sec-default`, which withholds
+`classic.*`, `prompt.compose` and `session.compact` from user mods; a personal Max login does not.
+`oauthAccount.organizationType` in `~/.claude.json` names the account and `claude --debug` logs the decision. The seat
+survives a login switch until restart, and nothing in user settings disables it.
 
-A workflow `agent()` call accepts only label, phase, schema, model, effort, isolation and agent type. It silently
-discards anything else, so the `maxTurns` that reads like a ceiling does nothing and the call runs until the model stops
-on its own. A review pass written with `maxTurns: 8` was measured at 194 assistant turns and 95 tool calls across seven
-minutes, of which twelve seconds was tool execution and the rest was serial round trips. Bound such a call through its
-prompt and its pinned effort, and read the run's own transcript under `subagents/workflows/wf_*` before believing any
-cap.
+### Codex
 
-### Claude statusline renders on conversation updates only
+Hooks use Claude's event names with timeouts in seconds. A denial is JSON with exit zero, or a reason on stderr with exit
+two; an input rewrite needs an explicit allow, and a rewrite combined with a denial is invalid. Writes arrive as
+`apply_patch`. Follow the [native protocol](https://learn.chatgpt.com/docs/hooks), not Claude's schema.
 
-Claude Code's statusline command re-runs when a session's conversation state changes and never on a wall-clock timer. An
-idle pane keeps its last rendered line indefinitely, so a wrong number there is almost always a frozen render rather
-than a computation bug. Diagnose it by comparing a monotonically changing field across panes: if they disagree, the
-panes are idle and no change to the statusline script can fix it, because the harness owns the render trigger.
-Separately, GNU `stat` flags do not exist on darwin, so a statusline script that uses them is dead there.
+The `codex` wrapper injects sandbox and approval flags; passing them again is a duplicate-argument error. A Codex bridged
+over MCP has no approval channel, so any setting below full access rejects escalations and strands it. Codex silently
+skips a skill whose `SKILL.md` is itself a symlink, which a recursive home-manager entry produces; link the directory.
 
-### Claude config dir roots the whole tree
+### Skill directories
 
-Claude Code roots its entire configuration tree at `CLAUDE_CONFIG_DIR` when set, falling back to `~/.claude`: settings,
-the instruction file, skills, plugins with their marketplace and installed-plugin registries, and the top-level dotfile
-all relocate together. That makes an isolated launcher the clean way to load a private marketplace or plugin without any
-of it touching the default installation, while the login credential stays shared through the system keychain.
+Claude loads `--add-dir <dir>` skills only from `<dir>/.claude/skills/<name>/SKILL.md`; any other path loads nothing and
+logs nothing. On a name collision the machine's copy wins.
 
-### Opencode configuration root
+### Probing wrappers
 
-OpenCode uses `~/.config/opencode` under its own home directory and does not honor `CLAUDE_CONFIG_DIR`. Isolate an
-OpenCode harness through its own configuration root instead of assuming Claude's override crosses harness boundaries.
+A packaged harness runs through a wrapper that exports its environment again, so unsetting a variable in your shell proves
+nothing. Probe the unwrapped binary and check the variable in the running process.
 
-### Account connectors are not in the repo
-
-Subscription-synced account connectors are not declared anywhere in this repository and are gated by server-side feature
-flags, recorded locally only as memos. There is no nix line to remove to switch them off. The one declarative off-switch
-is `deniedMcpServers` in user settings (`harnesses/claude-code/settings/global-settings.json`). It lives there, not in a
-system-level managed-settings file, because a managed file seats sec-default (next section).
-
-### sec-default seating
-
-Claude Code 2.1.332's `cc-plugin-sec-default@builtin` seats on four triggers. Two are a managed settings or MCP server
-file and a Team or Enterprise organization through org remote settings. The others are the HIPAA mod unless managed
-`prependPlugins` is set, and an earlier seat in the session. Kira has no managed file, so the login at session start is
-the only lever. The work Team login seats it and the personal Max login does not. `oauthAccount.organizationType` in
-`~/.claude.json` names the current account; a `claude --debug` log states the seat decision and reason.
-
-When seated it runs outermost and withholds `classic.*`, prompt composition and `session.compact` from user-tier mods.
-Compaction-brief and cache-tax's compact and resume hooks go silent; the `claude` launcher re-adds crayon's guide.
-Command, turn and render hooks like keepwarm run. A seat survives login switches until restart. Deleting a local
-managed file leaves the org seat; user `prependPlugins` counts only without managed settings, so an org admin must omit
-it. `--settings` mods stay user tier; no `enabledPlugins` entry or environment variable disables it (unverified).
-Codex, OpenCode and Pi lack the guard; Codex's managed `requirements.toml` only registers this repo's hooks.
-
-### Codex hooks and launch
-
-Codex hooks mirror the Claude event vocabulary. Both configure command hook timeouts in seconds. Codex accepts a JSON
-deny decision with exit zero or a blocking reason on stderr with exit two. Input rewrites require an explicit allow;
-combining a rewrite with deny produces an invalid response. Writes report `apply_patch`, whose matchers also accept
-`Edit` and `Write`. Follow the [native hook protocol](https://learn.chatgpt.com/docs/hooks) rather than inferring
-runtime support from Claude's schema.
-
-The on-PATH `codex` wrapper injects sandbox and approval flags and selects a generated native profile for interactive
-developer instructions, leaving model selection to Codex's runtime-owned config. An explicit `--profile` selects the
-caller's profile instead. Spawn it bare in a pane; re-passing a sandbox or approval flag makes it exit with a
-duplicate-argument error.
-
-Interactive launches explicitly use `--no-daemon`, keeping per-session instructions and hook environments in the owning
-terminal process. Native profiles are mutable files seeded from Nix sources so model changes can persist; a symlink to
-`/nix/store` makes Codex's profile writes fail. A Codex session bridged over MCP has no interactive approval channel
-back to the caller, so a sandbox or approval setting weaker than full access auto-rejects escalations and strands it.
-
-### Claude add dir skills need the nested layout
-
-Claude Code loads skills from `--add-dir <dir>` only at `<dir>/.claude/skills/<name>/SKILL.md`; pointing it at a skill
-directory itself grants file access and loads no skill, with nothing logged. On a name collision with the machine tier
-at `~/.claude/skills` the session lists the name once and keeps the machine tier's description, so an added set that
-overlaps the machine tier costs no extra context and can never shadow it.
-
-### Codex skips a symlinked skill file
-
-Codex loads a skill whose directory is a symlink, but silently skips one whose `SKILL.md` is itself a symlink, which is
-exactly what home-manager produces for a recursive file entry. Nothing is logged and a directory listing shows every
-entry present, so the only reliable check is to ask the agent to list the skills it can actually load. Never mark a
-skill-set file entry recursive.
-
-### Probe an environment gate past the packaged wrapper
-
-A packaged harness binary is reached through a generated wrapper that exports every declared environment variable before
-it execs, so clearing one in the calling shell and launching the harness proves nothing. The wrapper puts it back and
-the probe reads as if the variable were not the gate. Probe such a gate by running the unwrapped binary, or a copy of
-the wrapper with that export filtered out, and confirm the variable's absence in the running process rather than in the
-shell that started it.
-
-### Opencode ignores a prompt handed to a resumed session
-
-Claude Code and codex both take a prompt argument beside the session they resume, and both submit it on startup. That
-would spare a restart from typing into a live interface at all. opencode accepts the same shape and drops it. Neither
-`--session <id> --prompt` nor `--continue --prompt` submits anything, and the session opens with an empty composer. A
-restart that must cover all three harnesses therefore types the prompt into the resumed interface, and adding the prompt
-to the resume command is not the simplification it looks like.
+OpenCode accepts `--prompt` with `--session` or `--continue` and drops it; type the prompt into the resumed interface.
