@@ -2,8 +2,8 @@
 
 Use OpenCLI for site commands under the [browser strategy](../SKILL.md#strategy); its isolated profiles carry their own
 logins, separate from Chrome Global accounts. List a site's commands with `opencli SITE --help` (`-f json` for
-structured). Read a page whose site has no adapter with `opencli web read`. YouTube transcripts: `opencli youtube
-transcript` returns empty captions sometimes; get them from `yt-dlp` subtitles. One OpenCLI job runs at a time per
+structured). Read a page whose site has no adapter with `opencli web read`. Get YouTube transcripts from `yt-dlp`
+subtitles: `opencli youtube transcript` returns empty captions. One OpenCLI job runs at a time per
 machine, and a Shorts production run holds that slot throughout; while held, search YouTube with
 `yt-dlp --flat-playlist -J "ytsearchN:QUERY"` and read a video's details with `yt-dlp -J URL`.
 
