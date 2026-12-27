@@ -35,7 +35,9 @@
     "workflow-authoring": "user-invocable-only",
     "schedule": "user-invocable-only",
     "security-review": "user-invocable-only",
+    "ship-local": "user-invocable-only",
     "simplify": "user-invocable-only",
+    "steward": "user-invocable-only",
     "update-config": "user-invocable-only"
   },
   "skillListingBudgetFraction": 0.015,
