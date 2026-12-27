@@ -49,6 +49,4 @@ def _names_by_preference_of(session_id: str) -> list[str]:
 def select_servant_for_session(session_id: str, shown: bool = False) -> dict:
     preferred_names = _names_by_preference_of(session_id)
     own_names = names_owned_by_this_machine(preferred_names)
-    return SERVANTS_BY_NAME[
-        claimed_name(session_id, preferred_names, own_names, shown)
-    ]
+    return SERVANTS_BY_NAME[claimed_name(session_id, preferred_names, own_names, shown)]

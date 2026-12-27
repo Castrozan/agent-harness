@@ -108,7 +108,7 @@ _build_servant_segment_from_json_input() {
 	[ -z "$session_id" ] && return 0
 
 	local servant_name
-	servant_name=$(servant-name "$session_id" 2>/dev/null) || return 0
+	servant_name=$(servant-name "$session_id" --shown 2>/dev/null) || return 0
 	[ -z "$servant_name" ] && return 0
 
 	printf "${COLOR_BLUE}%s${COLOR_RESET}" "$servant_name"

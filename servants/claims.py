@@ -133,10 +133,10 @@ def claimed_name(
     except OSError:
         claims = settled_claims(
             recorded_claims(path),
-                session_id,
-                preferred_names,
-                own_names,
-                now,
-                shown,
+            session_id,
+            preferred_names,
+            own_names,
+            now,
+            shown,
         )
     return claims[session_id]["name"]
