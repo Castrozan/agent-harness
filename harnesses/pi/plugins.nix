@@ -25,7 +25,7 @@ in
       ''
         PI_AGENT_DIR=${lib.escapeShellArg "${config.home.homeDirectory}/${profileDirectory}"} \
         PI_CODING_AGENT_DIR=${lib.escapeShellArg "${config.home.homeDirectory}/${profileDirectory}"} \
-        ${pkgs.nodejs_22}/bin/node ${./scripts/register-managed-plugin.mjs} \
+        ${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ./scripts/register-managed-plugin.mjs} \
           ${loaders}/node_modules \
           ${config.agentPlugins.bundle}/plugin
       '';
