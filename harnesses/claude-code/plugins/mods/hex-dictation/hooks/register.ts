@@ -16,19 +16,42 @@ async function hexDictation($: EngineInterface, ...action: string[]) {
   return hex.exitCode === 0 ? hex.stdout.trim() : "";
 }
 
+type Draft = { text: string; cursor: number };
+
+let release: Timer | undefined;
+let caretWhenPressed = 0;
+
+function withoutHeldSpaces({ text, cursor }: Draft): Draft {
+  if (!/^ +$/.test(text.slice(caretWhenPressed, cursor)))
+    return { text, cursor };
+  return {
+    text: text.slice(0, caretWhenPressed) + text.slice(cursor),
+    cursor: caretWhenPressed,
+  };
+}
+
+async function clearHeldSpaces($: EngineInterface) {
+  const box = await $.prompt.read();
+  const draft = withoutHeldSpaces(box);
+  if (draft.text !== box.text)
+    await $.prompt.fill({ ...draft, mode: "replace" });
+}
+
 async function sendWhatHexHeard($: EngineInterface) {
-  const text = await hexDictation($, "stop", "--print");
+  const heard = hexDictation($, "stop", "--print");
+  await clearHeldSpaces($);
+  const text = await heard;
   if (text === "") return;
-  const draft = (await $.prompt.read()).text.trim();
-  if (draft === "") {
+  const draft = await $.prompt.read();
+  if (draft.text.trim() === "") {
     await $.prompt.fill({ text: "", cursor: 0, mode: "replace" });
     const sent = await $.prompt.submit({ text, asUser: true, wait: false });
     if (sent.drop === undefined) return;
   }
-  await $.prompt.fill({ text, mode: "insert" });
+  const before = /\S$/.test(draft.text.slice(0, draft.cursor)) ? " " : "";
+  const after = /^\S/.test(draft.text.slice(draft.cursor)) ? " " : "";
+  await $.prompt.fill({ text: before + text + after, mode: "insert" });
 }
-
-let release: Timer | undefined;
 
 function recordUntilQuiet($: EngineInterface) {
   release?.cancel();
@@ -49,14 +72,23 @@ export const register: Register = (on) => {
   });
 
   on("prompt.edit", async ($, e, next) => {
-    if (!/^ +$/.test(e.inputText)) return next(e);
+    if (!/^ +$/.test(e.inputText)) {
+      lastSpaceAt = 0;
+      return next(e);
+    }
     const now = Date.now();
-    const isRepeat = now - lastSpaceAt <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS;
-    quickRepeats = isRepeat ? quickRepeats + e.inputText.length : 0;
+    const gap = now - lastSpaceAt;
     lastSpaceAt = now;
+    if (!release && gap > QUIET_THAT_MEANS_RELEASED_MILLISECONDS)
+      caretWhenPressed = e.cursor;
+    const repeatsFoldedIntoThisEdit = e.inputText.length - 1;
+    quickRepeats =
+      gap <= LONGEST_KEY_REPEAT_GAP_MILLISECONDS
+        ? quickRepeats + 1 + repeatsFoldedIntoThisEdit
+        : repeatsFoldedIntoThisEdit;
     if (!release && quickRepeats < REPEATS_THAT_MEAN_HOLDING) return next(e);
     if (!release) void hexDictation($, "start");
     recordUntilQuiet($);
-    return { text: e.text, cursor: e.cursor };
+    return withoutHeldSpaces(e);
   });
 };
