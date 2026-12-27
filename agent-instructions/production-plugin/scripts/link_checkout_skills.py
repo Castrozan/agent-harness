@@ -14,7 +14,6 @@ def replace_with_link(destination: Path, target: str) -> None:
 
 def link_checkout_skills(bundle: Path, manifest: dict) -> None:
     plugin = bundle / "plugin"
-    opencode = bundle / ".opencode"
 
     for skill_path, checkout_path in manifest["skills"].items():
         generated_skill = plugin / skill_path
