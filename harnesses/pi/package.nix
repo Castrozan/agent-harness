@@ -54,7 +54,7 @@ let
     export PI_UNWRAPPED_BINARY="${pi-unwrapped}/pi"
     export PI_INTERACTIVE_REPLY_RULES_FILE=${lib.escapeShellArg "${config.home.homeDirectory}/${interactivePreferencesPath}"}
     export PI_HUMAN_REPLY_GUARD_EXTENSION=${lib.escapeShellArg "${config.home.homeDirectory}/${interactiveGuardPath}"}
-    exec ${pkgs.bash}/bin/bash ${./scripts/launch-pi-with-the-interactive-reply-rules.sh} "$@"
+    exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/launch-pi-with-the-interactive-reply-rules.sh} "$@"
   '';
 in
 {
