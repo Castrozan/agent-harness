@@ -22,17 +22,13 @@ spellings as an array. A letter whose control code owns a key (0x09 is a bare ta
 
 ### Panes and detection
 
-After a full-screen TUI is killed without restoring the terminal, `pane run` wedges: its bracketed-paste framing
-swallows the trailing return and the buffer grows into one multi-line input. Drive such a pane with the agent send verb
-plus a separate carriage return.
-
 A claude pane reads idle until its OSC title arrives, since Claude keeps its prompt box rendered while working and only
 `osc_title_working` outranks idle. Claude writes that title only while `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` is unset;
 setting it breaks every claude pane's `agent_status` on the machine. herdr names a pane from the harness's own title:
 never rename your pane or tab to advertise your work. `pane.report_agent` on a pane herdr has not detected, whose agent
 has a detection manifest, answers ok and changes nothing; read `herdr agent explain` before writing any reporter.
 
-A harness relaunched into a pane drops input typed before its first frame, while herdr names the agent the instant the
-process starts, so an agent wait can be satisfied while the pane is still a shell. The readiness signal is the pane's
-own output: the screen repaints at least once and goes quiet, measured from the first repaint. Reboot resume is native
-but uses a fixed argument list, so a pane needing a different launcher still needs the fallback manifest.
+A harness launched into a pane keeps text sent before its first frame but loses the return, so the message sits
+unsubmitted, while herdr already names the agent. Wait for `agent_status` to read `idle`, not for the name. Reboot
+resume is native but uses a fixed argument list, so a pane needing a different launcher still needs the fallback
+manifest.
