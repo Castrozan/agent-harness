@@ -4,7 +4,7 @@ from hook_dispatch import HandlerResult
 
 COMMAND_ARGUMENT_NAMES = ("command", "cmd")
 TOOLS_WHOSE_COMMAND_IS_JUDGED = ("Bash", "Monitor")
-TOOLS_THAT_IGNORE_A_COMMAND = ("Agent", "grep")
+TOOLS_THAT_IGNORE_A_COMMAND = ("Agent", "apply_patch", "grep")
 
 
 def _carries_a_command(tool_input) -> bool:
