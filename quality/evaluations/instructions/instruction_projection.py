@@ -7,7 +7,7 @@ from pathlib import Path, PurePosixPath
 from instructions.ai_instruction_format import inspect_markdown_instruction
 from instructions.instruction_link_rebasing import rebase_instruction_links
 from instructions.instruction_prose_wrapping import wrap_instruction_prose
-from instructions.reply_format_instructions import expand_reply_format_instructions
+from reply_format_instructions import expand_reply_format_instructions
 
 
 def project_instruction_documents(

@@ -62,7 +62,7 @@ let
     pkgs.runCommandLocal name
       {
         nativeBuildInputs = [ python ];
-        PYTHONPATH = projectionModules;
+        PYTHONPATH = "${projectionModules}:${wellputSource}/hooks";
         manifestFile = pkgs.writeText "${name}-manifest.json" (
           builtins.toJSON (
             checkoutRevisionIndependentManifest manifest
