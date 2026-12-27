@@ -12,7 +12,7 @@ let
   '';
 
   latencyBaseline = pkgs.writeShellScriptBin "latency-baseline" ''
-    exec ${pkgs.python312}/bin/python ${./baselines}/latency_baseline.py "$@"
+    exec ${pkgs.python312}/bin/python ${pkgs.liveCheckoutPath ./baselines/latency_baseline.py} "$@"
   '';
 
   ingestApiBaseUrl = "https://lucaszanoni.com/ingest";
