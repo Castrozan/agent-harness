@@ -42,6 +42,5 @@ wrappers that `exec` a separate `<hash>-source.py`: grep that file, since the wr
 
 ### Troubleshooting
 
-An import error means a file is not staged. Attribute not found means a module is not imported in `home.nix` or
-`configuration.nix`. Rebuild sets `NIXPKGS_ALLOW_UNFREE=1`. Wrong config: the session context's User field must match
-the flake configuration name.
+An import error means a file is not staged; attribute not found means a module is not imported in `home.nix` or
+`configuration.nix`. Rebuild sets `NIXPKGS_ALLOW_UNFREE=1`.
