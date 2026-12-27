@@ -20,8 +20,8 @@ the user the card after every reply, so never repeat it; say only what you route
 
 ### Inspect
 
-Run `dotfiles-session inspect` when the card cannot tell you whether the run is doing the right thing, then `inspect
-<task-id>` or `inspect <step>` such as `plan` or `work_2`. QUIET is normal thinking; SILENT or STALLED means stop or
+Run `dotfiles-session inspect` when the card cannot tell you whether the run is doing the right thing, then
+`inspect <task-id>` or `inspect <step>` such as `plan` or `work_2`. QUIET is normal thinking; SILENT or STALLED means stop or
 steer. Never read Archon's or a harness's private stores to watch a run.
 
 ### Finish
