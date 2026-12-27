@@ -20,6 +20,5 @@ in the pane's tail tell. `harnessFallbackChain` hands a manually pinned agent ba
 
 ### Proving a deploy
 
-Compare `/run/current-system` with the closure validation built. Fleet pushes bypass main's required checks, so the
-proof before the push is the only gate. The clawde cgroup holds the whole multiplexer, the human's session included, so
-a memory limit there stalls or kills everything.
+Fleet pushes bypass main's required checks, so the proof before the push is the only gate. The clawde cgroup holds the
+whole multiplexer, the human's session included, so a memory limit there stalls or kills everything.

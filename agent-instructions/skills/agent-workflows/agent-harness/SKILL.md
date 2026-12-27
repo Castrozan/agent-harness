@@ -21,6 +21,5 @@ A resumed session keeps what it started with, so prove a change in a fresh one. 
 `SKILL.md` is a symlink; link the directory. A Team or Enterprise login withholds some mod events.
 
 A workflow, YAML under `workflows/definitions/`, stays at two model calls unless Lucas accepted more. Its `agent()`
-silently drops unknown options, so state limits in the prompt. Only scripts read transcripts:
-`transcript_token_analysis/main.py` for tokens and skill use, `session-latency` for time per phase, `latency-baseline`
-for a fixed task.
+silently drops unknown options, so state limits in the prompt. Run model evaluations only when asked. Only scripts read
+transcripts, such as `transcript_token_analysis/main.py` and `session-latency`.

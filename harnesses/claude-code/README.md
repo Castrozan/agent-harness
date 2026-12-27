@@ -6,4 +6,3 @@ curated skill sets from `clawde/agent-skill-sets.nix`.
 
 Turn automatic compaction off with `claude config set -g autoCompactEnabled false`; the same key in
 `~/.claude/settings.json` is ignored. `model` belongs to the running session, so nothing here passes `--model`.
-`--resume` answering "500 Internal server error" means the raw history outgrew the API.
