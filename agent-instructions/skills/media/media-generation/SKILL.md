@@ -1,22 +1,23 @@
 ---
 name: media-generation
-description: Generate images, speech, narration and movies from generated scenes through the personal media API. Use for provider discovery, voice selection, expressive delivery, scene scripts and durable media jobs; films made from code belong to agent-api.
+description: Generate images, speech, narration and movies through the personal media API. Use for media-image, media-speech, media-movie, media-video.
 ---
 
-### Public boundary
+### Interface
 
-Use `media-image`, `media-speech`, `media-movie` and `media-video` as the consumer boundary. Read their help and
-discovery output for supported controls; read `media-movie schema` for scene inputs. Keep provider SDKs and credentials
-inside adapters. Agent harnesses can call these APIs, but harness subscriptions do not establish provider API billing.
+Use `media-image`, `media-speech`, `media-movie` and `media-video` as the consumer boundary: read their help and
+discovery output for supported controls, and `media-movie schema` for scene inputs. Keep provider SDKs and credentials
+inside adapters. Films made from code belong to agent-api. `media-movie` assembles explicit scenes into an MP4; the
+directing pipeline owns scripts, editorial judgment and quality acceptance. Pick the native video API for trusted
+compiled compositions.
 
-### Production ownership
+### Traps
 
-The movie API assembles explicit scenes into an MP4; the directing pipeline owns scripts, editorial judgment and quality
-acceptance. Select the native video API for trusted compiled compositions. Read [integration
-limits](references/knowledge.md) before choosing between these paths.
+Inspect failed or interrupted operations and their child receipts before choosing another UUID: a new parent operation
+can charge again for assets the failed one already generated. Account usage snapshots are observations, not
+reservations. Movie assembly does not establish creative quality or check that narration expresses the requested
+feeling, so inspect the finished artifact against the script. Available timestamps do not imply captions are burned in;
+discovery states whether captions and music are assembled.
 
-### Partial jobs
-
-Use the user's generation scope and budget. Account usage snapshots are observations, not reservations. Inspect failed
-or interrupted operations and their child receipts before selecting another UUID; a new parent operation can charge
-again for assets that the failed operation already generated.
+Provider API credentials have their own billing; an interactive image tool in an agent session does not provide a
+headless API credential. Keep unknown dollar charges unknown until reconciled with provider evidence.
