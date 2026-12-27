@@ -1,14 +1,12 @@
-{ pkgs, homeDirectory }:
-let
-  projection = import ../../../agent-instructions/instruction-projection.nix { inherit pkgs; };
-in
-projection.instructionFile {
-  name = "opencode-interactive-session-only-instructions.md";
+{
+  pkgs,
+  lib,
+  homeDirectory,
+}:
+import ../../../agent-instructions/interactive-session { inherit pkgs lib; } {
+  joinedPath = "${homeDirectory}/.config/opencode/interactive-session-instructions.md";
   sources = [
     ../../../agent-instructions/interactive-communication.md
     ../../../agent-instructions/core-rules/servant-identity.md
   ];
-  destinations = projection.interactiveDestinations {
-    coreInstructionFile = "${homeDirectory}/.config/opencode/AGENTS.md";
-  };
 }

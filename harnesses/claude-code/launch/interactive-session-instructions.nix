@@ -1,16 +1,16 @@
-{ pkgs, homeDirectory }:
-let
-  projection = import ../../../agent-instructions/instruction-projection.nix { inherit pkgs; };
-in
-projection.instructionFile {
-  name = "claude-interactive-session-only-system-prompt-surfaces.md";
+{
+  pkgs,
+  lib,
+  homeDirectory,
+  crayonGuide,
+}:
+import ../../../agent-instructions/interactive-session { inherit pkgs lib; } {
+  joinedPath = "${homeDirectory}/.claude/interactive-session-system-prompt.md";
   sources = [
     ./interactive-tool-usage.md
     ../../../agent-instructions/interactive-communication.md
     ../../../agent-instructions/core-rules/adaptive-implementation-delivery-process.md
     ../../../agent-instructions/core-rules/servant-identity.md
+    crayonGuide
   ];
-  destinations = projection.interactiveDestinations {
-    coreInstructionFile = "${homeDirectory}/.local/share/agent-plugins/dotfiles/plugin/core-rules/core.md";
-  };
 }
