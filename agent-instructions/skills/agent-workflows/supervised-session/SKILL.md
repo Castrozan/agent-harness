@@ -9,5 +9,5 @@ Only when the user asks for one, run `dotfiles-session start --check '<check>' '
 and the project's own test command as the check. The workflow asks through its card: `answer` what the user already
 decided, pass changes on with `steer`, halt with `stop`. A hook shows the card after each reply, so never repeat it.
 
-Keep `dotfiles-session wait` in the background. In `inspect`, QUIET is normal and SILENT or STALLED means steer or stop.
-When it finishes, verify the diff and the check yourself.
+Keep `dotfiles-session wait` in the background. In `inspect`, SILENT or STALLED means steer or stop. When it finishes,
+verify the diff and the check yourself.

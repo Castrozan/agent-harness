@@ -1,6 +1,6 @@
 ---
 name: humanize
-description: Write or judge READMEs, docs, PR texts, emails, reports.
+description: Write or judge READMEs, docs, PR and MR descriptions, emails.
 ---
 
 ### Budgets

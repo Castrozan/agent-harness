@@ -12,8 +12,8 @@ Read `architecture` before moving a structural boundary or changing who owns sta
 Follow the repository's convention, otherwise Conventional Commits: imperative, lowercase, no period, at most 72
 characters. Peers share the index: commit explicit pathspecs, and check that `HEAD` is still yours before `--amend`.
 
-To find past changes run `git-history dump`, then grep the file `git-history path` prints, several keywords at once;
-`--layer 2` holds full patches.
+To search history, never loop `git log --grep` or `-G`, which rescan everything: run `git-history dump` once, then grep
+the file `git-history path` prints, several keywords at once. `--layer 2` holds full patches.
 
 ### Chapters
 

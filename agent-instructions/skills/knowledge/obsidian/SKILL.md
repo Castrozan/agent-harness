@@ -5,6 +5,6 @@ description: Obsidian vault, Second Brain and capture inbox.
 
 ### Vault
 
-The vault is `$OBSIDIAN_HOME`. Before writing an entry, read the CONTRIBUTING contract inside `Second Brain/`, never
-recall it: it evolves. `ReadItLater Inbox/` belongs to the `ril` skill and CLI, where Lucas decides each capture.
-Nothing summarizes, rates or tags one: it would read as handled.
+Before writing a Second Brain entry, first read the CONTRIBUTING contract inside `Second Brain/` rather than recalling
+it, because it evolves. The vault is `$OBSIDIAN_HOME`. `ReadItLater Inbox/` belongs to the `ril` skill and CLI, where
+Lucas decides each capture. Nothing summarizes, rates or tags one: it would read as handled.

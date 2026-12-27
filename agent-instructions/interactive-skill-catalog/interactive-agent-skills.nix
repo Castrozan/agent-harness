@@ -38,6 +38,12 @@ let
     "nix"
   ];
 
+  indexedSkillHints = {
+    deliver = " (build a goal end to end)";
+    process-design = " (agent pipelines)";
+    ui = " (design screens)";
+  };
+
   privateIndexedSkillNamesFile =
     ../../../private-configuration/machines + "/${hostname}/indexed-skill-names.nix";
 
@@ -99,11 +105,15 @@ let
     interactiveSkillNames:
     let
       indexedSkillNames = indexedSkillNamesFor interactiveSkillNames;
-      commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " indexedSkillNames;
+      commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " (
+        map (skillName: skillName + (indexedSkillHints.${skillName} or "")) indexedSkillNames
+      );
       description = "More skills, ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
         skillName:
-        "[${skillName}](${toString skillSourceDirectoryByName.${skillName}}/SKILL.md): ${readSkillDescription skillName}";
+        "[${skillName}](${
+          toString skillSourceDirectoryByName.${skillName}
+        }/SKILL.md): ${readSkillDescription skillName}";
       indexedSkillNamesByCategory = builtins.groupBy (
         skillName:
         baseNameOf (
@@ -114,8 +124,7 @@ let
         builtins.attrValues (
           builtins.mapAttrs (
             category: skillNames:
-            "### Index: ${category}\n\n"
-            + builtins.concatStringsSep "\n\n" (map renderIndexedSkill skillNames)
+            "### Index: ${category}\n\n" + builtins.concatStringsSep "\n\n" (map renderIndexedSkill skillNames)
           ) indexedSkillNamesByCategory
         )
       );
