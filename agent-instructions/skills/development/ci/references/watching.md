@@ -1,8 +1,6 @@
 ### Whether to watch
 
-A low-risk change's verdict does not matter: push, link the run and finish without watching. Low risk means passed local
-checks already cover everything CI could fail on, or CI cannot be affected, and the change touches no auth, data, public
-interface or release.
+Do not watch. Push, link the run and finish. The rest of this chapter applies only when Lucas asks for a run's verdict.
 
 ### Execution
 
