@@ -26,7 +26,7 @@ in
   ]
   ++ pkgs.lib.optionals pkgs.stdenv.isDarwin [
     (pkgs.writeShellScriptBin "chrome-profile" ''
-      exec ${pkgs.python312}/bin/python3 ${../scripts/chrome_profile.py} "$@"
+      exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/chrome_profile.py} "$@"
     '')
   ]
   ++ opencli.packages;
