@@ -116,7 +116,7 @@ def build_delay_wait_deny_reason(delay_wait, execution_context_label):
     delay_phrase = DELAY_PHRASE_BY_RULE_NAME[delay_wait.rule_name]
     return (
         f"{execution_context_label} waits by {delay_phrase} ({delay_wait.rule_name} "
-        f"on {delay_wait.target_name}) instead of on an event. See "
+        f"on {delay_wait.target_name}), not on an event. See "
         f"{BACKGROUND_WAIT_SHAPES_REFERENCE_FILE_PATH}.\n"
         "Wait on the event instead: "
         f"{EVENT_REPLACEMENT_BY_WAIT_TARGET[delay_wait.target_name]}"
