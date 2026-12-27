@@ -107,7 +107,7 @@ def payload_of(line: str) -> dict:
         "session_id": f"replay-{identity}",
         "tool_use_id": f"replay-{identity}",
         "tool_name": call["tool_name"],
-        "tool_input": call["tool_input"],
+        "tool_input": tool_input_as_sent(call),
         "cwd": call["cwd"],
     }
 
