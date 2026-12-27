@@ -19,9 +19,11 @@ ACCEPTED_WORKTREE_DIRECTORIES = (
     BUILT_IN_WORKTREE_DIRECTORY,
 )
 WORKTREE_CREATION_PATTERN = (
-    rf"{COMMAND_INVOCATION_POSITION_PREFIX}git\b[^;&|\n]*?\bworktree\s+add\b"
+    rf"{COMMAND_INVOCATION_POSITION_PREFIX}git\b[^;&|\n]*?"
+    r"\b(?:worktree\s+add|sap\s+(?:add|new))\b"
 )
-FLAGS_TAKING_A_SEPARATE_VALUE = ("-b", "-B", "--reason", "--track")
+FLAGS_TAKING_A_SEPARATE_VALUE = ("-b", "-B", "--reason", "--track", "--include")
+CREATION_VERBS = ("add", "new")
 WORKTREE_LOCATION_REFERENCE_FILE_PATH = "~/.claude/hooks/worktree-location.md"
 
 
@@ -36,9 +38,14 @@ def destination_argument_of(segment: str):
         argument_vector = shlex.split(segment, comments=True)
     except ValueError:
         return None
-    if "add" not in argument_vector:
+    verb_positions = [
+        position
+        for position, argument in enumerate(argument_vector)
+        if argument in CREATION_VERBS
+    ]
+    if not verb_positions:
         return None
-    remaining = argument_vector[argument_vector.index("add") + 1 :]
+    remaining = argument_vector[verb_positions[0] + 1 :]
     while remaining:
         candidate = remaining[0]
         if candidate in FLAGS_TAKING_A_SEPARATE_VALUE:
@@ -72,7 +79,7 @@ def destination_is_inside_a_repository_worktree_directory(destination: str) -> b
 
 def build_denial_reason(destination: str) -> str:
     return (
-        f"BLOCKED (Bash): 'git worktree add {destination}' puts a worktree outside "
+        f"BLOCKED (Bash): creating a worktree at '{destination}' puts it outside "
         f"the repository. Worktrees live under {CANONICAL_WORKTREE_DIRECTORY}/ "
         f"inside the repo; read {WORKTREE_LOCATION_REFERENCE_FILE_PATH} for the "
         f"accepted paths and the override."
