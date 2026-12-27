@@ -14,18 +14,14 @@ line number printed beside it. Read only; change no file.
 
 ### Sweep dimensions
 
-Apply all seven dimensions in one pass: 1) TODO, FIXME, WIP, XXX, or HACK markers and commented-out code, excluding
+Apply all six dimensions in one pass: 1) TODO, FIXME, WIP, XXX, or HACK markers and commented-out code, excluding
 shebangs, load-bearing expressions, and intentional backlog; 2) unused scripts, files, and broken symlinks, proving
 absence through imports, globs, filesets, generators, runtime discovery, and PATH lookup; 3) stale, contradictory, or
 duplicated policy and pointers across core, project context, skills, agents, hooks, evals, and docs;
 
 4\) long scripts embedded in nix, compatibility shims, aliases, re-exports, bash used for stateful logic, and unguarded
 platform-specific configuration; 5) committed private submodule gitlinks that point to unpushed commits, orphaned agent
-sessions, settings seed ownership gaps, and flake evaluations that omit required submodules; 6) scripts,
-behavior-bearing modules, or recent bug fixes without focused regression coverage, excluding declarative configuration
-already proven by rebuild;
-
-7\) real defects: inverted or off-by-one comparisons, wrong boolean operators, dropped negations, wrong defaults or
+sessions, settings seed ownership gaps, and flake evaluations that omit required submodules; 6\) real defects: inverted or off-by-one comparisons, wrong boolean operators, dropped negations, wrong defaults or
 constants, and broken empty-input handling.
 
 ### Coverage exclusions
