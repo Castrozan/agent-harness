@@ -20,11 +20,10 @@ for questions that need it. On a rate limit retry with `--mode auto`.
 
 ### Reading
 
-Find a Community with `community-search`, then `community-posts` or `community-search-posts`; find a List with
-`list-search`, then `list-posts`. `keyword-trend` counts a term's posts per day; a day marked `capped` holds at least
-that many. Find a Space with `space-search` or take the ID or URL from a post; `space-transcript` turns a slice into
-text, picked with `--start` and `--seconds` (the opening minutes are usually music). Transcription is English only, and
-an ended Space without a replay has no audio.
+Find a Community with `community-search`, then `community-posts` or `community-search-posts`; a List with `list-search`,
+then `list-posts`. `keyword-trend` counts a term's posts per day; a day marked `capped` holds at least that many.
+`space-transcript` turns a Space slice into text (`--start` and `--seconds`; the opening minutes are usually music). It
+is English only, and an ended Space without a replay has no audio.
 
 ### Writing
 
