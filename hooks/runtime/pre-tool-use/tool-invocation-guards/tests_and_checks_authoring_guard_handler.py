@@ -2,18 +2,21 @@ from __future__ import annotations
 
 import os
 import re
+import subprocess
 
 from changed_file_paths import collect_changed_file_paths
 from hook_dispatch import HandlerResult
 
 OWNED_REMOTE = re.compile(r"github\.com[:/]+castrozan/", re.IGNORECASE)
 
-TEST_AND_LINT_PATHS = re.compile(
+TEST_PATHS = re.compile(
     r"(^|/)(tests|__tests__)/"
     r"|(^|/)(test_[^/]*\.py|[^/]*_test\.(py|go)|conftest\.py|tests\.rs)$"
     r"|(^|/)[^/]*_tests?\.(rs|blood)$"
     r"|\.(test|spec)\.[cm]?[jt]sx?$|_spec\.lua$|\.bats$"
-    r"|(^|/)(\.eslintrc[^/]*|eslint\.config\.[^/]+|(vitest|jest)\.config\.[^/]+)$"
+)
+LINT_PATHS = re.compile(
+    r"(^|/)(\.eslintrc[^/]*|eslint\.config\.[^/]+|(vitest|jest)\.config\.[^/]+)$"
     r"|(^|/)(\.?ruff\.toml|pytest\.ini|mypy\.ini|\.flake8|\.shellcheckrc|statix\.toml)$"
     r"|(^|/)(clippy\.toml|deny\.toml|sgconfig\.yml|biome\.jsonc?)$"
     r"|(^|/)(\.golangci\.ya?ml|\.pre-commit-config\.ya?ml)$"
@@ -21,6 +24,13 @@ TEST_AND_LINT_PATHS = re.compile(
     r"|(^|/)(pre-commit|pre-push|commit-msg|prepare-commit-msg|post-checkout)$"
 )
 
+EXISTING_TESTS = re.compile(
+    r"^(crates/[^/]+/)?(tests?|__tests__)/"
+    r"|(^|/)(test_[^/]*\.py|[^/]*_test\.(py|go|lua)|[^/]*_tests?\.(rs|blood)|[^/]*_spec\.lua)$"
+    r"|\.(test|spec)\.[cm]?[jt]sx?$|\.bats$",
+    re.MULTILINE,
+)
+INLINE_TEST_PATHS = re.compile(r"\.(rs|blood)$|(^|/)package\.json$")
 WORKFLOW_PATHS = re.compile(r"(^|/)\.github/workflows/[^/]+$|(^|/)\.gitlab-ci\.yml$")
 
 CHECK_WORKFLOW_NAMES = re.compile(r"(^|[-_./])(ci|checks?|tests?|lint)([-_.])")
@@ -45,8 +55,9 @@ PATCH_SECTION = re.compile(
 )
 
 DENIAL = (
-    "Lucas does not want tests, CI, checks, linters or git hooks in Castrozan repositories, so {path} "
-    "cannot gain one. Do not write it another way: drop it and keep building the feature."
+    "In Castrozan repositories Lucas wants no new CI, checks, linters or git hooks, and "
+    "no tests where the repository has none, so {path} cannot gain one. Do not write it "
+    "another way: drop it and keep building the feature."
 )
 
 
@@ -77,6 +88,29 @@ def owned_repository_relative_path(path):
         if not OWNED_REMOTE.search(config.read()):
             return None
     return os.path.relpath(os.path.realpath(path), directory)
+
+
+def repository_has_tests(path):
+    directory = os.path.dirname(os.path.realpath(path))
+    while not os.path.isdir(directory):
+        directory = os.path.dirname(directory)
+    for revision in ("origin/HEAD", "origin/main", "HEAD"):
+        listing = subprocess.run(
+            ["git", "-C", directory, "ls-tree", "-r", "--full-tree", "--name-only", revision],
+            capture_output=True,
+            text=True,
+        )
+        if listing.returncode == 0:
+            return EXISTING_TESTS.search(listing.stdout) is not None
+    return False
+
+
+def only_adds_tests(relative_path):
+    if LINT_PATHS.search(relative_path) or WORKFLOW_PATHS.search(relative_path):
+        return False
+    return bool(
+        TEST_PATHS.search(relative_path) or INLINE_TEST_PATHS.search(relative_path)
+    )
 
 
 def file_contents(path):
@@ -115,7 +149,7 @@ def proposed_changes(hook_input):
 
 
 def adds_a_check(relative_path, previous, proposed):
-    if TEST_AND_LINT_PATHS.search(relative_path):
+    if TEST_PATHS.search(relative_path) or LINT_PATHS.search(relative_path):
         return True
     if WORKFLOW_PATHS.search(relative_path) and CHECK_WORKFLOW_NAMES.search(
         os.path.basename(relative_path)
@@ -144,6 +178,8 @@ def handle(hook_input):
         except OSError:
             continue
         if relative_path and adds_a_check(relative_path, previous, proposed):
+            if only_adds_tests(relative_path) and repository_has_tests(path):
+                continue
             message = DENIAL.format(path=path)
             return HandlerResult(
                 decision="deny", reason=message, system_message=f"BLOCKED: {message}"
