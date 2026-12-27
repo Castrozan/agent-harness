@@ -1,6 +1,6 @@
 ---
 name: humanize
-description: "Use when writing for people outside a live session: READMEs, PR descriptions, handoffs, emails, docs, bug reports, release notes."
+description: "Use when writing READMEs, PR descriptions, handoffs, emails, docs, bug reports, status updates or release notes."
 ---
 
 ### Scope
