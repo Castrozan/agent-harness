@@ -34,15 +34,11 @@ let
       rev = "370b8e7bc0708bebe9762e63534f7ca18bc3e802";
       hash = "sha256-cH2yGtD5k/zmOCE5WK8s9DoFicUnrCdzqfmp/GGoJW4=";
     };
-    airquote = pkgs.applyPatches {
-      name = "airquote-hearing-hex-dictation";
-      src = pkgs.fetchFromGitHub {
-        owner = "Castrozan";
-        repo = "airquote";
-        rev = "9d3a1cbf676707b110e8c5d638700c1fe627d6b1";
-        hash = "sha256-j1xfp8n9WHEzghiTcRittVN+EWZY2BSsob4ncX033gY=";
-      };
-      patches = [ ./airquote-hex-dictation.patch ];
+    airquote = pkgs.fetchFromGitHub {
+      owner = "Castrozan";
+      repo = "airquote";
+      rev = "9d3a1cbf676707b110e8c5d638700c1fe627d6b1";
+      hash = "sha256-j1xfp8n9WHEzghiTcRittVN+EWZY2BSsob4ncX033gY=";
     };
     hex-dictation = import ./hex-dictation { inherit pkgs; };
     context-pictures = import ./context-pictures { inherit pkgs; };
