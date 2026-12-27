@@ -14,7 +14,7 @@ Capture HEAD at worker start, compare at the end, and hold commits while such a 
 Whether a pattern matched against process command lines self-matches depends on how the harness wrapped the command, so
 it can match in one invocation and not the next. A kill then terminates your own shell instead of the worker, and a count
 reads your own shell as a live worker, so a finished detached job looks still running. Write the bracket form,
-`validate-runner[.]py`, and read the matched command line rather than the pid count.
+`cycle_validation_worker[.]py`, and read the matched command line rather than the pid count.
 
 ### Compare toplevels, not commits
 
