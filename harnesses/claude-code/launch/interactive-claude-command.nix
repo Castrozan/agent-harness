@@ -10,7 +10,6 @@ let
   interactiveInstructions = import ./interactive-session-instructions.nix {
     inherit pkgs lib;
     inherit (config.home) homeDirectory;
-    crayonGuide = claudeMods.crayonGuideWithheldBySecDefault;
   };
 
   claudeExecutable = lib.getExe config.claude.unwrappedPackage;

@@ -27,6 +27,9 @@ let
         hash = "sha256-uG5Ar0onbU5cjVkNRcuTQjE8/b/g2B6TCztwyyuN3HI=";
       };
       patches = [ ./crayon-leave-first-fullscreen-draw-to-engine.patch ];
+      postPatch = ''
+        substituteInPlace hooks/register.tsx --replace-fail 'isTeaching: true' 'isTeaching: false'
+      '';
     };
     image-view = pkgs.fetchFromGitHub {
       owner = "jarrodwatts";
