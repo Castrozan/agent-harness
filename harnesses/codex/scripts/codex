@@ -9,6 +9,10 @@ case "$#:${1:-}" in
 1:--help | 1:-h | 1:--version | 1:-V) exec "$CODEX_LAUNCHER_BINARY" "$@" ;;
 esac
 
+if [[ -n "${CODEX_LAUNCHER_PROFILE_SEED_EXECUTABLE:-}" ]]; then
+	"$CODEX_LAUNCHER_PROFILE_SEED_EXECUTABLE" || true
+fi
+
 sharedConfiguration="$(dirname "${BASH_SOURCE[0]}")/../config/global-config.toml"
 if [[ -n "${CODEX_LAUNCHER_CONFIG_SEED_EXECUTABLE:-}" && ! "$HOME/.codex/config.toml.seeded" -nt "$sharedConfiguration" ]]; then
 	"$CODEX_LAUNCHER_CONFIG_SEED_EXECUTABLE" || true

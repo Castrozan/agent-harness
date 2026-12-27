@@ -7,16 +7,11 @@
 let
   claudeMods = import ../plugins/mods { inherit pkgs; };
 
-  interactiveSessionOnlySystemPromptSurfaces =
-    pkgs.concatText "claude-interactive-session-system-prompt.md"
-      [
-        (import ./interactive-session-instructions.nix {
-          inherit pkgs;
-          inherit (config.home) homeDirectory;
-        })
-        (pkgs.writeText "blank-line" "\n")
-        claudeMods.crayonGuideWithheldBySecDefault
-      ];
+  interactiveInstructions = import ./interactive-session-instructions.nix {
+    inherit pkgs lib;
+    inherit (config.home) homeDirectory;
+    crayonGuide = claudeMods.crayonGuideWithheldBySecDefault;
+  };
 
   claudeExecutable = lib.getExe config.claude.unwrappedPackage;
 
@@ -35,7 +30,8 @@ let
     bashOptions = [ ];
     runtimeEnv = {
       CLAUDE_LAUNCHER_BINARY = claudeExecutable;
-      CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE = "${interactiveSessionOnlySystemPromptSurfaces}";
+      CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE = interactiveInstructions.joinedPath;
+      CLAUDE_LAUNCHER_INSTRUCTIONS_REFRESH = "${interactiveInstructions.refresh}";
       CLAUDE_LAUNCHER_SETTINGS_FILE = "${interactiveSessionSettingsFile}";
       CLAUDE_LAUNCHER_PLUGIN_DIRECTORY = "${claudeMods.interactiveSessionModsDirectory}";
       CLAUDE_LAUNCHER_MANAGED_PLUGIN_DIRECTORY = "${claudeMods.managedSessionModsDirectory}";
@@ -68,8 +64,8 @@ in
     };
 
     interactiveSessionSystemPromptFile = lib.mkOption {
-      type = lib.types.path;
-      default = interactiveSessionOnlySystemPromptSurfaces;
+      type = lib.types.str;
+      default = interactiveInstructions.joinedPath;
       readOnly = true;
       description = "The system prompt file the plain claude command appends and exports as the interactive session marker, for a non-interactive launcher whose sessions a human drives.";
     };
@@ -78,6 +74,10 @@ in
 
   config.home = {
     packages = [ claudePackage ];
+    activation.joinClaudeInteractiveInstructions = lib.hm.dag.entryAfter [
+      "linkGeneration"
+    ] "run ${interactiveInstructions.refresh}";
+
     activation.removeDanglingClaudeBackup = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       claudeBackup="${config.home.homeDirectory}/.local/bin/claude.bak"
       if [ -L "$claudeBackup" ] && [ ! -e "$claudeBackup" ]; then

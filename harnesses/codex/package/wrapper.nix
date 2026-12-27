@@ -7,21 +7,23 @@
 let
   codex-unwrapped = import ./unwrapped.nix { inherit pkgs; };
 
-  interactivePreferencesFile = import ../interactive-instructions.nix {
-    inherit pkgs;
+  interactiveInstructions = import ../interactive-instructions.nix {
+    inherit pkgs lib;
     inherit (config.home) homeDirectory;
   };
 
   profilePython = pkgs.python312.withPackages (pythonPackages: [ pythonPackages.tomli-w ]);
 
-  interactiveProfile = pkgs.runCommand "dotfiles-interactive.config.toml" { } ''
-    ${profilePython}/bin/python3 ${../scripts/generate_interactive_profile.py} \
-      ${interactivePreferencesFile} "$out"
+  profileSeed = pkgs.writeShellScript "seed-codex-interactive-profile" ''
+    ${interactiveInstructions.refresh}
+    profile="$HOME/.codex/dotfiles-interactive.config.toml"
+    if [ "$profile.seeded" -nt ${interactiveInstructions.joinedPath} ]; then
+      exit 0
+    fi
+    ${profilePython}/bin/python3 ${pkgs.liveCheckoutPath ../config/seed_interactive_profile.py} \
+      "$profile" ${interactiveInstructions.joinedPath} \
+      && ${pkgs.coreutils}/bin/touch "$profile.seeded"
   '';
-
-  profileSources = pkgs.writeText "codex-profile-sources.json" (
-    builtins.toJSON { dotfiles-interactive = interactiveProfile; }
-  );
 
   hookTrustExecutable = pkgs.writeShellScript "codex-approve-discovered-hooks" ''
     exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/hook_trust}/approve.py "$@"
@@ -41,7 +43,8 @@ let
     bashOptions = [ ];
     runtimeEnv = {
       NPM_CONFIG_PREFIX = "/nonexistent";
-      CODEX_LAUNCHER_DEVELOPER_INSTRUCTIONS_FILE = "${interactivePreferencesFile}";
+      CODEX_LAUNCHER_DEVELOPER_INSTRUCTIONS_FILE = interactiveInstructions.joinedPath;
+      CODEX_LAUNCHER_PROFILE_SEED_EXECUTABLE = "${profileSeed}";
       CODEX_LAUNCHER_CONFIG_SEED_EXECUTABLE = "${config.codex.configSeedExecutable}";
       CODEX_LAUNCHER_BINARY = "${codex-unwrapped}/bin/codex";
       CODEX_LAUNCHER_HOOK_TRUST_EXECUTABLE = "${hookTrustExecutable}";
@@ -61,11 +64,10 @@ in
 
   config.home = {
     packages = [ codex ];
-    activation.seedCodexProfilesAsMutableFiles = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-      ${profilePython}/bin/python3 ${../config}/seed_interactive_profiles.py "$HOME/.codex" ${profileSources}
-    '';
+    activation.seedCodexProfilesAsMutableFiles = lib.hm.dag.entryAfter [
+      "linkGeneration"
+    ] "run ${profileSeed}";
     file = {
-      ".codex/dotfiles-interactive.config.toml.nix-source".source = interactiveProfile;
       ".local/bin/codex".source = "${codex}/bin/codex";
     };
   };

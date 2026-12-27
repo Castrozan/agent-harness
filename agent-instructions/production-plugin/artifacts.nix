@@ -34,7 +34,7 @@ let
     )
     // {
       "${toString ../core-rules/core.md}" = "/plugin/core-rules/core.md";
-      "${toString ../interactive-communication.md}" = "/plugin/instructions/interactive.md";
+      "${toString ../interactive-communication.md}" = "/plugin/interactive-communication.md";
     };
   runsFromCheckout = name: builtins.isPath skillCatalog.skillSourceDirectoryByName.${name};
 
@@ -82,15 +82,6 @@ let
         "### Core instructions\n\nRead the complete [core instructions](${toString ../core-rules/core.md}) and follow them."
       )
       (generatedSkill "all-skills" allSkillsIndex.description allSkillsIndex.body)
-      {
-        name = "instructions/interactive.md";
-        path = projection.instructionFile {
-          name = "dotfiles-interactive-instructions.md";
-          sources = [ ../interactive-communication.md ];
-          deployed = "/plugin/instructions/interactive.md";
-          inherit destinations;
-        };
-      }
       {
         name = "native/wellput";
         path = wellputSource;

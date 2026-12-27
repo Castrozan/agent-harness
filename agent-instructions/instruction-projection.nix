@@ -79,27 +79,6 @@ in
 {
   inherit python;
 
-  interactiveDestinations =
-    { coreInstructionFile }:
-    {
-      "${toString ./core-rules/core.md}" = coreInstructionFile;
-    };
-
-  instructionFile =
-    {
-      name,
-      sources,
-      deployed ? null,
-      destinations,
-    }:
-    project name {
-      inherit deployed destinations;
-      documents = map (source: {
-        source = toString source;
-        text = builtins.readFile source;
-      }) sources;
-    };
-
   instructionText =
     {
       name,

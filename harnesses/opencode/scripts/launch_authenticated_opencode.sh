@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
 case "$#:${1:-}" in
-1:--help | 1:-h | 1:--version | 1:-v) exec @opencodeUnwrapped@/bin/opencode "$@" ;;
+1:--help | 1:-h | 1:--version | 1:-v) exec "$OPENCODE_LAUNCHER_BINARY" "$@" ;;
 esac
 
-opencodeApiKeyFile="@opencodeApiKeyFile@"
+opencodeApiKeyFile="$OPENCODE_LAUNCHER_API_KEY_FILE"
 if [[ -r "$opencodeApiKeyFile" ]]; then
 	OPENCODE_API_KEY="$(cat "$opencodeApiKeyFile")"
 	export OPENCODE_API_KEY
@@ -13,7 +13,7 @@ fi
 for argument in "$@"; do
 	case "$argument" in
 	--server | --server=* | --standalone)
-		exec @opencodeUnwrapped@/bin/opencode "$@"
+		exec "$OPENCODE_LAUNCHER_BINARY" "$@"
 		;;
 	*) ;;
 	esac
@@ -30,4 +30,4 @@ acp | api | auth | completion | debug | mcp | models | plugin | reload | serve |
 	set -- --standalone "$@"
 	;;
 esac
-exec @opencodeUnwrapped@/bin/opencode "$@"
+exec "$OPENCODE_LAUNCHER_BINARY" "$@"

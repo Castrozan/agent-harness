@@ -2,15 +2,16 @@
 
 unset OPENCODE_REX_AUTORESTORE
 case "$#:${1:-}" in
-1:--help | 1:-h | 1:--version | 1:-v) exec @opencodeAuthenticated@/bin/opencode "$@" ;;
+1:--help | 1:-h | 1:--version | 1:-v) exec "$OPENCODE_LAUNCHER_AUTHENTICATED" "$@" ;;
 esac
 
 case "${1:-}" in
 acp | api | auth | completion | debug | mcp | models | plugin | reload | serve | service | session | stats | uninstall | update | upgrade | pair | run)
 	;;
 *)
-	export OPENCODE_CONFIG="@interactiveSessionConfigOverlay@"
-	export AGENT_INTERACTIVE_PREFERENCES_PATH="@interactivePreferencesFile@"
+	"$OPENCODE_LAUNCHER_INSTRUCTIONS_REFRESH" || true
+	export OPENCODE_CONFIG="$OPENCODE_LAUNCHER_CONFIG_OVERLAY"
+	export AGENT_INTERACTIVE_PREFERENCES_PATH="$OPENCODE_LAUNCHER_INSTRUCTIONS_FILE"
 	export OPENCODE_REX_AUTORESTORE=1
 	for argument in "$@"; do
 		case "$argument" in
@@ -20,4 +21,4 @@ acp | api | auth | completion | debug | mcp | models | plugin | reload | serve |
 	done
 	;;
 esac
-exec @opencodeAuthenticated@/bin/opencode "$@"
+exec "$OPENCODE_LAUNCHER_AUTHENTICATED" "$@"

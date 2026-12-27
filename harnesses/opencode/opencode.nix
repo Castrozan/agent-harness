@@ -8,8 +8,8 @@ let
   opencodeGo = import ./go-provider.nix { inherit (config.home) homeDirectory; };
   opencode-unwrapped = import ./upstream-package.nix { inherit pkgs; };
 
-  interactivePreferencesFile = import ./instructions/interactive-instructions.nix {
-    inherit pkgs;
+  interactiveInstructions = import ./instructions/interactive-instructions.nix {
+    inherit pkgs lib;
     inherit (config.home) homeDirectory;
   };
 
@@ -17,26 +17,22 @@ let
     pkgs.writeText "opencode-interactive-session-config-overlay.json"
       (
         builtins.toJSON {
-          instructions = [ "${interactivePreferencesFile}" ];
+          instructions = [ interactiveInstructions.joinedPath ];
         }
       );
 
-  authenticatedLauncher = pkgs.replaceVars ./scripts/launch_authenticated_opencode.sh {
-    opencodeApiKeyFile = opencodeGo.apiKeyFile;
-    opencodeUnwrapped = opencode-unwrapped;
-  };
-
   opencode-authenticated = pkgs.writeShellScriptBin "opencode" ''
-    exec ${pkgs.bash}/bin/bash ${authenticatedLauncher} "$@"
+    export OPENCODE_LAUNCHER_API_KEY_FILE=${lib.escapeShellArg opencodeGo.apiKeyFile}
+    export OPENCODE_LAUNCHER_BINARY=${opencode-unwrapped}/bin/opencode
+    exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/launch_authenticated_opencode.sh} "$@"
   '';
 
-  interactiveLauncher = pkgs.replaceVars ./scripts/launch_opencode.sh {
-    inherit interactiveSessionConfigOverlay interactivePreferencesFile;
-    opencodeAuthenticated = opencode-authenticated;
-  };
-
   opencode = pkgs.writeShellScriptBin "opencode" ''
-    exec ${pkgs.bash}/bin/bash ${interactiveLauncher} "$@"
+    export OPENCODE_LAUNCHER_AUTHENTICATED=${opencode-authenticated}/bin/opencode
+    export OPENCODE_LAUNCHER_CONFIG_OVERLAY=${interactiveSessionConfigOverlay}
+    export OPENCODE_LAUNCHER_INSTRUCTIONS_FILE=${lib.escapeShellArg interactiveInstructions.joinedPath}
+    export OPENCODE_LAUNCHER_INSTRUCTIONS_REFRESH=${interactiveInstructions.refresh}
+    exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/launch_opencode.sh} "$@"
   '';
 
 in
@@ -50,6 +46,9 @@ in
 
   config.home = {
     packages = [ opencode ];
+    activation.joinOpencodeInteractiveInstructions = lib.hm.dag.entryAfter [
+      "linkGeneration"
+    ] "run ${interactiveInstructions.refresh}";
     file.".local/bin/opencode".source = "${opencode}/bin/opencode";
   };
 }

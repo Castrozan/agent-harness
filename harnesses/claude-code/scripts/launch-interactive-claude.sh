@@ -7,6 +7,10 @@ export AGENT_INTERACTIVE_PREFERENCES_PATH="$CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE"
 case "${1-}" in
 remote-control | rc | remote | sync | bridge) exec "$CLAUDE_LAUNCHER_BINARY" "$@" ;;
 esac
+if [[ -n "${CLAUDE_LAUNCHER_INSTRUCTIONS_REFRESH:-}" ]]; then
+	"$CLAUDE_LAUNCHER_INSTRUCTIONS_REFRESH" || true
+fi
+
 settingsDirectory="$(dirname "${BASH_SOURCE[0]}")/../settings"
 if [[ ! "$HOME/.claude/settings.json.seeded" -nt "$settingsDirectory/global-settings.json" ]]; then
 	JQ_BIN="$CLAUDE_LAUNCHER_JQ" "$BASH" "$settingsDirectory/workarounds/seed-claude-settings-mutable.sh" || true

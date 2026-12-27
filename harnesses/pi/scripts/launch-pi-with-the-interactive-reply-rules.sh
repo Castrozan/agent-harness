@@ -26,6 +26,9 @@ piIsAnsweringAHumanAtTheKeyboard() {
 }
 
 if piIsAnsweringAHumanAtTheKeyboard "$@"; then
+	if [[ -n "${PI_INTERACTIVE_REPLY_RULES_REFRESH:-}" ]]; then
+		"$PI_INTERACTIVE_REPLY_RULES_REFRESH" || true
+	fi
 	export AGENT_INTERACTIVE_PREFERENCES_PATH="$PI_INTERACTIVE_REPLY_RULES_FILE"
 	arguments=("$@")
 	if (($# >= 6)) && [[ ${arguments[$# - 4]} == --append-system-prompt &&

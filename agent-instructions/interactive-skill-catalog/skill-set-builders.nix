@@ -87,7 +87,7 @@ let
     // selected
     // {
       "${toString ../interactive-communication.md}" =
-        "/.local/share/agent-plugins/dotfiles/plugin/instructions/interactive.md";
+        "/.local/share/agent-plugins/dotfiles/plugin/interactive-communication.md";
       "${toString ../core-rules/core.md}" =
         "/.local/share/agent-plugins/dotfiles/plugin/core-rules/core.md";
     };

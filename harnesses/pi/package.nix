@@ -40,11 +40,10 @@ let
     pkgs.fd
   ];
 
-  interactivePreferencesFile = import ./interactive-instructions.nix {
-    inherit pkgs;
+  interactiveInstructions = import ./interactive-instructions.nix {
+    inherit pkgs lib;
     inherit (config.home) homeDirectory;
   };
-  interactivePreferencesPath = ".pi/dotfiles/interactive-reply-rules.md";
   interactiveGuardPath = ".pi/dotfiles/human-facing-reply-guard.js";
 
   pi = pkgs.writeShellScriptBin "pi" ''
@@ -52,7 +51,8 @@ let
     export PI_SKIP_VERSION_CHECK="''${PI_SKIP_VERSION_CHECK:-1}"
     export PI_TELEMETRY="''${PI_TELEMETRY:-0}"
     export PI_UNWRAPPED_BINARY="${pi-unwrapped}/pi"
-    export PI_INTERACTIVE_REPLY_RULES_FILE=${lib.escapeShellArg "${config.home.homeDirectory}/${interactivePreferencesPath}"}
+    export PI_INTERACTIVE_REPLY_RULES_FILE=${lib.escapeShellArg interactiveInstructions.joinedPath}
+    export PI_INTERACTIVE_REPLY_RULES_REFRESH=${interactiveInstructions.refresh}
     export PI_HUMAN_REPLY_GUARD_EXTENSION=${lib.escapeShellArg "${config.home.homeDirectory}/${interactiveGuardPath}"}
     exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/launch-pi-with-the-interactive-reply-rules.sh} "$@"
   '';
@@ -67,9 +67,11 @@ in
 
   config.home = {
     packages = [ pi ];
+    activation.joinPiInteractiveInstructions = lib.hm.dag.entryAfter [
+      "linkGeneration"
+    ] "run ${interactiveInstructions.refresh}";
     file = {
       ".local/bin/pi".source = "${pi}/bin/pi";
-      ${interactivePreferencesPath}.source = interactivePreferencesFile;
       ${interactiveGuardPath}.source =
         "${config.agentPlugins.bundle}/plugin/native/pi/human-facing-reply-guard.js";
     };
