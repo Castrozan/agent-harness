@@ -17,7 +17,6 @@ let
     allSkillNames
     privateSkillNames
     skillSourceDirectoryByName
-    skillDirectorySymlinksAtPrefix
     deployedSkillDirectory
     deploymentDestinations
     ;
@@ -136,7 +135,6 @@ in
   inherit
     allSkillNames
     skillSourceDirectoryByName
-    skillDirectorySymlinksAtPrefix
     deployedSkillDirectory
     deploymentDestinations
     defaultInteractiveSkillNames

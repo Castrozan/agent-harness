@@ -12,11 +12,6 @@ class NativeAgentLocation(NamedTuple):
     extension: str
 
 
-TARGET_RULE_FILES = {
-    "claudecode": "CLAUDE.md",
-    "codexcli": "AGENTS.md",
-    "opencode": "AGENTS.md",
-}
 TARGET_AGENT_LOCATIONS = {
     "claudecode": NativeAgentLocation(".claude/agents", ".md"),
     "codexcli": NativeAgentLocation(".codex/agents", ".toml"),
@@ -25,46 +20,33 @@ TARGET_AGENT_LOCATIONS = {
 GENERATION_TIMEOUT_SECONDS = 30
 
 
-def validate_output(source: Path, output: Path, core_instructions: Path) -> None:
+def validate_output(source: Path, output: Path) -> None:
     agent_names = {path.stem for path in (source / "subagents").glob("*.md")}
     if not agent_names:
         raise ValueError("Canonical subagent definitions are missing")
-    for target, rule_file in TARGET_RULE_FILES.items():
-        _validate_target_output(
-            target, rule_file, agent_names, output, core_instructions
-        )
-
-
-def _validate_target_output(target, rule_file, agent_names, output, core_instructions):
-    directory = output / target
-    expected = {rule_file}
-    if target in TARGET_AGENT_LOCATIONS:
-        location = TARGET_AGENT_LOCATIONS[target]
-        expected.update(
+    for target, location in TARGET_AGENT_LOCATIONS.items():
+        directory = output / target
+        expected = {
             f"{location.directory}/{name}{location.extension}" for name in agent_names
-        )
-    actual = {
-        path.relative_to(directory).as_posix()
-        for path in directory.rglob("*")
-        if path.is_file()
-    }
-    if actual != expected:
-        raise ValueError(
-            f"{target} output mismatch: missing={sorted(expected - actual)}, "
-            f"unexpected={sorted(actual - expected)}"
-        )
-    if (directory / rule_file).read_bytes() != core_instructions.read_bytes():
-        raise ValueError(f"{target} changed the shared core instructions")
+        }
+        actual = {
+            path.relative_to(directory).as_posix()
+            for path in directory.rglob("*")
+            if path.is_file()
+        }
+        if actual != expected:
+            raise ValueError(
+                f"{target} output mismatch: missing={sorted(expected - actual)}, "
+                f"unexpected={sorted(actual - expected)}"
+            )
 
 
-def build_configuration(
-    source: Path, output: Path, rulesync: Path, core_instructions: Path
-) -> None:
+def build_configuration(source: Path, output: Path, rulesync: Path) -> None:
     output.mkdir()
     try:
         with tempfile.TemporaryDirectory(prefix="rulesync-configuration-") as temporary:
             state = Path(temporary)
-            for target in TARGET_RULE_FILES:
+            for target in TARGET_AGENT_LOCATIONS:
                 home = state / target
                 home.mkdir()
                 environment = os.environ | {
@@ -74,9 +56,6 @@ def build_configuration(
                     "XDG_STATE_HOME": str(home / ".local/state"),
                     "NO_COLOR": "1",
                 }
-                features = (
-                    "rules,subagents" if target in TARGET_AGENT_LOCATIONS else "rules"
-                )
                 subprocess.run(
                     [
                         str(rulesync),
@@ -88,14 +67,14 @@ def build_configuration(
                         "--targets",
                         target,
                         "--features",
-                        features,
+                        "subagents",
                     ],
                     cwd=home,
                     env=environment,
                     check=True,
                     timeout=GENERATION_TIMEOUT_SECONDS,
                 )
-            validate_output(source, output, core_instructions)
+            validate_output(source, output)
     except BaseException:
         shutil.rmtree(output)
         raise
@@ -106,13 +85,11 @@ def main() -> None:
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--rulesync", required=True, type=Path)
-    parser.add_argument("--core-instructions", required=True, type=Path)
     arguments = parser.parse_args()
     build_configuration(
         arguments.source.resolve(strict=True),
         arguments.output.resolve(),
         arguments.rulesync.resolve(strict=True),
-        arguments.core_instructions.resolve(strict=True),
     )
 
 

@@ -30,18 +30,6 @@ in
     path = sources;
   }
   {
-    name = "native/claude/CLAUDE.md";
-    path = "${configuration}/claudecode/CLAUDE.md";
-  }
-  {
-    name = "native/codex/AGENTS.md";
-    path = "${configuration}/codexcli/AGENTS.md";
-  }
-  {
-    name = "native/opencode/AGENTS.md";
-    path = "${configuration}/opencode/AGENTS.md";
-  }
-  {
     name = "native/opencode/hooks";
     path = "${hooks}/opencode/.opencode/plugins/rulesync-hooks.js";
   }

@@ -33,7 +33,7 @@ let
       }) skillCatalog.allSkillNames
     )
     // {
-      "${toString ../core-rules/core.md}" = "/plugin/skills/core/SKILL.md";
+      "${toString ../core-rules/core.md}" = "/plugin/core-rules/core.md";
       "${toString ../interactive-communication.md}" = "/plugin/instructions/interactive.md";
     };
   runsFromCheckout = name: builtins.isPath skillCatalog.skillSourceDirectoryByName.${name};
@@ -78,14 +78,10 @@ let
   artifactEntries =
     skillEntries
     ++ [
-      (generatedSkill "core" "Display the canonical core agent instructions." (
-        builtins.readFile ../core-rules/core.md
-      ))
+      (generatedSkill "core" "Display the canonical core agent instructions."
+        "Read the complete [core instructions](${toString ../core-rules/core.md}) and follow them."
+      )
       (generatedSkill "all-skills" allSkillsIndex.description allSkillsIndex.body)
-      {
-        name = "instructions/core.md";
-        path = ../core-rules/core.md;
-      }
       {
         name = "instructions/interactive.md";
         path = projection.instructionFile {
@@ -110,10 +106,6 @@ let
       {
         name = "native/pi/human-facing-reply-guard.js";
         path = import ../../harnesses/pi/extensions { inherit pkgs lib; };
-      }
-      {
-        name = "instructions/core-rules";
-        path = ../core-rules;
       }
     ]
     ++ (import ./configuration-artifacts.nix {

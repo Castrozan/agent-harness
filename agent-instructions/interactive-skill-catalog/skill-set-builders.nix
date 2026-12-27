@@ -89,7 +89,7 @@ let
       "${toString ../interactive-communication.md}" =
         "/.local/share/agent-plugins/dotfiles/plugin/instructions/interactive.md";
       "${toString ../core-rules/core.md}" =
-        "/.local/share/agent-plugins/dotfiles/plugin/skills/core/SKILL.md";
+        "/.local/share/agent-plugins/dotfiles/plugin/core-rules/core.md";
     };
 
   deployedSkillDirectory =
@@ -100,23 +100,12 @@ let
       destinations = deploymentDestinations homeFileSkillsPrefix skillNames;
     };
 
-  skillDirectorySymlinksAtPrefix =
-    homeFileSkillsPrefix: skillNames:
-    builtins.listToAttrs (
-      map (skillName: {
-        name = "${homeFileSkillsPrefix}/${skillName}";
-        value = {
-          source = deployedSkillDirectory homeFileSkillsPrefix skillNames skillName;
-        };
-      }) skillNames
-    );
 in
 {
   inherit
     allSkillNames
     privateSkillNames
     skillSourceDirectoryByName
-    skillDirectorySymlinksAtPrefix
     deployedSkillDirectory
     deploymentDestinations
     ;

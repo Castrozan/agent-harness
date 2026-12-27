@@ -21,13 +21,47 @@ let
 
   normalHarnessSkillSetName = "normal-harness";
 
+  linkCheckout = path: config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath path);
+
+  skillsRoot = ../../agent-instructions/skills;
+  skillCategories = lib.attrNames (
+    lib.filterAttrs (_: type: type == "directory") (builtins.readDir skillsRoot)
+  );
+
   agentSkillSetSkillDirectorySymlinks =
     setName: skillNames:
-    interactiveAgentSkills.skillDirectorySymlinksAtPrefix
-      ".local/share/claude-skill-sets/${setName}/.claude/skills"
-      (
-        builtins.filter (skillName: builtins.elem skillName interactiveAgentSkills.allSkillNames) skillNames
-      );
+    let
+      setPrefix = ".local/share/claude-skill-sets/${setName}";
+      skillsPrefix = "${setPrefix}/.claude/skills";
+      deployedSkillNames = builtins.filter (
+        skillName: builtins.elem skillName interactiveAgentSkills.allSkillNames
+      ) skillNames;
+      skillSource =
+        skillName:
+        let
+          sourceDirectory = interactiveAgentSkills.skillSourceDirectoryByName.${skillName};
+        in
+        if builtins.isPath sourceDirectory then
+          linkCheckout sourceDirectory
+        else
+          interactiveAgentSkills.deployedSkillDirectory skillsPrefix deployedSkillNames skillName;
+    in
+    builtins.listToAttrs (
+      map (
+        skillName: lib.nameValuePair "${skillsPrefix}/${skillName}" { source = skillSource skillName; }
+      ) deployedSkillNames
+      ++ map (
+        category:
+        lib.nameValuePair "${setPrefix}/.claude/${category}" {
+          source = linkCheckout (skillsRoot + "/${category}");
+        }
+      ) skillCategories
+    )
+    // {
+      "${setPrefix}/core-rules".source = linkCheckout ../../agent-instructions/core-rules;
+      "${setPrefix}/interactive-communication.md".source =
+        linkCheckout ../../agent-instructions/interactive-communication.md;
+    };
 
   allAgentSkillSetSkillDirectorySymlinks = builtins.foldl' (
     accumulated: setName:

@@ -1,6 +1,6 @@
 # Rulesync configuration generation
 
-Rulesync compiles the shared core instructions and the public Claude Code, Codex
+Rulesync compiles the public Claude Code, Codex
 and OpenCode agent definitions during the Nix build. It also generates Claude Code,
 Codex and OpenCode V2 hooks from the shared hook source. Nix owns native deployment
 and activation; Python dispatchers retain policy decisions. Sentry continues to
@@ -8,7 +8,6 @@ produce plugin discovery from the complete package.
 
 | Configuration                | Authoritative input                               | Delivery                                                                                                            |
 | ---------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Shared core                  | Existing core instructions                        | Rulesync root rules, deployed at the existing Claude, Codex and OpenCode global paths                               |
 | Public agents                | Canonical Rulesync subagents                      | Native Claude, Codex and OpenCode definitions with explicit target metadata; Codex declares each role in its config |
 | Skills and supporting assets | Existing skill catalog and instruction projection | Complete package, with original discovery scopes and opaque assets preserved                                        |
 | MCP                          | Existing portable server declarations             | Sentry discovery and existing native launchers                                                                      |
@@ -19,7 +18,7 @@ The generated configuration and its Rulesync inputs travel inside the production
 plugin. Generated native agent metadata is checked against each canonical target
 section; the body is preserved apart from boundary newlines. Native OpenCode names
 come from the canonical definition. Codex spawns a role only when its managed
-configuration declares it under `[agents.<name>]`. Core instruction bytes remain unchanged.
+configuration declares it under `[agents.<name>]`.
 Interactive instructions and repository instructions retain their existing scope.
 
 ## Build isolation and validation
@@ -29,8 +28,7 @@ directories with isolated home roots. Home Manager selects the
 native deployment paths; the generator never operates on a live profile.
 
 Rulesync can skip malformed subagents with exit status zero. The build therefore
-requires every expected native file and rejects unexpected outputs or changed core
-instructions. Failed builds discard their partial output. The integration check
+requires every expected native file and rejects unexpected outputs. Failed builds discard their partial output. The integration check
 reproduces the upstream omission before proving rejection and cleanup.
 
 ## Retained boundaries
@@ -62,7 +60,7 @@ Configuration discovery, native execution and model adherence are separate claim
 
 ## Verification
 
-The Rulesync integration check verifies core bytes, native agent metadata and
+The Rulesync integration check verifies native agent metadata and
 bodies, expected inventory, malformed-source rejection and cleanup. The production
 package check compares every declared artifact and all executable bits. Native
 acceptance uses the final emitted files and exact installed clients in isolated

@@ -11,6 +11,6 @@ projection.instructionFile {
     ../../../agent-instructions/core-rules/servant-identity.md
   ];
   destinations = projection.interactiveDestinations {
-    coreInstructionFile = "${homeDirectory}/.local/share/agent-plugins/dotfiles/plugin/skills/core/SKILL.md";
+    coreInstructionFile = "${homeDirectory}/.local/share/agent-plugins/dotfiles/plugin/core-rules/core.md";
   };
 }
