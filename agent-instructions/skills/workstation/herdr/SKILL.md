@@ -37,7 +37,7 @@ Headless `claude --print` is blocked by a guard; for a sanctioned one-off prefix
 ### Cleanup
 
 Close every pane or tab you create when its work finishes, unless the user asks to keep or take over that session, and
-never close a pre-existing one. The close guard needs a literal target id: `herdr workspace|tab|pane close <id>`, never a
-bare verb or `$VAR`. A close takes every agent inside with no undo, so re-list and match your own label immediately
+never close a pre-existing one. The close guard needs a literal target id: `herdr workspace|tab|pane close <id>`, never
+a bare verb or `$VAR`. A close takes every agent inside with no undo, so re-list and match your own label immediately
 before closing. For chords, views, ids and pane-state traps read [knowledge](references/knowledge.md) before typing into
 a pane you do not own or steering a view.

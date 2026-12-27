@@ -12,9 +12,9 @@ installed command differs, trust `hex --help`.
 ### Editions
 
 `kira` can dictate with Blood Hex (4.0 beta) or classic Hex 3.9.1: `hex-edition status` shows which runs and
-`hex-edition blood|classic` switches; every other machine runs classic. Blood Hex keeps its history in `~/.blood-hex`, so
-`hex history` misses it: use `"/Applications/Blood Hex.app/Contents/MacOS/blood-hex" --history QUERY`, which has none of
-the `hex` subcommands. Start and stop dictation through `hex-dictation`, which drives whichever edition runs.
+`hex-edition blood|classic` switches; every other machine runs classic. Blood Hex keeps its history in `~/.blood-hex`,
+so `hex history` misses it: use `"/Applications/Blood Hex.app/Contents/MacOS/blood-hex" --history QUERY`, which has none
+of the `hex` subcommands. Start and stop dictation through `hex-dictation`, which drives whichever edition runs.
 
 ### Working with Lucas
 
@@ -23,8 +23,8 @@ dictations, `hex annotate list` for screen captures, `hex meetings search` for c
 offer to add it to the vocabulary.
 
 `machine-configuration/voice/` owns Hex configuration: `hex-settings.json` (all machines), `hex-darwin-settings.json`
-(macOS) and `hex-vocabulary.json` (each term with misheard spellings). Change them there and rebuild, since
-`hex settings set` and `hex labs on` create drift. Removing a vocabulary term from the file leaves it in Hex, so also run
+(macOS) and `hex-vocabulary.json` (each term with misheard spellings). Change them there and rebuild, since `hex
+settings set` and `hex labs on` create drift. Removing a vocabulary term from the file leaves it in Hex, so also run
 `hex vocabulary remove`. Blood Hex takes `blood-hex-settings.json` and the vocabulary file on each `hex-edition blood`.
 
 Holding the voice key in an interactive Claude Code prompt records through Hex, owned by the mod at

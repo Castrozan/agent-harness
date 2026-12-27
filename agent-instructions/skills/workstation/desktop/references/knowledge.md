@@ -1,8 +1,8 @@
 ### Window and app queries lie
 
 The window list returns one borderless layer-zero window per Space at the screen origin (full width, menu-bar height,
-empty name) for nearly every app, so a window count says "has windows" for an app with none: filter on that geometry. The
-running-applications list comes from run-loop notifications, so a daemon polling with a bare sleep returns exited
+empty name) for nearly every app, so a window count says "has windows" for an app with none: filter on that geometry.
+The running-applications list comes from run-loop notifications, so a daemon polling with a bare sleep returns exited
 processes. Finder's desktop bounds need an automation grant under launchd (silent fallback) and hang over SSH; query the
 hardware profile for screen size.
 

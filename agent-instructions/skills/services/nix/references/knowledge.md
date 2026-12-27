@@ -29,8 +29,8 @@ timer-driven oneshot set `restartIfChanged = false` and `stopIfChanged = false` 
 
 An unguarded activation step that exits non-zero can leave `current-system` frozen on an old generation while later
 rebuilds look like no-ops, because a failing pipe under strict mode kills the wrapper before its diagnostics print. When
-changes stop deploying for no visible reason, check the `current-system` mtime, then rerun capturing both streams and the
-real exit code.
+changes stop deploying for no visible reason, check the `current-system` mtime, then rerun capturing both streams and
+the real exit code.
 
 ### Darwin traps
 
@@ -58,7 +58,7 @@ secret before reaching later ones: a newly added secret then does not decrypt ma
 healthy. The activation log names the blocker. Clear the temporary file or generation directory, kickstart the agent,
 and verify by decrypting the secret directly.
 
-Recipients in `secrets/secrets.nix` are each machine's `~/.ssh/id_ed25519.pub`, not the ssh host key. Decrypt by hand with
-`age --decrypt --identity ~/.ssh/id_ed25519`, no sudo; the host key fails with "no identity matched any of the
+Recipients in `secrets/secrets.nix` are each machine's `~/.ssh/id_ed25519.pub`, not the ssh host key. Decrypt by hand
+with `age --decrypt --identity ~/.ssh/id_ed25519`, no sudo; the host key fails with "no identity matched any of the
 recipients", which reads like a wrong recipient set. Recipient stanzas sit inside the base64 body, so grepping the file
 for `ssh-ed25519` finds nothing in a good secret: decode first, then count `-> ssh-ed25519`.

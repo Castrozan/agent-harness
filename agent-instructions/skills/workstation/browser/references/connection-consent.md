@@ -6,10 +6,10 @@ dropped attached transport fails without a new grant even with the worker runnin
 Chrome's remote debugging setting and launch flags intact so consent stays required; if debugging is disabled, ask the
 user to enable it.
 
-Chrome prompts for every new session: run `chrome-devtools connect --prepare`, then
-`chrome-devtools connect --approve-once TOKEN` with the token it prints. The native helper accepts the prompt and the
-command prints the page list. Never open, raise or click Chrome for the prompt. On macOS Chrome brings itself forward
-when it prompts; the helper returns focus to the user's app and presses Allow through accessibility, without the pointer.
+Chrome prompts for every new session: run `chrome-devtools connect --prepare`, then `chrome-devtools connect
+--approve-once TOKEN` with the token it prints. The native helper accepts the prompt and the command prints the page
+list. Never open, raise or click Chrome for the prompt. On macOS Chrome brings itself forward when it prompts; the
+helper returns focus to the user's app and presses Allow through accessibility, without the pointer.
 
 Never block the agent on `connect` or `list_pages`, or retry in a loop. Consent is serialized; the wrapper rejects
 overlapping commands within one worker. On failure it cancels the request and cleans only its own worker: inspect any
@@ -17,10 +17,10 @@ cleanup error before retrying, and after a stale connection use one scoped recon
 
 ### Native helper
 
-Tokens expire after one minute and are consumed before native interaction, so prepare a fresh one per attempt. The helper
-supports the exact English Chrome warning on one visible, non-fullscreen Chrome Global window under Hyprland at display
-scale one, and on macOS only the Chrome process holding the Chrome Global profile with an open window (the agent host
-needs the Accessibility grant). A pre-existing dialog, changed layout, competing operation, or user focus or cursor
+Tokens expire after one minute and are consumed before native interaction, so prepare a fresh one per attempt. The
+helper supports the exact English Chrome warning on one visible, non-fullscreen Chrome Global window under Hyprland at
+display scale one, and on macOS only the Chrome process holding the Chrome Global profile with an open window (the agent
+host needs the Accessibility grant). A pre-existing dialog, changed layout, competing operation, or user focus or cursor
 movement fails closed. It uses a temporary input daemon with existing uinput permission: do not add permissions or
 enable a daemon when preparation fails.
 

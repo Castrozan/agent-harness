@@ -7,8 +7,8 @@ description: Read X/Twitter posts, profiles, search, trends and Spaces, or post 
 
 Two commands, neither touching a browser; run each with `--help`. `grok-search` asks Grok through the Grok client signed
 in to Lucas's subscription: default for search, community sentiment and analysis, with `--deep` for multi-search
-research. `twikit-cli` reads and writes Lucas's own X account as JSON: posts, profiles, timeline, bookmarks, Communities,
-Lists, trends, keyword volume and Spaces. Notes and saved links belong to `ril`, never to these commands.
+research. `twikit-cli` reads and writes Lucas's own X account as JSON: posts, profiles, timeline, bookmarks,
+Communities, Lists, trends, keyword volume and Spaces. Notes and saved links belong to `ril`, never to these commands.
 
 Ask Grok to search X explicitly and name the time window, and request each post's URL, author handle and date;
 otherwise it may answer from memory. `--json` returns the answer, every cited post under `xposts` and the tokens spent.

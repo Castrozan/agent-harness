@@ -26,10 +26,10 @@ Hyprland, use the desktop skill to focus the existing window and send `Control+t
 
 Run `chrome-devtools` commands sequentially (`chrome-devtools <command> --help`). Click and fill using current snapshot
 uids; refresh the snapshot after navigation or restart, since IDs and uids change, and check output for errors even on
-exit zero. For a stale connection or empty page list, reconnect once through the consent procedure and report a denial or
-unresolved failure; none of this permits probing OpenCLI. Navigate the owned task tab for links rather than opening a
-window. Bring the owned page forward before recording (`select_page --bringToFront true` for a background headless page),
-since background tabs may never produce a first frame, and stop recording before `chrome-devtools stop`. Read
+exit zero. For a stale connection or empty page list, reconnect once through the consent procedure and report a denial
+or unresolved failure; none of this permits probing OpenCLI. Navigate the owned task tab for links rather than opening a
+window. Bring the owned page forward before recording (`select_page --bringToFront true` for a background headless
+page), since background tabs may never produce a first frame, and stop recording before `chrome-devtools stop`. Read
 [knowledge](references/knowledge.md) for virtualized threads and nested scrolling.
 
 ### Chrome Global and workers

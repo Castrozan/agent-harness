@@ -2,9 +2,9 @@
 
 Use OpenCLI for site commands under the [browser strategy](../SKILL.md#strategy); its isolated profiles carry their own
 logins, separate from Chrome Global. List commands with `opencli SITE --help` (`-f json` for structured) and read a page
-without an adapter with `opencli web read`. Get YouTube transcripts from `yt-dlp` subtitles: `opencli youtube transcript`
-returns empty captions. One OpenCLI job runs at a time per machine and a Shorts production run holds that slot; while it
-is held, search with `yt-dlp --flat-playlist -J "ytsearchN:QUERY"` and read a video with `yt-dlp -J URL`.
+without an adapter with `opencli web read`. Get YouTube transcripts from `yt-dlp` subtitles: `opencli youtube
+transcript` returns empty captions. One OpenCLI job runs at a time per machine and a Shorts production run holds that
+slot; while it is held, search with `yt-dlp --flat-playlist -J "ytsearchN:QUERY"` and read a video with `yt-dlp -J URL`.
 
 An authentication error means the profile lacks that login; read X through the `twitter` skill. LinkedIn and Instagram
 stay unreadable until Lucas chooses to sign in: report the limit without asking him to. Reddit, Google search and Medium
@@ -20,6 +20,6 @@ authentication; if sign-in needs a headed job, report the missing login. Concurr
 expires; never kill another job or substitute the user's shared browser.
 
 Inspect `opencli list` before reimplementing a supported site's extraction, and validate completeness against the
-requested scope, since a successful exit does not prove a virtualized or paginated collection was fully read. For repeated
-work needing a new command, use `opencli adapter init|check|test` and keep durable adapters in the repository that owns
-the workflow. An endpoint found in a script is a candidate until a real request verifies it.
+requested scope, since a successful exit does not prove a virtualized or paginated collection was fully read. For
+repeated work needing a new command, use `opencli adapter init|check|test` and keep durable adapters in the repository
+that owns the workflow. An endpoint found in a script is a candidate until a real request verifies it.

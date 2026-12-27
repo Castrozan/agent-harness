@@ -20,8 +20,8 @@ and only when the user asks. `repository/flake-assembly/outputs.nix` names every
 `nixos-machine-factory.nix` or `darwin-machine-factory.nix` once per host, giving `nixosConfigurations.<alias>` (chise)
 and `darwinConfigurations.<alias>` (rin, kira). A new host is one more explicit call, never a host list, iteration or
 `pathExists` scan. The factories pass `hostname`, `username`, `isNixOS` and `isDarwin` through `specialArgs` and
-`extraSpecialArgs`: take them as function args and guard with `lib.mkIf`, never `builtins.pathExists /etc/NIXOS`
-(breaks pure evaluation). Channels (`pkgs` stable, `unstable`, `latest`) are in `repository/flake-assembly/channels.nix`.
+`extraSpecialArgs`: take them as function args and guard with `lib.mkIf`, never `builtins.pathExists /etc/NIXOS` (breaks
+pure evaluation). Channels (`pkgs` stable, `unstable`, `latest`) are in `repository/flake-assembly/channels.nix`.
 
 Tools made only of scripts or configuration are submodules under `tools/` and run live from there: commit and push
 inside the tool, then commit its gitlink here; other machines get it on their next pull without a rebuild.
@@ -29,8 +29,8 @@ inside the tool, then commit its gitlink here; other machines get it on their ne
 ### Placement
 
 New modules go under `machine-configuration/<domain>/<capability>/`, which owns its nix modules, raw config, scripts and
-tests; the file-name suffix (`-nixos`, `-nix-darwin`, `-home-manager`) is the deployment mechanism. Do not grow a machine
-entry point or shared core because several machines import a capability. Machine layout in
+tests; the file-name suffix (`-nixos`, `-nix-darwin`, `-home-manager`) is the deployment mechanism. Do not grow a
+machine entry point or shared core because several machines import a capability. Machine layout in
 `machine-configuration/machines/`: `shared-home-manager-core.nix` (every machine), `shared-darwin-*.nix` (both Macs),
 `<alias>/home.nix` (imports only), `<alias>/home/` and `<alias>/system/`, `user-packages-<user>-home-manager.nix`.
 `secrets/*.age` are agenix secrets mapped by `secrets/secrets.nix`; `private-configuration/` is a private submodule
