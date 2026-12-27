@@ -50,7 +50,9 @@ def _herdr_wait(arguments):
 def _wait_for_event(arguments):
     if arguments[:1] == [] or arguments[0] not in WAIT_FOR_EVENT_SUBCOMMANDS:
         return None
-    timeout_word = _option_value_word(arguments, "--timeout-seconds")
+    timeout_word = _option_value_word(
+        arguments, "--timeout-seconds"
+    ) or _option_value_word(arguments, "--timeout")
     return WaiterInvocation("wait-for-event", _seconds_in(timeout_word), False)
 
 
