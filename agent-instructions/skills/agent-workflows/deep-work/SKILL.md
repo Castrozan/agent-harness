@@ -10,4 +10,5 @@ their state, `progress.md` with finished work, decisions, changed files, base re
 with findings that are expensive to rediscover. Write after each prompt and phase.
 
 `HEARTBEAT.md` at the worktree root says what is active, in the form of `orchestrator heartbeat file --help`. Remove
-both after delivery. Report a workspace idle for two days; never resume or delete it silently.
+both after delivery. Report a workspace idle for two days; never resume or delete it silently. `deliver` plans a whole
+goal.
