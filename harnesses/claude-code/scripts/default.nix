@@ -6,7 +6,7 @@
 let
   claudeUpdateVersionScript = pkgs.writeShellScriptBin "claude-update-version" ''
     export PATH="${pkgs.nix}/bin:${pkgs.git}/bin:$PATH"
-    exec ${pkgs.python312}/bin/python3 ${./claude-update-version} "$@"
+    exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ./claude-update-version} "$@"
   '';
   launchCommandDetachedIntoNewSessionScript = pkgs.writeShellScriptBin "launch-command-detached-into-new-session" ''
     exec ${pkgs.python312}/bin/python3 ${./launch-command-detached-into-new-session} "$@"
