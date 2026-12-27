@@ -27,6 +27,6 @@ in any imported file stops the whole shell from loading: read the journal first.
 dimensions and the Region mask list; an interactive area missing from the mask list is visible but unclickable.
 
 Mixed color systems and fill-versus-stroke shape properties compile and render wrong with no error: read the file's
-imports first. A wrong `PathArc` direction renders the long way around, so match existing arcs. Missing `qmldir` entries
-give "module not installed" errors that look like missing packages. To verify visually: restart, wait 2 seconds, trigger
-the state via IPC, screenshot with grim and read the file.
+imports first. A wrong `PathArc` direction takes the long way around, so match existing arcs. Missing `qmldir` entries
+give "module not installed" errors. To verify visually: restart, wait 2 seconds, trigger the state via IPC, screenshot
+with grim.
