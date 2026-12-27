@@ -69,10 +69,11 @@ clock reads transcript mtimes under the workspace, so an unseen conversation rea
 A `launchOnTrigger` agent runs one non-interactive turn per gate edge and holds no process or tab otherwise. Exactly one
 component may consume the edge fingerprint, since the gate fires only on change. The supervisor spends the pending
 launch when it starts the wrapper, so a turn dying inside one poll is not relaunched. A cheap heartbeat points
-`heartbeatGateCommand` at the change gate with its own probe, and the probe must print the decision, not the state. Fold
-in a field the agent ignores or peers move and traffic manufactures an edge every tick, degrading it to level-triggered.
-Print commits behind, not shas. The active-hours gate lives in the supervisor and fails open. A one-shot turn cannot
-block on a long detached validation, so such work needs a warm headed session.
+`heartbeatGateCommand` at the change gate with its own probe, and the probe must print the decision, not the state.
+
+Fold in a field the agent ignores or peers move and traffic manufactures an edge every tick, degrading it to
+level-triggered. Print commits behind, not shas. The active-hours gate lives in the supervisor and fails open. A
+one-shot turn cannot block on a long detached validation, so such work needs a warm headed session.
 
 ### Multiplexer backend
 
@@ -92,13 +93,16 @@ plugin-provided channel, because the strict flag loads only the named servers an
 
 ### A parked agent passes every liveness probe
 
-A provider refusing work looks like a quiet healthy agent: the wrapper runs, the heartbeat is accepted, and the pane idles
-because a refusal returns in about two seconds. The pane check stops at the idle prompt before any quota banner. `pane_is_at_idle_prompt` means "accepts input", not "working",. The honest signal is what the harness wrote. Opencode and codex report working state to herdr,
-which the driver samples after each send; that channel only votes productive. Claude keeps a transcript, so the driver
-counts entries just before sending and compares at the next send: a refusal adds only the prompt, a real turn adds at
-least one answer, and measuring after the send would miss turns finishing inside the window. Three empty ticks in
-`~/clawde/harness-productivity/<agent>.json` is the signature, read by the supervisor and health probe. Failover covers
-heartbeat agents and bridged channel agents, not `launchOnTrigger`, which has no driver.
+A provider refusing work looks like a quiet healthy agent: the wrapper runs, the heartbeat is accepted, and the pane
+idles because a refusal returns in about two seconds. The pane check stops at the idle prompt before any quota banner.
+`pane_is_at_idle_prompt` means "accepts input", not "working",. The honest signal is what the harness wrote. Opencode
+and codex report working state to herdr, which the driver samples after each send; that channel only votes productive.
+
+Claude keeps a transcript, so the driver counts entries just before sending and compares at the next send: a refusal
+adds only the prompt, a real turn adds at least one answer, and measuring after the send would miss turns finishing
+inside the window. Three empty ticks in `~/clawde/harness-productivity/<agent>.json` is the signature, read by the
+supervisor and health probe. Failover covers heartbeat agents and bridged channel agents, not `launchOnTrigger`, which
+has no driver.
 
 ### A failover is a loan, not a move
 

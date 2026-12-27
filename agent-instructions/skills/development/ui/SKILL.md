@@ -44,13 +44,13 @@ plan, not grey and white.
 
 Emphasis is rare: mark exceptions and leave the normal state plain, say a fact once per row, one primary action per
 view. When people act on the worst item first, only that level gets a filled colour, named in words. Delete what the
-person would not miss. Recompose per width: on a phone the content they came for sits on the first screen. Design
-empty, loading, error, partial, very long and very many; reserve space so late content never moves what someone is
-about to press, keep typed input on failure, keep filters and the open item in the URL, and set `color-scheme` with a
-dark theme. A button names its result; an error says how to fix it. Animate only to show where something came from,
-honour reduced motion, and let only the signature element move on its own, with a pause control past five seconds.
-Terminal interfaces rank with position and bold before colour, use the terminal's palette, honour `NO_COLOR`, and
-redraw on resize.
+person would not miss. Recompose per width: on a phone the content they came for sits on the first screen. Design empty,
+loading, error, partial, very long and very many. Reserve space so late content never moves what someone is about to
+press, keep typed input on failure, keep filters and the open item in the URL, and set `color-scheme` with a dark theme.
+
+A button names its result; an error says how to fix it. Animate only to show where something came from, honour reduced
+motion, and let only the signature element move on its own, with a pause control past five seconds. Terminal interfaces
+rank with position and bold before colour, use the terminal's palette, honour `NO_COLOR`, and redraw on resize.
 
 ### Look before you finish
 
