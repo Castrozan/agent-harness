@@ -45,6 +45,7 @@ POST_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="commit_dotfiles_edit_handler", tool_matcher="Edit|Write"
     ),
+    HookHandler(handler_module_name="replay_report_handler", surfaces=(GROK_SURFACE,)),
 ]
 
 
