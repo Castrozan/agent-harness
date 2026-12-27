@@ -81,15 +81,13 @@ def lines_with(name: str, folder: Path, scopes: list[str]) -> list[tuple[str, in
 def places_of(
     name: str, folder: Path, scopes: list[str], shown_whole: set[Path]
 ) -> str:
-    places = [
-        (file, number)
-        for file, number in lines_with(name, folder, scopes)
-        if folder / file not in shown_whole
-    ]
+    everywhere = lines_with(name, folder, scopes)
+    places = [place for place in everywhere if folder / place[0] not in shown_whole]
     if not places:
         return ""
     where = " and ".join(scopes) if scopes != ["."] else "this folder"
-    heading = f"### `{name}`: {len(places)} lines in {where}"
+    apart = ", files shown whole left out" if len(places) < len(everywhere) else ""
+    heading = f"### `{name}` in {where}{apart}, lines: {len(places)}"
     if len(places) > MOST_PLACES:
         files = Counter(file for file, _ in places).most_common(MOST_COUNTED_FILES)
         counts = [f"{count} {file}" for file, count in files]
