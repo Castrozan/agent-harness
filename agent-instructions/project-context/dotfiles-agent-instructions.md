@@ -3,145 +3,55 @@ description: Agent behavior instructions specific to the .dotfiles repository
 alwaysApply: true
 ---
 
-### Orientation
+### Live checkout
 
-This repository holds the setup of every machine. `~/.dotfiles` runs what Lucas wrote: scripts, skills, instructions and
-app configuration execute or link straight from this checkout, so an edit is live once saved. Nix only installs what a
-checkout cannot be: packages, interpreters, services, secrets and system settings.
+Scripts, skills, instructions and app configuration run straight from this checkout: a saved edit reaches every running
+agent at once, so leave each file working at every save. Nix installs only packages, interpreters, services, secrets and
+system settings. Changes made outside the checkout are drift; edit the owning file here.
 
-A saved edit reaches every running agent on this machine at once, as does a conflicted or half-rebased checkout. Leave
-each edited file working at every save, and rebase in a worktree when conflicts are likely.
+Load the `nix` skill for the repo map and placement rules, `agent-harness` for harness behavior. Codex discovers neither
+and reads their `SKILL.md` under `agent-harness/agent-instructions/skills/`.
 
-Hand changes outside the checkout are drift; edit the owning file here. Before guessing where something lives, load the
-`nix` skill for the repo map, host split, secrets, script packaging and placement rules. `memory-system recall` finds
-documented knowledge in this checkout's markdown by meaning; grep needs exact wording.
+### Commit and push
 
-### Repo local skills
+A hook formats and commits every file edit alone, in the repository or submodule that owns it. Commit by hand only when
+the edit says its commit was skipped or a shell command changed files; make that your very next call. Hand back a path
+someone else changed with `: not-mine PATH`. Commit submodule pins, then push, before ending your turn.
 
-`nix` and `agent-harness` describe this repo and deploy only into its ignored project skill directories. Claude and
-OpenCode discover them here. Codex discovers only home skills, so read
-`agent-harness/agent-instructions/skills/services/nix/SKILL.md` and
-`agent-harness/agent-instructions/skills/agent-workflows/agent-harness/SKILL.md` directly. Optional knowledge chapters
-live at `references/knowledge.md` beneath each skill.
-
-### Stewardship
-
-This repo is kept synced, green, and pushed by a per-machine steward: a deterministic maintenance cycle that wakes a
-model only on a failure it cannot resolve. It keeps idle machines current and waits rather than rebase a checkout under
-active work, so the session doing that work consolidates its own history.
-
-Committing straight on the shared checkout's `main` is the usual path. When `main` and `origin/main` differ, rebase your
-commits onto `origin/main` and resolve conflicts yourself, submodule gitlinks included. Push fast-forward only; never
-leave this to the steward or report it as pending on the human.
-
-Rebase in the shared checkout when its tree is clean, otherwise in your own worktree or a detached checkout. Never
-autostash, reset, or force-push there: each moves a peer's uncommitted or unpushed work. Once pushed, fast-forward the
-shared checkout's `main` if it is behind.
-
-Treat CI failures on `main` during active WIP as expected. Check ongoing work and its context before escalating; do not
-alert or initiate unsolicited repairs solely because `main` is red while that work is in progress. Existing validation
-requirements for changes you own still apply.
+Work on the shared checkout's `main`. When it differs from `origin/main`, rebase and resolve conflicts yourself, in the
+checkout if its tree is clean, otherwise in a worktree; then fast-forward the checkout. Never autostash, reset or
+force-push there, and never leave pushing to the steward or the user. An edit you cannot find is usually in a sibling
+worktree.
 
 ### Configuration
 
-Every configuration change lives in this repo, never only on a machine. Put content in a plain file and have Nix link or
-execute it through `pkgs.liveCheckoutPath`; never embed it with `.text`, `readFile` or a bare store path. Keep a store
-path only for what root runs, what a build reads, and what must work while the checkout is broken.
+Put content in a plain file linked or run through `pkgs.liveCheckoutPath`, never `.text`, `readFile` or a bare store
+path, except for what root runs, a build reads, or must work while the checkout is broken. Support every system type,
+guarding with `isNixOS`/`isDarwin`. Reach Claude Code, Codex and OpenCode together, then Pi.
 
-Fold new config into the existing module structure. Make it work on every system type this repo targets when the feature
-allows, guarding platform-specific pieces behind `isNixOS`/`isDarwin`. Across the harnesses this repo drives, reach
-Claude Code, Codex and OpenCode together, then Pi where it supports the capability.
+Set up agenix secrets without asking: encrypt, register, deploy. Clear state left by removed configuration with a one-off
+command on each machine, never with committed cleanup code.
 
-Lucas always authorizes setting up agenix files: obtain the secret value, encrypt the `.age` file, register it in the
-secret sources, and deploy it without asking.
+Scripts are Python 3.12 run by Nix, without uv, venv or pip; bash only for thin wrappers. More than ten lines of logic
+goes in the module's `scripts/` directory. Fix a problem at its source before adding a daemon, unit or timer.
 
-Clear state left behind by removed configuration with a one-off command or script on each affected machine, then verify
-it is gone. Never commit cleanup code that runs once and then stays as dead code. This cleanup is the one exception to
-never mutating a machine by hand.
+### Before touching
 
-### Nvim keymaps
-
-Read `$XDG_DATA_HOME/nvim/KEYMAPS_POLICY.md` before suggesting, adding, or restoring a Neovim keybind.
-The [Neovim repository](https://github.com/Castrozan/neovim/blob/main/KEYMAPS_POLICY.md) owns the policy.
-
-### Scripts
-
-Python 3.12 is the default language for scripts. Use bash only for a thin wrapper gluing shell-native tools where
-Python would just be `subprocess.run` calls. Python scripts run via Nix: no uv, no venv, no pip. Only scripts under 10
-lines of logic may live inline in `.nix` files; anything longer goes to a file under the module's `scripts/` directory,
-run through `pkgs.liveCheckoutPath`.
-
-### Performance
-
-Measure the changed path and set a bound on its responsiveness, memory, CPU, process count, and network activity. Fix a
-problem at its source before adding a systemd unit, timer, daemon, or any other always-running system.
-
-### Workflows
-
-Keep every dotfiles workflow inside the call budget of the `agent-harness` workflows reference. Author further dotfiles
-workflows as Archon YAML definitions under `agent-harness/workflows/definitions/`, or under the owning skill's
-`workflow/` directory, rather than ad-hoc subagent fan-out. Register each one and its matching `dotfiles-*` command in
-`agent-harness/workflows/workflows-home-manager.nix`; that command runs it through Archon on the calling harness.
-
-### Workflow
-
-Every file edit commits itself: a hook formats the file and commits it alone, in the repository or submodule that owns
-it, before the edit call returns. Never follow an edit with your own `git add` or `git commit`.
-
-Commit by hand only when the edit reports that its commit was skipped, or when a shell command changed, staged or
-deleted a file. Make that commit your very next call: a hook attributes each change to the session whose command made
-it and denies that session other work until it is committed. Commit a submodule's new pin before ending your turn. Hand
-back a path someone else changed with `: not-mine PATH`.
-
-Once every edit is committed, push.
+Read `$XDG_DATA_HOME/nvim/KEYMAPS_POLICY.md` before any Neovim keybind, `agent-harness/harnesses/clawde/knowledge.md`
+before agent, supervisor or heartbeat behavior, and the `agent-harness` workflows reference before a workflow. Run model
+evaluations only when asked.
 
 ### Refused commands
 
-`fleet-kernel` judges each shell command by the programs it would start, never by words it only mentions. Its laws and
-their examples live in `machine-configuration/development/fleet-kernel/kernel/command/`; a wrong refusal is a missing
-example there, not something to phrase around.
-
-A refusal that quotes Lucas comes from a law tied to one of his directives; `fleet-kernel laws` lists them and
-`fleet-kernel enact --help` shows how to write one. When he asked for exactly this, pass his real words the way the
-refusal shows; never invent them.
-
-### Worktrees
-
-This checkout keeps many sibling worktrees live at once. Search them before declaring an expected edit missing, because
-an edit you cannot find here is usually sitting in another checkout rather than lost.
-
-### Applying clawde agent changes
-
-Every fleet trap that leaves no trace in the source - wrapper respawn, resume identity, supervisor reconciliation,
-channel gating, the steward loop, the shared server cgroup - is in `agent-harness/harnesses/clawde/knowledge.md`; read
-it before touching any agent, supervisor or heartbeat behavior.
-
-### Agent instructions
-
-Required CI runs `agent-evals check --gravado` without model credentials; it does not prove current model behavior.
-`dotfiles-evals` is `agent-evals` with this repository's config, and `dotfiles-evals check` gives the strict verdict.
-
-Do not proactively run `dotfiles-evals baseline --rodar` after instruction edits: the full model suite is slow and
-routing evals flake, so re-recording can commit transient failures. Measure only on an explicit request, a diagnosed
-quality regression or a deliberate instruction improvement.
-
-### Herdr server restart
-
-Only chise runs herdr; the Macs run Rex. On chise, herdr is one shared server, the `default` session, hosting the whole
-clawde fleet, the steward, and the interactive session at once. Rebuild must preserve attached clients and running pane
-processes; installing a new package does not mean the running server has changed.
-
-Activating a server update requires the user's explicit approval, current or prior: live handoff preserves pane
-processes but disconnects clients, while a full `herdr server stop` and relaunch restarts every session and drops the
-whole fleet. Keep server activation separate from ordinary rebuilds. When a full restart is approved, stop the server
-detached after a short delay so the final report flushes before this session drops.
+`fleet-kernel` judges the programs a command would start. A wrong refusal is a missing example in
+`machine-configuration/development/fleet-kernel/kernel/command/`, not something to phrase around. When Lucas asked for
+exactly this, pass his real words the way the refusal shows; never invent them.
 
 ### Rebuild
 
-Run `rebuild` only when a Nix file, lock file, package, service, secret or a newly added linked file changed. An edit to
-an existing script, skill, instruction or app configuration needs none.
+Run `rebuild` only when a Nix file, lock file, package, service, secret or newly linked file changed; sudo never prompts.
+Leave remote rebuilds to stewards unless the task needs them. On NixOS it stashes tracked changes idle over a minute;
+look for vanished edits in the stash list.
 
-Nothing on these machines prompts for a password: sudo is passwordless for the primary user on NixOS and darwin alike.
-Run required local rebuilds yourself; leave remote ones to stewards unless the task needs them.
-
-On NixOS, `rebuild` stashes tracked changes idle over a minute; find vanished edits in their repository's stash list.
+Only chise runs herdr, one server hosting the whole fleet. Restarting or updating that server needs Lucas's explicit
+approval; a full restart drops every session, so then stop it detached, after your final report.
