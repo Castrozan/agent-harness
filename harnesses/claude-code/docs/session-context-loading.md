@@ -1,8 +1,6 @@
 # Session context loading
 
-What reaches a session, from which file, through which mechanism. Paths are relative to `harnesses/claude-code/` unless
-they name another harness.
-
+What reaches a session, from which file, through which mechanism.
 ## Always-on rules
 
 Every harness reads `agent-instructions/core-rules/core.md` through a live symlink: `~/.claude/CLAUDE.md`,
