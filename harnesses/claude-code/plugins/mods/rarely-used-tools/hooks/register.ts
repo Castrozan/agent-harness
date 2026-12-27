@@ -1,4 +1,5 @@
 import type { Register } from "claude-code";
+import { SHORTER_PASSAGES } from "./shorter-passages";
 
 const TOOLS_LOADED_ON_REQUEST = [
   "ListAgents",
@@ -25,6 +26,19 @@ export const register: Register = (on) => {
       ...(await next(description)),
       isDeferred: true,
     }));
+  }
+
+  for (const [tool, passages] of Object.entries(SHORTER_PASSAGES)) {
+    on("tool.describe", { tool }, async (_engine, description, next) => {
+      const answer = await next(description);
+      return {
+        ...answer,
+        description: passages.reduce(
+          (text, [original, shorter]) => text.replace(original, () => shorter),
+          answer.description,
+        ),
+      };
+    });
   }
 
   on(
