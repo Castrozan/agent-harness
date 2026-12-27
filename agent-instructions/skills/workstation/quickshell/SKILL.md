@@ -9,6 +9,6 @@ Impasto, edited in its own clone of `Castrozan/impasto`, runs as `impasto-shell.
 `quickshell-overview` beside it. Read `machine-configuration/desktop/desktop-environments/quickshell/impasto/README.md`
 first.
 
-The QML comes from the Nix store: run `rebuild`, then restart the unit through systemctl. Trigger a state with
-`qs -c overview ipc --any-display call overview toggle` and take a `grim` screenshot; `show` lists the calls, and
-without `--any-display` they fail with "No running instances".
+QML changes not showing: `rebuild` regenerates the Nix-managed symlinks, then restart the unit through systemctl, never
+kill it. Trigger a state with `qs -c overview ipc --any-display call overview toggle` and take a `grim` screenshot;
+`show` lists the calls, and without `--any-display` they fail with "No running instances".
