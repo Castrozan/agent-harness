@@ -7,9 +7,8 @@ description: Write READMEs, PR texts, emails, docs, reports.
 
 Draft to the budget, then cut toward half and link the rest. README: one line, at most five commands to start, under
 1,500 words. Handoff: 150 to 400 words, one line per open item with owner and next action. Chat: the ask first, 60 words
-for a question, 150 for an update. Email: action and deadline in the subject, under 150 words. Status: the state and the
-decision needed first. Bug report: title under 60 characters, numbered steps, expected against actual. Release notes: 20
-words an entry, breaking changes first.
+for a question, 150 for an update. Email: action and deadline in the subject, under 150 words. Bug report: title under
+60 characters, numbered steps, expected against actual. Release notes: 20 words an entry.
 
 Pull request: a title under 72 characters that stands alone, and 50 to 300 words on what changed and why, the approach
 you rejected, before and after evidence for anything visible, and numbered steps to verify.
