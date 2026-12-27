@@ -35,8 +35,7 @@
     "schedule": "user-invocable-only",
     "security-review": "user-invocable-only",
     "simplify": "user-invocable-only",
-    "update-config": "user-invocable-only",
-    "workflow-authoring": "user-invocable-only"
+    "update-config": "user-invocable-only"
   },
   "skillListingBudgetFraction": 0.015,
   "language": "english",
