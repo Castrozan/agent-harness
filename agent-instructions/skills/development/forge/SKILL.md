@@ -6,14 +6,14 @@ description: Manage pull requests, merge requests and reviews using the reposito
 ### Repository context
 
 For an implicit target, take the branch's upstream remote and resolve its URL with `git remote get-url`; resolve SSH
-host aliases with `ssh -G` when needed. Pass the resulting repository explicitly to `gh` or `glab`: the CLI default may
-target another account. An unsupported host or authentication error leaves access unresolved.
+host aliases with `ssh -G` when needed. Pass the resulting repository explicitly to `gh` or `glab`: the CLI default
+may target another account. An unsupported host or authentication error leaves access unresolved.
 
 ### Operations
 
 Use the provider's native CLI and its API command for missing operations; read installed command help before choosing
-flags. Take branch conventions, request templates and required checks from the consuming workspace. Open every proposal
-with an assignee: the `merge_request_assignee_guard` hook owns the rule and its denial has the fix.
+flags. Take branch conventions, request templates and required checks from the consuming workspace. Open every
+proposal with an assignee: the `merge_request_assignee_guard` hook owns the rule and its denial has the fix.
 
 Reply within the existing review discussion and verify the complete published text. Preserve the workspace's approval
 and merge gates regardless of the hosting provider. Authentication already supplied by the environment or machine
@@ -21,6 +21,6 @@ configuration needs no new login flow.
 
 ### Personal repositories
 
-In the user's own repositories on the `Castrozan` GitHub account, the dotfiles included, merge a pull request as soon as
-it is ready, without waiting for its CI. Keep watching that run in the background and fix a failure forward on the
+In the user's own repositories on the `Castrozan` GitHub account, the dotfiles included, merge a pull request as soon
+as it is ready, without waiting for its CI. Keep watching that run in the background and fix a failure forward on the
 default branch.

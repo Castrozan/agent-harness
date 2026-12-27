@@ -5,15 +5,15 @@ description: Make videos, promos and animated explainers from code, or use priva
 
 ### Consumer boundary
 
-Use `agent-api` for private provider capabilities. Choose from its live discovery and inspect the selected input schema;
-keep provider credentials and SDKs inside adapters. A configured account does not establish free quota or an authorized
-generation budget.
+Use `agent-api` for private provider capabilities. Choose from its live discovery and inspect the selected input
+schema; keep provider credentials and SDKs inside adapters. A configured account does not establish free quota or an
+authorized generation budget.
 
 ### Films
 
 For any video, run the `film.guide` capability first, even when the request names a tool. Without input it lists the
-styles: `story` for places, characters and 3D scenes, or `motion` for type, shapes and diagrams. Run it again with that
-`style` and follow the returned guide with the `media-film` command. Use
+styles: `story` for places, characters and 3D scenes, or `motion` for type, shapes and diagrams. Run it again with
+that `style` and follow the returned guide with the `media-film` command. Use
 [media-generation](../../media/media-generation/SKILL.md) instead only for photographic footage or another voice.
 
 ### Directives

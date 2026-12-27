@@ -11,9 +11,9 @@ repository, since the shell can drift between working directories.
 
 ### Commit and stage
 
-Follow the repository's convention; for Conventional Commits write `type(scope): subject` in imperative mood, lowercase,
-no period, at most 72 characters, with a body when the change is non-obvious or breaks something. Harness provenance and
-commit trailers are hook-owned: never write, copy or edit them by hand.
+Follow the repository's convention; for Conventional Commits write `type(scope): subject` in imperative mood,
+lowercase, no period, at most 72 characters, with a body when the change is non-obvious or breaks something. Harness
+provenance and commit trailers are hook-owned: never write, copy or edit them by hand.
 
 Stage only explicit task-owned paths, never the whole tree, and check the staged diff right before committing. In a
 shared index, commit with explicit pathspecs so a peer's add cannot be swallowed into your commit. Read

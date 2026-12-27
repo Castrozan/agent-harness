@@ -5,9 +5,9 @@ description: Research current external information, comparisons, decisions, or t
 
 ### Intake
 
-Define the exact question before searching: the decision being made, which options matter, what geography or environment
-applies, and how current the answer must be. If one missing assumption blocks progress, ask once; otherwise state the
-smallest useful assumptions and proceed.
+Define the exact question before searching: the decision being made, which options matter, what geography or
+environment applies, and how current the answer must be. If one missing assumption blocks progress, ask once;
+otherwise state the smallest useful assumptions and proceed.
 
 ### Sources
 
@@ -22,10 +22,10 @@ routes. For practitioner sentiment read the matching X Community or List with `t
 ### Workflow and evidence
 
 Start with 2-4 varied searches attacking different parts of the question: the direct topic, the likely alternatives,
-recent updates, and one disconfirming angle. Stop when the evidence answers the question and justifies a recommendation.
-Track each important claim with its link, exact date, and whether it is sourced fact or your inference. Verify
-high-stakes, fast-moving, surprising or quantitative claims across multiple credible sources. When sources disagree,
-say which is more authoritative and keep the uncertainty visible. Lead with the answer.
+recent updates, and one disconfirming angle. Stop when the evidence answers the question and justifies a
+recommendation. Track each important claim with its link, exact date, and whether it is sourced fact or your
+inference. Verify high-stakes, fast-moving, surprising or quantitative claims across multiple credible sources. When
+sources disagree, say which is more authoritative and keep the uncertainty visible. Lead with the answer.
 
 ### Research pulse
 
