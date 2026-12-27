@@ -1,6 +1,6 @@
 { pkgs }:
 let
-  waitGuardModules = ../../../../../hooks/runtime/pre-tool-use/common;
+  waitGuardModules = pkgs.liveCheckoutPath ../../../../../hooks/runtime/pre-tool-use/common;
 in
 {
   packages = pkgs.lib.optional pkgs.stdenv.isLinux pkgs.inotify-tools ++ [
