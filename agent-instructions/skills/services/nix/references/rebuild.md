@@ -20,7 +20,7 @@ Run `rebuild`; it auto-detects platform (NixOS vs standalone home-manager) and u
 `rebuild` starts the rebuild in the background and returns at once; its exit status says only that it started. Run
 `rebuild wait` in the background for the verdict: it exits with the rebuild's status and prints the end of the log.
 `rebuild status` shows state and elapsed time, `rebuild log` the latest output, and `rebuild cancel` stops it.
-`rebuild --foreground` runs in the calling process, for a caller that supervises the process itself.
+`rebuild --foreground` is `rebuild` followed by `rebuild wait`.
 
 ### Timeout trap
 
@@ -31,13 +31,13 @@ eats the entire agent timeout budget and bricks the session.
 
 ### Rebuild contention
 
-A `rebuild` started during another makes the running job build once more when it finishes, so commit, then run `rebuild`
-and `rebuild wait`: it ends with the build that covers your commit, even while later builds run. All requests during one
-build share one extra build. Every rebuild builds the shared `main`, so rebuild yourself only when you need the result
-live to verify your own work.
+There is no queue. A `rebuild` requested while another is building stops that build and starts one from the current
+checkout, which holds everyone's work. Two cases are never stopped: an activation, and a build whose oldest requester
+has already waited 45 seconds. Those finish, and one build with all newer work starts at once.
 
-`rebuild --foreground`, which the steward runs, takes the rebuild lock outside that job, so whichever of the two comes
-second fails with `LOCKED_BY_CONCURRENT_RUN` and the holder's name. Leave the change for the next rebuild.
+Commit, run `rebuild`, then `rebuild wait`: it ends with the first finished build that contains your request and says
+whether your change is active. Never cancel a peer's build to go first. Every rebuild builds the shared `main`, so
+rebuild yourself only when you need the result live to verify your own work.
 
 ### Commit attribution
 
