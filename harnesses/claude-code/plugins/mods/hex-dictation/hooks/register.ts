@@ -28,10 +28,25 @@ async function sendWhatHexHeard($: EngineInterface) {
   await $.prompt.fill({ text, mode: "insert" });
 }
 
+let release: Timer | undefined;
+
+function recordUntilQuiet($: EngineInterface) {
+  release?.cancel();
+  release = $.clock.after(QUIET_THAT_MEANS_RELEASED_MILLISECONDS, () => {
+    release = undefined;
+    void sendWhatHexHeard($);
+  });
+}
+
 export const register: Register = (on) => {
   let lastSpaceAt = 0;
   let quickRepeats = 0;
-  let release: Timer | undefined;
+
+  on("ui.key", { component: "Prompt", key: "space" }, async ($, e, next) => {
+    if (!release) return next(e);
+    recordUntilQuiet($);
+    return {};
+  });
 
   on("prompt.edit", async ($, e, next) => {
     if (!/^ +$/.test(e.inputText)) return next(e);
@@ -41,11 +56,7 @@ export const register: Register = (on) => {
     lastSpaceAt = now;
     if (!release && quickRepeats < REPEATS_THAT_MEAN_HOLDING) return next(e);
     if (!release) void hexDictation($, "start");
-    release?.cancel();
-    release = $.clock.after(QUIET_THAT_MEANS_RELEASED_MILLISECONDS, () => {
-      release = undefined;
-      void sendWhatHexHeard($);
-    });
+    recordUntilQuiet($);
     return { text: e.text, cursor: e.cursor };
   });
 };
