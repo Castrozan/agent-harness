@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  mediaScripts = ./scripts;
+  mediaScripts = pkgs.liveCheckoutPath ./scripts;
   generateAgentVoiceNote = pkgs.writeShellScriptBin "clawde-agent-voice-note" ''
     exec ${pkgs.python312}/bin/python3 ${mediaScripts}/generate_agent_voice_note.py "$@"
   '';
