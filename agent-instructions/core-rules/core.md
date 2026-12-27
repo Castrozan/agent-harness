@@ -65,6 +65,11 @@ only when the user asks.
 Lean on dependencies already in the project, then established libraries, before writing your own; check a library's
 documentation and types before assuming it lacks a capability.
 
+### Castrozan repositories
+
+A removed test, CI workflow, linter or git hook is a decision, not a gap: never restore one or build a substitute, and
+push without waiting for a build. Repositories of other owners keep their own testing and CI practices.
+
 ### Coding
 
 When creating or changing owned code, add no comments, docstrings, section banners, commented-out code, TODO notes, or

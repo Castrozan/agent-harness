@@ -17,6 +17,8 @@ TEST_AND_LINT_PATHS = re.compile(
     r"|(^|/)(\.?ruff\.toml|pytest\.ini|mypy\.ini|\.flake8|\.shellcheckrc|statix\.toml)$"
     r"|(^|/)(clippy\.toml|deny\.toml|sgconfig\.yml|biome\.jsonc?)$"
     r"|(^|/)(\.golangci\.ya?ml|\.pre-commit-config\.ya?ml)$"
+    r"|(^|/)(\.githooks|git-hooks|\.husky)/"
+    r"|(^|/)(pre-commit|pre-push|commit-msg|prepare-commit-msg|post-checkout)$"
 )
 
 WORKFLOW_PATHS = re.compile(r"(^|/)\.github/workflows/[^/]+$|(^|/)\.gitlab-ci\.yml$")
@@ -27,13 +29,13 @@ CHECK_CONTENT_BY_PATH = (
     (
         WORKFLOW_PATHS,
         re.compile(
-            r"pytest|nextest|vitest|eslint|shellcheck|statix|ruff check|flake check"
+            r"pull_request|pytest|nextest|vitest|eslint|shellcheck|statix|ruff check|flake check"
             r"|cargo (test|clippy)|npm (run )?(test|lint)|blood (test|lint)"
         ),
     ),
     (re.compile(r"\.rs$"), re.compile(r"#\[(cfg\(test\)|(tokio::)?test\b)")),
     (re.compile(r"\.blood$"), re.compile(r'^\s*test "', re.MULTILINE)),
-    (re.compile(r"\.nix$"), re.compile(r"\bchecks\b\s*[.=]|enterTest|doCheck = true")),
+    (re.compile(r"\.nix$"), re.compile(r"\bchecks\b\s*[.=]|enterTest|doCheck = true|hooksPath|\\.githooks")),
     (re.compile(r"(^|/)package\.json$"), re.compile(r'"(test|lint)(:[^"]*)?"\s*:')),
 )
 
@@ -43,7 +45,7 @@ PATCH_SECTION = re.compile(
 )
 
 DENIAL = (
-    "Lucas does not want tests, checks or linters in Castrozan repositories, so {path} "
+    "Lucas does not want tests, CI, checks, linters or git hooks in Castrozan repositories, so {path} "
     "cannot gain one. Do not write it another way: drop it and keep building the feature."
 )
 
