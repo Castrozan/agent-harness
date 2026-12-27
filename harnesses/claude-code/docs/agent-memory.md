@@ -1,200 +1,48 @@
-# Agent Memory
+# Agent memory
 
-The memory system did not fail at retrieval. It failed at **tiering**: a per-fact index that grows `O(n)` in the always-on
-tier will eventually outweigh every deliberately authored instruction surface, and it did. This document records what
-broke, why the fix is a filing discipline rather than a subsystem, and what replaces it.
+There is no memory subsystem. A fact is filed against whatever already owns its subject, and that owner's loading
+semantics do the tiering. `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` stays set in `settings/environment-variables.nix`:
+without it Claude Code recreates working-directory-keyed stores and an always-on per-fact index.
 
-## What broke
+## Where a fact goes
 
-Measured on kira, 2026-07-30, before removal:
+A behavioral rule ("always do X", "never do Y") goes to `agent-instructions/core-rules/core.md`, the reviewed always-on
+tier. A fact about a system goes to a `knowledge.md` beside the `SKILL.md` that owns it, usually under `references/`; the
+skill description is the router line and the body loads only when the session touches the domain. A fact about a
+repository goes to that repository's `CLAUDE.md` or `AGENTS.md`. The fleet's facts live in `harnesses/clawde/knowledge.md`.
+A work-sensitive fact goes to `private-configuration`.
 
-| Surface | Bytes | Always-on | Reviewed |
-|---|---|---|---|
-| `~/.claude/CLAUDE.md` (assembled from `agent-harness/agent-instructions/core-rules/`) | 12665 | yes | yes |
-| `.dotfiles/AGENTS.md` | 9155 | yes | yes |
-| `~/.claude/projects/-Users-lucas-zanoni--dotfiles/memory/MEMORY.md` | **19008** | yes | **no** |
-
-The memory index was the largest always-on surface in any session in this repo, 1.5x the global `CLAUDE.md`, and the only
-one that was never budgeted, never reviewed, and grew monotonically. In `~/repo/large-monorepo` the same index was
-18006 bytes across 61 entries.
-
-Nineteen separate stores existed, 445 files total. Three of them belonged to the same agent (`~/clawde/steward`,
-`~/clawde/steward/state`, `~/clawde/steward/memory`), created because that agent's working directory drifted. One belonged
-to a git worktree, cut off from its own parent repository's store. Three belonged to sessions launched from `$HOME`.
-
-## The five structural defects
-
-**A flat per-fact index is `O(n)` and always-on.** Every memory contributes a line whether or not the session touches its
-subject. No writing discipline fixes this: 112 perfect fifteen-word hooks still cost ~2200 tokens, and 300 facts cost
-6000. Only hierarchy scales, and the index had none.
-
-**Index entries drift from pointer to payload.** The contract says one line, a hook, never content. In practice entries
-reached fifty words carrying the conclusion itself: MR numbers, custom field ids, and cross-project assertions. One
-`large-monorepo` entry fused `triage-agent` with `maintenance-agent` in a single sentence, loaded
-unconditionally into every session in that repo. That is the observed context bleed. The index had become a second,
-always-on copy of the store it was supposed to route to.
-
-**Store identity was an accident of the working directory.** The store key is the encoded absolute `cwd`. A subject is not
-a directory: launching from a subdirectory, a worktree, or `$HOME` forks the store.
-
-**The most valuable facts were the least shared.** `no-employer-names-in-public-repos`, `finish-the-merge-dont-hand-it-back`
-and the delivery-process entry are global working agreements, yet they lived only in the dotfiles store and were invisible
-from every other repository. Conversely, facts about `lucaszanoni-web` and the arr stack sat in the dotfiles store purely
-because that is where the session happened to start.
-
-**The type taxonomy carried no signal.** Seventy of 112 dotfiles memories were typed `project`, including the AMFI tmux
-kill, the destructive herdr chord, the arr stack topology and the delivery process. None are in-flight work. The taxonomy
-offered no category for "durable trap learned by debugging", which is the dominant real class, so everything fell into
-`project`. A type field that cannot separate durable knowledge from live work state cannot drive a tiered injection
-pipeline, which is precisely what the design called for.
+Skills outside the curated machine tier are reached through the `all-skills` index, which points at their full directory,
+so a filed `knowledge.md` is reachable from any repository (see `session-context-loading.md`). A new skill directory
+ships once committed and rebuilt; no registry edit is needed.
 
 ## Knowledge is not work state
 
-These are opposite objects and merging them is the root category error.
-
-Knowledge is slow-changing, cross-session, cumulative, small per item, and safe to broadcast. Work state is fast-changing,
-scoped to one task, disposable, large, and poison to broadcast: injected into a different session it reads as "here is your
-current task", which is exactly the failure that was reported.
-
-Work state already has a home. `HEARTBEAT.md` covers quick tasks and `.deep-work/*/PLAN.md` covers long ones; both are
-scoped to the task rather than the directory, and the SessionStart hook already restores them after compaction. Memory
-holds knowledge only. Nothing dated, nothing in-flight, nothing that will be false next week.
-
-## The design: facts live with their owner
-
-There is no memory subsystem. A fact is filed against whatever already owns its subject, and that owner's existing loading
-semantics do the tiering for free.
-
-**A behavioral rule goes to `agent-harness/agent-instructions/core-rules/`.** If the fact is "always do X" or "never do Y", it is an instruction, not
-an observation, and it belongs in the always-on tier that is already budgeted and reviewed. Roughly six current memories
-qualify.
-
-**A fact about a system goes to the skill that owns that system**, in a `knowledge.md` sibling of its `SKILL.md`. The skill
-description is the router line and it is already paid for in the always-on budget; the body loads only when the session
-touches the domain. This is the eager-description, lazy-body split the original design named as its model, and this repo
-already demonstrates the router-plus-siblings pattern in the `instructions` skill. No registry edit is needed to add a
-domain: `skill-set-builders.nix` enumerates every skill root from disk, so a new skill directory ships as soon as it is
-committed and rebuilt. Whether that skill is then loadable from the directory the session opened is a separate question
-this design assumed and did not verify; `session-context-loading.md` measures it, finds the assumption false outside
-`~/.dotfiles`, and fixes it.
-
-**A fact about a repository goes to that repository's `CLAUDE.md`.** Colocating a fact with the artifact it describes is the
-tightest possible scoping: it loads exactly when relevant, versions with the code, and dies when the code dies.
-
-**A work-sensitive fact goes to `private-configuration`**, which is already private, synced and nix-deployed.
-
-The 112 dotfiles memories map onto existing owners almost completely: 13 to `nix`, 13 to `desktop`, 7 to `coding`, 6 to
-`herdr`, and the arr entries to `arr-stack`. The remaining domains are the clawde fleet's behavior and `agent-harness`
-for harness behavior. Eight entries describe other repositories and move out to them.
-
-## Consequences
-
-Always-on cost falls from ~4750 tokens to zero. Routing is carried by skill descriptions that are already loaded and
-already reviewed, so the marginal always-on cost of the entire corpus is nothing.
-
-Git becomes the provenance layer. The store had an `originSessionId` pointing at a transcript that may no longer exist;
-version control gives blame, history, review, cross-machine sync and rollback instead, and `git log -S` finds both the fact
-and the change that taught it.
-
-Every write passes the repository gate. The store rotted because no write was ever reviewed. A knowledge edit is exactly as
-consequential as a skill edit and now runs the same sequence, and it usually rides along with the change that produced the
-lesson.
-
-## Capture
-
-Capture is not separated from filing. Deferring a fact to an untracked per-machine inbox, for a later sweep to drain,
-rebuilds the exact store this design exists to end: unreviewed, outside version control, invisible to every other
-machine, and growing faster than anything drains it. A fact is filed against its owner in the change that taught it, or
-it is not recorded. The friction at that moment is the repository gate working, not an obstacle to route around.
+Knowledge is slow-changing, cross-session and safe to broadcast. Work state is fast-changing, scoped to one task and
+poison to broadcast: injected into another session it reads as that session's current task. Work state lives in
+`HEARTBEAT.md` (quick tasks) and `.deep-work/*/PLAN.md` (long ones). Never file anything dated, in-flight or likely to be
+false next week as knowledge.
 
 ## Write contract
 
-Record a fact only if a competent agent would not re-derive it from the code in five minutes. Traps that leave no trace in
-the source qualify: AMFI killing a running binary after a store swap, a locale-dependent window-title separator, a tool
-that silently skips symlinked files. Anything the code states plainly does not.
+Record a fact only if a competent agent would not re-derive it from the code in five minutes: traps that leave no trace
+in the source, such as AMFI killing a running binary after a store swap, a locale-dependent window-title separator, or a
+tool that silently skips symlinked files. One fact per entry, two to five lines, naming the observable symptom and the
+invariant behind it. No line numbers, no dates unless the fact is time-bounded, no wikilink graph. An entry is an
+observation, never a rule; if it starts prescribing, it belongs in `core.md`. Verify any named file, function or flag
+against the tree before acting on it.
 
-One fact per entry, two to five lines, naming the observable symptom and the invariant behind it. No line numbers, no
-dates unless the fact is genuinely time-bounded, no wikilink graph: adjacency inside a domain file is the link. A
-`knowledge.md` entry is an observation, never a rule. If it starts prescribing, it belongs in `agent-harness/agent-instructions/core-rules/`. Facts age, so
-an entry naming a file, function or flag is verified against the tree before it is acted on.
+Capture is not separate from filing. A fact goes to its owner in the change that taught it, or it is not recorded.
+Deferring to an untracked per-machine inbox rebuilds the unreviewed, unversioned store this design replaced.
 
-## Guard
+## Search
 
-`agent-harness/quality/evaluations/__tests__/unit/instruction-policy/test_the_always_on_context_budget_stays_bounded.py` is the only new code the design requires, and it
-is a test rather than a runtime mechanism. It caps the assembled always-on instruction surface (`agent-harness/agent-instructions/core-rules/` plus
-`agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md`, 30.3 KB today) and the sum of every skill description (10.0 KB today, loaded eagerly so the model
-can route), and it asserts that `CLAUDE_CODE_DISABLE_AUTO_MEMORY` stays set, since re-enabling it recreates both the
-per-directory stores and the unbounded index. Skill bodies are deliberately not capped: they are lazy, so their size costs
-nothing until a session actually needs them, and capping them would push facts back into the tier that broke.
+The [memory-system](https://github.com/Castrozan/memory-system) app searches the owner files and owns past sessions,
+standing directives, lessons and outdated facts. A fact still lives only in its owner file.
 
-The failure this prevents is precisely the one that happened: a surface nobody budgeted growing past the surfaces everyone
-reviews. For scale, the 19008-byte index was a 47 percent increase on the entire 40.4 KB always-on budget it was invisibly
-added to. The repository-root `AGENTS.md` is a generated symlink into the store rather than a tracked file, so the check
-reads its source, `agent-harness/agent-instructions/project-context/dotfiles-agent-instructions.md`, which is what CI has.
-
-## Explicitly rejected
-
-A per-fact always-on index, for the `O(n)` reason above. An automatic recall hook that injects file bodies on tool events:
-the removed one ranked by raw ripgrep match count with no length normalization, shipped five full files per event, and
-charged only the path string against its budget, but even a correct implementation is the wrong shape, since guessing
-relevance from a tool call is strictly worse than a skill description the model reads and chooses. Working-directory-keyed
-stores. Cross-agent store sharing by symlink. A dedicated write CLI and its telemetry, which is maintained code doing what
-one `Write` call and one review already do. `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` stays set, since without it the harness
-recreates both the cwd-keyed stores and the always-on index.
-
-An always-on memory daemon, measured in December 2026 on Google's ADK always-on memory agent, which routes every ingest,
-consolidation and query through LLM agents over one SQLite table. Fed 239 of this repo's knowledge sections and commit
-bodies, then asked 210 frozen questions paraphrased by a different model family so wording could not favour grep, it
-answered 11% of the 178 answerable ones where the same answering model searching owner files with grep and read tools
-answered 74%, and answering with no memory at all scored 3%. Each query reads only the newest 50 consolidated summaries,
-which drop exact detail and older corrections: it answered none of 29 superseded facts. In the first run, reading all
-its stored rows raw matched the whole corpus in context, so the ingest copy adds nothing the files lack, and its
-consolidation asserted 9% unsupported claims. An edited file is never re-read, and a failed ingest is marked processed
-and never retried.
-
-A graph or hybrid-search memory store, measured on the same questions over the corpus at its current size and at four
-and twelve times it. At current size owner files, QMD hybrid search, owner files with QMD as a second search tool, and
-Cognee's knowledge graph score between 71% and 82% with no significant difference; only the whole corpus in context does better, at 83%.
-Grep is what degrades with size, 74% then 63% then 58%, while Cognee held 79% then 73% and the owner-plus-QMD hybrid 74%
-then 66%, both significantly ahead of grep at four times. Cognee pays with a hosted extraction call per item, about $5.50
-per thousand items with every item leaving the machine, a second store to re-feed on every owner edit, and confident
-invention: at scale it answered only 50% to 59% of near-miss negatives correctly, where the hybrid held 78% to 88%. QMD
-ranks by similarity rather than date, so a correction ingested before its original scored 43% against 82%
-otherwise, and its local models need about 5 GB of memory, too much to load beside working agents. Injecting
-QMD-retrieved memories into a plan-mode session raised trap avoidance from 19 to 24 of 30 tasks, which is not
-significant, while cutting tool calls by a third, and agents already consulted owner files unprompted in 24 of 30
-baseline runs.
-
-That 5 GB, and a wait of 11 to 15 seconds per plain `qmd query`, belong to QMD's own expansion and reranking models, not
-to search. When the calling agent writes the typed `lex`, `vec` and `hyde` lines itself, as QMD's bundled skill
-recommends, and passes `--no-rerank`, each search is a fresh process loading only the embedding model: a median 0.8 to
-1.5 seconds and 0.77 GB at peak, with nothing running between calls. As the second search tool that way, the hybrid
-scored 78%, 70% and 65% at one, four and twelve times the corpus against 75%, 74% and 66% reranked, no paired difference
-significant, and answered in a median 4.8 to 5.2 seconds where grep alone took 4.8 to 5.7 and the reranked hybrid 6.7 to
-7.9. Reranking still buys something at scale: without it the lead over grep at four times is 70% against 63% (p=0.10),
-and at twelve times it held 22 of 32 near-miss negatives against 28.
-
-## What was built
-
-The two missing domains now exist: the fleet, supervisor, heartbeat and steward domain, and `agent-harness` for Claude
-Code, Codex, and OpenCode behavior. Eight domains carry a `knowledge.md`: `agent-harness`, `nix`, `desktop`, `coding`,
-`herdr`, `arr-stack`, `browser`, and the fleet, each pointed at from its `SKILL.md` router except the fleet, whose skill
-was later deleted as repo-only work and whose knowledge moved beside its module at `agent-harness/harnesses/clawde/knowledge.md`. The behavioral entries
-graduated into `agent-harness/agent-instructions/core-rules/core.md`, where the Git block now carries explicit-pathspec committing, absolute-path
-anchoring, and the rule that landing a change on a repo the user owns is part of the task, and `<session-resilience>`
-carries the knowledge-versus-work-state split and the capture path.
-
-The [memory-system](https://github.com/Castrozan/memory-system) app is that adopted search and owns every other memory
-job too: past sessions, standing directives, lessons and outdated facts. Its repository holds the code, the skill and
-the session-start guidance; this one only names the folder of facts. A fact still lives only in its owner file.
-
-## Migration
-
-What was filed is the dotfiles store, which carried this repo's hard-won traps. The eight entries describing other
-repositories still belong in those repositories, and the work-sensitive ones in private-configuration.
-
-All nineteen stores are now deleted, along with the seven bridge symlinks that pointed project directories at agent
-workspaces, and the three repositories that held one had it gitignored or untracked so none of them went dirty. The 445
-files are preserved as a single `~/.claude/memory-stores-archive-*.tar.gz`, which nothing loads and nothing indexes;
-delete that too when it stops earning its megabyte. Anything in it that turns out to matter graduates into its owner the
-next time work touches that area, which is the same path any newly learned fact takes.
+Measured and rejected: a per-fact always-on index (grows with the corpus and drifts from pointer to payload), a hook that
+injects recalled files on tool events, cwd-keyed stores, cross-agent store symlinks, a dedicated write CLI, an always-on
+LLM memory daemon (answered 11% of frozen questions against 74% for grep over owner files), and a knowledge-graph store
+(a hosted extraction call per item and confident invention on near-miss questions). QMD hybrid search matched grep within
+noise at this corpus size and helps only at several times it, as a second search tool called with typed `lex`, `vec` and
+`hyde` lines and `--no-rerank`; its default query expansion and reranking need about 5 GB and 11 to 15 seconds.
