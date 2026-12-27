@@ -6,6 +6,7 @@ import sys
 
 from hook_dispatch import (
     CODEX_SURFACE,
+    OPENCODE_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
     requested_hook_surface,
