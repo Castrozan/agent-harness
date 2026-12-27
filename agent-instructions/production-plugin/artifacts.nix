@@ -128,7 +128,12 @@ in
       })
       (
         builtins.filter (
-          name: name != "wellput" && !(builtins.hasAttr name componentSkillSourceDirectoryByName)
+          name:
+          !(builtins.elem name [
+            "wellput"
+            "improve"
+          ])
+          && !(builtins.hasAttr name componentSkillSourceDirectoryByName)
         ) skillCatalog.allSkillNames
       )
   );

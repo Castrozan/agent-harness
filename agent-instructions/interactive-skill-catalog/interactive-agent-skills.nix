@@ -35,6 +35,7 @@ let
     "explore"
     "herdr"
     "humanize"
+    "improve"
     "wellput"
     "instructions"
     "memory-system"

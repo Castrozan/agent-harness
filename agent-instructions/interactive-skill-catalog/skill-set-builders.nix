@@ -50,6 +50,7 @@ let
     ) { } skillSourceDirectories;
 
   wellputSource = import ../wellput-plugin/upstream.nix { inherit pkgs; };
+  improveSource = import ./improve-upstream.nix { inherit pkgs; };
 
   skillSourceDirectoryByName =
     assert builtins.all (skillName: !(builtins.hasAttr skillName authoredSkillSourceDirectoryByName)) (
@@ -59,6 +60,7 @@ let
     // componentSkillSourceDirectoryByName
     // {
       wellput = "${wellputSource}/skills/wellput";
+      improve = "${improveSource}/skills/improve";
     };
 
   allSkillNames = builtins.attrNames skillSourceDirectoryByName;
