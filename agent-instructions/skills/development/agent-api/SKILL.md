@@ -1,6 +1,6 @@
 ---
 name: agent-api
-description: Make videos, promos and animated explainers from code, or use private APIs for scraping, downloads, transcription, documents and media generation, compute jobs on other hosts, and directives. Use for any request to make a video.
+description: Make videos, promos and animated explainers from code, or use private APIs for scraping, transcription, media generation, compute jobs.
 ---
 
 ### Consumer boundary
@@ -12,10 +12,9 @@ generation budget.
 ### Films
 
 For any video, run the `film.guide` capability first, even when the request names a tool. Without input it lists the
-styles. Choose `story` for places, characters and 3D scenes, or `motion` for type, shapes and diagrams. Run it again
-with that `style` and follow the returned guide with the `media-film` command.
-
-Use [media-generation](../../media/media-generation/SKILL.md) instead only for photographic footage or another voice.
+styles: `story` for places, characters and 3D scenes, or `motion` for type, shapes and diagrams. Run it again with that
+`style` and follow the returned guide with the `media-film` command. Use
+[media-generation](../../media/media-generation/SKILL.md) instead only for photographic footage or another voice.
 
 ### Directives
 
@@ -25,10 +24,10 @@ directives through the gateway before heavy work they govern, and change one onl
 ### Compute jobs
 
 When compute placement names another host, submit a command as a compute job only when it should run over a minute or
-would strain this machine, and its inputs are reachable from that host; otherwise run it here. Size its memory, CPU and
+would strain this machine, and its inputs are reachable from that host; otherwise run it here. Size memory, CPU and
 runtime limits in the request, because the defaults fit a small single-core job. A job receives none of the session's
-environment or files, so it brings its tools itself. Follow it through status and logs,
-then cancel it, because a finished job holds its unit until cancelled.
+environment or files, so it brings its tools itself. Follow it through status and logs, then cancel it, because a
+finished job holds its unit until cancelled.
 
 ### Browser context
 
