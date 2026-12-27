@@ -37,7 +37,7 @@ Cloud agents without a herdr pane, such as the Grok bot, join as A2A peers decla
 with `servant`, `harness`, `description`, `replyTimeoutSeconds` and `delivery` (`urlFile`, `secretFile`, `secretHeader`,
 `secretPrefix`). Home-manager renders `~/.config/clawde/a2a-remote-peers.json`; the daemon reads the path from
 `CLAWDE_A2A_REMOTE_PEERS_FILE`, which every machine sets. The agenix files
-`~/.secrets/<peer>-a2a-webhook-url` and `-secret` are listed in
+`~/.secrets/<peer>-a2a-webhook-url` and `-secret` are registered in
 `machine-configuration/security/secrets/public-secret-sources.nix`; paths must be absolute and outside the Nix store,
 and `secretFile = null` sends no secret header.
 
