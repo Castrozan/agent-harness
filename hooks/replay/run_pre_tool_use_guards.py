@@ -92,6 +92,13 @@ def judge(dispatcher, dispatch, hook_input: dict, surface: str) -> dict:
     return results
 
 
+def tool_input_as_sent(call: dict):
+    recorded_input = call["tool_input"]
+    if call["harness"] == "codex" and isinstance(recorded_input, str):
+        return {"command": recorded_input}
+    return recorded_input
+
+
 def payload_of(line: str) -> dict:
     call = json.loads(line)
     identity = hashlib.blake2b(line.encode(), digest_size=8).hexdigest()
