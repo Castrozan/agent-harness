@@ -2,52 +2,42 @@
 name: swarm
 ---
 
-### Core swarm authority
+### When it pays
 
-Core [delegation](../../../../core-rules/core.md#delegation) decides that a change is swarmed. This chapter owns how:
-the brief, the batches, the launch, the per-batch check, and the integration the lead keeps.
-
-### When a swarm pays
-
-Swarm a decided change only when it splits into pieces in disjoint files and a script can judge each piece. Here, eight
-Haiku engineers refactored 48 functions across 46 files in 19 minutes for about $3. One lead doing that alone costs
-several times more and bloats its context. A change touching one or two files, a shared interface, or an open design
-choice stays with the lead.
-
-Reading jobs follow the same rule. Checking eight saved-link cards against their sources took eight Sonnet agents under
-three minutes and $1.38. One agent at the same medium effort took four to seven minutes and $0.28 to $0.46, over three
-runs. Swarm reading only when that time matters or the material overflows one context.
+Swarm a decided change only when it splits into pieces in disjoint files and a script can judge each piece. A change
+touching one or two files, a shared interface, or an open design stays with the lead. Reading jobs follow the same rule:
+swarm reading only when time matters or the material overflows one context.
 
 ### Brief once
 
 Write one brief file every worker reads, then give each worker only its batch. State the objective and the exact
 acceptance rule. Forbid editing unassigned files, changing public names or behavior, editing a recorded baseline, and
-any staging, commit, stash, checkout, reset or restore. List the verification commands to run before reporting.
-
-Ask for a report naming each assigned item before and after, the files changed, every check run with its result, and
-what failed.
+any staging, commit, stash, checkout, reset or restore. List the verification commands to run before reporting, and ask
+for a report naming each assigned item before and after, the files changed, every check run with its result, and what
+failed.
 
 ### Batch and launch
 
-Split the work into batches with no file in two batches and a handful of items each. Launch every batch in one message
-so they run in parallel. In Claude Code use `Agent` with `subagent_type` `software-engineer` and `model` `haiku`. In Codex use `spawn_agent` with `agent_type`
-`software-engineer`. In OpenCode use the task tool with `software-engineer`.
+Split into batches with no file in two batches and a handful of items each. Launch every batch in one message so they
+run in parallel: in Claude Code `Agent` with `subagent_type` `software-engineer`, in Codex `spawn_agent` with
+`agent_type` `software-engineer`, in OpenCode the task tool with `software-engineer`. Pick the model and effort from
+`agent-api run model.map`.
 
 ### Check every batch
 
-Run the repository's own gates per batch first: its linter, scorer and the tests that exercise the batch's files. When
-no gate can judge the change, write a temporary checker in the session scratchpad, never in the repository. Give its
-command to the workers too. `swarm-batch-gate` runs check commands against every batch's files from a JSON map of batch
-name to files. In a `--check` command, `{files}` expands to that batch's quoted files.
+Run the repository's own gates per batch first. In Castrozan repositories never add or restore tests, CI, linters,
+checks or git hooks to gate a swarm. When no gate can judge the change, write a temporary checker in the session
+scratchpad, never in the repository, and give its command to the workers too.
 
-Compare old and new on the same inputs when a change must preserve behavior. `swarm-differential-check` runs each
-`--check` command in a snapshot of a git revision and in the working tree, then reports any differing exit status or
-stdout. Its `{files}` expands to the files modified since that revision. Make each check a throwaway driver calling the
-edited code with fixed inputs, in any language. The snapshot holds only tracked files, so reach untracked dependencies
-by absolute path.
+`swarm-batch-gate --batches '{"batch-1": ["a.py"]}' --check 'cmd {files}'` runs each `--check` command (repeatable)
+against every batch's files; `{files}` expands to that batch's quoted files. `swarm-differential-check --check 'cmd
+{files}' --revision REV` runs each command in a snapshot of a git revision and in the working tree and reports any
+differing exit status or stdout; `{files}` expands to the files modified since the revision, and `--path` limits them.
+Use it when a change must preserve behavior: make each check a throwaway driver calling the edited code with fixed
+inputs, in any language. The snapshot holds only tracked files, so reach untracked dependencies by absolute path.
 
 ### Integrate as the lead
 
-A worker's report is evidence, not a verdict. Read the whole diff, rerun every gate yourself, and fix gaps that need
-files outside a worker's batch. Send a failing batch back once with the exact failure; after a second failure, finish it
+A worker's report is evidence, not a verdict. Read the whole diff, run every gate yourself, and fix gaps that need files
+outside a worker's batch. Send a failing batch back once with the exact failure; after a second failure, finish it
 yourself. Commit once with every file named, then run the repository's review and push procedure.
