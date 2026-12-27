@@ -27,7 +27,6 @@ let
     "browser"
     "coding"
     "forge"
-    "deep-work"
     "humanize"
     "instructions"
     "orchestrate"
@@ -101,7 +100,7 @@ let
     let
       indexedSkillNames = indexedSkillNamesFor interactiveSkillNames;
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " indexedSkillNames;
-      description = "Index of more skills, ${commaSeparatedIndexedSkillNames}";
+      description = "More skills, ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
         skillName:
         "[${skillName}](${toString skillSourceDirectoryByName.${skillName}}/SKILL.md): ${readSkillDescription skillName}";

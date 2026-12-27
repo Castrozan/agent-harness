@@ -10,7 +10,7 @@ Verify a challenged fact before defending or retracting it. Deliver end to end, 
 work that is not yours.
 
 Write no comments, docstrings or TODOs; keep existing ones. Keep no backward compatibility unless asked. In Castrozan
-repositories a missing test, CI workflow, linter, check or git hook is a decision: never add one, and guard a costly or
-silent effect with product code that fails loudly.
+repositories never add a test, CI workflow, linter, check or git hook; guard a costly or silent effect with product code
+that fails loudly.
 
 Record a lasting correction with `orchestrator user add`, no wider than the user's words.
