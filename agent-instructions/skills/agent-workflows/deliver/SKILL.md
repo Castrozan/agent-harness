@@ -1,78 +1,52 @@
 ---
 name: deliver
-description: "Drive a software goal end-to-end: investigate, design the build process, author a goal prompt, execute with workflows and subagents until it works live. Also writes one-line goal prompts for cron or remote-trigger runs."
+description: Drive a large software goal end to end: investigate, design the build, write a goal prompt, execute. Also one-line cron goal prompts.
 ---
-
-### Core authority
-
-Core [evidence](../../../core-rules/core.md#evidence), [autonomy](../../../core-rules/core.md#autonomy), and
-[completion](../../../core-rules/core.md#completion) own the persistent defaults used here.
-
-Core [delegation](../../../core-rules/core.md#delegation), [context](../../../core-rules/core.md#context), and
-[coding](../../../core-rules/core.md#coding) also own the persistent defaults used here. This skill composes them into
-the bounded process for delivering one large software goal.
 
 ### Scope
 
-Use this when the goal is large and multi-step enough that the right first move is to design a build process rather than
-start coding: a feature program, a migration, remediating many findings, anything spanning several increments or
-sessions. For a one-off task just do the task, because running this whole loop on a small change costs more than it
-saves. The deliverable is working software with value banked at every step, never a plan that defers all value to a
-big-bang finish.
+Use this when the goal is large and multi-step enough that the right first move is to design a build process: a feature
+program, a migration, remediating many findings. For a one-off task just do it. The deliverable is working software with
+value banked at every step, never a plan that defers all value to a big-bang finish.
 
-### Understand before designing
+### Plan from evidence
 
-Investigation earns the right to commit to a build process; it is not a ceremonial phase boundary. Read the
-authoritative material, map the relevant system, and verify the brief against reality instead of trusting it. Form an
-initial design only after enough evidence exists to make it useful, keep that design provisional, and revise it when
-implementation or new evidence materially changes the model. Never force repository discoveries into a stale brief or
-plan merely because it was written first.
+Read the authoritative material, map the system and verify the brief against reality before trusting it. Keep the
+design provisional and revise it when implementation changes the model. Derive steps from this goal, never a template:
+build the regression net risky paths need, slice vertically by dependency and risk, name the invariants and the
+irreversible or owner-only decisions, and define done per increment. When the process spans several agents or parallel
+phases, load `process-design` first.
 
-### Design the process from context
+### Goal prompt and launch
 
-Derive the steps from this goal's context; never paste a fixed template. Build the regression safety net needed for the
-risky paths, decompose into independently shippable vertical slices ordered by dependency and risk, and sequence them so
-stopping after any slice still leaves the system better. Name invariants that must not weaken, identify irreversible or
-owner-only decisions before execution reaches them, and define done-per-increment and value-per-milestone so completion
-is objective.
+Persist the plan to a durable tracker, a deep-work workspace or the repository's equivalent, and keep it the single
+source of live state. Then write one self-contained launch brief per the goal prompt rules below that points at the
+tracker instead of restating it.
 
-When the build process itself spans several agents, strategies, or parallel phases, load the `process-design` skill to
-compose, critique, and draw it before authoring the goal.
+Launching is human only: `/goal` is reserved for the human and the agent never invokes it, directly or through any
+tool. Finish the goal prompt and tracker, hand the human the brief, and stop. Execution resumes after a human launches it.
 
-### Author the goal
+### Execute and prove
 
-Persist the plan to a durable tracker before executing, using a deep-work workspace or the repository's equivalent, and
-keep that tracker as the single source of live state. Then write, per [goal prompt](references/goal-prompt.md), one
-self-contained launch brief that points at the tracker instead of restating it, so the brief stays valid as the plan
-evolves.
+Run each slice through one evidence loop: the smallest failing reproducer or testable contract, the smallest reversible
+diff, verification of the evidence that decided it, one cohesive commit, a tracker update. Parallelize only independent
+breadth. Verify as close to the real app, UI or end-to-end path as the change needs. Never report done from an agent's
+self-report or a summary; inspect the artifact and observed behavior. Surface owner-only or irreversible decisions
+before crossing them.
 
-### Human gate before launch
+### Goal prompts
 
-Launching the autonomous run is a human-only action: `/goal` is reserved for the human and the agent must never invoke
-it, directly or through any tool. Do everything through the finished goal prompt and tracker, then stop at that hard
-boundary and hand the human the launch brief. Execution resumes only after a human launches it.
+A cron, routine, remote-trigger or headless run receives one string and no follow-up turn, so the prompt is the whole
+brief. Make it one physical line: no newlines, markdown or fences, because many fields silently truncate at a line
+break. Keep it under 3500 characters; the field rejects past 4000. When over, cut context the agent can rediscover at
+runtime before the goal or success criteria.
 
-### Execute incrementally
+Join uppercase labeled segments with a period, in this order and dropping any that adds nothing: ROLE, OBJECTIVE,
+CONTEXT, APPROACH, CONSTRAINTS, SUCCESS, OUTPUT. OBJECTIVE is one imperative sentence, one goal per prompt. CONTEXT holds
+only what the agent cannot discover: identifiers, paths, accounts, prior decisions. SUCCESS is an observable condition the
+work satisfies, not a verdict.
 
-Run each slice through one evidence loop. For a bug, establish the focused failing reproducer described by the coding
-skill when the behavior can be represented faithfully; for new behavior, establish the smallest testable contract. Build
-the smallest reversible diff for one concern, verify the evidence that distinguished the decision, ship one cohesive
-commit, and update the tracker. Parallelize only independent breadth; do not use parallel agents to manufacture
-confidence in the same favored solution.
-
-### Prove it live
-
-Value is real only when it runs, so carry verification as far toward the actual app, UI, integration, or end-to-end path
-as the change and environment require. Never report done from an agent's self-report or a generated summary; inspect the
-artifact and observed behavior, and let contradictory runtime evidence invalidate an earlier test or assumption.
-
-### Discipline
-
-Keep every increment reversible enough that a bad slice can be backed out cleanly. Surface owner-only or irreversible
-decisions before crossing them. Reuse the goal's shared primitives rather than forking parallel state. Keep the tracker
-current so interruption resumes from durable evidence rather than reconstructed memory.
-
-### Standalone goal prompts
-
-For a cron, routine, remote-trigger, or other one-field run, write the prompt per
-[goal prompt](references/goal-prompt.md) alone, without the rest of this process.
+State the goal, never its answer. Directing the approach is fine ("compare X against Y on latency and cost"); biasing the
+outcome is not ("confirm X is faster"). The prompt runs unattended and repeatedly with zero memory of this conversation, so
+prefer "today" or "the latest run" over hardcoded dates, and resolve every referent from the prompt or a runtime lookup.
+Deliver it as a single fenced block, then state the character count; the content stays one line inside the fence.
