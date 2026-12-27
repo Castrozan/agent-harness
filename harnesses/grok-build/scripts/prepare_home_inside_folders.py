@@ -28,11 +28,12 @@ def read_configuration(configuration_path: pathlib.Path) -> dict:
         return {}
 
 
-def write_configuration_with_every_plugin(
+def write_configuration_with_every_tool(
     main_home: pathlib.Path, scoped_home: pathlib.Path
 ) -> None:
     main_configuration = tomllib.loads((main_home / "config.toml").read_text("utf-8"))
-    main_configuration.get("plugins", {}).pop("disabled", None)
+    for section_name in ("plugins", "skills"):
+        main_configuration.get(section_name, {}).pop("disabled", None)
     scoped_configuration_path = scoped_home / "config.toml"
     configuration = merge_runtime_preserved_configuration(
         main_configuration, read_configuration(scoped_configuration_path)
@@ -47,7 +48,7 @@ def main() -> None:
     main_home, scoped_home = (pathlib.Path(argument) for argument in sys.argv[1:3])
     scoped_home.mkdir(parents=True, exist_ok=True)
     share_main_home(main_home, scoped_home)
-    write_configuration_with_every_plugin(main_home, scoped_home)
+    write_configuration_with_every_tool(main_home, scoped_home)
 
 
 if __name__ == "__main__":

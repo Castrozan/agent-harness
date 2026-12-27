@@ -16,18 +16,19 @@ let
   dispatchers = (import ../../hooks/runtime/event-to-dispatcher-map.nix).dispatchersByEvent;
   folderScopedToolsFile = privateConfigRoot + "/machines/${hostname}/folder-scoped-tools.json";
   machinePluginsFile = privateConfigRoot + "/machines/${hostname}/claude-plugins.nix";
+  folderScopedTools = lib.optionalAttrs (builtins.pathExists folderScopedToolsFile) (
+    lib.importJSON folderScopedToolsFile
+  );
+  machinePlugins = lib.optionals (builtins.pathExists machinePluginsFile) (
+    lib.attrNames (import machinePluginsFile).enabledPlugins
+  );
   pluginNameAndMarketplace = lib.splitString "@";
-  folderScopedPluginNames =
-    lib.optionals (builtins.pathExists folderScopedToolsFile && builtins.pathExists machinePluginsFile)
-      (
-        map (plugin: lib.head (pluginNameAndMarketplace plugin)) (
-          lib.filter (
-            plugin:
-            lib.elem (lib.last (pluginNameAndMarketplace plugin)) (lib.importJSON folderScopedToolsFile)
-            .marketplaces
-          ) (lib.attrNames (import machinePluginsFile).enabledPlugins)
-        )
-      );
+  folderScopedPluginNames = map (plugin: lib.head (pluginNameAndMarketplace plugin)) (
+    lib.filter (
+      plugin:
+      lib.elem (lib.last (pluginNameAndMarketplace plugin)) (folderScopedTools.marketplaces or [ ])
+    ) machinePlugins
+  );
   allowlistPath = privateConfigRoot + "/machines/${hostname}/claude-prohibited-words-allowed.nix";
   allowedWords =
     if hostname != "" && builtins.pathExists allowlistPath then import allowlistPath else [ ];
@@ -115,7 +116,9 @@ let
           skills = true;
         };
       };
+      plugins.disabled = folderScopedPluginNames;
       skills = {
+        disabled = folderScopedTools.skills or [ ];
         paths = [
           "${homeDir}/.local/share/agent-plugins/dotfiles/plugin/skills"
         ];
@@ -133,9 +136,6 @@ let
         Stop = [ (hookEntry "Stop" 15 null) ];
         SubagentStop = [ (hookEntry "SubagentStop" 5 null) ];
       };
-    }
-    // lib.optionalAttrs (folderScopedPluginNames != [ ]) {
-      plugins.disabled = folderScopedPluginNames;
     }
     // lib.optionalAttrs (allMcpServers != { }) {
       mcp_servers = allMcpServers;
