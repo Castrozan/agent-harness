@@ -36,17 +36,15 @@ real exit code.
 
 Home Manager's `copyApps` needs App Management permission and its failed check resets that privacy service, discarding
 existing grants; `linkApps` does not, and the shared Darwin configuration selects it. A rebuild still reporting
-`checkAppManagementPermission` is activating a generation with app copying enabled: inspect it before asking for another
-grant.
+`checkAppManagementPermission` is activating a generation with app copying enabled: inspect it, do not ask for a grant.
 
-Replacing a store path under a running ad-hoc-signed nix binary makes the kernel kill it. A rebuild that changes a
-terminal multiplexer's store hash kills its server and every session even with an unchanged version, with no kill
-command in any history (confirm with the system log's signature-issue message). The remedy is session restore.
+Replacing a store path under a running ad-hoc-signed nix binary makes the kernel kill it: a rebuild that changes a
+terminal multiplexer's store hash kills its server and every session even at the same version, with no kill command in
+any history. The remedy is session restore.
 
-A rebuild that rewrites a declared launch agent's plist can leave it absent from `launchctl`, neither disabled nor
-erroring, with no log line. When an agent looks stale after a rebuild, list it in `launchctl` first; re-registering needs
-an enable before the bootstrap. Agents built with `mkRebuildSafeLaunchAgent` keep their plist stable and
-`restartWhenPackageChanges` restarts them in place; the rest drift silently.
+A rebuild that rewrites a declared launch agent's plist can leave it absent from `launchctl`, with no error or log line.
+When an agent looks stale after a rebuild, list it in `launchctl` first; re-registering needs an enable before the
+bootstrap. Only agents built with `mkRebuildSafeLaunchAgent` are protected (`restartWhenPackageChanges` restarts them).
 
 The darwin session path puts `/run/current-system/sw/bin`, the default nix profile, `/usr/bin` and `/bin` ahead of
 `/etc/profiles/per-user/<user>/bin`, so a home-manager package named like a macOS binary (git, curl, tar, jq, vim,
