@@ -1,6 +1,6 @@
 ---
 name: obsidian
-description: Work in the Obsidian vault, its Second Brain and capture inbox; sync.
+description: Work in the Obsidian vault, its Second Brain and capture inbox.
 ---
 
 ### Vault
