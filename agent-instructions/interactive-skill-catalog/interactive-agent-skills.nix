@@ -39,6 +39,7 @@ let
   ];
 
   indexedSkillHints = {
+    agent-api = " (voices, images, films, transcripts, downloads, compute)";
     deliver = " (goals, cron prompts)";
     herdr = " (panes)";
     process-design = " (agent pipelines)";
