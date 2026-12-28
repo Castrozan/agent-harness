@@ -23,8 +23,8 @@ FINISHED_COMMIT_HANDLER = HookHandler(
     handler_module_name="record_finished_commit_handler", tool_matcher="Bash"
 )
 POST_TOOL_USE_HANDLERS = [
-    SHELL_CHANGES_HANDLER,
     FINISHED_COMMIT_HANDLER,
+    SHELL_CHANGES_HANDLER,
     HookHandler(
         handler_module_name="record_codex_skill_read_handler",
         tool_matcher="Bash",
@@ -58,7 +58,7 @@ def main() -> None:
     if hook_input.get("hook_event_name") == "PostToolUseFailure":
         run_handlers(
             hook_input,
-            [SHELL_CHANGES_HANDLER, FINISHED_COMMIT_HANDLER],
+            [FINISHED_COMMIT_HANDLER, SHELL_CHANGES_HANDLER],
             requested_hook_surface(),
         )
         sys.exit(0)

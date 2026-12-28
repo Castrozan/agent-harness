@@ -13,7 +13,6 @@ from session_scoped_path_ledger import (
 FINISHED_COMMIT_LEDGER_NAME = "finished-commit"
 SURFACE_FILE_NAME = "replay.json"
 UNREQUESTED_CHANGES = "unrequested-changes"
-LONGEST_COMMAND_AGE = "15 minutes ago"
 MOST_COMMITS_READ = 30
 NAMED_PATH_PATTERN = re.compile(r"[^\s\"'=;&|()<>]*/[^\s\"'=;&|()<>]*|~")
 
@@ -59,14 +58,14 @@ def _working_trees_reached_by(command: str, directory: str) -> list[str]:
     ]
 
 
-def _commits_just_made_in(working_tree: str) -> list[tuple[str, str]]:
+def _commits_made_in(working_tree: str, since: float) -> list[tuple[str, str]]:
     entries = _git(
         working_tree,
         "log",
         "--walk-reflogs",
         "--no-merges",
         f"--max-count={MOST_COMMITS_READ}",
-        f"--since={LONGEST_COMMAND_AGE}",
+        f"--since={int(since)}",
         "--format=%H%x09%P%x09%gs",
     ).splitlines()
     commits = []
@@ -77,12 +76,14 @@ def _commits_just_made_in(working_tree: str) -> list[tuple[str, str]]:
     return commits
 
 
-def remember_finished_commits(session_id: str, command: str, directory: str) -> None:
+def remember_finished_commits(
+    session_id: str, command: str, directory: str, since: float
+) -> None:
     for working_tree in _working_trees_reached_by(command, directory):
         common_directory = _git(
             working_tree, "rev-parse", "--path-format=absolute", "--git-common-dir"
         )
-        for commit, parent in _commits_just_made_in(working_tree):
+        for commit, parent in _commits_made_in(working_tree, since):
             append_path_to_session_ledger(
                 FINISHED_COMMIT_LEDGER_NAME,
                 session_id,
