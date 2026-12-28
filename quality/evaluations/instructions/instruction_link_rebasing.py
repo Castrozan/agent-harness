@@ -75,6 +75,8 @@ def deployed_link_target(
     deployed: PurePosixPath,
     destinations: dict[PurePosixPath, PurePosixPath],
 ) -> str:
+    if target.startswith("~/"):
+        return target
     destination = urlsplit(urljoin(source.as_uri(), target))
     if destination.scheme != "file":
         return target
