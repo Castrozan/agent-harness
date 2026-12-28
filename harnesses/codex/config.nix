@@ -117,6 +117,11 @@ in
   };
 
   config = {
+    codex.mcpServers.session-decline = {
+      command = "${pkgs.nodejs_22}/bin/node";
+      args = [ "${pkgs.liveCheckoutPath ../../session-decline/codex-statusline-server.mjs}" ];
+    };
+
     assertions =
       lib.mapAttrsToList (serverName: server: {
         assertion = (server.command != null) != (server.url != null);
