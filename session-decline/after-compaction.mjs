@@ -58,7 +58,8 @@ where the work went, and stop. Stay only while the user is waiting for an answer
 const { session_id: sessionId, transcript_path: transcriptPath, may_hand_off: mayHandOff } = JSON.parse(
   fs.readFileSync(0, "utf8"),
 );
-const { compactions, userWords } = scanTranscript("claude", transcriptPath);
+const { compactions: compactionsWritten, userWords } = scanTranscript("claude", transcriptPath);
+const compactions = compactionsWritten + 1;
 if (userWords.length) {
   const file = saveWords(sessionId, userWords);
   const isDumb = declineLevel({ compactions })?.name === "dumb";
