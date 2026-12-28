@@ -5,8 +5,7 @@ from __future__ import annotations
 from hook_dispatch import HandlerResult
 
 POST_COMPACTION_RECOVERY_DIRECTIVE = (
-    "The conversation was just summarized: re-read `HEARTBEAT.md` or `.deep-work/` "
-    "before continuing, when either exists."
+    "The conversation was just summarized: re-read `HEARTBEAT.md` before continuing, when it exists."
 )
 
 

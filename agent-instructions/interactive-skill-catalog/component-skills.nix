@@ -5,7 +5,10 @@ let
     inputs.home-assistant
     inputs.memory-system
     ../../../tools/read-it-later
+    ../../../tools/wellkept
   ];
+
+  packagesWithHooksWiredByTheHarnesses = [ ../../../tools/wellkept ];
 
   unsupportedComponents = [
     ".mcp.json"
@@ -17,7 +20,11 @@ let
 
   unsupportedComponentsIn =
     package:
-    builtins.filter (component: builtins.pathExists (package + "/${component}")) unsupportedComponents;
+    builtins.filter (
+      component:
+      builtins.pathExists (package + "/${component}")
+      && !(component == "hooks" && builtins.elem package packagesWithHooksWiredByTheHarnesses)
+    ) unsupportedComponents;
 
   skillsShippedBy =
     package:

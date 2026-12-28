@@ -5,4 +5,4 @@ Put `plugin.json` at its root (`$schema` `https://agent-plugins.org/schemas/1.0.
 `repository/flake-assembly/dependencies/flake.nix`, or as a submodule under `tools/` when it is only scripts, and add it
 to `skillPackages` in `agent-instructions/interactive-skill-catalog/component-skills.nix`. `skillPackages` carries only
 skills, and evaluation fails when the repository has more: hooks, servers, agents and mods are wired in their own
-modules.
+modules. A repository whose hooks the harnesses already wire goes in `packagesWithHooksWiredByTheHarnesses` too.

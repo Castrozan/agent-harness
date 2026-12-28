@@ -9,6 +9,9 @@ For work of many steps. Order them risky paths first, as vertical slices that ea
 irreversible or owner's decisions named. Keep one tracker, through `deep-work`. Prove each slice by its artifact as
 close to the real app as the change allows.
 
+`HEARTBEAT.md` at the worktree root says what is active, in the form of `orchestrator heartbeat file --help`. Remove it
+after delivery.
+
 ### Goal prompts
 
 Only the human types `/goal`: hand over the prompt and the tracker, then stop. Write one physical line without markdown,
