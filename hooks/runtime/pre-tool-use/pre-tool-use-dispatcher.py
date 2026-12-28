@@ -6,6 +6,7 @@ import sys
 
 from hook_dispatch import (
     CLAUDE_SURFACE,
+    CODEX_SURFACE,
     GROK_SURFACE,
     OPENCODE_SURFACE,
     HookHandler,
@@ -101,6 +102,11 @@ PRE_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="tests_and_checks_authoring_guard_handler",
         tool_matcher="Write|Edit|NotebookEdit",
+    ),
+    HookHandler(
+        handler_module_name="recorded_behavior_handler",
+        tool_matcher="Read|Grep|Glob|Bash|Write|Edit|NotebookEdit",
+        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, GROK_SURFACE),
     ),
     HookHandler(
         handler_module_name="subagent_model_guard_handler",
