@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 from session_scoped_path_ledger import (
     append_path_to_session_ledger,
@@ -11,6 +12,9 @@ from session_scoped_path_ledger import (
 )
 
 FINISHED_COMMIT_LEDGER_NAME = "finished-commit"
+BACKGROUND_COMMIT_LEDGER_NAME = "background-commit"
+BACKGROUND_COMMIT_LIFETIME_SECONDS = 60 * 60
+COMMITTING_COMMAND = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 SURFACE_FILE_NAME = "replay.json"
 UNREQUESTED_CHANGES = "unrequested-changes"
 MOST_COMMITS_READ = 30
@@ -101,6 +105,41 @@ def remember_finished_commits(
                     [working_tree, parent, os.path.dirname(common_directory), commit]
                 ),
             )
+
+
+def await_background_commits(
+    session_id: str, command: str, directory: str, started_at: float, task_id: str
+) -> None:
+    if not COMMITTING_COMMAND.search(command):
+        return
+    append_path_to_session_ledger(
+        BACKGROUND_COMMIT_LEDGER_NAME,
+        session_id,
+        json.dumps([command, directory, started_at, started_at, task_id]),
+    )
+
+
+def remember_background_commits(session_id: str, hook_input: dict) -> None:
+    waiting = read_and_clear_session_ledger(BACKGROUND_COMMIT_LEDGER_NAME, session_id)
+    for line in waiting:
+        command, directory, started_at, searched_at, task_id = json.loads(line)
+        now = time.time()
+        remember_finished_commits(session_id, command, directory, searched_at)
+        if _still_runs(task_id, started_at, now, hook_input):
+            append_path_to_session_ledger(
+                BACKGROUND_COMMIT_LEDGER_NAME,
+                session_id,
+                json.dumps([command, directory, started_at, now, task_id]),
+            )
+
+
+def _still_runs(task_id: str, started_at: float, now: float, hook_input: dict) -> bool:
+    tasks = hook_input.get("background_tasks")
+    if not task_id or tasks is None:
+        return now - started_at < BACKGROUND_COMMIT_LIFETIME_SECONDS
+    return any(
+        task.get("id") == task_id and task.get("status") == "running" for task in tasks
+    )
 
 
 def take_finished_commits(session_id: str) -> dict[str, list[str]]:

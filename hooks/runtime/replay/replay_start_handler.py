@@ -15,7 +15,7 @@ def handle(hook_input: dict) -> None:
     if hook_input.get("hook_event_name") == "SubagentStop":
         return
     session_id = hook_input.get("session_id", "")
-    due_replays = take_due_replays(session_id)
+    due_replays = take_due_replays(hook_input)
     if not due_replays:
         return
     import subprocess

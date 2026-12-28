@@ -37,6 +37,23 @@ def window_of(hook_input: dict) -> ShellWindow | None:
     return _read(_window_path(hook_input))
 
 
+def background_task_id(hook_input: dict) -> str:
+    response = hook_input.get("tool_response")
+    if not isinstance(response, dict):
+        return ""
+    return str(response.get("backgroundTaskId") or "")
+
+
+def outlived_its_foreground_wait(window: ShellWindow, hook_input: dict) -> bool:
+    tool_input = hook_input["tool_input"]
+    if tool_input.get("background") is True:
+        return True
+    foreground_wait = tool_input.get("timeout") or tool_input.get("yield_time_ms")
+    if not isinstance(foreground_wait, int | float):
+        return False
+    return (time.time() - window.opened_at) * 1000 >= foreground_wait
+
+
 def close_window(window: ShellWindow) -> None:
     try:
         os.remove(window.path)
