@@ -21,9 +21,11 @@ def _report_of(due: DueReplay) -> str:
 
 
 def main() -> None:
-    session_id = json.load(sys.stdin).get("session_id", "")
+    hook_input = json.load(sys.stdin)
+    session_id = hook_input.get("session_id", "")
+    transcript = hook_input.get("transcript_path", "")
     reports = []
-    for due in take_due_replays(session_id):
+    for due in take_due_replays(session_id, transcript):
         reports.append(_report_of(due))
     unexplained = "\n".join(report for report in reports if report)
     if unexplained:
