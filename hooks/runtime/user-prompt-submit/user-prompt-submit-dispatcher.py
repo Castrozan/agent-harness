@@ -6,6 +6,7 @@ import sys
 
 from hook_dispatch import (
     CODEX_SURFACE,
+    GROK_SURFACE,
     OPENCODE_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
@@ -22,7 +23,7 @@ USER_PROMPT_SUBMIT_HANDLERS = [
     HookHandler(handler_module_name="supervised_session_prompt_card_handler"),
     HookHandler(
         handler_module_name="replay_hook_handler",
-        surfaces=(CODEX_SURFACE, OPENCODE_SURFACE),
+        surfaces=(CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
 ]
 

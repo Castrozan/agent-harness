@@ -22,6 +22,11 @@ SHELL_CHANGES_HANDLER = HookHandler(
 REPLAY_HANDLER = HookHandler(
     handler_module_name="replay_hook_handler", tool_matcher="Bash|Edit|Write"
 )
+OPENCODE_REPLAY_NOTICE_HANDLER = HookHandler(
+    handler_module_name="replay_hook_handler",
+    tool_matcher="Read|Grep|Glob",
+    surfaces=(OPENCODE_SURFACE,),
+)
 POST_TOOL_USE_HANDLERS = [
     SHELL_CHANGES_HANDLER,
     HookHandler(
@@ -49,6 +54,7 @@ POST_TOOL_USE_HANDLERS = [
         handler_module_name="commit_dotfiles_edit_handler", tool_matcher="Edit|Write"
     ),
     REPLAY_HANDLER,
+    OPENCODE_REPLAY_NOTICE_HANDLER,
     HookHandler(handler_module_name="wellkept_deliver_handler", surfaces=(GROK_SURFACE,)),
 ]
 
