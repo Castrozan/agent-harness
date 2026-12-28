@@ -19,8 +19,12 @@ from hook_event_output import emit_post_tool_use_outcome
 SHELL_CHANGES_HANDLER = HookHandler(
     handler_module_name="attribute_shell_changes_handler", tool_matcher="Bash"
 )
+FINISHED_COMMIT_HANDLER = HookHandler(
+    handler_module_name="record_finished_commit_handler", tool_matcher="Bash"
+)
 POST_TOOL_USE_HANDLERS = [
     SHELL_CHANGES_HANDLER,
+    FINISHED_COMMIT_HANDLER,
     HookHandler(
         handler_module_name="record_codex_skill_read_handler",
         tool_matcher="Bash",
@@ -52,7 +56,11 @@ POST_TOOL_USE_HANDLERS = [
 def main() -> None:
     hook_input = dispatched_hook_input_or_exit(("PostToolUse", "PostToolUseFailure"))
     if hook_input.get("hook_event_name") == "PostToolUseFailure":
-        run_handlers(hook_input, [SHELL_CHANGES_HANDLER], requested_hook_surface())
+        run_handlers(
+            hook_input,
+            [SHELL_CHANGES_HANDLER, FINISHED_COMMIT_HANDLER],
+            requested_hook_surface(),
+        )
         sys.exit(0)
     outcome = run_handlers(hook_input, POST_TOOL_USE_HANDLERS, requested_hook_surface())
     emit_post_tool_use_outcome(outcome)

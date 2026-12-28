@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from changed_surfaces import keep_uncommitted_writes, take_changed_surfaces
+from due_replays import take_due_replays
 from replay_report import report_path
 
 REPLAY_INTO_REPORT = """
@@ -15,19 +15,18 @@ def handle(hook_input: dict) -> None:
     if hook_input.get("hook_event_name") == "SubagentStop":
         return
     session_id = hook_input.get("session_id", "")
-    changed_surfaces = take_changed_surfaces(session_id)
-    if not changed_surfaces:
+    due_replays = take_due_replays(session_id)
+    if not due_replays:
         return
     import subprocess
 
     from hook_dispatch import requested_hook_surface
 
-    for changed in changed_surfaces:
-        keep_uncommitted_writes(session_id, changed)
+    for due in due_replays:
         subprocess.Popen(
             ["sh", "-c", REPLAY_INTO_REPORT, "replay", report_path(session_id)]
-            + ["--reader", requested_hook_surface(), *changed.names],
-            cwd=changed.repository,
+            + ["--reader", requested_hook_surface(), *due.arguments],
+            cwd=due.repository,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
