@@ -49,7 +49,6 @@ let
       )
     ) { } skillSourceDirectories;
 
-  wellputSource = import ../wellput-plugin/upstream.nix { inherit pkgs; };
   improveSource = import ./improve-upstream.nix { inherit pkgs; };
 
   skillSourceDirectoryByName =
@@ -59,7 +58,6 @@ let
     authoredSkillSourceDirectoryByName
     // componentSkillSourceDirectoryByName
     // {
-      wellput = "${wellputSource}/skills/wellput";
       improve = "${improveSource}/skills/improve";
     };
 

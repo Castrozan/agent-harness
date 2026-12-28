@@ -53,11 +53,9 @@ let
   project =
     name: manifest:
     let
-      usesReplyFormats =
-        if manifest ? sourceDirectory then
-          toString manifest.sourceDirectory == "${wellputSource}/skills/wellput"
-        else
-          builtins.any (document: pkgs.lib.hasInfix "{{reply_format}}" document.text) manifest.documents;
+      usesReplyFormats = builtins.any (document: pkgs.lib.hasInfix "{{reply_format}}" document.text) (
+        manifest.documents or [ ]
+      );
     in
     pkgs.runCommandLocal name
       {
