@@ -25,13 +25,15 @@ def take_surface_replays(session_id: str) -> list[DueReplay]:
     return due
 
 
-def take_settled_replays(hook_input: dict) -> list[DueReplay]:
+def take_settled_replays(
+    hook_input: dict, abandoned_seconds: int
+) -> list[DueReplay]:
     due = _commit_replays(
         hook_input.get("session_id", ""),
         hook_input,
         hook_input.get("transcript_path", ""),
     )
-    for session_id, transcript in abandoned_transcripts().items():
+    for session_id, transcript in abandoned_transcripts(abandoned_seconds).items():
         due += _commit_replays(session_id, {}, transcript)
     return due
 

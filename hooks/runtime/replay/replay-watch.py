@@ -7,10 +7,11 @@ from datetime import datetime, timezone
 
 from due_replays import DueReplay, take_settled_replays, take_surface_replays
 from finished_commits import has_waiting_commits
+from replay_settings import setting_number
 from session_quiet import stayed_idle_for
 
 WAKE_EXIT_CODE = 2
-SETTLED_AFTER_SECONDS = 10 * 60
+SECONDS_WITHOUT_READABLE_SETTINGS = (0, 60 * 60)
 
 
 def _report_of(due: DueReplay) -> str:
@@ -33,6 +34,16 @@ def _wake_with_reports(due_replays: list[DueReplay]) -> None:
         sys.exit(WAKE_EXIT_CODE)
 
 
+def _waits() -> tuple[int, int]:
+    try:
+        return (
+            setting_number("quiet-minutes") * 60,
+            setting_number("abandoned-minutes") * 60,
+        )
+    except ValueError:
+        return SECONDS_WITHOUT_READABLE_SETTINGS
+
+
 def main() -> None:
     hook_input = json.load(sys.stdin)
     stopped_at = datetime.now(timezone.utc)
@@ -41,8 +52,9 @@ def main() -> None:
     if not has_waiting_commits(session_id):
         return
     transcript = hook_input.get("transcript_path", "")
-    if stayed_idle_for(SETTLED_AFTER_SECONDS, transcript, stopped_at):
-        _wake_with_reports(take_settled_replays(hook_input))
+    quiet_seconds, abandoned_seconds = _waits()
+    if stayed_idle_for(quiet_seconds, transcript, stopped_at):
+        _wake_with_reports(take_settled_replays(hook_input, abandoned_seconds))
 
 
 if __name__ == "__main__":

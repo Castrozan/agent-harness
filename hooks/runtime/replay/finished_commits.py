@@ -17,7 +17,6 @@ from session_scoped_path_ledger import (
 FINISHED_COMMIT_LEDGER_NAME = "finished-commit"
 BACKGROUND_COMMIT_LEDGER_NAME = "background-commit"
 BACKGROUND_COMMIT_LIFETIME_SECONDS = 60 * 60
-ABANDONED_AFTER_SECONDS = 60 * 60
 TRANSCRIPTS = "~/.claude/projects/*"
 COMMITTING_COMMAND = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 SURFACE_FILE_NAME = "replay.json"
@@ -207,7 +206,7 @@ def has_waiting_commits(session_id: str) -> bool:
     )
 
 
-def abandoned_transcripts() -> dict[str, str]:
+def abandoned_transcripts(silent_seconds: int) -> dict[str, str]:
     abandoned = {}
     for name in (FINISHED_COMMIT_LEDGER_NAME, BACKGROUND_COMMIT_LEDGER_NAME):
         before, after = session_ledger_path(name, "*").split("*")
@@ -218,10 +217,12 @@ def abandoned_transcripts() -> dict[str, str]:
                     os.path.expanduser(TRANSCRIPTS), f"{glob.escape(session_id)}.jsonl"
                 )
             )
-            if transcripts and _is_abandoned(transcripts[0]):
+            if transcripts and _is_abandoned(
+                transcripts[0], silent_seconds
+            ):
                 abandoned[session_id] = transcripts[0]
     return abandoned
 
 
-def _is_abandoned(transcript: str) -> bool:
-    return time.time() - os.path.getmtime(transcript) > ABANDONED_AFTER_SECONDS
+def _is_abandoned(transcript: str, silent_seconds: int) -> bool:
+    return time.time() - os.path.getmtime(transcript) > silent_seconds

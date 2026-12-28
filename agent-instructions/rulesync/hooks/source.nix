@@ -34,7 +34,7 @@ let
   replayRegistration = {
     type = "command";
     asyncRewake = true;
-    timeout = 1800;
+    timeout = 86400;
     command = "exec @runner@ replay-watch";
   };
 in

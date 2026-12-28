@@ -5,6 +5,7 @@ import subprocess
 
 from finished_commits import enclosing_working_tree, paths_named_in
 from hook_dispatch import HandlerResult
+from replay_settings import setting_number
 from session_scoped_path_ledger import (
     append_path_to_session_ledger,
     read_session_ledger,
@@ -12,7 +13,6 @@ from session_scoped_path_ledger import (
 
 SHOWN_LEDGER_NAME = "recorded-behavior"
 RECORD_FOLDER = "behavior"
-MOST_ENTRIES_SHOWN = 10
 LIST_TIMEOUT_SECONDS = 4
 PATH_FIELDS = ("file_path", "notebook_path", "path")
 
@@ -50,9 +50,9 @@ def _paths_by_recorded_tree(paths: list[str]) -> dict[str, list[str]]:
     return {tree: named for tree, named in paths_by_tree.items() if _has_record(tree)}
 
 
-def _notice(working_tree: str, entries: list[str]) -> str:
-    shown = "\n".join(f"- {entry}" for entry in entries[:MOST_ENTRIES_SHOWN])
-    left_out = len(entries) - MOST_ENTRIES_SHOWN
+def _notice(working_tree: str, entries: list[str], most_shown: int) -> str:
+    shown = "\n".join(f"- {entry}" for entry in entries[:most_shown])
+    left_out = len(entries) - most_shown
     more = (
         f"\n{left_out} more: `replay behavior list PATH` in {working_tree}"
         if left_out > 0
@@ -92,12 +92,14 @@ def handle(hook_input: dict):
                 listing.kill()
                 continue
             entries = [line for line in lines if f"{tree} {line}" not in already_shown]
-            for entry in entries[:MOST_ENTRIES_SHOWN]:
+            if not entries:
+                continue
+            most_shown = setting_number("behaviors-shown")
+            for entry in entries[:most_shown]:
                 append_path_to_session_ledger(
                     SHOWN_LEDGER_NAME, reader, f"{tree} {entry}"
                 )
-            if entries:
-                notices.append(_notice(tree, entries))
+            notices.append(_notice(tree, entries, most_shown))
         return HandlerResult(additional_context="\n\n".join(notices)) if notices else None
 
     return finish
