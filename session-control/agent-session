@@ -83,7 +83,7 @@ launch_session() {
 			session="$(rex block inspect "$REX_BLOCK" --json | jq -er .session_id)"
 			rex window new -s "$session" "$name" --focus=false --cwd "$directory" --interactive --json -- \
 				"$harness" "$@" "$prompt"
-		fi | jq -r '[.. | objects | .block_id? // empty][0]'
+		fi | jq -er '.block_ids[0]'
 	else
 		echo "No enclosing Herdr or Rex pane was found." >&2
 		exit 1
