@@ -26,9 +26,6 @@ in
     "${profileDirectory}/extensions/wellkept.js".source = config.lib.file.mkOutOfStoreSymlink (
       pkgs.liveCheckoutPath ./extensions/wellkept.js
     );
-    "${profileDirectory}/extensions/session-decline.js".source = config.lib.file.mkOutOfStoreSymlink (
-      pkgs.liveCheckoutPath ./extensions/session-decline.js
-    );
   };
   home.activation."registerProductionPiPlugin-${profileDirectory}" =
     lib.hm.dag.entryAfter [ "linkGeneration" ]

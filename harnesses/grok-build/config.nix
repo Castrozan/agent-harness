@@ -102,7 +102,7 @@ let
       };
       ui.status_line = {
         type = "command";
-        command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ../../../tools/wellkept/src/status-segment.mjs} grok";
+        command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ./scripts/status-row.mjs}";
       };
       features = {
         telemetry = false;
