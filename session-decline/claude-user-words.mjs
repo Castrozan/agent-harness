@@ -18,6 +18,10 @@ function commandWithArguments(text) {
   return args?.trim() ? `${name} ${args.trim()}` : "";
 }
 
+export function claudeReply(record) {
+  return record.type === "assistant" ? joinedText(record.message?.content).trim() : "";
+}
+
 export function claudeUserWords(record) {
   if (record.isMeta || record.isCompactSummary) return "";
   if (record.type === "attachment") {

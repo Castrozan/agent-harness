@@ -2,49 +2,32 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { declineLevel } from "./decline-level.mjs";
+import { openingAndLatest, withoutMiddle } from "./shortened-text.mjs";
 import { scanTranscript } from "./transcript-scan.mjs";
 
 const WORDS_BUDGET = 6500;
 const LONGEST_MESSAGE = 700;
 
-function shortened(message) {
-  if (message.length <= LONGEST_MESSAGE) return message;
-  return `${message.slice(0, LONGEST_MESSAGE)} [cut]`;
-}
-
-function takeWithin(messages, budget) {
-  let used = 0;
-  const end = messages.findIndex((message) => (used += message.length + 3) > budget);
-  return end === -1 ? messages : messages.slice(0, end);
-}
-
-function openingAndLatest(messages) {
-  const whole = takeWithin(messages, WORDS_BUDGET);
-  if (whole.length === messages.length) return messages.map((message) => `- ${message}`);
-  const opening = takeWithin(messages, WORDS_BUDGET / 2);
-  const latest = takeWithin(messages.slice(opening.length).reverse(), WORDS_BUDGET / 2).reverse();
-  const missing = messages.length - opening.length - latest.length;
-  return [
-    ...opening.map((message) => `- ${message}`),
-    `[${missing} messages left out here]`,
-    ...latest.map((message) => `- ${message}`),
-  ];
-}
-
-function saveWords(sessionId, userWords) {
+function saveExchanges(sessionId, exchanges) {
   const stateRoot = process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local/state");
   const file = path.join(stateRoot, "agent-session-words", `${sessionId}.md`);
+  const text = exchanges
+    .map(({ words, reply }) => (reply ? `## Agent\n\n${reply}\n\n` : "") + `## User\n\n${words}\n`)
+    .join("\n");
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(file, userWords.map((message) => `- ${message}\n`).join("\n"), { mode: 0o600 });
+  fs.writeFileSync(file, text, { mode: 0o600 });
   return file;
 }
 
-function restoredWords(userWords, file) {
+function restoredWords(exchanges, file) {
+  const messages = exchanges.map(({ words }) => `- ${withoutMiddle(words, LONGEST_MESSAGE)}`);
   return [
     `What the user wrote in this session, oldest first, copied from the transcript. It outranks the summary, a later
-message outranks an earlier one, and what they dropped stays dropped. Every message in full, to name as required reading
-in any handoff you write: ${file}`,
-    ...openingAndLatest(userWords.map(shortened)),
+message outranks an earlier one, and what they dropped stays dropped. This file holds every message in full, each after
+the reply of yours it answered: ${file}
+Search it before you reopen a decision, propose something again or say you do not know. Name it as required reading in
+any handoff you write.`,
+    ...openingAndLatest(messages, WORDS_BUDGET),
   ].join("\n");
 }
 
@@ -59,13 +42,13 @@ and not recalled. Start it with \`agent-session launch\`, tell the user where th
 const { session_id: sessionId, transcript_path: transcriptPath, may_hand_off: mayHandOff } = JSON.parse(
   fs.readFileSync(0, "utf8"),
 );
-const { compactions: compactionsWritten, userWords } = scanTranscript("claude", transcriptPath);
+const { compactions: compactionsWritten, exchanges } = scanTranscript("claude", transcriptPath);
 const compactions = compactionsWritten + 1;
-if (userWords.length) {
-  const file = saveWords(sessionId, userWords);
+if (exchanges.length) {
+  const file = saveExchanges(sessionId, exchanges);
   const isDumb = declineLevel({ compactions })?.name === "dumb";
   process.stdout.write(
-    [restoredWords(userWords, file), mayHandOff && isDumb && handoffOrder(compactions)]
+    [restoredWords(exchanges, file), mayHandOff && isDumb && handoffOrder(compactions)]
       .filter(Boolean)
       .join("\n\n"),
   );
