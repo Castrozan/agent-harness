@@ -113,8 +113,7 @@ let
       );
       description = "More skills, read directly at ${installedSkillFile "NAME"}, ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
-        skillName:
-        "[${skillName}](${installedSkillFile skillName}): ${readSkillDescription skillName}";
+        skillName: "[${skillName}](${installedSkillFile skillName}): ${readSkillDescription skillName}";
       indexedSkillNamesByCategory = builtins.groupBy (
         skillName:
         baseNameOf (
