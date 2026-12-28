@@ -1,7 +1,8 @@
 const CALL_WINDOW = 20;
 const TOKEN_STEPS = [100_000, 200_000, 300_000];
 const COMPACTION_FLOORS = [
-  { compactions: 4, level: 2 },
+  { compactions: 8, level: 3 },
+  { compactions: 3, level: 2 },
   { compactions: 1, level: 1 },
 ];
 const REPEATED_READS_THAT_RAISE_A_LEVEL = 2;
