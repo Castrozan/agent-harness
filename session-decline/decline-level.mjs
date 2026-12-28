@@ -22,6 +22,7 @@ export function countRepeatedReads(recentCalls) {
 }
 
 export function declineLevel({ tokens = 0, compactions = 0, recentCalls = [] }) {
+  if (!tokens && !compactions) return undefined;
   const repeatedReads = countRepeatedReads(recentCalls);
   const fromTokens = TOKEN_STEPS.filter((step) => tokens >= step).length;
   const fromCompactions =

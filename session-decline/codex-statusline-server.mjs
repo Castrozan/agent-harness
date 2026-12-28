@@ -56,15 +56,14 @@ function footer(state) {
   const context = thread.usage?.context ?? {};
   const transcript = thread.id && rolloutPath(thread.id);
   const history = transcript ? scanTranscript("codex", transcript) : {};
-  const tokens = context.used_tokens ?? 0;
-  const level = declineLevel({ ...history, tokens });
+  const level = declineLevel({ ...history, tokens: context.used_tokens ?? 0 });
   const branch = thread.workspace?.cwd && gitBranch(thread.workspace.cwd);
   const model = [thread.model?.display_name, thread.model?.reasoning_effort].filter(Boolean).join(" ");
   const fields = [
     [branch, "status-branch"],
     [model, "status-model"],
     [context.used_percentage !== undefined && `ctx ${Math.round(context.used_percentage)}%`, "status-usage"],
-    [(tokens > 0 || history.compactions > 0) && level.text, level.color],
+    [level?.text, level?.color],
     [weeklyLimit(state.account), "status-limit"],
     [thread.name, "status-thread"],
     [thread.id, "status-metadata"],

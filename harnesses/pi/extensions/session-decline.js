@@ -37,12 +37,8 @@ function sessionHistory(entries) {
 function showDecline(_event, context) {
   if (!context.hasUI) return;
   const tokens = context.getContextUsage()?.tokens ?? 0;
-  const history = sessionHistory(context.sessionManager.getBranch());
-  const level = declineLevel({ ...history, tokens });
-  const text =
-    tokens || history.compactions
-      ? context.ui.theme.fg(THEME_COLORS[level.color], level.text)
-      : undefined;
+  const level = declineLevel({ ...sessionHistory(context.sessionManager.getBranch()), tokens });
+  const text = level && context.ui.theme.fg(THEME_COLORS[level.color], level.text);
   context.ui.setStatus("session-decline", text);
 }
 

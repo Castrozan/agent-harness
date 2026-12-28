@@ -25,6 +25,13 @@ function contextTokens(messages) {
   );
 }
 
+function readKeys(message) {
+  if (message.type !== "assistant") return [];
+  return message.content
+    .filter((part) => part.type === "tool")
+    .map((part) => (part.name === "read" ? JSON.stringify(part.state.input) : ""));
+}
+
 function sessionHistory(messages) {
   let compactions = 0;
   let recentCalls = [];
@@ -33,27 +40,15 @@ function sessionHistory(messages) {
       compactions += 1;
       recentCalls = [];
     }
-    if (message.type !== "assistant") continue;
-    for (const part of message.content.filter(
-      (content) => content.type === "tool",
-    )) {
-      const readKey =
-        part.name === "read" ? JSON.stringify(part.state.input) : "";
-      recentCalls = rememberCall(recentCalls, readKey);
-    }
+    recentCalls = readKeys(message).reduce(rememberCall, recentCalls);
   }
   return { compactions, recentCalls };
 }
 
 function sessionLevel(context, sessionID) {
-  const messages = sessionID
-    ? (context.data.session.message.list(sessionID) ?? [])
-    : [];
-  const tokens = contextTokens(messages);
-  const history = sessionHistory(messages);
-  return tokens || history.compactions
-    ? declineLevel({ ...history, tokens })
-    : undefined;
+  if (!sessionID) return undefined;
+  const messages = context.data.session.message.list(sessionID) ?? [];
+  return declineLevel({ ...sessionHistory(messages), tokens: contextTokens(messages) });
 }
 
 export default {

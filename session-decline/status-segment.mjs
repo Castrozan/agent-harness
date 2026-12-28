@@ -8,9 +8,8 @@ const paint = (color, text) => `\u001b[${ANSI[color]}m${text}\u001b[0m`;
 function declineSegment(harness, transcriptPath, tokens) {
   const history =
     transcriptPath && fs.existsSync(transcriptPath) ? scanTranscript(harness, transcriptPath) : {};
-  if (!tokens && !history.compactions) return "";
   const level = declineLevel({ ...history, tokens: tokens ?? 0 });
-  return paint(level.color, level.text);
+  return level ? paint(level.color, level.text) : "";
 }
 
 function claudeSegment(input) {
