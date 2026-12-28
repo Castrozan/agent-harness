@@ -7,20 +7,18 @@ def emit_context_injection(event_name: str, outcome) -> None:
     if outcome.decision in ("block", "deny"):
         print(json.dumps({"continue": False, "stopReason": outcome.reason}))
         return
+    payload: dict = {}
     combined_context = outcome.combined_additional_context
-    if not combined_context:
-        return
-    print(
-        json.dumps(
-            {
-                "continue": True,
-                "hookSpecificOutput": {
-                    "hookEventName": event_name,
-                    "additionalContext": combined_context,
-                },
-            }
-        )
-    )
+    if combined_context:
+        payload["hookSpecificOutput"] = {
+            "hookEventName": event_name,
+            "additionalContext": combined_context,
+        }
+    system_message = outcome.combined_system_message
+    if system_message:
+        payload["systemMessage"] = system_message
+    if payload:
+        print(json.dumps({"continue": True, **payload}))
 
 
 def emit_stop_decision(outcome) -> None:

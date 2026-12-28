@@ -61,12 +61,17 @@ _build_context_window_segment_from_json_input() {
 	printf "${COLOR_DIM}ctx ${context_color}%s%%${COLOR_RESET}" "$rounded_used_percentage"
 }
 
-_build_decline_segment_from_json_input() {
-	local json_input="$1"
-	local statusline_directory
-	statusline_directory=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
-	local decline_script="$statusline_directory/../../../../../tools/wellkept/src/status-segment.mjs"
-	node "$decline_script" claude <<<"$json_input" 2>/dev/null || printf '%s' "${COLOR_RED}decline failed${COLOR_RESET}"
+_build_restore_failure_segment_from_json_input() {
+	local session_id marker failed_from
+	session_id=$(echo "$1" | jq -r '.session_id // empty')
+	[ -z "$session_id" ] && return 0
+	for marker in "${XDG_STATE_HOME:-$HOME/.local/state}/wellkept/$session_id".*.failed; do
+		read -r failed_from 2>/dev/null <"$marker" || continue
+		if [ "$(date +%s)" -ge "$failed_from" ]; then
+			printf '%s' "${COLOR_RED}wellkept: not restored${COLOR_RESET}"
+			return 0
+		fi
+	done
 }
 
 _build_rate_limit_five_hour_segment_from_json_input() {
