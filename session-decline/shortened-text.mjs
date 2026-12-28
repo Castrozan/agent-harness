@@ -1,6 +1,8 @@
 export function withoutMiddle(text, longest) {
   if (text.length <= longest) return text;
-  return `${text.slice(0, longest / 2)} [cut] ${text.slice(-longest / 2)}`;
+  const start = text.slice(0, longest / 2).replace(/\s\S*$/, "");
+  const end = text.slice(-longest / 2).replace(/^\S*\s/, "");
+  return `${start} [cut] ${end}`;
 }
 
 function takeWithin(entries, budget) {
