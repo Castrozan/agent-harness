@@ -100,6 +100,10 @@ let
       cli = {
         auto_update = false;
       };
+      ui.status_line = {
+        type = "command";
+        command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ../../session-decline/status-segment.mjs} grok";
+      };
       features = {
         telemetry = false;
         feedback = false;

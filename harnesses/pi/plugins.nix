@@ -23,6 +23,8 @@ in
         { hookRunnerPath = "${hookScripts}/run-hook"; };
     "${profileDirectory}/extensions/bash-output-recovery.js".source =
       config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./extensions/bash-output-recovery.js);
+    "${profileDirectory}/extensions/session-decline.js".source =
+      config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./extensions/session-decline.js);
   };
   home.activation."registerProductionPiPlugin-${profileDirectory}" =
     lib.hm.dag.entryAfter [ "linkGeneration" ]
