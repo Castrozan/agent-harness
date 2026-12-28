@@ -109,7 +109,7 @@ let
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " (
         map (skillName: skillName + (indexedSkillHints.${skillName} or "")) indexedSkillNames
       );
-      description = "More skills, ${commaSeparatedIndexedSkillNames}";
+      description = "More skills, read directly at ~/.claude/skills/dotfiles/library/skills/NAME/SKILL.md, ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
         skillName:
         "[${skillName}](${

@@ -1,17 +1,13 @@
 ---
 name: orchestrate
-description: Drive another session, Servant, harness or machine.
+description: Launch or orchestrate sessions; use another harness or machine.
 ---
 
-### Reaching a peer
+### Choosing
 
-When Lucas asks for orchestration, or you run sub-sessions, follow [decisions](references/decisions.md) instead of this
-page. Use a peer for another harness or machine, or a context it already holds; otherwise a subagent.
-
-`a2a list` is the live directory, `a2a ask` waits for the answer, `a2a send` returns an id for `status`. Resolve the
-peer right before each dispatch, because labels move and two peers can hold one Servant. A dispatch to a busy peer is
-typed into its turn, and cancelling one task cancels every task in that turn. For another machine run `a2a` there over
-ssh, naming only paths it has and stating who you are. Never expose the daemon's port.
+When Lucas asks you to orchestrate, follow [decisions](references/decisions.md) instead of this page. A session he asks
+you to launch is his: brief it, then leave it alone. For your own work use a peer for another harness or machine, or a
+context it already holds; otherwise a subagent.
 
 ### Launching one
 
@@ -22,3 +18,9 @@ sees. Give each code-editing peer its own worktree.
 
 Send one self-contained task on one line, with every path and a file for any long answer. Judge the artifact, never the
 report. Close only panes you launched.
+
+### Reaching a peer
+
+Resolve the peer with `a2a list` right before each dispatch, because labels move and two peers can hold one Servant. A
+dispatch to a busy peer is typed into its turn, and cancelling one task cancels every task in that turn. For another
+machine run `a2a` there over ssh, naming only paths it has and stating who you are. Never expose the daemon's port.
