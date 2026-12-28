@@ -12,7 +12,7 @@ from interactive_session_detection import (
     is_clawde_background_agent_session,
     is_keyboard_driven_interactive_session,
 )
-from supervised_session_card import session_card
+from supervised_session_card import has_supervised_session
 
 AFTER_COMPACTION_SCRIPT = (
     Path.home() / ".dotfiles/agent-harness/session-decline/after-compaction.mjs"
@@ -26,7 +26,7 @@ def _may_hand_off(session_id: str) -> bool:
         is_keyboard_driven_interactive_session()
         and not is_clawde_background_agent_session()
         and any(os.environ.get(name) for name in PANE_ENVIRONMENT_VARIABLES)
-        and not session_card(session_id, ("--while-running",))
+        and not has_supervised_session(session_id)
     )
 
 
