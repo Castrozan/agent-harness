@@ -35,7 +35,7 @@ let
     type = "command";
     asyncRewake = true;
     timeout = 86400;
-    command = "exec @runner@ replay-watch";
+    command = "exec replay hook settled";
   };
 in
 {
