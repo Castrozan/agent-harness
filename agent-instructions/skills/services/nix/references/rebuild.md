@@ -1,9 +1,8 @@
 ### Running it
 
-Commit first: untracked files are silently left out, and a submodule builds at its committed gitlink. Run `rebuild`,
-then `rebuild wait` in the background; `rebuild log` has the output. A second `rebuild` replaces the running one, so
-never cancel a peer's. Leave remote rebuilds to stewards unless the task needs one. On NixOS it stashes tracked changes
-idle over a minute: look there for vanished edits.
+Commit first: untracked files are silently left out, and a submodule builds at its committed gitlink. A second `rebuild`
+replaces the running one, so never cancel a peer's. Leave remote rebuilds to stewards unless the task needs one. On
+NixOS it stashes tracked changes idle over a minute: look there for vanished edits.
 
 ### When it did not land
 

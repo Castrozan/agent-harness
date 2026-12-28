@@ -5,9 +5,8 @@ description: Run chise's Jellyfin, Jellyseerr requests, friend accounts, manga.
 
 ### Requests and accounts
 
-`arr-status`, `arr-media` and `arr-users` exist on chise only. `cancel`
-withdraws only the request, and `remove` deletes library files, for the verified Discord operator only; neither purges
-torrents.
+`arr-status`, `arr-media` and `arr-users` exist on chise only. `cancel` withdraws only the request, and `remove` deletes
+library files, for the verified Discord operator only; neither purges torrents.
 
 `arr-users create` prints the password once: relay it that turn. Never work around its refusal to touch an
 administrator. Permissions come from `services.arrStack.accounts`, and dashboard edits vanish at the next rebuild.
