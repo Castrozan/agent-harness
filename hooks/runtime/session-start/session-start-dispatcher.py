@@ -22,6 +22,10 @@ SESSION_START_HANDLERS = [
         handler_module_name="session_context_handler", surfaces=(CLAUDE_SURFACE,)
     ),
     HookHandler(handler_module_name="compaction_context_recovery_handler"),
+    HookHandler(
+        handler_module_name="user_words_after_compaction_handler",
+        surfaces=(CLAUDE_SURFACE,),
+    ),
     HookHandler(handler_module_name="herdr_agent_session_report_handler"),
     HookHandler(handler_module_name="rex_terminal_context_handler"),
     HookHandler(

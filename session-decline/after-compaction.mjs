@@ -4,7 +4,7 @@ import path from "node:path";
 import { declineLevel } from "./decline-level.mjs";
 import { scanTranscript } from "./transcript-scan.mjs";
 
-const WORDS_BUDGET = 7000;
+const WORDS_BUDGET = 6500;
 const LONGEST_MESSAGE = 700;
 
 function shortened(message) {
