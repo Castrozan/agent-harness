@@ -1,11 +1,110 @@
 set -euo pipefail
 
+usage() {
+	cat <<'HELP'
+usage: agent-session launch NAME --brief FILE [--dir DIR] [--harness HARNESS] [--beside] [-- HARNESS-ARGS]
+       agent-session restart     end and resume this session, prompted to continue
+       agent-session compact     compact this session once the turn ends, then continue
+       agent-session exit [--print-target]
+
+launch opens a session that reads FILE and carries it out, and never takes the human's focus. It gets its own tab named
+NAME, or with --beside a pane at the right of yours. DIR defaults to this directory and HARNESS to claude. It prints the
+new pane's id, and a2a reaches the session once it has started.
+HELP
+}
+
+launch_session() {
+	local name="" brief="" directory="$PWD" harness="claude" beside=""
+	while [[ "$#" -gt 0 ]]; do
+		case "$1" in
+		--brief | --dir | --harness)
+			if [[ "$#" -lt 2 ]]; then
+				usage >&2
+				exit 2
+			fi
+			case "$1" in
+			--brief) brief="$2" ;;
+			--dir) directory="$2" ;;
+			--harness) harness="$2" ;;
+			esac
+			shift 2
+			;;
+		--beside)
+			beside=1
+			shift
+			;;
+		--)
+			shift
+			break
+			;;
+		-*)
+			usage >&2
+			exit 2
+			;;
+		*)
+			if [[ -n "$name" ]]; then
+				usage >&2
+				exit 2
+			fi
+			name="$1"
+			shift
+			;;
+		esac
+	done
+	if [[ -z "$name" || -z "$brief" ]]; then
+		usage >&2
+		exit 2
+	fi
+	if [[ ! -s "$brief" ]]; then
+		echo "agent-session: the brief $brief is missing or empty." >&2
+		exit 1
+	fi
+	directory="$(cd "$directory" && pwd)"
+	brief="$(cd "$(dirname "$brief")" && pwd)/$(basename "$brief")"
+	local prompt="Read $brief and carry it out to the end."
+
+	if [[ -n "${HERDR_PANE_ID:-}" ]]; then
+		local created pane
+		if [[ -n "$beside" ]]; then
+			created="$(herdr pane split --pane "$HERDR_PANE_ID" --direction right --cwd "$directory" --no-focus)"
+		else
+			created="$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$directory" --label "$name" --no-focus)"
+		fi
+		pane="$(jq -er '[.. | objects | .pane_id? // empty][0]' <<<"$created")"
+		herdr agent start "$name" --kind "$harness" --pane "$pane" -- "$@" >/dev/null
+		herdr agent prompt "$pane" "$prompt" >/dev/null
+		echo "$pane"
+	elif [[ -n "${REX_BLOCK:-}" ]]; then
+		if [[ -n "$beside" ]]; then
+			rex split -b "$REX_BLOCK" --focus=false --cwd "$directory" --label "$name" --interactive --json -- \
+				"$harness" "$@" "$prompt"
+		else
+			local session
+			session="$(rex block inspect "$REX_BLOCK" --json | jq -er .session_id)"
+			rex window new -s "$session" "$name" --focus=false --cwd "$directory" --interactive --json -- \
+				"$harness" "$@" "$prompt"
+		fi | jq -r '[.. | objects | .block_id? // empty][0]'
+	else
+		echo "No enclosing Herdr or Rex pane was found." >&2
+		exit 1
+	fi
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+	usage
+	exit 0
+fi
+if [[ "${1:-}" == "launch" ]]; then
+	shift
+	launch_session "$@"
+	exit 0
+fi
 if [[ "${1:-}" == "exit" && "${2:-}" == "--print-target" && "$#" -eq 2 ]]; then
 	operation="print-target"
 elif [[ "$#" -eq 1 && ("$1" == "restart" || "$1" == "compact" || "$1" == "exit") ]]; then
 	operation="$1"
 else
-	echo "usage: agent-session restart | agent-session compact | agent-session exit [--print-target]" >&2
+	usage >&2
 	exit 2
 fi
 if [[ ("$operation" == "restart" || "$operation" == "exit") && -n "${CLAWDE_AGENT_NAME:-}" ]]; then

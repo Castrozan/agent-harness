@@ -5,10 +5,10 @@ description: Launch, restart, compact or end a session.
 
 ### Launching
 
-Open a session beside your own pane, never over what the human is looking at. One Lucas asks for is his: brief it in a
-file with his words and every path, then leave it alone. For your own work use one only for another harness or machine,
-or a context it already holds; otherwise a subagent. Give each that edits code its own worktree, judge its artifact and
-not its report, and close only what you opened.
+A session Lucas asks for is his: launch it through `agent-session` with a brief that holds his words and every path, then
+leave it alone. For your own work use one only for another harness or machine, or a context it already holds; otherwise a
+subagent. Give each that edits code its own worktree, judge its artifact and not its report, and close only what you
+opened.
 
 ### Ending
 
