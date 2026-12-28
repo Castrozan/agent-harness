@@ -42,18 +42,18 @@ function saveWords(sessionId, userWords) {
 function restoredWords(userWords, file) {
   return [
     `What the user wrote in this session, oldest first, copied from the transcript. It outranks the summary, a later
-message outranks an earlier one, and what they dropped stays dropped. Every message in full: ${file}`,
+message outranks an earlier one, and what they dropped stays dropped. Every message in full, to name as required reading
+in any handoff you write: ${file}`,
     ...openingAndLatest(userWords.map(shortened)),
   ].join("\n");
 }
 
-function handoffOrder(compactions, file) {
+function handoffOrder(compactions) {
   return `This session was compacted ${compactions} times and now loses more than it keeps. The user wants work that remains moved
 to a fresh session without being asked. Finish the step in hand and wait for your own jobs and agents. If nothing is
 left then, or the user is waiting for an answer here, stay and launch nothing. Otherwise write a handoff under
 ~/.local/state/handoffs/ with the goal, decisions, exact values, what exists and what is left, checked against the files
-and not recalled. Name ${file} in it as required reading. Start it with \`agent-session launch\`, tell the user where the
-work went, and stop.`;
+and not recalled. Start it with \`agent-session launch\`, tell the user where the work went, and stop.`;
 }
 
 const { session_id: sessionId, transcript_path: transcriptPath, may_hand_off: mayHandOff } = JSON.parse(
@@ -65,7 +65,7 @@ if (userWords.length) {
   const file = saveWords(sessionId, userWords);
   const isDumb = declineLevel({ compactions })?.name === "dumb";
   process.stdout.write(
-    [restoredWords(userWords, file), mayHandOff && isDumb && handoffOrder(compactions, file)]
+    [restoredWords(userWords, file), mayHandOff && isDumb && handoffOrder(compactions)]
       .filter(Boolean)
       .join("\n\n"),
   );
