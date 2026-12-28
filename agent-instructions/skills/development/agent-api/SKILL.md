@@ -5,8 +5,8 @@ description: Make videos; scrape, transcribe, run compute jobs.
 
 ### Capabilities
 
-`agent-api` fronts private providers: list its capabilities and read a schema before running one. A configured account
-is not permission to spend.
+`agent-api discover` lists what it can get: `inspect` one before you `run` it. A configured account is not permission to
+spend.
 
 For any video run `film.guide` first, even when the request names a tool: pick `story` for places and characters or
 `motion` for type and interfaces, then follow its guide with `media-film`. Use `media-generation` only for photographic
