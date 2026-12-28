@@ -90,19 +90,33 @@ def _commits_made_in(working_tree: str, since: float) -> list[tuple[str, str]]:
     return commits
 
 
+def _main_working_tree(working_tree: str) -> str:
+    common_directory = _git(
+        working_tree, "rev-parse", "--path-format=absolute", "--git-common-dir"
+    )
+    if os.path.basename(common_directory) == ".git":
+        return os.path.dirname(common_directory)
+    submodule_tree = _git(
+        working_tree,
+        "config",
+        "--file",
+        os.path.join(common_directory, "config"),
+        "core.worktree",
+    )
+    return os.path.normpath(os.path.join(common_directory, submodule_tree))
+
+
 def remember_finished_commits(
     session_id: str, command: str, directory: str, since: float
 ) -> None:
     for working_tree in _working_trees_reached_by(command, directory):
-        common_directory = _git(
-            working_tree, "rev-parse", "--path-format=absolute", "--git-common-dir"
-        )
+        repository = _main_working_tree(working_tree)
         for commit, parent in _commits_made_in(working_tree, since):
             append_path_to_session_ledger(
                 FINISHED_COMMIT_LEDGER_NAME,
                 session_id,
                 json.dumps(
-                    [working_tree, parent, os.path.dirname(common_directory), commit]
+                    [working_tree, parent, repository, commit]
                 ),
             )
 
