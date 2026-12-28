@@ -24,7 +24,7 @@ def _git(directory: str, *arguments: str) -> str:
     return completed.stdout.strip("\n") if completed.returncode == 0 else ""
 
 
-def _enclosing_working_tree(path: str) -> str | None:
+def enclosing_working_tree(path: str) -> str | None:
     candidate = os.path.realpath(path)
     while not os.path.exists(os.path.join(candidate, ".git")):
         parent = os.path.dirname(candidate)
@@ -37,19 +37,29 @@ def _enclosing_working_tree(path: str) -> str | None:
 def _is_read_for_unrequested_changes(working_tree: str) -> bool:
     try:
         with open(os.path.join(working_tree, SURFACE_FILE_NAME)) as surface_file:
-            surfaces = json.load(surface_file)["surfaces"]
+            declared = surface_file.read()
+    except OSError:
+        declared = _git(working_tree, "show", f"origin/HEAD:{SURFACE_FILE_NAME}")
+    try:
+        surfaces = json.loads(declared)["surfaces"]
         return any(surface.get("kind") == UNREQUESTED_CHANGES for surface in surfaces)
-    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+    except (ValueError, KeyError, AttributeError, TypeError):
         return False
 
 
-def _working_trees_reached_by(command: str, directory: str) -> list[str]:
-    named_paths = [directory] + [
-        os.path.join(directory, os.path.expanduser(word))
-        for word in NAMED_PATH_PATTERN.findall(command)
+def paths_named_in(command: str, directory: str) -> list[str]:
+    words = [os.path.expanduser(word) for word in NAMED_PATH_PATTERN.findall(command)]
+    folders = [directory] + [
+        word for word in words if os.path.isabs(word) and os.path.isdir(word)
     ]
+    named = [os.path.join(folder, word) for folder in folders for word in words]
+    return [path for path in dict.fromkeys(named) if os.path.exists(path)]
+
+
+def _working_trees_reached_by(command: str, directory: str) -> list[str]:
     working_trees = dict.fromkeys(
-        _enclosing_working_tree(path) for path in named_paths if os.path.exists(path)
+        enclosing_working_tree(path)
+        for path in [directory, *paths_named_in(command, directory)]
     )
     return [
         tree
