@@ -37,7 +37,6 @@ def handle(hook_input: dict) -> HandlerResult | None:
 
 def _commit_each(session_id: str, entries_by_working_tree: dict[str, list[str]]):
     from dotfiles_edit_commit import commit_failure_for
-    from finished_commits import remember_edit_commit
 
     for working_tree, entries in entries_by_working_tree.items():
         failure = commit_failure_for(working_tree, entries)
@@ -47,7 +46,6 @@ def _commit_each(session_id: str, entries_by_working_tree: dict[str, list[str]])
                 f"git refused it. Repair the file and commit it by hand: {failure}",
             )
         _settle_committed(session_id, working_tree, entries)
-        remember_edit_commit(session_id, working_tree, entries[0])
     return None
 
 

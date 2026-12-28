@@ -19,11 +19,10 @@ from hook_event_output import emit_post_tool_use_outcome
 SHELL_CHANGES_HANDLER = HookHandler(
     handler_module_name="attribute_shell_changes_handler", tool_matcher="Bash"
 )
-FINISHED_COMMIT_HANDLER = HookHandler(
-    handler_module_name="record_finished_commit_handler", tool_matcher="Bash"
+REPLAY_HANDLER = HookHandler(
+    handler_module_name="replay_hook_handler", tool_matcher="Bash|Edit|Write"
 )
 POST_TOOL_USE_HANDLERS = [
-    FINISHED_COMMIT_HANDLER,
     SHELL_CHANGES_HANDLER,
     HookHandler(
         handler_module_name="record_codex_skill_read_handler",
@@ -49,7 +48,7 @@ POST_TOOL_USE_HANDLERS = [
     HookHandler(
         handler_module_name="commit_dotfiles_edit_handler", tool_matcher="Edit|Write"
     ),
-    HookHandler(handler_module_name="replay_report_handler", surfaces=(GROK_SURFACE,)),
+    REPLAY_HANDLER,
     HookHandler(handler_module_name="wellkept_deliver_handler", surfaces=(GROK_SURFACE,)),
 ]
 
@@ -59,7 +58,7 @@ def main() -> None:
     if hook_input.get("hook_event_name") == "PostToolUseFailure":
         run_handlers(
             hook_input,
-            [FINISHED_COMMIT_HANDLER, SHELL_CHANGES_HANDLER],
+            [REPLAY_HANDLER, SHELL_CHANGES_HANDLER],
             requested_hook_surface(),
         )
         sys.exit(0)

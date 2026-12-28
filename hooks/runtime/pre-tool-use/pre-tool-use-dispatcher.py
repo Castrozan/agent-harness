@@ -104,11 +104,6 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher="Write|Edit|NotebookEdit",
     ),
     HookHandler(
-        handler_module_name="recorded_behavior_handler",
-        tool_matcher="Read|Grep|Glob|Bash|Write|Edit|NotebookEdit",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, GROK_SURFACE),
-    ),
-    HookHandler(
         handler_module_name="subagent_model_guard_handler",
         tool_matcher="Agent",
         surfaces=(CLAUDE_SURFACE,),
@@ -121,6 +116,11 @@ PRE_TOOL_USE_HANDLERS = [
 ]
 
 
+REPLAY_HANDLER = HookHandler(
+    handler_module_name="replay_hook_handler",
+    tool_matcher="Read|Grep|Glob|Bash|Write|Edit|NotebookEdit",
+    surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
+)
 SHELL_WINDOW_HANDLER = HookHandler(
     handler_module_name="open_shell_window_handler", tool_matcher="Bash"
 )
@@ -130,7 +130,11 @@ def main() -> None:
     hook_input = dispatched_hook_input_or_exit(("PreToolUse",))
     outcome = run_handlers(hook_input, PRE_TOOL_USE_HANDLERS, requested_hook_surface())
     if outcome.decision not in ("block", "deny"):
-        run_handlers(hook_input, [SHELL_WINDOW_HANDLER], requested_hook_surface())
+        noted = run_handlers(
+            hook_input, [REPLAY_HANDLER, SHELL_WINDOW_HANDLER], requested_hook_surface()
+        )
+        outcome.additional_context_fragments += noted.additional_context_fragments
+        outcome.system_message_fragments += noted.system_message_fragments
     emit_pretooluse_decision(outcome)
     sys.exit(0)
 
