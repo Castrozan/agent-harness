@@ -17,13 +17,11 @@ from interactive_session_detection import (
     is_keyboard_driven_interactive_session,
 )
 from process_table import current_process_table
+from session_quiet import stayed_idle_for
 
 FIRST_QUIET_WINDOW_SECONDS = 60
 LONGEST_QUIET_WINDOW_SECONDS = 3840
-RESUMPTION_CHECK_SECONDS = 15
 WAKE_EXIT_CODE = 2
-TURN_ENTRY_TYPES = ("user", "assistant")
-TRANSCRIPT_TAIL_BYTES = 262144
 
 
 def running_shell_tasks(hook_input: dict) -> list[dict]:
@@ -35,25 +33,6 @@ def running_shell_tasks(hook_input: dict) -> list[dict]:
     if any(task.get("type") != "shell" for task in running):
         return []
     return running
-
-
-def session_resumed_since(transcript_path: str, stopped_at: datetime) -> bool:
-    try:
-        with open(transcript_path, "rb") as transcript:
-            size = transcript.seek(0, os.SEEK_END)
-            transcript.seek(max(size - TRANSCRIPT_TAIL_BYTES, 0))
-            lines = transcript.read().splitlines()
-    except OSError:
-        return True
-    for line in reversed(lines):
-        try:
-            entry = json.loads(line)
-        except ValueError:
-            continue
-        if entry.get("type") in TURN_ENTRY_TYPES and entry.get("timestamp"):
-            written_at = datetime.fromisoformat(entry["timestamp"])
-            return written_at > stopped_at
-    return True
 
 
 def task_output_paths(session_id: str, task_id: str) -> set[str]:
@@ -105,18 +84,6 @@ class WakeLedger:
         wakes = self.wakes_by_task()
         with open(self.path, "w") as ledger:
             json.dump({task["id"]: wakes.get(task["id"], 0) + 1 for task in tasks}, ledger)
-
-
-def stayed_idle_for(seconds: int, transcript_path: str, stopped_at: datetime) -> bool:
-    harness_process_id = os.getppid()
-    window_end = time.monotonic() + seconds
-    while time.monotonic() < window_end:
-        time.sleep(RESUMPTION_CHECK_SECONDS)
-        if os.getppid() != harness_process_id:
-            return False
-        if session_resumed_since(transcript_path, stopped_at):
-            return False
-    return True
 
 
 def stall_report(tasks: list[dict], snapshots: dict, quiet_seconds: int) -> str:

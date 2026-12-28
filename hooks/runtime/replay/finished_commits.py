@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
@@ -9,11 +10,15 @@ import time
 from session_scoped_path_ledger import (
     append_path_to_session_ledger,
     read_and_clear_session_ledger,
+    read_session_ledger,
+    session_ledger_path,
 )
 
 FINISHED_COMMIT_LEDGER_NAME = "finished-commit"
 BACKGROUND_COMMIT_LEDGER_NAME = "background-commit"
 BACKGROUND_COMMIT_LIFETIME_SECONDS = 60 * 60
+ABANDONED_AFTER_SECONDS = 60 * 60
+TRANSCRIPTS = "~/.claude/projects/*"
 COMMITTING_COMMAND = re.compile(r"\bgit\b[^\n;&|]*\bcommit\b")
 SURFACE_FILE_NAME = "replay.json"
 UNREQUESTED_CHANGES = "unrequested-changes"
@@ -72,7 +77,11 @@ def _working_trees_reached_by(command: str, directory: str) -> list[str]:
     ]
 
 
-def _commits_made_in(working_tree: str, since: float) -> list[tuple[str, str]]:
+def _commits_made_by(
+    session_id: str, command: str, working_tree: str, since: float
+) -> list[tuple[str, str]]:
+    from shell_command_windows import author_of_change, open_windows
+
     entries = _git(
         working_tree,
         "log",
@@ -80,14 +89,20 @@ def _commits_made_in(working_tree: str, since: float) -> list[tuple[str, str]]:
         "--no-merges",
         f"--max-count={MOST_COMMITS_READ}",
         f"--since={int(since)}",
-        "--format=%H%x09%P%x09%gs",
+        "--format=%H%x09%P%x09%ct%x09%gs",
     ).splitlines()
-    commits = []
+    windows = open_windows()
+    named = []
+    likely = []
     for entry in reversed(entries):
-        commit, parent, action = entry.split("\t", 2)
-        if parent and action.startswith("commit"):
-            commits.append((commit, parent))
-    return commits
+        commit, parent, committed_at, action = entry.split("\t", 3)
+        if not parent or not action.startswith("commit"):
+            continue
+        if action.partition(": ")[2] in command:
+            named.append((commit, parent))
+        elif author_of_change(float(committed_at), windows) in (None, session_id):
+            likely.append((commit, parent))
+    return named or likely
 
 
 def _main_working_tree(working_tree: str) -> str:
@@ -111,7 +126,9 @@ def remember_finished_commits(
 ) -> None:
     for working_tree in _working_trees_reached_by(command, directory):
         repository = _main_working_tree(working_tree)
-        for commit, parent in _commits_made_in(working_tree, since):
+        for commit, parent in _commits_made_by(
+            session_id, command, working_tree, since
+        ):
             append_path_to_session_ledger(
                 FINISHED_COMMIT_LEDGER_NAME,
                 session_id,
@@ -119,6 +136,21 @@ def remember_finished_commits(
                     [working_tree, parent, repository, commit]
                 ),
             )
+
+
+def remember_edit_commit(session_id: str, working_tree: str, path: str) -> None:
+    if not _is_read_for_unrequested_changes(working_tree):
+        return
+    made = _git(working_tree, "log", "-1", "--format=%H%x09%P", "--", path)
+    commit, _, parent = made.partition("\t")
+    if parent:
+        append_path_to_session_ledger(
+            FINISHED_COMMIT_LEDGER_NAME,
+            session_id,
+            json.dumps(
+                [working_tree, parent, _main_working_tree(working_tree), commit]
+            ),
+        )
 
 
 def await_background_commits(
@@ -166,3 +198,30 @@ def take_finished_commits(session_id: str) -> dict[str, list[str]]:
     for repository, commit in kept.values():
         commits_by_repository.setdefault(repository, []).append(commit)
     return commits_by_repository
+
+
+def has_waiting_commits(session_id: str) -> bool:
+    return any(
+        read_session_ledger(name, session_id)
+        for name in (FINISHED_COMMIT_LEDGER_NAME, BACKGROUND_COMMIT_LEDGER_NAME)
+    )
+
+
+def abandoned_transcripts() -> dict[str, str]:
+    abandoned = {}
+    for name in (FINISHED_COMMIT_LEDGER_NAME, BACKGROUND_COMMIT_LEDGER_NAME):
+        before, after = session_ledger_path(name, "*").split("*")
+        for path in glob.glob(f"{glob.escape(before)}*{after}"):
+            session_id = path[len(before) : -len(after)]
+            transcripts = glob.glob(
+                os.path.join(
+                    os.path.expanduser(TRANSCRIPTS), f"{glob.escape(session_id)}.jsonl"
+                )
+            )
+            if transcripts and _is_abandoned(transcripts[0]):
+                abandoned[session_id] = transcripts[0]
+    return abandoned
+
+
+def _is_abandoned(transcript: str) -> bool:
+    return time.time() - os.path.getmtime(transcript) > ABANDONED_AFTER_SECONDS

@@ -11,8 +11,23 @@
         "hooks/integrations/opencode/policy-transport",
         "hooks/replay"
       ],
-      "inputs": ["replay", "transcripts"],
-      "runner": ["python3", "hooks/replay/run_pre_tool_use_guards.py"]
+      "inputs": [
+        "replay",
+        "transcripts"
+      ],
+      "runner": [
+        "python3",
+        "hooks/replay/run_pre_tool_use_guards.py"
+      ]
+    },
+    {
+      "name": "agent-harness",
+      "kind": "unrequested-changes",
+      "paths": [
+        ".",
+        ":!*.lock",
+        ":!package-lock.json"
+      ]
     }
   ]
 }

@@ -67,6 +67,7 @@ def _git_failure(working_tree: str, arguments: list[str]) -> str:
             capture_output=True,
             text=True,
             timeout=GIT_COMMAND_TIMEOUT_SECONDS,
+            env={**os.environ, "GIT_REFLOG_ACTION": "edit"},
         )
     except subprocess.TimeoutExpired:
         return f"git {arguments[0]} exceeded {GIT_COMMAND_TIMEOUT_SECONDS} seconds"
