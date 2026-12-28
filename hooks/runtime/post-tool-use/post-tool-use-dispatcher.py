@@ -24,7 +24,7 @@ REPLAY_HANDLER = HookHandler(
 )
 OPENCODE_REPLAY_NOTICE_HANDLER = HookHandler(
     handler_module_name="replay_hook_handler",
-    tool_matcher="Read|Grep|Glob",
+    tool_matcher="read|grep|glob",
     surfaces=(OPENCODE_SURFACE,),
 )
 POST_TOOL_USE_HANDLERS = [
