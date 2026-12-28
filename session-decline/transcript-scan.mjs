@@ -61,28 +61,33 @@ function saveState(file, state) {
   fs.renameSync(temporary, file);
 }
 
+function* completeLineBlocks(descriptor, start, end) {
+  let offset = start;
+  let chunkBytes = CHUNK_BYTES;
+  while (offset < end) {
+    const chunk = Buffer.alloc(Math.min(chunkBytes, end - offset));
+    const bytesRead = fs.readSync(descriptor, chunk, 0, chunk.length, offset);
+    const blockBytes = chunk.subarray(0, bytesRead).lastIndexOf(NEWLINE) + 1;
+    if (blockBytes === 0 && offset + bytesRead >= end) return;
+    if (blockBytes === 0) {
+      chunkBytes *= 2;
+      continue;
+    }
+    offset += blockBytes;
+    yield { lines: chunk.toString("utf8", 0, blockBytes - 1).split("\n"), offset };
+  }
+}
+
 export function scanTranscript(harness, transcriptPath) {
-  const readEvents = EVENT_READERS[harness];
   const cacheFile = statePath(transcriptPath);
   const size = fs.statSync(transcriptPath).size;
-  let state = loadState(cacheFile);
-  if (state.offset > size) state = EMPTY_STATE;
+  const saved = loadState(cacheFile);
+  let state = saved.offset > size ? EMPTY_STATE : saved;
   const descriptor = fs.openSync(transcriptPath, "r");
   try {
-    let chunkBytes = CHUNK_BYTES;
-    while (state.offset < size) {
-      const chunk = Buffer.alloc(Math.min(chunkBytes, size - state.offset));
-      const bytesRead = fs.readSync(descriptor, chunk, 0, chunk.length, state.offset);
-      const lastNewline = chunk.subarray(0, bytesRead).lastIndexOf(NEWLINE);
-      if (lastNewline < 0) {
-        if (state.offset + bytesRead >= size) break;
-        chunkBytes *= 2;
-        continue;
-      }
-      for (const line of chunk.toString("utf8", 0, lastNewline).split("\n")) {
-        for (const event of readEvents(line)) state = applyEvent(state, event);
-      }
-      state = { ...state, offset: state.offset + lastNewline + 1 };
+    for (const block of completeLineBlocks(descriptor, state.offset, size)) {
+      state = block.lines.flatMap(EVENT_READERS[harness]).reduce(applyEvent, state);
+      state = { ...state, offset: block.offset };
       saveState(cacheFile, state);
     }
   } finally {
