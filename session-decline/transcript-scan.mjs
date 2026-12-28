@@ -2,16 +2,20 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { rememberCall } from "./decline-level.mjs";
+import { claudeUserWords } from "./claude-user-words.mjs";
 
 const CHUNK_BYTES = 16 * 1024 * 1024;
 const NEWLINE = 10;
-const EMPTY_STATE = { offset: 0, compactions: 0, recentCalls: [] };
+const EMPTY_STATE = { offset: 0, compactions: 0, recentCalls: [], userWords: [] };
 
 function claudeEvents(line) {
   const isCompaction = line.includes('"subtype":"compact_boundary"');
-  if (!isCompaction && !line.includes('"type":"tool_use"')) return [];
+  const mayHoldUserWords = line.includes('"origin"') || line.includes("<command-args>");
+  if (!isCompaction && !mayHoldUserWords && !line.includes('"type":"tool_use"')) return [];
   const record = JSON.parse(line);
   if (record.isSidechain) return [];
+  const userWords = mayHoldUserWords && claudeUserWords(record);
+  if (userWords) return [{ userWords }];
   if (record.type === "system" && record.subtype === "compact_boundary") return [{ compaction: true }];
   if (record.type !== "assistant") return [];
   return (record.message?.content ?? [])
@@ -37,6 +41,7 @@ const EVENT_READERS = { claude: claudeEvents, codex: codexEvents, grok: grokEven
 
 function applyEvent(state, event) {
   if (event.compaction) return { ...state, compactions: state.compactions + 1, recentCalls: [] };
+  if (event.userWords) return { ...state, userWords: [...state.userWords, event.userWords] };
   return { ...state, recentCalls: rememberCall(state.recentCalls, event.readKey) };
 }
 
@@ -48,7 +53,8 @@ function statePath(transcriptPath) {
 
 function loadState(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    const state = JSON.parse(fs.readFileSync(file, "utf8"));
+    return state.userWords ? state : EMPTY_STATE;
   } catch {
     return EMPTY_STATE;
   }
