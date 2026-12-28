@@ -4,10 +4,16 @@ import sys
 import tomli_w
 
 
+SESSION_START_CONTEXT_TOKENS = 12_000
+
+
 def _validated_hooks_payload(generated):
     hooks = generated.get("hooks") if isinstance(generated, dict) else None
     if not isinstance(hooks, dict):
         raise ValueError("Rulesync hooks payload is missing a 'hooks' object")
+    for entry in hooks["SessionStart"]:
+        for handler in entry["hooks"]:
+            handler["additionalContextLimit"] = SESSION_START_CONTEXT_TOKENS
     return hooks
 
 

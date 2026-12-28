@@ -102,7 +102,7 @@ let
       };
       ui.status_line = {
         type = "command";
-        command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ../../session-decline/status-segment.mjs} grok";
+        command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ../../../tools/wellkept/src/status-segment.mjs} grok";
       };
       features = {
         telemetry = false;
@@ -129,6 +129,17 @@ let
       };
       hooks = {
         SessionStart = [ (hookEntry "SessionStart" 5 ".*") ];
+        PostCompact = [
+          {
+            hooks = [
+              {
+                type = "command";
+                command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ../../../tools/wellkept/bin/wellkept.mjs} hold --harness grok --budget 4000";
+                timeout = 5;
+              }
+            ];
+          }
+        ];
         UserPromptSubmit = [ (hookEntry "UserPromptSubmit" 5 null) ];
         PreToolUse = [ (hookEntry "PreToolUse" 10 ".*") ];
         PostToolUse = [

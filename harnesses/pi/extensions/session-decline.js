@@ -1,7 +1,7 @@
 import {
   declineLevel,
   rememberCall,
-} from "../../../session-decline/decline-level.mjs";
+} from "../../../../tools/wellkept/src/decline-level.mjs";
 
 const THEME_COLORS = {
   green: "success",

@@ -18,6 +18,10 @@ from hook_dispatch import (
 from hook_event_output import emit_stop_decision
 
 STOP_HANDLERS = [
+    HookHandler(
+        handler_module_name="wellkept_save_handler",
+        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, GROK_SURFACE),
+    ),
     HookHandler(handler_module_name="nix_rebuild_reminder_handler"),
     HookHandler(
         handler_module_name="wellput_hook_handler",

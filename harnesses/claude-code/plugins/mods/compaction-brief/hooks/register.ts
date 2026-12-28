@@ -21,10 +21,14 @@ const LONGEST_FAILURE_CHARACTERS = 500
 
 async function agreedProposals($: EngineInterface): Promise<string> {
   const { transcriptPath } = await $.session.info()
-  const script = `${$.plugin.root}/../../../../../session-decline/agreed-proposals.mjs`
-  const { exitCode, stdout, stderr } = await $.process.run(['node', script, transcriptPath], {
-    timeoutMs: LOOKUP_TIMEOUT_MILLISECONDS,
-  })
+  const script = `${$.plugin.root}/../../../../../../tools/wellkept/bin/wellkept.mjs`
+  const { exitCode, stdout, stderr } = await $.process.run(
+    ['node', script, 'restore', '--harness', 'claude', '--parts', 'proposals'],
+    {
+      stdin: JSON.stringify({ session_id: await $.session.id(), transcript_path: transcriptPath }),
+      timeoutMs: LOOKUP_TIMEOUT_MILLISECONDS,
+    },
+  )
   return exitCode === 0 ? stdout : `${script} failed: ${stderr.slice(-LONGEST_FAILURE_CHARACTERS)}`
 }
 

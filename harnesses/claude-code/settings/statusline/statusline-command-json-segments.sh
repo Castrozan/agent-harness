@@ -65,7 +65,7 @@ _build_decline_segment_from_json_input() {
 	local json_input="$1"
 	local statusline_directory
 	statusline_directory=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
-	local decline_script="$statusline_directory/../../../../session-decline/status-segment.mjs"
+	local decline_script="$statusline_directory/../../../../../tools/wellkept/src/status-segment.mjs"
 	node "$decline_script" claude <<<"$json_input" 2>/dev/null || printf '%s' "${COLOR_RED}decline failed${COLOR_RESET}"
 }
 

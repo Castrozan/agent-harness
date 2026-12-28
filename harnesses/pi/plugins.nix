@@ -23,6 +23,9 @@ in
         { hookRunnerPath = "${hookScripts}/run-hook"; };
     "${profileDirectory}/extensions/bash-output-recovery.js".source =
       config.lib.file.mkOutOfStoreSymlink (pkgs.liveCheckoutPath ./extensions/bash-output-recovery.js);
+    "${profileDirectory}/extensions/wellkept.js".source = config.lib.file.mkOutOfStoreSymlink (
+      pkgs.liveCheckoutPath ./extensions/wellkept.js
+    );
     "${profileDirectory}/extensions/session-decline.js".source = config.lib.file.mkOutOfStoreSymlink (
       pkgs.liveCheckoutPath ./extensions/session-decline.js
     );

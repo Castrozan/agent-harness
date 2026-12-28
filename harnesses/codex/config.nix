@@ -117,9 +117,9 @@ in
   };
 
   config = {
-    codex.mcpServers.session-decline = {
+    codex.mcpServers.wellkept = {
       command = "${pkgs.nodejs_22}/bin/node";
-      args = [ "${pkgs.liveCheckoutPath ../../session-decline/codex-statusline-server.mjs}" ];
+      args = [ "${pkgs.liveCheckoutPath ../../../tools/wellkept/src/codex-statusline-server.mjs}" ];
     };
 
     assertions =

@@ -33,7 +33,7 @@ status_line = [
     "thread-id",
 ]
 status_line_use_colors = true
-status_line_provider = { server = "session-decline", tool = "statusline" }
+status_line_provider = { server = "wellkept", tool = "statusline" }
 terminal_title = [
     "thread-name",
 ]

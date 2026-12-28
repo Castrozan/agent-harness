@@ -3,7 +3,7 @@ import { createEffect, createMemo, createSignal } from "solid-js";
 import {
   declineLevel,
   rememberCall,
-} from "../../../session-decline/decline-level.mjs";
+} from "../../../../tools/wellkept/src/decline-level.mjs";
 
 const HEX_COLORS = {
   green: "#98bb6c",
