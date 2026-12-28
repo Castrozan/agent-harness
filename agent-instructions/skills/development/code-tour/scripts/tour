@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_directory="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+usage() {
+	cat <<'HELP'
+usage: tour open SOCKET        in the tour's own pane, from the repository root: start Neovim on a fresh socket path
+       tour show SOCKET STOP   from your pane: show the stop described by the JSON file STOP
+       tour clear SOCKET       remove the note
+
+STOP holds: file, first and last (line numbers), note (under 20 lines) and title, such as "2/6 The push gate".
+HELP
+}
+
+evaluate() {
+	nvim --server "$1" --remote-expr "$2"
+}
+
+case "${1:-}:$#" in
+-h:1 | --help:1)
+	usage
+	;;
+open:2)
+	exec nvim -R --listen "$2"
+	;;
+show:3)
+	stop="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
+	evaluate "$2" "luaeval(\"dofile(_A[1]).show(_A[2])\", [\"$script_directory/tour.lua\", \"$stop\"])"
+	;;
+clear:2)
+	evaluate "$2" "luaeval(\"dofile(_A[1]).clear()\", [\"$script_directory/tour.lua\"])"
+	;;
+*)
+	usage >&2
+	exit 2
+	;;
+esac

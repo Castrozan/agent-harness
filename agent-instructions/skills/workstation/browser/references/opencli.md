@@ -1,11 +1,9 @@
 ### OpenCLI
 
-`opencli list` shows the supported sites and `opencli web read` takes any page. Take YouTube transcripts from `yt-dlp`
-subtitles, because `opencli youtube transcript` returns empty captions; when the single job slot is held, search with
-`yt-dlp --flat-playlist -J "ytsearchN:QUERY"`.
-
 X has the `twitter` skill. LinkedIn and Instagram stay unreadable until Lucas signs in: report it without asking him to.
+Take YouTube transcripts and searches from `yt-dlp`, because OpenCLI returns empty captions and has one job slot.
+
 Reddit, Google search and Medium refuse the headless browser with a generic error: report the block, never disguise the
 browser.
 
-Put every step of a browser workflow inside one `opencli-run`, or each call starts a new browser and loses its state.
+Run a browser workflow as one `opencli-run`, or each call starts a new browser and loses its state.

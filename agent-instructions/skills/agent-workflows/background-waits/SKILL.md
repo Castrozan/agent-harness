@@ -10,6 +10,6 @@ denial naming target `unknown` means a missing entry in `wait_target_event_repla
 
 ### Silent waits
 
-`background-wait-tracker scan`, then `list`, finds background commands that never reported and that the guard allows.
-`show` each: tighten the classifier when the shape cannot notice that its target is gone, otherwise `dismiss` it. Commit
-neutral values only: transcripts are private and this repository is public.
+`background-wait-tracker` finds background commands that never reported and that the guard allows. Tighten the
+classifier when the shape cannot notice that its target is gone, otherwise dismiss the record. Commit neutral values
+only: transcripts are private and this repository is public.

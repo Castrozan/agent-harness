@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state_file="${CLAUDE_CODE_WORKSPACE_STATE_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/agent-hooks/workspace-cwd}"
+
+usage() {
+	cat <<'HELP'
+usage: work-in DIRECTORY   run every later Bash command there, inside its devenv
+       work-in --done      go back; without this every later session moves too
+       work-in --status    print where Bash runs now
+HELP
+}
+
+case "${1:-}" in
+-h | --help)
+	usage
+	;;
+--done)
+	rm -f "$state_file"
+	;;
+--status)
+	if [ -s "$state_file" ]; then cat "$state_file"; else echo "not moved"; fi
+	;;
+"" | -*)
+	usage >&2
+	exit 2
+	;;
+*)
+	directory="$(cd "$1" && pwd)"
+	mkdir -p "$(dirname "$state_file")"
+	printf '%s\n' "$directory" >"$state_file"
+	;;
+esac

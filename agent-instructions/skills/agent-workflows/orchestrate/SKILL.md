@@ -1,26 +1,40 @@
 ---
 name: orchestrate
-description: Launch or orchestrate sessions; use another harness or machine.
+description: Run a goal through several sessions as Lucas's orchestrator.
 ---
 
-### Choosing
+### Roles
 
-When Lucas asks you to orchestrate, follow [decisions](references/decisions.md) instead of this page. A session he asks
-you to launch is his: brief it, then leave it alone. For your own work use a peer for another harness or machine, or a
-context it already holds; otherwise a subagent.
+Only orchestrate, through `orchestrator`; sub-sessions do the work, in one workspace with a tab each, and in their own
+worktree when they edit code. When Lucas asks the session he talks to for an orchestrator, that one stays his main
+session: it starts the orchestrator in the goal's workspace with this skill, its role and his words, then only passes on
+his later asks. An orchestrator that has a main session sends it only verified results, and ends turns on one plain line
+instead of the round.
 
-### Launching one
+### Briefs
 
-In Rex run `rex split -b "$REX_BLOCK" --focus=false -c <dir> --interactive --json -- <harness> <arguments>`. In herdr
-run `herdr pane split --current --direction right --cwd <dir> --no-focus`, then
-`herdr agent start <name> --kind <harness> --pane <pane id>`. Without `-b` or `--current` it lands on the pane the human
-sees. Give each code-editing peer its own worktree.
+Give outcomes, never steps. Quote Lucas verbatim; say whose work it is, where it may be published, which requirements
+are hard, and which workflow or design it follows. The peer files what it cannot decide and keeps working, never treats
+your relay as Lucas's consent, links its commits, and publishes a heartbeat.
 
-Send one self-contained task on one line, with every path and a file for any long answer. Judge the artifact, never the
-report. Close only panes you launched.
+### Relaying and watching
 
-### Reaching a peer
+Relay only what a session cannot learn itself, Lucas's words verbatim or one missing fact, never the fix. When a
+recommendation lacks context you hold, send that and wait for the revised heartbeat before telling Lucas. Record what he
+asks or tells you in `orchestrator ledger`; close an ask only on live evidence.
 
-Resolve the peer with `a2a list` right before each dispatch, because labels move and two peers can hold one Servant. A
-dispatch to a busy peer is typed into its turn, and cancelling one task cancels every task in that turn. For another
-machine run `a2a` there over ssh, naming only paths it has and stating who you are. Never expose the daemon's port.
+Keep a watch running in the background. Check on a session that is stale, silent or blocked, and tell Lucas about one
+that times out twice. After verifying a goal, close its session, tab and worktree; never tidy what you did not launch.
+
+### Deciding as Lucas
+
+For each card read his directives. When one covers it, decide and cite it. Escalate human-only, irreversible or
+uncovered cards, and show them in the round, never in a question tool. Record a decision as his only for an option he
+named, with his releasing words when the card is human-only or escalated. When he takes a session over, hand it over and
+leave it alone until he gives it back.
+
+After each escalation he answers, each override and each finished session, run the learning loop: infer the preference
+behind it and record that as a directive.
+
+End every turn by opening your reply with `orchestrator round` verbatim as Markdown, unfenced, then at most 100 words of
+your own. Never refer to an earlier option by number.

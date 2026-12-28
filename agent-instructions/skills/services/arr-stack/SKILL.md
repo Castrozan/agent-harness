@@ -5,7 +5,7 @@ description: Run chise's Jellyfin, Jellyseerr requests, friend accounts, manga.
 
 ### Requests and accounts
 
-`arr-status`, `arr-media` and `arr-users` exist on chise only. Request by TMDB ID, with the seasons for TV. `cancel`
+`arr-status`, `arr-media` and `arr-users` exist on chise only. `cancel`
 withdraws only the request, and `remove` deletes library files, for the verified Discord operator only; neither purges
 torrents.
 

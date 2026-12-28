@@ -134,7 +134,12 @@ def parse_command_line(arguments):
         prog="grok-search",
         description=(
             "Ask Grok through the Grok client signed in to Lucas's subscription. "
-            "Grok searches X and the web live and cites the posts it relied on."
+            "Grok searches X and the web live and cites the posts it relied on. Say 'search X' with a "
+            "time window and ask for each post's URL, author and date, or it may answer from memory."
+        ),
+        epilog=(
+            "Exit code 2 means signed out: run `grok login --device-auth` and have Lucas confirm the "
+            "code. On a rate limit retry with --mode auto."
         ),
     )
     parser.add_argument("prompt")
