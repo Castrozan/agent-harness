@@ -8,15 +8,15 @@
   home.file.".config/opencode/rex-session/tui.js".source = config.lib.file.mkOutOfStoreSymlink (
     pkgs.liveCheckoutPath ./scripts/rex-session.js
   );
-  home.file.".config/opencode/wellkept-failure/tui.js".source = config.lib.file.mkOutOfStoreSymlink (
-    pkgs.liveCheckoutPath ./scripts/wellkept-failure.js
+  home.file.".config/opencode/wellkept-status/tui.js".source = config.lib.file.mkOutOfStoreSymlink (
+    pkgs.liveCheckoutPath ./scripts/wellkept-status.js
   );
   home.file.".config/opencode/cli.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/v2/cli.json";
     theme.name = "kanagawa";
     plugins = lib.optional pkgs.stdenv.hostPlatform.isLinux "./herdr-session" ++ [
       "./rex-session"
-      "./wellkept-failure"
+      "./wellkept-status"
     ];
     mouse = true;
     diffs.view = "auto";

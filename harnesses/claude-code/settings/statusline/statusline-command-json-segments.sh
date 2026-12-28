@@ -61,17 +61,11 @@ _build_context_window_segment_from_json_input() {
 	printf "${COLOR_DIM}ctx ${context_color}%s%%${COLOR_RESET}" "$rounded_used_percentage"
 }
 
-_build_restore_failure_segment_from_json_input() {
-	local session_id marker failed_from
-	session_id=$(echo "$1" | jq -r '.session_id // empty')
-	[ -z "$session_id" ] && return 0
-	for marker in "${XDG_STATE_HOME:-$HOME/.local/state}/wellkept/$session_id".*.failed; do
-		read -r failed_from 2>/dev/null <"$marker" || continue
-		if [ "$(date +%s)" -ge "$failed_from" ]; then
-			printf '%s' "${COLOR_RED}wellkept: not restored${COLOR_RESET}"
-			return 0
-		fi
-	done
+_build_wellkept_segment_from_json_input() {
+	local statusline_directory
+	statusline_directory=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+	local wellkept="$statusline_directory/../../../../../tools/wellkept/bin/wellkept.mjs"
+	node "$wellkept" status --harness claude <<<"$1" 2>/dev/null || printf '%s' "${COLOR_RED}wellkept failed${COLOR_RESET}"
 }
 
 _build_rate_limit_five_hour_segment_from_json_input() {

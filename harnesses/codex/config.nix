@@ -117,6 +117,11 @@ in
   };
 
   config = {
+    codex.mcpServers.wellkept = {
+      command = "${pkgs.nodejs_22}/bin/node";
+      args = [ "${pkgs.liveCheckoutPath ../../../tools/wellkept/src/codex-statusline-server.mjs}" ];
+    };
+
     assertions =
       lib.mapAttrsToList (serverName: server: {
         assertion = (server.command != null) != (server.url != null);

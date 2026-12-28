@@ -134,7 +134,7 @@ let
             hooks = [
               {
                 type = "command";
-                command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ../../../tools/wellkept/bin/wellkept.mjs} hold --harness grok --budget 4000";
+                command = "${pkgs.nodejs_22}/bin/node ${pkgs.liveCheckoutPath ./scripts/hold-restored-context.mjs}";
                 timeout = 5;
               }
             ];
