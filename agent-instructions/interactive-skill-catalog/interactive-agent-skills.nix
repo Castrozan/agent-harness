@@ -102,6 +102,8 @@ let
       builtins.readFile (skillSourceDirectoryByName.${skillName} + "/SKILL.md")
     );
 
+  installedSkillFile = skillName: "~/.claude/skills/dotfiles/library/skills/${skillName}/SKILL.md";
+
   renderAllSkillsIndexSkill =
     interactiveSkillNames:
     let
@@ -109,12 +111,10 @@ let
       commaSeparatedIndexedSkillNames = builtins.concatStringsSep ", " (
         map (skillName: skillName + (indexedSkillHints.${skillName} or "")) indexedSkillNames
       );
-      description = "More skills, read directly at ~/.claude/skills/dotfiles/library/skills/NAME/SKILL.md, ${commaSeparatedIndexedSkillNames}";
+      description = "More skills, read directly at ${installedSkillFile "NAME"}, ${commaSeparatedIndexedSkillNames}";
       renderIndexedSkill =
         skillName:
-        "[${skillName}](${
-          toString skillSourceDirectoryByName.${skillName}
-        }/SKILL.md): ${readSkillDescription skillName}";
+        "[${skillName}](${installedSkillFile skillName}): ${readSkillDescription skillName}";
       indexedSkillNamesByCategory = builtins.groupBy (
         skillName:
         baseNameOf (
