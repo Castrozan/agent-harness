@@ -82,6 +82,10 @@ launch_session() {
 	*) set -- ${model:+--model "$model"} ${effort:+--effort "$effort"} "$@" ;;
 	esac
 	local prompt="Read $brief and carry it out to the end."
+	local opening=("$prompt")
+	if [[ "$harness" == "opencode" ]]; then
+		opening=(--prompt "$prompt")
+	fi
 
 	if [[ -n "${HERDR_PANE_ID:-}" ]]; then
 		local created pane
@@ -97,12 +101,12 @@ launch_session() {
 	elif [[ -n "${REX_BLOCK:-}" ]]; then
 		if [[ -n "$beside" ]]; then
 			rex split -b "$REX_BLOCK" --focus=false --cwd "$directory" --label "$name" --interactive --json -- \
-				"$harness" "$@" "$prompt"
+				"$harness" "$@" "${opening[@]}"
 		else
 			local session
 			session="$(rex block inspect "$REX_BLOCK" --json | jq -er .session_id)"
 			rex window new -s "$session" "$name" --focus=false --cwd "$directory" --interactive --json -- \
-				"$harness" "$@" "$prompt"
+				"$harness" "$@" "${opening[@]}"
 		fi | jq -er '.block_ids[0]'
 	else
 		echo "No enclosing Herdr or Rex pane was found." >&2
