@@ -6,7 +6,8 @@ description: Claude Code, Codex, OpenCode setup, hooks, skills, fleet.
 ### Placing a rule
 
 A default for every session goes in `agent-instructions/core-rules/core.md`, a repository fact in its `AGENTS.md`, a
-procedure in a skill, each with one owner. Lucas enacts a law through `fleet-kernel enact --help`.
+procedure in a skill, each with one owner; a rule moved into a file leaves the user model with `orchestrator user
+merge`. Lucas enacts a law through `fleet-kernel enact --help`.
 
 Listed skills are `defaultInteractiveSkillNames` in `interactive-agent-skills.nix`; `all-skills` indexes the rest.
 Account connectors are switched off only by `deniedMcpServers` in `harnesses/claude-code/settings/global-settings.json`.

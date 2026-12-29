@@ -37,4 +37,4 @@ After each escalation he answers, each override and each finished session, run t
 behind it and record that as a directive.
 
 End every turn by opening your reply with `orchestrator round` verbatim as Markdown, unfenced, then at most 100 words of
-your own. Never refer to an earlier option by number.
+your own. Never refer to an earlier option by number or repeat a card's text.
