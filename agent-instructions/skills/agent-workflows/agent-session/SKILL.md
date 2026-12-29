@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Launch, restart, compact or end a session. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, load this and exit.
+description: Launch, restart, compact or end a session. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
 ---
 
 ### Launching
