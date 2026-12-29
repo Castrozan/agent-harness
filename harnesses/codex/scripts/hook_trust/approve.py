@@ -7,7 +7,7 @@ from app_server import CodexConfigurationClient, CodexStdioConnection
 from launch_arguments import HookDiscoveryRequest, discover_launch_request
 
 
-approval_timeout_seconds = 8
+approval_timeout_seconds = 60
 session_page_size = 100
 hook_directory_batch_size = 25
 maximum_response_bytes = 4 * 1024 * 1024
