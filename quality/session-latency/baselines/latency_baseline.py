@@ -35,15 +35,23 @@ def parse_arguments(argument_list: Sequence[str]) -> argparse.Namespace:
     parser.add_argument("task", choices=task_names())
     parser.add_argument("harness", choices=HARNESSES)
     parser.add_argument("label", help="names this run's directory")
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--effort", required=True)
     parser.add_argument("--runs-directory", type=Path, default=default_runs_directory())
     return parser.parse_args(argument_list)
 
 
-def harness_command(harness: str, repository: Path, instruction: str) -> list[str]:
+def harness_command(
+    harness: str, model: str, effort: str, repository: Path, instruction: str
+) -> list[str]:
     if harness == "claude":
         return [
             "claude",
             "-p",
+            "--model",
+            model,
+            "--effort",
+            effort,
             "--session-id",
             str(uuid.uuid4()),
             "--output-format",
@@ -53,6 +61,10 @@ def harness_command(harness: str, repository: Path, instruction: str) -> list[st
     return [
         "codex",
         "exec",
+        "-m",
+        model,
+        "-c",
+        f"model_reasoning_effort={effort}",
         "--cd",
         str(repository),
         "-s",
@@ -72,7 +84,6 @@ def run_harness(command: list[str], repository: Path, run_directory: Path) -> in
             cwd=repository,
             stdout=agent_output,
             stderr=agent_errors,
-            env={**os.environ, "CLAUDE_HEADLESS_SANCTIONED": "1"},
             timeout=HARNESS_TIMEOUT_SECONDS,
         ).returncode
 
@@ -109,7 +120,13 @@ def main(argument_list: Sequence[str]) -> int:
     instruction = (task_directory / "instruction.txt").read_text()
     started = time.monotonic()
     exit_status = run_harness(
-        harness_command(arguments.harness, repository, instruction),
+        harness_command(
+            arguments.harness,
+            arguments.model,
+            arguments.effort,
+            repository,
+            instruction,
+        ),
         repository,
         run_directory,
     )

@@ -2,22 +2,23 @@ set -euo pipefail
 
 usage() {
 	cat <<'HELP'
-usage: agent-session launch NAME --brief FILE [--dir DIR] [--harness HARNESS] [--beside] [-- HARNESS-ARGS]
+usage: agent-session launch NAME --brief FILE --model MODEL --effort LEVEL [--dir DIR] [--harness HARNESS] [--beside] [-- HARNESS-ARGS]
        agent-session restart     end and resume this session, prompted to continue
        agent-session compact     compact this session once the turn ends, then continue
        agent-session exit [--print-target]
 
 launch opens a session that reads FILE and carries it out, and never takes the human's focus. It gets its own tab named
-NAME, or with --beside a pane at the right of yours. DIR defaults to this directory and HARNESS to claude. It prints the
+NAME, or with --beside a pane at the right of yours. DIR defaults to this directory and HARNESS to claude. Choose MODEL and
+LEVEL from 'agent-api run model.map', the cheapest that can do the job. It prints the
 new pane's id, and a2a reaches the session once it has started.
 HELP
 }
 
 launch_session() {
-	local name="" brief="" directory="$PWD" harness="claude" beside=""
+	local name="" brief="" directory="$PWD" harness="claude" beside="" model="" effort=""
 	while [[ "$#" -gt 0 ]]; do
 		case "$1" in
-		--brief | --dir | --harness)
+		--brief | --dir | --harness | --model | --effort)
 			if [[ "$#" -lt 2 ]]; then
 				usage >&2
 				exit 2
@@ -26,6 +27,8 @@ launch_session() {
 			--brief) brief="$2" ;;
 			--dir) directory="$2" ;;
 			--harness) harness="$2" ;;
+			--model) model="$2" ;;
+			--effort) effort="$2" ;;
 			esac
 			shift 2
 			;;
@@ -61,6 +64,12 @@ launch_session() {
 	fi
 	directory="$(cd "$directory" && pwd)"
 	brief="$(cd "$(dirname "$brief")" && pwd)/$(basename "$brief")"
+	case "$harness" in
+	codex) set -- ${model:+-m "$model"} ${effort:+-c "model_reasoning_effort=$effort"} "$@" ;;
+	opencode) set -- ${model:+--model "$model${effort:+#$effort}"} "$@" ;;
+	pi) set -- ${model:+--model "$model"} ${effort:+--thinking "$effort"} "$@" ;;
+	*) set -- ${model:+--model "$model"} ${effort:+--effort "$effort"} "$@" ;;
+	esac
 	local prompt="Read $brief and carry it out to the end."
 
 	if [[ -n "${HERDR_PANE_ID:-}" ]]; then
