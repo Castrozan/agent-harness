@@ -2,6 +2,7 @@
 let
   skillPackages = [
     inputs.avatar
+    inputs.clawde
     inputs.home-assistant
     inputs.memory-system
     ../../../tools/read-it-later
