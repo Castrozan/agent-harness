@@ -44,6 +44,19 @@ let
 
     permissions = fullAccessPermissions;
 
+    policies = [
+      {
+        action = "provider.use";
+        resource = "openai";
+        effect = "deny";
+      }
+      {
+        action = "provider.use";
+        resource = "gitlab";
+        effect = "deny";
+      }
+    ];
+
     lsp = {
       pyright = {
         command = [
