@@ -157,13 +157,7 @@ def command_at_effort(program: str, words: list[str], level: str) -> list[str]:
     if program == "claude":
         return [*_without_option(words, "--effort"), "--effort", level]
     if program == "codex":
-        return [
-            *words,
-            "-m",
-            _codex_turn_context()["model"],
-            "-c",
-            f"model_reasoning_effort={level}",
-        ]
+        return [*words, "-c", f"model_reasoning_effort={level}"]
     if program == "pi":
         return [*_without_option(words, "--thinking"), "--thinking", level]
     raise EffortUnavailable(f"{program} cannot change its effort.")

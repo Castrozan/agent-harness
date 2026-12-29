@@ -3,6 +3,7 @@
 interactivePreferencesArguments=()
 nativeTerminalArguments=()
 folderScopeArguments=()
+resumedSessionArguments=()
 codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
 unset CODEX_SESSION_SOCKET_PATH
 unset CODEX_REX_AUTORESTORE CODEX_REX_RESUME_CREDENTIAL
@@ -86,10 +87,24 @@ if [[ "$codexLaunchExecutable" == "$CODEX_LAUNCHER_BINARY" ]]; then
 		"$CODEX_LAUNCHER_REX_RESUME_EXECUTABLE" "$$" "$rexResumeIdentifier" </dev/null >/dev/null 2>&1 &
 	fi
 fi
+if [[ "$codexCommand" == resume ]]; then
+	for argument in "$@"; do
+		[[ "$argument" == -- ]] && break
+		[[ "$argument" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]] || continue
+		resumedRollout="$(find "${CODEX_HOME:-$HOME/.codex}/sessions" -name "rollout-*-$argument.jsonl" 2>/dev/null | head -n 1)"
+		[[ -n "$resumedRollout" ]] || break
+		while IFS= read -r resumedSetting; do
+			resumedSessionArguments+=(--config "$resumedSetting")
+		done < <(grep '"type":"turn_context"' "$resumedRollout" | tail -n 1 |
+			"${FOLDER_SCOPED_TOOLS_JQ:-jq}" -r '.payload | (.model // empty | "model=\(tojson)"), (.effort // empty | "model_reasoning_effort=\(tojson)")')
+		break
+	done
+fi
 exec "$codexLaunchExecutable" \
 	--config 'default_permissions=":danger-full-access"' \
 	--ask-for-approval "never" \
 	"${folderScopeArguments[@]}" \
 	"${interactivePreferencesArguments[@]}" \
 	"${nativeTerminalArguments[@]}" \
+	"${resumedSessionArguments[@]}" \
 	"$@"

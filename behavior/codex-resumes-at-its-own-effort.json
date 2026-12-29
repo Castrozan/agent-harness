@@ -1,0 +1,1 @@
+{"does":"A resumed Codex session keeps the model and effort its conversation last ran at, instead of falling back to the profile defaults, unless the command names others.","paths":["harnesses/codex/scripts/codex"]}
