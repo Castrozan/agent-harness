@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from cycle_configuration import UPSTREAM_BRANCH
-from cycle_deployment_decision import decide_for_entrypoint
+from cycle_deployment_decision import decide_for_entrypoint, entrypoint_synchronization
 from cycle_facts import CycleDecision, CycleFacts, attention, wait
 from cycle_validation_decision import decide_validation, validation_covers_entrypoint
 
@@ -88,7 +88,7 @@ def decide_for_synchronized_head(facts: CycleFacts) -> CycleDecision:
 
 def decide_after_red_build(facts: CycleFacts, validation: dict) -> CycleDecision:
     if not validation_covers_entrypoint(facts, validation):
-        return decide_for_entrypoint(facts, validation)
+        return entrypoint_synchronization(facts) or decide_validation(facts, {})
     return attention(
         "build-red",
         "the system build failed",
