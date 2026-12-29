@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Launch, restart, compact or end a session.
+description: Launch, restart, compact or end a session. Lucas dismissing you (get out, you're done, bye) means exit yours.
 ---
 
 ### Launching
@@ -11,6 +11,10 @@ otherwise a subagent. Give each that edits code its own worktree, judge its arti
 what you opened.
 
 ### Ending
+
+When Lucas dismisses you, in any words, run `agent-session exit` and say a short goodbye. A goodbye alone leaves the
+session open, and `EndConversation` is not for this. Asking whether you are done, or dismissing something else, is not
+a dismissal.
 
 `agent-session` acts on your own pane once your turn ends, so save what you need first. Restart and compact resume you
 with a prompt, even when compaction failed. Clawde-managed sessions refuse; never force them with signals.
