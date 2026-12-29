@@ -10,13 +10,17 @@ NEWLINE = re.compile(r"\n|\\012")
 ESCAPED_CHARACTER = re.compile(r"\\\d{3}")
 INSIGNIFICANT_CHARACTERS = re.compile(r"[^A-Za-z0-9]+")
 IDLE_PROCESSOR_SHARE = 0.02
+IDLE_GRAPHICS_SHARE = 0.001
 DURATION_PROGRAMS = {"sleep", "gsleep", "timeout", "gtimeout"}
 PROCESS_ID_OPTIONS = {"-p", "--pid", "-w", "-0"}
 MAXIMUM_REPORTED_COMMAND_LENGTH = 160
 MAXIMUM_REPORTED_LEAVES = 3
+SHELL_SNAPSHOT_MARK = "shell-snapshots"
+LONGEST_START_DIFFERENCE_SECONDS = 2
 
 TaskSnapshot = namedtuple(
-    "TaskSnapshot", "processor_seconds_by_id file_sizes process_ids leaves awaited"
+    "TaskSnapshot",
+    "processor_seconds_by_id graphics_seconds file_sizes process_ids leaves awaited",
 )
 
 
@@ -79,16 +83,45 @@ def _awaited_files(processes) -> set[str]:
     }
 
 
+def _output_created_at(output_paths) -> float | None:
+    for path in output_paths:
+        try:
+            return os.stat(path).st_birthtime
+        except (OSError, AttributeError):
+            continue
+    return None
+
+
+def _roots_started_with_output(process_table, session_process_ids, output_paths):
+    created_at = _output_created_at(output_paths)
+    if created_at is None:
+        return []
+    candidates = [
+        process
+        for process in process_table.process_by_id.values()
+        if process.parent_id in session_process_ids
+        and process.process_id not in session_process_ids
+        and process.group_id == process.process_id
+        and SHELL_SNAPSHOT_MARK not in process.command
+        and abs(process.started_at - created_at) <= LONGEST_START_DIFFERENCE_SECONDS
+    ]
+    return sorted(candidates, key=lambda root: abs(root.started_at - created_at))[:1]
+
+
 def snapshot_task(
     task: dict, process_table, session_process_ids, output_paths
 ) -> TaskSnapshot:
-    tree = [
-        member
+    roots = [
+        process
         for process in process_table.process_by_id.values()
         if process.parent_id in session_process_ids
         and process.process_id not in session_process_ids
         and _runs_command(process.command, task.get("command", ""))
-        for member in process_table.tree_under(process.process_id)
+    ] or _roots_started_with_output(process_table, session_process_ids, output_paths)
+    tree = [
+        member
+        for root in roots
+        for member in process_table.tree_under(root.process_id)
     ]
     leaves = process_table.leaves_of(tree)
     own_process_ids = {process.process_id for process in tree}
@@ -102,6 +135,7 @@ def snapshot_task(
             process.process_id: process.processor_seconds
             for process in tree + awaited
         },
+        sum(process.graphics_seconds for process in tree + awaited),
         {path: _file_size(path) for path in _awaited_files(leaves + awaited) | output_paths},
         own_process_ids | {process.process_id for process in awaited},
         leaves,
@@ -118,6 +152,9 @@ def has_progressed(
     )
     if processor_seconds > elapsed_seconds * IDLE_PROCESSOR_SHARE:
         return True
+    graphics_seconds = later.graphics_seconds - earlier.graphics_seconds
+    if graphics_seconds > elapsed_seconds * IDLE_GRAPHICS_SHARE:
+        return True
     return any(
         size != earlier.file_sizes.get(path, size)
         for path, size in later.file_sizes.items()
@@ -130,7 +167,7 @@ def _clipped(command: str) -> str:
 
 def describe_blockage(snapshot: TaskSnapshot) -> str:
     if not snapshot.process_ids:
-        return "none of its processes could be found"
+        return "its processes cannot be seen from here, which does not prove it died"
     leaves = "; ".join(
         f"pid {leaf.process_id} `{_clipped(leaf.command)}`"
         for leaf in snapshot.leaves[:MAXIMUM_REPORTED_LEAVES]

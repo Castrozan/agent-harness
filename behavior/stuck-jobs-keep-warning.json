@@ -1,0 +1,1 @@
+{"does":"A dead or stalled background job is raised again and again, on its own schedule, until the session acts, even while its other jobs are fine. Slow jobs that still move get a push to find a faster way, but rebuilds and outside waits do not. Healthy jobs raise no false alarm.","paths":["hooks/runtime/background-wait-watch"]}
