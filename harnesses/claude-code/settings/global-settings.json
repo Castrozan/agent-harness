@@ -194,7 +194,8 @@
       "Agent(statusline-setup)",
       "Artifact",
       "AskUserQuestion",
-      "ReportFindings"
+      "ReportFindings",
+      "WebSearch"
     ]
   },
   "statusLine": {
