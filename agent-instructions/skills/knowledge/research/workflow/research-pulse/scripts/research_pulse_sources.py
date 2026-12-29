@@ -12,7 +12,7 @@ DATE_HINT = (
 )
 FREE_API_RULE = (
     "Use Bash curl against the free public API (no key). Prefer curl over WebFetch "
-    "for exact JSON. Fall back to WebSearch\n"
+    "for exact JSON. Fall back to `agent-api run web.search`\n"
     "only if the API fails. Return real URLs you actually saw, never invented ones."
 )
 
