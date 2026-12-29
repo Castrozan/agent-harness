@@ -91,21 +91,10 @@ def run_guarded(configuration: CycleConfiguration, runner: CommandRunner) -> dic
         return report
 
 
-def attention_fingerprint(record: dict) -> dict:
-    if record.get("kind") != "ci-failing":
-        return record
-    return {
-        "kind": "ci-failing",
-        "workflows": sorted(
-            workflow.get("workflow", "") for workflow in record.get("workflows", [])
-        ),
-    }
-
-
 def print_attention(configuration: CycleConfiguration) -> None:
     record = read_record(configuration.attention_file)
     if record:
-        print(json.dumps(attention_fingerprint(record), sort_keys=True))
+        print(json.dumps(record, sort_keys=True))
 
 
 def parse_arguments(argv: list[str] | None) -> argparse.Namespace:
@@ -139,7 +128,6 @@ def main(argv: list[str] | None = None) -> int:
         return run_job(arguments.lock, arguments.job_command[1:])
     configuration = CycleConfiguration.from_settings(
         Path(os.environ["STEWARD_CYCLE_SETTINGS"]),
-        dict(os.environ),
         getattr(arguments, "dry_run", False),
     )
     runner = CommandRunner()

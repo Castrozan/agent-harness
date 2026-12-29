@@ -1,0 +1,1 @@
+{"does":"Every machine's steward rebuilds whatever is pushed within minutes, also while the machine is in use, so no agent rebuilds another machine.","paths":["harnesses/clawde/agents/steward/cycle"]}

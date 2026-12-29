@@ -47,12 +47,6 @@ class CommandRunner:
             return CommandResult(MISSING_COMMAND_RETURN_CODE, "", str(error))
         return CommandResult(completed.returncode, completed.stdout, completed.stderr)
 
-    def run_capturing(
-        self, arguments: list[str], directory: Path, timeout_seconds: int
-    ) -> tuple[int, str]:
-        result = self.run(arguments, directory, timeout_seconds)
-        return result.return_code, result.output
-
     def launch_detached(
         self, arguments: list[str], directory: Path, log_path: Path
     ) -> None:

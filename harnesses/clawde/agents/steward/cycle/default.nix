@@ -10,11 +10,7 @@ let
   inherit (pkgs.stdenv.hostPlatform) isLinux isDarwin;
   agentDirectory = "${homeDirectory}/clawde/steward";
   settingsFile = "clawde/steward/cycle-settings.json";
-  idleMarkerName = "steward-operator-idle";
-  operatorIdleSeconds = 900;
-  removeIdleMarker = "${pkgs.coreutils}/bin/rm -f %t/${idleMarkerName}";
   machineLocalEntrypointOwner = "chise";
-  activatesDuringActiveUse = hostname == "rin";
 
   rebuild =
     import
@@ -33,8 +29,6 @@ let
       else
         "nixosConfigurations.${hostname}.config.system.build.toplevel";
     state_directory = "${agentDirectory}/state/cycle";
-    idle_marker_name = if isLinux then idleMarkerName else null;
-    operator_idle_required = !activatesDuringActiveUse;
     job_isolation = if isLinux then "systemd-scope" else "darwin-background";
     inbox_directory = "${agentDirectory}/inbox";
     nix_binary = "/run/current-system/sw/bin/nix";
@@ -44,7 +38,6 @@ let
   source = pkgs.runCommand "steward-cycle-source" { } ''
     mkdir -p $out
     cp ${./scripts}/*.py $out/
-    cp ${../continuous_integration_status.py} $out/continuous_integration_status.py
     cd $out && ${pkgs.python312}/bin/python3 -B -c "import steward_cycle"
   '';
 
@@ -52,7 +45,6 @@ let
     pkgs.git
     pkgs.openssh
     pkgs.coreutils
-    pkgs.gh
   ]
   ++ lib.optional isLinux pkgs.systemd;
   platformCommandDirectories = if isLinux then "/run/wrappers/bin" else "/usr/sbin:/usr/bin:/bin";
@@ -63,38 +55,11 @@ let
     exec ${pkgs.python312}/bin/python3 ${source}/steward_cycle.py "$@"
   '';
 
-  idleListenerConfiguration = pkgs.writeTextDir "hypr/hypridle.conf" ''
-    general {
-        ignore_dbus_inhibit = true
-        inhibit_sleep = 0
-    }
-
-    listener {
-        timeout = ${toString operatorIdleSeconds}
-        on-timeout = ${pkgs.coreutils}/bin/touch "$XDG_RUNTIME_DIR/${idleMarkerName}"
-        on-resume = ${pkgs.coreutils}/bin/rm -f "$XDG_RUNTIME_DIR/${idleMarkerName}"
-    }
-  '';
 in
 {
   home = {
     packages = [ stewardCycle ];
     file.${settingsFile}.text = builtins.toJSON settings;
-  };
-
-  systemd.user.services = lib.mkIf isLinux {
-    steward-operator-idle-marker = {
-      Unit.Description = "Operator idle marker that lets the steward cycle activate a validated system";
-      Service = {
-        Environment = "XDG_CONFIG_HOME=${idleListenerConfiguration}";
-        ExecStartPre = removeIdleMarker;
-        ExecStart = "${pkgs.hypridle}/bin/hypridle --quiet";
-        ExecStopPost = removeIdleMarker;
-        Restart = "always";
-        RestartSec = 30;
-      };
-      Install.WantedBy = [ "default.target" ];
-    };
   };
 
   clawde.agents.steward = {

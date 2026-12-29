@@ -1,7 +1,7 @@
 from cycle_commands import CommandRunner
 from cycle_configuration import CycleConfiguration
 from cycle_facts import CycleDecision, CycleFacts
-from cycle_jobs import launch_activation, launch_validation
+from cycle_jobs import launch_validation, request_rebuild
 from cycle_records import (
     current_timestamp,
     remove_record,
@@ -68,26 +68,16 @@ def push(repository: Repository, revision: str) -> str:
     return "pushed" if pushed.succeeded else f"push refused: {pushed.explanation}"
 
 
-def activate(
+def rebuild(
     configuration: CycleConfiguration,
     runner: CommandRunner,
     facts: CycleFacts,
     cycle_command: list[str],
 ) -> str:
-    write_record(
-        revision_record_path(configuration.activations_directory, facts.head),
-        {
-            "revision": facts.head,
-            "status": "running",
-            "toplevel": (facts.head_validation or {}).get("toplevel", ""),
-            "started": current_timestamp(),
-            "log": str(
-                revision_log_path(configuration.activations_directory, facts.head)
-            ),
-        },
-    )
-    launch_activation(configuration, runner, facts.head, cycle_command)
-    return "activation launched"
+    requested = request_rebuild(configuration, runner, facts.head, cycle_command)
+    if not requested.succeeded:
+        return f"rebuild refused: {requested.explanation}"
+    return requested.output.splitlines()[0] if requested.output else "rebuild requested"
 
 
 def execute(
@@ -110,7 +100,7 @@ def execute(
         ),
         "push": lambda: push(repository, facts.head),
         "push-entrypoint": lambda: push(entrypoint, facts.entrypoint_head),
-        "activate": lambda: activate(configuration, runner, facts, cycle_command),
+        "rebuild": lambda: rebuild(configuration, runner, facts, cycle_command),
     }
     action = actions.get(decision.action)
     return action() if action else ""

@@ -12,7 +12,6 @@ class EntrypointObservation:
     behind: int = 0
     ahead: int = 0
     commit_time: int = 0
-    activation_reads_working_tree: bool = True
 
     def as_facts(self) -> dict:
         return {
@@ -20,7 +19,6 @@ class EntrypointObservation:
             "entrypoint_settled": self.settled,
             "entrypoint_behind": self.behind,
             "entrypoint_ahead": self.ahead,
-            "activation_reads_working_tree": self.activation_reads_working_tree,
         }
 
 
@@ -47,5 +45,4 @@ def observe_entrypoint(
         behind=behind,
         ahead=ahead,
         commit_time=entrypoint.commit_time(head),
-        activation_reads_working_tree=False,
     )

@@ -75,15 +75,15 @@ def decide_rebase(facts: CycleFacts) -> CycleDecision:
 
 
 def decide_for_synchronized_head(facts: CycleFacts) -> CycleDecision:
+    if not facts.ahead:
+        return decide_for_entrypoint(facts)
     validation = facts.validation
     status = validation.get("status")
     if status == "red":
         return decide_after_red_build(facts, validation)
     if status != "green":
         return decide_validation(facts, validation)
-    if facts.ahead:
-        return decide_push(facts)
-    return decide_for_entrypoint(facts, validation)
+    return decide_push(facts)
 
 
 def decide_after_red_build(facts: CycleFacts, validation: dict) -> CycleDecision:

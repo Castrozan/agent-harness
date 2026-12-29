@@ -1,8 +1,8 @@
 ### Running it
 
-Commit first: untracked files are silently left out, and a submodule builds at its committed gitlink. A second `rebuild`
-replaces the running one, so never cancel a peer's. Leave remote rebuilds to stewards unless the task needs one. On
-NixOS it stashes tracked changes idle over a minute: look there for vanished edits.
+Push, run `rebuild` once, end your turn: you are messaged only if it fails, or with `--tell-me` also when live. Other
+machines take pushed commits by themselves. Untracked files are silently left out, and a submodule builds at its
+committed gitlink. On NixOS it stashes tracked changes idle over a minute: look there for vanished edits.
 
 ### When it did not land
 

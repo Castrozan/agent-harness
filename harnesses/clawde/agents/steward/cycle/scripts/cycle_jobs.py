@@ -3,15 +3,16 @@ import os
 import subprocess
 from pathlib import Path
 
-from cycle_commands import CommandRunner
+from cycle_commands import CommandResult, CommandRunner
 from cycle_configuration import SYSTEMD_SCOPE_ISOLATION, CycleConfiguration
-from cycle_records import revision_log_path
 
 VALIDATION_SCOPE_PREFIX = "steward-validate-"
-ACTIVATION_SCOPE_PREFIX = "steward-activation-"
+REBUILD_SCOPE_PREFIX = "steward-rebuild-"
 QUERY_TIMEOUT_SECONDS = 15
 REBUILD_EXECUTABLE_SUFFIX = "-rebuild/bin/rebuild"
-REBUILD_FOREGROUND_FLAG = "--foreground"
+REBUILD_IF_NEW_FLAG = "--if-new"
+PACKAGE_BUILD_FLAG = "--build-packages"
+REBUILD_REQUEST_TIMEOUT_SECONDS = 60
 DARWIN_BACKGROUND_PRIORITY = ["taskpolicy", "-b"]
 
 
@@ -34,7 +35,6 @@ def active_systemd_scopes(runner: CommandRunner, directory: Path) -> tuple[str, 
             "--no-legend",
             "--plain",
             f"{VALIDATION_SCOPE_PREFIX}*",
-            f"{ACTIVATION_SCOPE_PREFIX}*",
         ],
         directory,
         QUERY_TIMEOUT_SECONDS,
@@ -127,17 +127,6 @@ def validation_command(
     return isolated_command(configuration, name, worker, cycle_command)
 
 
-def activation_command(
-    configuration: CycleConfiguration, revision: str, cycle_command: list[str]
-) -> list[str]:
-    rebuild = [configuration.rebuild_command, REBUILD_FOREGROUND_FLAG]
-    if configuration.entrypoint is not None:
-        pinned = configuration.pinned_repository_reference(revision)
-        rebuild = [*rebuild, "--override-input", "dotfiles", pinned]
-    name = job_name(ACTIVATION_SCOPE_PREFIX, revision)
-    return isolated_command(configuration, name, rebuild, cycle_command)
-
-
 def launch_validation(
     configuration: CycleConfiguration,
     runner: CommandRunner,
@@ -152,16 +141,21 @@ def launch_validation(
     )
 
 
-def launch_activation(
+def request_rebuild(
     configuration: CycleConfiguration,
     runner: CommandRunner,
     revision: str,
     cycle_command: list[str],
-) -> None:
-    runner.launch_detached(
-        activation_command(configuration, revision, cycle_command),
+) -> CommandResult:
+    return runner.run(
+        isolated_command(
+            configuration,
+            job_name(REBUILD_SCOPE_PREFIX, revision),
+            [configuration.rebuild_command, REBUILD_IF_NEW_FLAG],
+            cycle_command,
+        ),
         configuration.state_directory,
-        revision_log_path(configuration.activations_directory, revision),
+        REBUILD_REQUEST_TIMEOUT_SECONDS,
     )
 
 
@@ -180,5 +174,6 @@ def rebuild_running(runner: CommandRunner, directory: Path) -> bool:
     return any(
         is_rebuild_executable(argument)
         for line in result.output.splitlines()
+        if PACKAGE_BUILD_FLAG not in line
         for argument in line.split()[:2]
     )

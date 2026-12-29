@@ -3,7 +3,6 @@ let
   boundedSliceName = "background-steward";
   boundedScopeNamePrefixes = [
     "steward-validate"
-    "steward-activation"
   ];
 in
 {

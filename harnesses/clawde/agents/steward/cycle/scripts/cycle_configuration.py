@@ -23,8 +23,6 @@ class CycleConfiguration:
     entrypoint: Path | None
     configuration_attribute: str
     state_directory: Path
-    idle_marker: Path | None
-    operator_idle_required: bool
     job_isolation: str
     inbox_directory: Path
     nix_binary: str
@@ -34,14 +32,6 @@ class CycleConfiguration:
     @property
     def validations_directory(self) -> Path:
         return self.state_directory / "validations"
-
-    @property
-    def activations_directory(self) -> Path:
-        return self.state_directory / "activations"
-
-    @property
-    def continuous_integration_directory(self) -> Path:
-        return self.state_directory / "continuous-integration"
 
     @property
     def attention_file(self) -> Path:
@@ -83,20 +73,13 @@ class CycleConfiguration:
         )
 
     @classmethod
-    def from_settings(
-        cls, settings_path: Path, environment: dict, dry_run: bool
-    ) -> "CycleConfiguration":
+    def from_settings(cls, settings_path: Path, dry_run: bool) -> "CycleConfiguration":
         settings = json.loads(settings_path.read_text())
-        idle_marker_name = settings["idle_marker_name"]
         return cls(
             repository=Path(settings["repository"]),
             entrypoint=present_entrypoint(settings["entrypoint"]),
             configuration_attribute=settings["configuration_attribute"],
             state_directory=Path(settings["state_directory"]),
-            idle_marker=Path(environment["XDG_RUNTIME_DIR"]) / idle_marker_name
-            if idle_marker_name
-            else None,
-            operator_idle_required=settings["operator_idle_required"],
             job_isolation=settings["job_isolation"],
             inbox_directory=Path(settings["inbox_directory"]),
             nix_binary=settings["nix_binary"],

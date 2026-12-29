@@ -18,16 +18,13 @@ class CycleFacts:
     head_validation: dict | None
     recorded_rebase_conflict: dict | None = None
     unpublished_submodule_pins: tuple[str, ...] = ()
-    continuous_integration: dict | None = None
-    live_toplevel: str = ""
-    head_activation: dict | None = None
-    operator_idle: bool = False
     rebuild_running: bool = False
+    failed_rebuild: dict | None = None
+    failed_packages: dict | None = None
     entrypoint_head: str = ""
     entrypoint_settled: bool = False
     entrypoint_behind: int = 0
     entrypoint_ahead: int = 0
-    activation_reads_working_tree: bool = False
     unread_local_messages: tuple[str, ...] = ()
     synchronization_pending_seconds: float = 0
 
