@@ -24,6 +24,7 @@ KEY_READ_BYTES = 16
 INLINE_IMAGE_TERMINALS = ("WezTerm", "iTerm.app")
 KITTY_CHUNK_BYTES = 4096
 KITTY_DELETE_IMAGES = "\x1b_Ga=d,d=A,q=2\x1b\\"
+KITTY_DISPLAY_KEYS = "a=T,f=100,C=1,q=2,"
 NO_MATCH_NOTICE = "no declared model matched the benchmark data"
 CHART_UNAVAILABLE_NOTICE = (
     "Chart unavailable: the terminal reports no pixel size or rsvg-convert failed."
@@ -66,11 +67,10 @@ def kitty_image_escape(payload: str) -> str:
         payload[start : start + KITTY_CHUNK_BYTES]
         for start in range(0, len(payload), KITTY_CHUNK_BYTES)
     ]
-    first, *rest = chunks
-    keys = ["a=T,f=100,C=1,q=2"] + [""] * len(rest)
+    last = len(chunks) - 1
     return KITTY_DELETE_IMAGES + "".join(
-        f"\x1b_G{key}{',' if key else ''}m={int(index < len(chunks) - 1)};{chunk}\x1b\\"
-        for index, (key, chunk) in enumerate(zip(keys, [first, *rest]))
+        f"\x1b_G{KITTY_DISPLAY_KEYS if index == 0 else ''}m={int(index < last)};{chunk}\x1b\\"
+        for index, chunk in enumerate(chunks)
     )
 
 
