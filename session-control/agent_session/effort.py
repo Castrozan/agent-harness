@@ -46,10 +46,10 @@ def _environment_value(name: str) -> str:
     return value
 
 
-def _codex_effort() -> str:
+def _codex_turn_context() -> dict:
     session_identifier = _environment_value("CODEX_THREAD_ID")
     sessions = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "sessions"
-    effort = None
+    turn_context = {}
     for rollout_path in sessions.rglob(f"rollout-*-{session_identifier}.jsonl"):
         with rollout_path.open(encoding="utf-8") as rollout_file:
             for line in rollout_file:
@@ -57,10 +57,10 @@ def _codex_effort() -> str:
                     continue
                 record = json.loads(line)
                 if record.get("type") == "turn_context":
-                    effort = record["payload"].get("effort")
-    if not effort:
-        raise EffortUnavailable("Codex has recorded no effort for this session.")
-    return effort
+                    turn_context = record["payload"]
+    if not turn_context.get("effort") or not turn_context.get("model"):
+        raise EffortUnavailable("Codex has recorded no model and effort for this session.")
+    return turn_context
 
 
 def _opencode_request(method: str, path: str, body: dict | None = None) -> dict:
@@ -127,7 +127,7 @@ def current_effort(harness_name: str) -> str:
     if harness_name == "claude":
         return _environment_value("CLAUDE_EFFORT")
     if harness_name == "codex":
-        return _codex_effort()
+        return _codex_turn_context()["effort"]
     if harness_name == "pi":
         return _environment_value("PI_REASONING_LEVEL")
     return _opencode_effort()
@@ -157,7 +157,13 @@ def command_at_effort(program: str, words: list[str], level: str) -> list[str]:
     if program == "claude":
         return [*_without_option(words, "--effort"), "--effort", level]
     if program == "codex":
-        return [*words, "-c", f"model_reasoning_effort={level}"]
+        return [
+            *words,
+            "-m",
+            _codex_turn_context()["model"],
+            "-c",
+            f"model_reasoning_effort={level}",
+        ]
     if program == "pi":
         return [*_without_option(words, "--thinking"), "--thinking", level]
     raise EffortUnavailable(f"{program} cannot change its effort.")

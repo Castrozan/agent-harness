@@ -66,7 +66,7 @@ def restart_at_effort(
     _preflight(agent_response)
     agent = json.loads(agent_response)["result"]["agent"]
     session = agent.get("agent_session") or {}
-    if session.get("agent") != program or session.get("kind") != "id":
+    if session.get("agent") != program or not session.get("value"):
         raise EffortUnavailable(f"Herdr has no resumable {program} session for this pane.")
     command = [
         *run_after_exit_command,
