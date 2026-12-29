@@ -45,12 +45,30 @@ def paint_chart_page(layers: tuple[ChartLayer, ...], view: ChartView) -> bool:
     if png is None:
         return False
     payload = base64.b64encode(png).decode("ascii")
-    sys.stdout.write(
-        f"{CLEAR_SCREEN}\x1b]1337;File=inline=1;size={len(png)};"
-        f"doNotMoveCursor=1:{payload}\x07"
-    )
+    sys.stdout.write(f"{CLEAR_SCREEN}{image_escape(png, payload)}")
     sys.stdout.flush()
     return True
+
+
+def image_escape(png: bytes, payload: str) -> str:
+    if os.environ.get("TERM_PROGRAM") in INLINE_IMAGE_TERMINALS:
+        return (
+            f"\x1b]1337;File=inline=1;size={len(png)};doNotMoveCursor=1:{payload}\x07"
+        )
+    return kitty_image_escape(payload)
+
+
+def kitty_image_escape(payload: str) -> str:
+    chunks = [
+        payload[start : start + KITTY_CHUNK_BYTES]
+        for start in range(0, len(payload), KITTY_CHUNK_BYTES)
+    ]
+    first, *rest = chunks
+    keys = ["a=T,f=100,C=1,q=2"] + [""] * len(rest)
+    return KITTY_DELETE_IMAGES + "".join(
+        f"\x1b_G{key}{',' if key else ''}m={int(index < len(chunks) - 1)};{chunk}\x1b\\"
+        for index, (key, chunk) in enumerate(zip(keys, [first, *rest]))
+    )
 
 
 def paint_notice_page(notice_line: str) -> bool:
