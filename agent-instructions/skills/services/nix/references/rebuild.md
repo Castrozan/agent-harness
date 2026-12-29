@@ -1,8 +1,8 @@
 ### Running it
 
 Push, run `rebuild` once, end your turn: a failure is messaged to you. Other machines take pushed commits once the
-dotfiles are quiet for 15 minutes. Slow builds, bumped inputs included, go live later. Untracked files are silently left out,
-and a submodule builds at its committed gitlink. NixOS stashes tracked changes idle over a minute.
+dotfiles are quiet for 15 minutes. Slow builds, bumped inputs included, go live later. Untracked files are silently left
+out, and a submodule builds at its committed gitlink. NixOS stashes tracked changes idle over a minute.
 
 ### When it did not land
 
