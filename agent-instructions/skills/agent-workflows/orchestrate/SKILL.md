@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Hand-hold sessions as Lucas's orchestrator, watching, directing and answering them until the goal is met. Only when he asks to orchestrate; to launch a session or hand off work, use agent-session.
+description: Hand-hold sessions as Lucas's orchestrator, watching, directing and answering them until the goal is met. Only when he asks to orchestrate or keep an eye on sessions; just launching one or handing off work is agent-session.
 ---
 
 ### Roles
