@@ -25,12 +25,6 @@ let
     inherit timeout;
     command = command event;
   };
-  rexResumeRegistration = {
-    type = "command";
-    matcher = ".*";
-    timeout = 5;
-    command = "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false --autostart=false >/dev/null 2>&1 || true'";
-  };
   stalledWaitWakeRegistration = {
     type = "command";
     asyncRewake = true;
@@ -55,7 +49,6 @@ in
   claudecode.hooks = {
     sessionStart = [
       ((registration "SessionStart" 5) // { matcher = ".*"; })
-      rexResumeRegistration
     ];
     beforeSubmitPrompt = [ (registration "UserPromptSubmit" 5) ];
     preToolUse = [ ((registration "PreToolUse" 10) // { matcher = ".*"; }) ];
