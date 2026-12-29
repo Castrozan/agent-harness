@@ -6,6 +6,8 @@ import os
 import sys
 import tempfile
 
+from unrun_changed_code import report_unrun_changed_code
+
 DISPATCHER_MODULE = "pre-tool-use-dispatcher"
 MODULE_DIRECTORIES = (
     "hooks/runtime",
@@ -124,6 +126,7 @@ def answer_to(dispatcher, dispatch, line: str) -> dict:
 def main() -> None:
     os.environ["XDG_STATE_HOME"] = tempfile.mkdtemp()
     sys.dont_write_bytecode = True
+    report_unrun_changed_code(sys.argv[1])
     add_module_directories(sys.argv[1])
     import hook_dispatch
 
