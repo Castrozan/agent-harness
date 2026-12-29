@@ -58,9 +58,7 @@ login | logout | mcp | plugin | app-server | remote-control | app | completion |
 			;;
 		-p | -p?* | --profile | --profile=*)
 			interactivePreferencesArguments=()
-			replayManagedDefaults=false
 			;;
-		-*) replayManagedDefaults=false ;;
 		esac
 	done
 	if [[ "$replayManagedDefaults" == true &&

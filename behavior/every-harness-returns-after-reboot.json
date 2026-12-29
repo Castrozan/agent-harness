@@ -1,0 +1,1 @@
+{"does":"Codex, OpenCode and Pi sessions in Rex panes come back with their conversations after a reboot, as Claude's do, whatever options they were started with.","paths":["harnesses/codex/scripts/codex","hooks/runtime/session-start/codex_rex_resume_handler.py","harnesses/opencode/scripts/rex-session.js","harnesses/opencode/scripts/launch_opencode.sh"]}
