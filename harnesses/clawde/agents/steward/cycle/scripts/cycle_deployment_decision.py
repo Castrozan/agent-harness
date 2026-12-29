@@ -35,10 +35,12 @@ def decide_for_entrypoint(facts: CycleFacts) -> CycleDecision:
 def decide_rebuild(facts: CycleFacts) -> CycleDecision:
     if facts.tracked_dirty:
         return wait("uncommitted edits would reach the rebuild")
-    return replace(
-        CycleDecision("rebuild", "every pushed commit goes live"),
-        attention=rebuild_attention(facts),
+    decision = (
+        wait("the dotfiles changed within the quiet window")
+        if facts.work_in_progress
+        else CycleDecision("rebuild", "the dotfiles are quiet, so they go live")
     )
+    return replace(decision, attention=rebuild_attention(facts))
 
 
 def rebuild_attention(facts: CycleFacts) -> dict | None:

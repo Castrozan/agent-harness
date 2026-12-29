@@ -1,1 +1,1 @@
-{"does":"Every machine's steward rebuilds whatever is pushed within minutes, also while the machine is in use, so no agent rebuilds another machine.","paths":["harnesses/clawde/agents/steward/cycle"]}
+{"does":"Each machine's steward rebuilds pushed changes by itself, also while Lucas uses the machine, but only once the dotfiles have had no changes for a while, never while they are being worked on.","paths":["harnesses/clawde/agents/steward/cycle"]}

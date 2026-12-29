@@ -1,7 +1,7 @@
 ### Maintenance cycle
 
-`steward-cycle` runs every five minutes: it fetches, rebases, builds and pushes local commits, and runs `rebuild` so
-that every pushed commit goes live here. It wakes you only when it records a failure in
+`steward-cycle` runs every five minutes: it fetches, rebases, builds and pushes local commits, and runs `rebuild` once
+the dotfiles have been quiet for 15 minutes. It wakes you only when it records a failure in
 `~/clawde/steward/state/cycle/attention.json`. Read that file and the log it names, fix only that cause, commit specific
 files and end the turn. Never push, rebuild, switch or build the system yourself.
 
