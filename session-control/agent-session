@@ -4,6 +4,7 @@ usage() {
 	cat <<'HELP'
 usage: agent-session launch NAME --brief FILE --model MODEL --effort LEVEL [--dir DIR] [--harness HARNESS] [--beside] [-- HARNESS-ARGS]
        agent-session restart     end and resume this session, prompted to continue
+       agent-session effort [LEVEL]   print this session's effort, or change it and keep the conversation
        agent-session compact     compact this session once the turn ends, then continue
        agent-session exit [--print-target]
 
@@ -11,6 +12,8 @@ launch opens a session that reads FILE and carries it out, and never takes the h
 NAME, or with --beside a pane at the right of yours. DIR defaults to this directory and HARNESS to claude. Choose MODEL and
 LEVEL from 'agent-api run model.map', the cheapest that can do the job. It prints the
 new pane's id, and a2a reaches the session once it has started.
+
+effort restarts Claude Code, Codex and Pi at LEVEL, prompted to continue, and switches OpenCode in place.
 HELP
 }
 
@@ -107,6 +110,13 @@ if [[ "${1:-}" == "launch" ]]; then
 	shift
 	launch_session "$@"
 	exit 0
+fi
+if [[ "${1:-}" == "effort" && "$#" -le 2 ]]; then
+	if [[ "$#" -eq 2 && -n "${CLAWDE_AGENT_NAME:-}" ]]; then
+		echo "Clawde-managed sessions must be relaunched by their wrapper." >&2
+		exit 1
+	fi
+	exec python3 -E -s -B "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/agent-session-effort.py" "${@:2}"
 fi
 if [[ "${1:-}" == "exit" && "${2:-}" == "--print-target" && "$#" -eq 2 ]]; then
 	operation="print-target"

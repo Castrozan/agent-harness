@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 OPENING_PROMPT_WORDS_BY_PROGRAM = {
     "claude": ("--",),
     "codex": ("--",),
     "grok": ("--",),
     "opencode": ("--prompt",),
+    "pi": (),
 }
 
 

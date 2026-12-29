@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from . import rex_block
 from .rex_program_rest import (
     submit_text_and_wait_until_program_works,

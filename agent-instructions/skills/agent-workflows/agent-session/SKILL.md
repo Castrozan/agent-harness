@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Launch, restart, compact or end a session. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
+description: Launch, restart, compact or end a session, or change your own effort. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
 ---
 
 ### Launching
@@ -9,6 +9,12 @@ Launch a session Lucas asks for through `agent-session`, with a brief that holds
 then leave it alone. For your own work use one only for another harness or machine, or a context it already holds;
 otherwise a subagent. Give each that edits code its own worktree, judge its artifact and not its report, and close only
 what you opened.
+
+### Changing effort
+
+When Lucas asks you to change your own effort, run `agent-session effort LEVEL` last: Claude Code, Codex and Pi restart
+into the same conversation, and OpenCode switches in place. Take the level you report from `agent-session effort`. Never
+type `/effort` in Claude Code, since it also changes the default of every new session.
 
 ### Ending
 

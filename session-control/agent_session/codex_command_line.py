@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 CODEX_OPTIONS_WITH_VALUES = frozenset(
     {
         "-a",

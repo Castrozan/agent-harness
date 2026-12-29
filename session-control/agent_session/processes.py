@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import subprocess
 
 PROCESS_LISTING_TIMEOUT_SECONDS = 10

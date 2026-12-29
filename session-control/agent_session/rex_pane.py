@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import json
 import os
 import subprocess
@@ -6,6 +8,7 @@ import time
 
 from . import rex_block
 from .codex_command_line import codex_session_identifier_from_command_words
+from .effort import command_at_effort, continuation_prompt
 from .processes import process_lineage
 from .rex_pane_presentation import present_as, presentation_in_active_window
 from .rex_program_rest import root_program_state
@@ -72,8 +75,10 @@ def _resume_record(block_identifier: str, caller_lineage: set[int]) -> dict:
     return resume_record
 
 
-def _continuing_resume_command(resume_record: dict) -> list[str]:
-    resume_command = resume_command_opening_with(resume_record, CONTINUATION_PROMPT)
+def _continuing_resume_command(
+    resume_record: dict, prompt: str = CONTINUATION_PROMPT
+) -> list[str]:
+    resume_command = resume_command_opening_with(resume_record, prompt)
     if resume_command is None:
         raise PaneOperationRefused(
             f"agent-session cannot open {resume_record.get('program')} with the "
@@ -131,11 +136,24 @@ def compact(block_identifier: str) -> None:
     )
 
 
-def restart(block_identifier: str) -> None:
+def _restart(
+    block_identifier: str, level: str | None, run_after_exit_command: list[str]
+) -> None:
     caller_lineage = process_lineage(os.getpid())
     _enclosing_block_process(block_identifier, caller_lineage)
     resume_record = _resume_record(block_identifier, caller_lineage)
-    resume_command = _continuing_resume_command(resume_record)
+    if level is None:
+        resume_command = _continuing_resume_command(resume_record)
+    else:
+        resume_command = _continuing_resume_command(
+            {
+                **resume_record,
+                "command": command_at_effort(
+                    resume_record.get("program"), resume_record["command"], level
+                ),
+            },
+            continuation_prompt(level),
+        )
     _preflight_codex_session(resume_record)
     presentation = presentation_in_active_window(block_identifier)
     environment_entries = resume_record.get("env")
@@ -143,12 +161,12 @@ def restart(block_identifier: str) -> None:
         block_identifier,
         resume_record.get("cwd"),
         environment_entries if isinstance(environment_entries, list) else [],
-        _own_command_line(
-            "run-after-exit",
+        [
+            *run_after_exit_command,
             str(resume_record["owner"]["pid"]),
             "--",
             *resume_command,
-        ),
+        ],
     )
     try:
         present_as(presentation, replacement_block_identifier)
@@ -156,6 +174,16 @@ def restart(block_identifier: str) -> None:
     except (rex_block.RexCommandFailed, OSError, subprocess.SubprocessError):
         rex_block.close_block(replacement_block_identifier)
         raise
+
+
+def restart(block_identifier: str) -> None:
+    _restart(block_identifier, None, _own_command_line("run-after-exit"))
+
+
+def restart_at_effort(
+    block_identifier: str, level: str, run_after_exit_command: list[str]
+) -> None:
+    _restart(block_identifier, level, run_after_exit_command)
 
 
 def _process_is_running(process_identifier: int) -> bool:
