@@ -5,7 +5,7 @@ nativeTerminalArguments=()
 folderScopeArguments=()
 codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
 unset CODEX_SESSION_SOCKET_PATH
-unset CODEX_REX_AUTORESTORE
+unset CODEX_REX_AUTORESTORE CODEX_REX_RESUME_CREDENTIAL
 case "$#:${1:-}" in
 1:--help | 1:-h | 1:--version | 1:-V) exec "$CODEX_LAUNCHER_BINARY" "$@" ;;
 esac
@@ -68,6 +68,7 @@ login | logout | mcp | plugin | app-server | remote-control | app | completion |
 		codexLaunchExecutable="$CODEX_LAUNCHER_BINARY"
 		nativeTerminalArguments=(--no-daemon)
 		export CODEX_REX_AUTORESTORE=1
+		export CODEX_REX_RESUME_CREDENTIAL="$OSC7577_TOKEN"
 		if [[ -n "${CODEX_LAUNCHER_REX_RESUME_EXECUTABLE:-}" ]]; then
 			nativeTerminalArguments+=(--config "hooks.SessionStart=[{hooks=[{type='command',command='${CODEX_LAUNCHER_REX_RESUME_EXECUTABLE} --session-start',timeout=5}]}]")
 		fi

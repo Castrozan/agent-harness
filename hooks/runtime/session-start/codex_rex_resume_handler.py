@@ -20,7 +20,7 @@ from herdr_pane_client import belongs_to_a_subagent
 
 def resume_environment() -> tuple[str, str] | None:
     block = os.environ.get("REX_BLOCK")
-    token = os.environ.get("OSC7577_TOKEN")
+    token = os.environ.get("CODEX_REX_RESUME_CREDENTIAL")
     if block and token:
         return block, token
     return None
