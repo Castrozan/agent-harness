@@ -36,6 +36,7 @@ def _before_tool(hook_input: dict) -> None:
         hook_input,
         ("uncommitted_dotfiles_write_gate_handler", None),
         ("mark_clean_dotfiles_before_edit_handler", "Write|Edit"),
+        ("prohibited_command_guard_handler", None),
     )
     if outcome.decision != "deny":
         _outcome(hook_input, ("open_shell_window_handler", "Bash"))
