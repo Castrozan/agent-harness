@@ -1,9 +1,8 @@
 ### Running it
 
-Push, run `rebuild` once, end your turn: you are messaged only if it fails, or with `--tell-me` also when live. Other
-machines take pushed commits by themselves. A bumped input goes live later, once built: see `rebuild status`. Untracked
-files are silently left out, and a submodule builds at its committed gitlink. On NixOS it stashes tracked changes idle
-over a minute: look there for vanished edits.
+Push, run `rebuild` once, end your turn: a failure is messaged to you. Other machines take pushed commits by themselves.
+A bumped input goes live later, once built. Untracked files are silently left out, and a submodule builds at its
+committed gitlink. NixOS stashes tracked changes idle over a minute.
 
 ### When it did not land
 
