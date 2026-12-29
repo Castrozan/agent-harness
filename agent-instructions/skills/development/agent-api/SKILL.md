@@ -5,8 +5,7 @@ description: Get voices, images, films, transcripts, downloads, web pages and co
 
 ### Capabilities
 
-`agent-api discover` lists what it can get: `inspect` one before you `run` it. A configured account is not permission to
-spend.
+`agent-api --help` lists what it can get, each with a call to copy. A configured account is not permission to spend.
 
 For work bigger than one file, such as a full film, run `toolbox.guide` first: it names the workspace and where to start
 in it.
