@@ -55,6 +55,7 @@ in
   claudecode.hooks = {
     sessionStart = [
       ((registration "SessionStart" 5) // { matcher = ".*"; })
+      rexResumeRegistration
     ];
     beforeSubmitPrompt = [ (registration "UserPromptSubmit" 5) ];
     preToolUse = [ ((registration "PreToolUse" 10) // { matcher = ".*"; }) ];
