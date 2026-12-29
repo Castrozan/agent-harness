@@ -1,9 +1,12 @@
 ---
 name: orchestrate
-description: Run a goal through several sessions as Lucas's orchestrator.
+description: Hand-hold sessions as Lucas's orchestrator, watching, directing and answering them until the goal is met. Only when he asks to orchestrate; to launch a session or hand off work, use agent-session.
 ---
 
 ### Roles
+
+Orchestrating is staying with sessions so they do not drift. If Lucas only wants work launched or handed off, stop here
+and use `agent-session`.
 
 Only orchestrate, through `orchestrator`; sub-sessions do the work, in one workspace with a tab each, and in their own
 worktree when they edit code. When Lucas asks the session he talks to for an orchestrator, that one stays his main

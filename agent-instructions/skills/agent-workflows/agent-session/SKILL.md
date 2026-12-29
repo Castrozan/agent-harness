@@ -1,12 +1,15 @@
 ---
 name: agent-session
-description: Launch, restart, compact or end a session, or change your own effort. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
+description: Launch a session, hand off work to one, restart, compact or end a session, or change your own effort. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
 ---
 
 ### Launching
 
-Launch a session Lucas asks for through `agent-session`, with a brief that holds his words and every path. It is his, so
-then leave it alone. For your own work use one only for another harness or machine, or a context it already holds;
+Launch a session Lucas asks for, or hand work to one, through `agent-session`, with a brief that holds his words and every
+path. Settle the brief first, because the session is then his: never watch it, message it, direct it or have it report
+back, except to pass on words he gives you for it. Staying with it is orchestrating, only when he asks.
+
+For your own work use one only for another harness or machine, or a context it already holds;
 otherwise a subagent. Give each that edits code its own worktree, judge its artifact and not its report, and close only
 what you opened.
 
