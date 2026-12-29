@@ -69,7 +69,15 @@ launch_session() {
 	brief="$(cd "$(dirname "$brief")" && pwd)/$(basename "$brief")"
 	case "$harness" in
 	codex) set -- ${model:+-m "$model"} ${effort:+-c "model_reasoning_effort=$effort"} "$@" ;;
-	opencode) set -- ${model:+--model "$model${effort:+#$effort}"} "$@" ;;
+	opencode)
+		if [[ -n "$model" ]]; then
+			local request session
+			request="$(jq -n --arg model "$model" --arg effort "$effort" --arg directory "$directory" \
+				'{location: {$directory}, model: ({providerID: ($model | split("/")[0]), id: ($model | split("/")[1:] | join("/"))} + if $effort == "" then {} else {variant: $effort} end)}')"
+			session="$(opencode api post /api/session --data "$request" | jq -er .data.id)"
+			set -- --session "$session" "$@"
+		fi
+		;;
 	pi) set -- ${model:+--model "$model"} ${effort:+--thinking "$effort"} "$@" ;;
 	*) set -- ${model:+--model "$model"} ${effort:+--effort "$effort"} "$@" ;;
 	esac
