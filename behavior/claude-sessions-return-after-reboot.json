@@ -1,0 +1,1 @@
+{"does":"Claude sessions in Rex panes come back with their conversations after a reboot, because each session's start registers it with Rex from a shell-run hook.","paths":["agent-instructions/rulesync/hooks/source.nix"]}
