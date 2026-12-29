@@ -12,9 +12,9 @@ what you opened.
 
 ### Ending
 
-When Lucas dismisses you, in any words, run `agent-session exit` and say a short goodbye. A goodbye alone leaves the
-session open, and `EndConversation` is not for this. Asking whether you are done, or dismissing something else, is not
-a dismissal.
+When Lucas dismisses you, in any words, say a short goodbye, then run `agent-session exit` last, since it can close the
+pane at once. A goodbye alone leaves the session open, and `EndConversation` is not for this. Asking whether you are
+done, or dismissing something else, is not a dismissal.
 
 `agent-session` acts on your own pane once your turn ends, so save what you need first. Restart and compact resume you
 with a prompt, even when compaction failed. Clawde-managed sessions refuse; never force them with signals.
