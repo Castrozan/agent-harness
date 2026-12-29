@@ -21,6 +21,9 @@ HIDE_CURSOR = "\x1b[?25l"
 SHOW_CURSOR = "\x1b[?25h"
 CLOSE_HINT = "q or esc: close"
 KEY_READ_BYTES = 16
+INLINE_IMAGE_TERMINALS = ("WezTerm", "iTerm.app")
+KITTY_CHUNK_BYTES = 4096
+KITTY_DELETE_IMAGES = "\x1b_Ga=d,d=A,q=2\x1b\\"
 NO_MATCH_NOTICE = "no declared model matched the benchmark data"
 CHART_UNAVAILABLE_NOTICE = (
     "Chart unavailable: the terminal reports no pixel size or rsvg-convert failed."
