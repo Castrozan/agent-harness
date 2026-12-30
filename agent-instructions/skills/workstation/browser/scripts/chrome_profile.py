@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import struct
 import subprocess
 import sys
@@ -7,6 +8,7 @@ import uuid
 from pathlib import Path
 
 CHROME_GLOBAL = Path.home() / ".config/chrome-global"
+PROCESS_SCRIPT = Path(__file__).with_name("chrome_process.js")
 SESSION_HEADER = struct.pack("<4sI", b"SNSS", 3)
 SET_TAB_WINDOW = 0
 MAX_SESSION_BYTES = 32 * 1024 * 1024
@@ -42,27 +44,33 @@ def window_assignments(session):
             yield struct.unpack("<ii", payload)
 
 
-def automate(script, *arguments):
+def real_chrome_process():
+    try:
+        owner = os.readlink(CHROME_GLOBAL / "SingletonLock").rpartition("-")[2]
+        os.kill(int(owner), 0)
+    except OSError as error:
+        raise ValueError("Chrome Global is closed") from error
+    return owner
+
+
+def automate(operation, *details):
     result = subprocess.run(
-        ["/usr/bin/osascript", "-l", "JavaScript", "-", *arguments],
-        input=script,
+        [
+            "/usr/bin/osascript",
+            "-l",
+            "JavaScript",
+            str(PROCESS_SCRIPT),
+            operation,
+            real_chrome_process(),
+            *map(str, details),
+        ],
         capture_output=True,
         text=True,
-        timeout=5,
+        timeout=10,
     )
     if result.returncode:
         raise ValueError(result.stderr.strip())
     return json.loads(result.stdout)
-
-
-def live_windows():
-    return automate("""
-        const chrome = Application("Google Chrome")
-        const windows = chrome.running() ? chrome.windows() : []
-        JSON.stringify(windows.filter(w => w.mode() === "normal").map(w => ({
-            id: Number(w.id()), tabs: w.tabs.id().map(Number)
-        })))
-    """)
 
 
 def verified_windows(windows, profiles):
@@ -70,39 +78,30 @@ def verified_windows(windows, profiles):
     for window in windows:
         identity = window["id"]
         owners = {
-            key: tab
+            key
             for key, pairs in sessions.items()
             for tab in window["tabs"]
             if (identity, tab) in pairs
         }
         if len(owners) == 1:
-            directory, witness = owners.popitem()
-            yield directory, identity, witness
+            yield owners.pop(), identity
 
 
-def open_tab(window, witness, marker):
-    return automate(
-        """
-        function run(args) {
-            const [windowID, witness, marker] = args
-            const chrome = Application("Google Chrome")
-            if (!chrome.running()) throw Error("Chrome closed")
-            const target = chrome.windows.byId(windowID)
-            if (target.mode() !== "normal" || !target.tabs.id().includes(witness))
-                throw Error("Window changed, check the profile again")
-            target.tabs.push(chrome.Tab({url: marker}))
-            return JSON.stringify(target.tabs.whose({url: marker}).id())
-        }
-    """,
-        str(window),
-        str(witness),
-        marker,
-    )
+def show_page(url):
+    windows = automate("list")
+    if not windows:
+        raise ValueError(f"Chrome has no window; run summon-chrome-global {url}")
+    window = windows[0]["id"]
+    tab = automate("open", window, url)
+    shown = next(entry for entry in automate("list") if entry["id"] == window)
+    if shown["active"] != tab:
+        raise ValueError(f"Tab {tab} opened in window {window} behind another tab")
+    return {"window": window, "tab": tab, "url": url}
 
 
 def inventory(profiles, windows):
     ordered = {}
-    for owner, window, _ in windows:
+    for owner, window in windows:
         ordered.setdefault(owner, []).append(window)
     for key in profiles:
         ordered.setdefault(key, [])
@@ -126,19 +125,17 @@ def select_profile(arguments, profiles):
 
 
 def create_task_tab(directory, windows):
-    for owner, window, witness in windows:
+    for owner, window in windows:
         if owner != directory:
             continue
         marker = f"about:blank#task-{uuid.uuid4().hex}"
         try:
-            tabs = open_tab(window, witness, marker)
-            if len(tabs) != 1:
-                raise ValueError("Could not confirm tab creation")
-        except (ValueError, subprocess.TimeoutExpired) as error:
+            tab = automate("open", window, marker)
+        except (ValueError, KeyError, OSError, subprocess.TimeoutExpired) as error:
             raise ValueError(
                 f"{error}. Check DevTools for {marker} before retrying."
             ) from error
-        return {"directory": owner, "window": window, "marker": marker, "tab": tabs[0]}
+        return {"directory": owner, "window": window, "marker": marker, "tab": tab}
     raise ValueError("No verified open window for this profile.")
 
 

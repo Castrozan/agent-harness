@@ -1,0 +1,85 @@
+ObjC.import("Foundation");
+ObjC.import("ScriptingBridge");
+
+const Descriptor = $.NSAppleEventDescriptor;
+const WAIT_FOR_REPLY = 3;
+const REPLY_SECONDS = 5;
+
+function fourCharacterCode(text) {
+  return [...text].reduce((code, character) => code * 256 + character.charCodeAt(0), 0);
+}
+
+function typeDescriptor(text) {
+  return Descriptor.descriptorWithTypeCode(fourCharacterCode(text));
+}
+
+function enumDescriptor(text) {
+  return Descriptor.descriptorWithEnumCode(fourCharacterCode(text));
+}
+
+function recordDescriptor(fields, recordType) {
+  const record = Descriptor.recordDescriptor;
+  for (const [key, value] of Object.entries(fields))
+    record.setDescriptorForKeyword(value, fourCharacterCode(key));
+  return recordType ? record.coerceToDescriptorType(fourCharacterCode(recordType)) : record;
+}
+
+function elements(owner, name) {
+  const collection = owner.valueForKey(name);
+  return Array.from({ length: collection.count }, (_, index) => collection.objectAtIndex(index));
+}
+
+function property(object, name) {
+  return ObjC.unwrap(object.valueForKey(name));
+}
+
+function listWindows(processIdentifier) {
+  const chrome = $.SBApplication.applicationWithProcessIdentifier(processIdentifier);
+  return elements(chrome, "windows")
+    .filter((window) => property(window, "mode") === "normal")
+    .map((window) => ({
+      id: Number(property(window, "id")),
+      active: Number(property(window.valueForKey("activeTab"), "id")),
+      tabs: elements(window, "tabs").map((tab) => Number(property(tab, "id"))),
+    }));
+}
+
+function openTab(processIdentifier, windowIdentifier, url) {
+  const window = recordDescriptor(
+    {
+      want: typeDescriptor("cwin"),
+      form: enumDescriptor("ID  "),
+      seld: Descriptor.descriptorWithString(windowIdentifier),
+      from: Descriptor.nullDescriptor,
+    },
+    "obj ",
+  );
+  const event =
+    Descriptor.appleEventWithEventClassEventIDTargetDescriptorReturnIDTransactionID(
+      fourCharacterCode("core"),
+      fourCharacterCode("crel"),
+      Descriptor.descriptorWithProcessIdentifier(processIdentifier),
+      -1,
+      0,
+    );
+  event.setParamDescriptorForKeyword(typeDescriptor("CrTb"), fourCharacterCode("kocl"));
+  event.setParamDescriptorForKeyword(
+    recordDescriptor({ kobj: window, kpos: enumDescriptor("end ") }, "insl"),
+    fourCharacterCode("insh"),
+  );
+  event.setParamDescriptorForKeyword(
+    recordDescriptor({ "URL ": Descriptor.descriptorWithString(url) }),
+    fourCharacterCode("prdt"),
+  );
+  const reply = event.sendEventWithOptionsTimeoutError(WAIT_FOR_REPLY, REPLY_SECONDS, Ref());
+  const tab = reply.paramDescriptorForKeyword(fourCharacterCode("----"));
+  if (tab.isNil()) throw new Error("Chrome did not create the tab");
+  return Number(
+    ObjC.unwrap(tab.descriptorForKeyword(fourCharacterCode("seld")).stringValue),
+  );
+}
+
+function run([operation, processIdentifier, ...details]) {
+  const actions = { list: listWindows, open: openTab };
+  return JSON.stringify(actions[operation](Number(processIdentifier), ...details));
+}
