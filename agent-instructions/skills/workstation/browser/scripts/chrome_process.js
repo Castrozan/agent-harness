@@ -50,13 +50,18 @@ function frontmostProcessIdentifier() {
   return $.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier;
 }
 
-function returnFocus(processIdentifier, userApplicationIdentifier) {
+function frontmostApplication() {
+  const application = Application("System Events").processes.whose({
+    unixId: frontmostProcessIdentifier(),
+  })[0];
+  return { application, processIdentifier: application.unixId() };
+}
+
+function returnFocus(processIdentifier, application) {
   const deadline = Date.now() + FOCUS_WATCH_MILLISECONDS;
   while (Date.now() < deadline) {
     if (frontmostProcessIdentifier() === processIdentifier) {
-      Application("System Events").processes.whose({
-        unixId: userApplicationIdentifier,
-      })[0].frontmost = true;
+      application.frontmost = true;
       return;
     }
     $.NSRunLoop.currentRunLoop.runUntilDate(
@@ -92,12 +97,12 @@ function openTab(processIdentifier, windowIdentifier, url) {
     recordDescriptor({ "URL ": Descriptor.descriptorWithString(url) }),
     fourCharacterCode("prdt"),
   );
-  const userApplicationIdentifier = frontmostProcessIdentifier();
+  const user = frontmostApplication();
   const reply = event.sendEventWithOptionsTimeoutError(WAIT_FOR_REPLY, REPLY_SECONDS, Ref());
   const tab = reply.paramDescriptorForKeyword(fourCharacterCode("----"));
   if (tab.isNil()) throw new Error("Chrome did not create the tab");
-  if (userApplicationIdentifier !== processIdentifier)
-    returnFocus(processIdentifier, userApplicationIdentifier);
+  if (user.processIdentifier !== processIdentifier)
+    returnFocus(processIdentifier, user.application);
   return Number(
     ObjC.unwrap(tab.descriptorForKeyword(fourCharacterCode("seld")).stringValue),
   );
