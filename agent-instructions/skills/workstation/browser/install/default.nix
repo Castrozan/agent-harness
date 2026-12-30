@@ -23,6 +23,7 @@ in
   inherit chromeDevtoolsCli;
   packages = [
     chromeDevtoolsCli
+    chromeDevtoolsCli.hiddenBrowser
     (pkgs.writeShellScriptBin "browser-task" ''
       exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ../scripts/browser_task.py} "$@"
     '')

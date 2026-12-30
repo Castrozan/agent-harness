@@ -1,0 +1,1 @@
+{"does":"All agents work in one shared hidden browser instead of starting one each, so browsers do not take the machine's resources. It quits when nobody uses it.","paths":["agent-instructions/skills/workstation/browser/scripts/browser_task.py","agent-instructions/skills/development/ui/scripts/ui_look.py"]}
