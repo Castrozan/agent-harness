@@ -1,9 +1,11 @@
-ObjC.import("Foundation");
+ObjC.import("AppKit");
 ObjC.import("ScriptingBridge");
 
 const Descriptor = $.NSAppleEventDescriptor;
 const WAIT_FOR_REPLY = 3;
-const REPLY_SECONDS = 5;
+const REPLY_SECONDS = 15;
+const FOCUS_WATCH_MILLISECONDS = 1500;
+const POLL_INTERVAL_SECONDS = 0.01;
 
 function fourCharacterCode(text) {
   return [...text].reduce((code, character) => code * 256 + character.charCodeAt(0), 0);
@@ -44,6 +46,25 @@ function listWindows(processIdentifier) {
     }));
 }
 
+function frontmostProcessIdentifier() {
+  return $.NSWorkspace.sharedWorkspace.frontmostApplication.processIdentifier;
+}
+
+function returnFocus(processIdentifier, userApplicationIdentifier) {
+  const deadline = Date.now() + FOCUS_WATCH_MILLISECONDS;
+  while (Date.now() < deadline) {
+    if (frontmostProcessIdentifier() === processIdentifier) {
+      Application("System Events").processes.whose({
+        unixId: userApplicationIdentifier,
+      })[0].frontmost = true;
+      return;
+    }
+    $.NSRunLoop.currentRunLoop.runUntilDate(
+      $.NSDate.dateWithTimeIntervalSinceNow(POLL_INTERVAL_SECONDS),
+    );
+  }
+}
+
 function openTab(processIdentifier, windowIdentifier, url) {
   const window = recordDescriptor(
     {
@@ -71,9 +92,12 @@ function openTab(processIdentifier, windowIdentifier, url) {
     recordDescriptor({ "URL ": Descriptor.descriptorWithString(url) }),
     fourCharacterCode("prdt"),
   );
+  const userApplicationIdentifier = frontmostProcessIdentifier();
   const reply = event.sendEventWithOptionsTimeoutError(WAIT_FOR_REPLY, REPLY_SECONDS, Ref());
   const tab = reply.paramDescriptorForKeyword(fourCharacterCode("----"));
   if (tab.isNil()) throw new Error("Chrome did not create the tab");
+  if (userApplicationIdentifier !== processIdentifier)
+    returnFocus(processIdentifier, userApplicationIdentifier);
   return Number(
     ObjC.unwrap(tab.descriptorForKeyword(fourCharacterCode("seld")).stringValue),
   );

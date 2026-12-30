@@ -66,7 +66,7 @@ def automate(operation, *details):
         ],
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=30,
     )
     if result.returncode:
         raise ValueError(result.stderr.strip())

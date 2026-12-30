@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def invoke(arguments):
-    result = subprocess.run(arguments, text=True, capture_output=True, timeout=40)
+    result = subprocess.run(arguments, text=True, capture_output=True, timeout=150)
     output = result.stdout.strip()
     if result.returncode or output.startswith("Error:"):
         raise ValueError(result.stderr.strip() or output)
