@@ -41,7 +41,7 @@ let
   indexedSkillHints = {
     agent-api = " (sub-agents and swarms on any model or harness, voices, images, films, transcripts, downloads, compute)";
     deliver = " (goals, cron prompts)";
-    herdr = " (panes)";
+    herdr = " (chise's old panes)";
     process-design = " (agent pipelines)";
     ui = " (design screens)";
   };

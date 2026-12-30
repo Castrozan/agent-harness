@@ -1,5 +1,4 @@
 {
-  pkgs,
   lib,
   hostname,
   config,

@@ -1,12 +1,13 @@
 ---
 name: herdr
-description: Panes, tabs and agents on chise.
+description: Agents still in herdr on chise.
 ---
 
 ### Working
 
-Only chise runs herdr; the Macs run Rex. Unrelated work goes in a new tab, without moving the human's view. Prompt an
-agent only once it is idle, since earlier text sits unsubmitted.
+Every machine runs its sessions in Rex, chise through brex: use the `rex` skill for panes, tabs and new agents. herdr
+stays on chise as the way back until Lucas drops it, so touch it only for a session `herdr agent list` still shows, and
+start nothing new there. Prompt an agent only once it is idle, since earlier text sits unsent.
 
 ### Traps
 
