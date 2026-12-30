@@ -18,9 +18,9 @@ own graphics flags starts `chromium`, never the installed Chrome, whose identity
 
 ### Chrome
 
-Open public pages with `browser-task --headless`, in your own tabs of the shared browser, with separate logins. For the user's session, or sites that detect
-bots, use Chrome Global, their real browser, and stop if the profile's window is missing. Check the signed-in account
-before editing.
+Open public pages with `browser-task --headless`, in your own tabs of the shared browser, with separate logins. For the
+user's session, or sites that detect bots, use Chrome Global, their real browser, and stop if the profile's window is
+missing. Check the signed-in account before editing.
 
 Connecting presses Chrome's Allow prompt and closes its automation bar by itself: never ask the user to. Each new worker
 prompts again, so keep one per task and never add a debugging port. When connecting fails, reconnect once. Read

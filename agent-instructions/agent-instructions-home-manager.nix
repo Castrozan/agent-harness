@@ -2,7 +2,6 @@
   config,
   hostname ? "",
   inputs,
-  latest,
   pkgs,
   ...
 }:
@@ -11,10 +10,7 @@ let
     inherit pkgs;
   };
 
-  uiSkillInstall = import ./skills/development/ui/install {
-    inherit pkgs;
-    chromePackage = latest.google-chrome;
-  };
+  uiSkillInstall = import ./skills/development/ui/install { inherit pkgs; };
 
   subagentPin =
     role: key:

@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 from itertools import product
 from pathlib import Path
@@ -66,7 +67,7 @@ def named_state(text):
 def parse_arguments(arguments):
     parser = argparse.ArgumentParser(
         prog="ui-look",
-        description="Screenshot a web page at several widths in a private headless Chrome and measure "
+        description="Screenshot a web page at several widths in the shared hidden browser and measure "
         "sideways scroll, cut off text and WCAG A and AA violations.",
     )
     parser.add_argument("page", type=page_address, help="URL or path of an HTML file")
@@ -135,15 +136,22 @@ def look(browser, view, arguments, accessibility_rules):
         context.close()
 
 
+def hidden_browser_address():
+    lease = subprocess.run(
+        ["hidden-browser", "lease", str(os.getpid())], capture_output=True, text=True
+    )
+    if lease.returncode:
+        sys.exit(f"ui-look: {lease.stderr.strip()}")
+    return lease.stdout.strip()
+
+
 def main(arguments):
     arguments = parse_arguments(arguments)
     arguments.output = arguments.output.expanduser().resolve()
     arguments.output.mkdir(parents=True, exist_ok=True)
     accessibility_rules = Path(os.environ["UI_LOOK_AXE_SCRIPT"]).read_text()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
-            executable_path=os.environ["UI_LOOK_CHROME"]
-        )
+        browser = playwright.chromium.connect_over_cdp(hidden_browser_address())
         captures = product(
             [("start", ""), *arguments.state], arguments.widths, arguments.scheme
         )
