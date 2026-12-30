@@ -15,6 +15,12 @@ Avoid the generated look: big-number tiles, identical rounded cards, coloured ed
 headings, purple gradients, cream with serif and terracotta, near-black with one neon accent, monospace as costume,
 emoji as icons.
 
+### Share a canvas
+
+To shape a design with Lucas, draw it with Claude Code's `/design` tools, watch the canvas for his comments and give him
+its link. Read it again before every change and keep what he edited. Codex and OpenCode hand the canvas to a Claude
+session.
+
 ### Look before you finish
 
 Run `ui-look` on a page and open every screenshot, with each panel, form, empty, long and error state. Judge emphasis

@@ -192,7 +192,6 @@
       "Agent(claude)",
       "Agent(claude-code-guide)",
       "Agent(statusline-setup)",
-      "Artifact",
       "AskUserQuestion",
       "ReportFindings",
       "WebSearch"
