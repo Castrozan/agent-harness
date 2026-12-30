@@ -39,7 +39,7 @@ let
   ];
 
   indexedSkillHints = {
-    agent-api = " (voices, images, films, transcripts, downloads, compute)";
+    agent-api = " (sub-agents and swarms on any model or harness, voices, images, films, transcripts, downloads, compute)";
     deliver = " (goals, cron prompts)";
     herdr = " (panes)";
     process-design = " (agent pipelines)";
