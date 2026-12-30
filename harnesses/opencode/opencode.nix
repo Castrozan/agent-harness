@@ -21,8 +21,15 @@ let
         }
       );
 
+  signInAccounts = pkgs.writeShellScript "opencode-sign-in-accounts" ''
+    exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ./scripts/sign_in_accounts.py} ${opencode-unwrapped}/bin/opencode \
+      ${lib.escapeShellArg "first account=${opencodeGo.apiKeyFile}"} \
+      ${lib.escapeShellArg "second account=${opencodeGo.secondAccountApiKeyFile}"}
+  '';
+
   opencode-authenticated = pkgs.writeShellScriptBin "opencode" ''
     export OPENCODE_LAUNCHER_API_KEY_FILE=${lib.escapeShellArg opencodeGo.apiKeyFile}
+    export OPENCODE_LAUNCHER_SIGN_IN=${signInAccounts}
     export OPENCODE_LAUNCHER_BINARY=${opencode-unwrapped}/bin/opencode
     exec ${pkgs.bash}/bin/bash ${pkgs.liveCheckoutPath ./scripts/launch_authenticated_opencode.sh} "$@"
   '';

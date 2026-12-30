@@ -1,0 +1,1 @@
+{"does":"Both OpenCode accounts are signed in on every machine from agenix keys that never expire, with no manual login, also after a rebuild; the account switched to stays active.","paths":["harnesses/opencode/scripts/sign_in_accounts.py","harnesses/opencode/scripts/launch_authenticated_opencode.sh","harnesses/opencode/opencode.nix"]}

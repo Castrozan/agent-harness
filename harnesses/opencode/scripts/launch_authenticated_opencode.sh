@@ -10,6 +10,10 @@ if [[ -r "$opencodeApiKeyFile" ]]; then
 	export OPENCODE_API_KEY
 fi
 
+if [[ -x "${OPENCODE_LAUNCHER_SIGN_IN:-}" ]]; then
+	"$OPENCODE_LAUNCHER_SIGN_IN" || true
+fi
+
 for argument in "$@"; do
 	case "$argument" in
 	--server | --server=* | --standalone)
