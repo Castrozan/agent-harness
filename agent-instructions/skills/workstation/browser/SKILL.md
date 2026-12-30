@@ -20,5 +20,5 @@ bots, use Chrome Global, their real browser, and stop if the profile's window is
 before editing.
 
 Connecting presses Chrome's Allow prompt by itself: never ask the user to. Each new worker prompts again, so keep one
-per task and never add a debugging port. When connecting fails, reconnect once. Read `chrome-devtools` output even on exit zero. Long threads keep only visible nodes in the page, so
-collect them while scrolling.
+per task and never add a debugging port. When connecting fails, reconnect once. Read `chrome-devtools` output even on
+exit zero. Long threads keep only visible nodes in the page, so collect them while scrolling.
