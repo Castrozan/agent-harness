@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 import uuid
+from pathlib import Path
 
 
 def invoke(arguments):
@@ -54,9 +55,16 @@ def activate_page(run):
     return page
 
 
-def attached_page(run, profile):
+def attach_worker(run):
+    if "--auto-connect" in run(["chrome-devtools", "status"]):
+        return
+    run(["chrome-devtools", "connect"])
     if "--auto-connect" not in run(["chrome-devtools", "status"]):
-        raise ValueError("Connect to Chrome Global first")
+        raise ValueError("This session holds a headless worker; run chrome-devtools stop")
+
+
+def attached_page(run, profile):
+    attach_worker(run)
     if not json.loads(
         run(["chrome-devtools", "list_pages", "--output-format", "json"])
     )["pages"]:
@@ -76,7 +84,14 @@ def navigation_problem(output):
     return problem
 
 
+def page_address(page):
+    path = Path(page).expanduser()
+    return path.resolve().as_uri() if path.is_file() else page
+
+
 def open_task(arguments, run=invoke):
+    if arguments.show:
+        return run(["chrome-profile", "--show", arguments.url])
     if arguments.headless:
         page = headless_page(run)
     else:
@@ -106,9 +121,14 @@ def parse_arguments(arguments):
     )
     mode.add_argument(
         "--profile",
-        help="Use an already connected macOS Chrome Global profile by display name.",
+        help="Work in a macOS Chrome Global profile by display name, connecting by itself.",
     )
-    parser.add_argument("url")
+    mode.add_argument(
+        "--show",
+        action="store_true",
+        help="Show the user a page or file in their real Chrome, without connecting.",
+    )
+    parser.add_argument("url", type=page_address)
     return parser.parse_args(arguments)
 
 

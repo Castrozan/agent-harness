@@ -155,13 +155,21 @@ def main():
         metavar="DIRECTORY",
         help="Open by exact profile directory instead of display name.",
     )
+    selection.add_argument(
+        "--show",
+        metavar="URL",
+        help="Show the user a page in the frontmost window of their real Chrome.",
+    )
     arguments = parser.parse_args()
+    if arguments.show:
+        print(json.dumps(show_page(arguments.show)))
+        return
     profiles = json.loads((CHROME_GLOBAL / "Local State").read_text())["profile"][
         "info_cache"
     ]
     if any(Path(key).name != key or key in ("", "..", ".") for key in profiles):
         parser.error("Invalid Chrome profile directory")
-    windows = list(verified_windows(live_windows(), profiles))
+    windows = list(verified_windows(automate("list"), profiles))
     if (arguments.open, arguments.open_directory) == (None, None):
         print(json.dumps(inventory(profiles, windows)))
         return
