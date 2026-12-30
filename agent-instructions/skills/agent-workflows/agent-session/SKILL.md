@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Launch a session, sub-agents or a swarm on another model or harness such as DeepSeek or Codex, hand off work, restart, compact or end a session, or change your own effort. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
+description: Launch a session, hand off work, or run sub-agents or a swarm on another model or harness, such as DeepSeek or Codex, with the shell command `agent-api run agent.swarm --help`. Restart, compact or end a session, or change your own effort. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
 ---
 
 ### Launching
