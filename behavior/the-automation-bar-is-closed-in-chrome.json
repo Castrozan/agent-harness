@@ -1,0 +1,1 @@
+{"does":"Whenever an agent connects to Lucas's Chrome, it closes the bar saying Chrome is being controlled by automated test software, by pressing its X.","paths":["agent-instructions/skills/workstation/browser/scripts/browser_task.py"]}

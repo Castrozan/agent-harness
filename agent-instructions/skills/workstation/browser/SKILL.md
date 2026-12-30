@@ -19,6 +19,7 @@ Open public pages headless through `browser-task`, with separate logins. For the
 bots, use Chrome Global, their real browser, and stop if the profile's window is missing. Check the signed-in account
 before editing.
 
-Connecting presses Chrome's Allow prompt by itself: never ask the user to. Each new worker prompts again, so keep one
-per task and never add a debugging port. When connecting fails, reconnect once. Read `chrome-devtools` output even on
-exit zero. Long threads keep only visible nodes in the page, so collect them while scrolling.
+Connecting presses Chrome's Allow prompt and closes its automation bar by itself: never ask the user to. Each new worker
+prompts again, so keep one per task and never add a debugging port. When connecting fails, reconnect once. Read
+`chrome-devtools` output even on exit zero. Long threads keep only visible nodes in the page, so collect them while
+scrolling.
