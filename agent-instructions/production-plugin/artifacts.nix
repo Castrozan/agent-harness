@@ -13,6 +13,9 @@ let
   projection = import ../instruction-projection.nix { inherit pkgs; };
   chromeDevtoolsCli = import ../../../tools/chrome-devtools-toolkit/chrome-devtools-cli.nix {
     inherit pkgs chromePackage;
+    headlessChromePackage =
+      import ../../../machine-configuration/browsers/chrome/hidden-browser-package.nix
+        { inherit pkgs chromePackage; };
     homeDir = homeDirectory;
     nodejs = pkgs.nodejs_22;
   };
