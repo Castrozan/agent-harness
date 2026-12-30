@@ -42,7 +42,7 @@ in
     "nix"
     "deep-work"
     "workspace"
-    (if pkgs.stdenv.hostPlatform.isDarwin then "rex" else "herdr")
+    "rex"
     "agent-session"
   ];
 

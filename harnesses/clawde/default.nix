@@ -3,7 +3,7 @@
   imports = [
     inputs.clawde.homeManagerModules.default
     ./peer-transport/a2a-home-manager.nix
-    ./peer-transport/herdr-service-consumer.nix
+    ./peer-transport/rex-service-consumer.nix
     ./wiring.nix
     ./agent-enable.nix
     ./harnesses

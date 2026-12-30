@@ -2,8 +2,8 @@
 {
   config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     systemd.user.services.clawde.Unit = {
-      Wants = [ "herdr.service" ];
-      After = [ "herdr.service" ];
+      Wants = [ "rex.service" ];
+      After = [ "rex.service" ];
     };
   };
 }
