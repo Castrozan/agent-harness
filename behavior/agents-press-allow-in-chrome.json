@@ -1,1 +1,1 @@
-{"does":"Agents press Chrome's Allow prompt for remote debugging themselves, on every connection. Lucas never has to allow it by hand.","paths":["agent-instructions/skills/workstation/browser/scripts/browser_task.py"]}
+{"does":"Agents press Chrome's Allow prompt for remote debugging themselves, on every connection. The user never has to allow it by hand.","paths":["agent-instructions/skills/workstation/browser/scripts/browser_task.py"]}
