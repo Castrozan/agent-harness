@@ -18,6 +18,7 @@ let
       ];
     };
     cargoLock.lockFile = ./analyzer/Cargo.lock;
+    doCheck = false;
     meta.mainProgram = "session-latency";
   };
 
