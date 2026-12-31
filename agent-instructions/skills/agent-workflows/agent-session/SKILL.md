@@ -24,11 +24,10 @@ type `/effort` in Claude Code, since it also changes the default of every new se
 
 ### Moving
 
-When Lucas asks you to run somewhere else, run `agent-session move HOST`, `HOST:DIR` or `DIR` last, since it ends you
-here and continues this conversation there. Read `agent-session --help` first for what travels. Before it, commit what
-is yours, let your subagents and background jobs finish, and write down where any job that must outlive you runs, since
-the rest end with you. It moves only the session that runs it. If it refuses, fix what it names; never copy a transcript
-by hand.
+When Lucas asks you to run somewhere else, run `agent-session move HOST`, `HOST:DIR` or `DIR` last, after reading what
+travels in `agent-session --help`. It ends you here and continues this conversation there; a slow link takes minutes, so
+end your turn and never stop it. First commit what is yours and let your subagents and background jobs finish, since
+they end with you. If it refuses, fix what it names; never copy a transcript by hand.
 
 ### Ending
 
