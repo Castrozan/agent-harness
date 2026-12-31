@@ -3,6 +3,7 @@ import gc
 import importlib
 import io
 import os
+import re
 import selectors
 import signal
 import socket
@@ -48,6 +49,8 @@ class WarmHookServer:
         }
         self.live_files = _live_files()
         _load_every_live_module()
+        self.known_patterns = None
+        self._learn_patterns()
         if _live_files() != self.live_files:
             raise RuntimeError("the hooks changed while they were loading")
         self.listener = _listener(socket_path, listener_descriptor)
@@ -74,6 +77,19 @@ class WarmHookServer:
                 else:
                     os.read(wakeup_reader, READ_BYTES)
                     _collect_finished_children()
+                    self._learn_patterns()
+
+    def _learn_patterns(self):
+        known_patterns = _file_state(re.program_cache_path())
+        if known_patterns == self.known_patterns:
+            return
+        self.known_patterns = known_patterns
+        re.programs_by_pattern = re.load_program_cache()
+        for (pattern, flags), program in re.programs_by_pattern.items():
+            if (pattern, flags) not in re.patterns_in_process:
+                re.patterns_in_process[pattern, flags] = re.pattern_from_program(
+                    pattern, program
+                )
 
     def _accept(self):
         connection, _ = self.listener.accept()
@@ -181,11 +197,16 @@ def _file_states(directory):
             if entry.is_dir(follow_symlinks=False):
                 states += _file_states(entry.path)
             else:
-                status = os.stat(entry.path)
-                states.append(
-                    (entry.path, status.st_ino, status.st_size, status.st_mtime_ns)
-                )
+                states.append(_file_state(entry.path))
     return states
+
+
+def _file_state(path):
+    try:
+        status = os.stat(path)
+    except OSError:
+        return None
+    return path, status.st_ino, status.st_size, status.st_mtime_ns
 
 
 def _load_every_live_module():
