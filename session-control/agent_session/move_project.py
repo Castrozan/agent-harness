@@ -153,7 +153,7 @@ def _clone(
             place,
             f"{destination}/{path}",
             session_identifier,
-            False,
+            not _is_checkout_root(place, f"{destination}/{path}"),
         )
     return notes
 
