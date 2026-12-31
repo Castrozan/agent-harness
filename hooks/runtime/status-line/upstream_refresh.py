@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import hashlib
 import os
-import subprocess
+import re
 import sys
 import time
 
@@ -11,6 +10,7 @@ from status_line_git_state import shared_git_directory_of
 
 FETCH_INTERVAL_SECONDS = 60
 FETCH_TIMEOUT_SECONDS = 10
+LONGEST_MARKER_NAME = 180
 
 
 def refresh_upstream_when_due(working_tree: str, branch: str) -> None:
@@ -22,6 +22,8 @@ def refresh_upstream_when_due(working_tree: str, branch: str) -> None:
         pass
     with open(marker, "w"):
         os.utime(marker)
+    import subprocess
+
     subprocess.Popen(
         [os.environ["DOTFILES_HOOK_RUNNER"], "upstream_refresh", working_tree, branch],
         stdin=subprocess.DEVNULL,
@@ -32,14 +34,16 @@ def refresh_upstream_when_due(working_tree: str, branch: str) -> None:
 
 
 def _attempt_marker(working_tree: str, branch: str) -> str:
-    identity = f"{shared_git_directory_of(working_tree)}\0{branch}"
-    name = hashlib.sha1(identity.encode("utf-8", "surrogateescape")).hexdigest()
+    identity = f"{shared_git_directory_of(working_tree)}/{branch}"
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", identity)[-LONGEST_MARKER_NAME:]
     return os.path.join(
         os.environ.get("TMPDIR", "/tmp"), f"claude-statusline-upstream-fetch-{name}"
     )
 
 
 def _fetch(working_tree: str, branch: str) -> None:
+    import subprocess
+
     git = [git_program(), "--no-optional-locks", "-C", working_tree]
     remote, merge = (
         subprocess.run(

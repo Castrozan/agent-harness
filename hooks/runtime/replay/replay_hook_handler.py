@@ -5,26 +5,21 @@ EDITING_TOOL_NAMES = ("Edit", "Write")
 
 def handle(hook_input: dict):
     import json
-    import subprocess
 
+    from direct_program import DirectProgram
     from hook_dispatch import HandlerResult, requested_hook_surface
 
-    program = subprocess.Popen(
+    program = DirectProgram(
         ["replay-hook", requested_hook_surface()],
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
+        json.dumps(_event(hook_input)),
+        keeps_errors=True,
     )
-    program.stdin.write(json.dumps(_event(hook_input)))
-    program.stdin.close()
 
     def finish() -> HandlerResult | None:
-        context = program.stdout.read().strip()
-        problem = program.stderr.read().strip()
-        if program.wait() != 0:
-            raise RuntimeError(problem)
-        return HandlerResult(additional_context=context) if context else None
+        exit_status, context, problem = program.finish()
+        if exit_status != 0:
+            raise RuntimeError(problem.strip())
+        return HandlerResult(additional_context=context.strip()) if context.strip() else None
 
     return finish
 

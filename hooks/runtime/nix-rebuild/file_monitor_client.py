@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import socket
-import subprocess
 import sys
 
 from git_program import git_program
@@ -61,6 +60,8 @@ def _packets(stream):
 
 
 def start_monitor(working_tree: str) -> None:
+    import subprocess
+
     environment = {
         name: os.environ[name] for name in INHERITED_VARIABLES if name in os.environ
     }

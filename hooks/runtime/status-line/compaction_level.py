@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import os
 import re
-import subprocess
 
+from direct_program import DirectProgram
 from hook_state_directory import hook_state_directory
 
 WELLKEPT = os.path.expanduser("~/.dotfiles/tools/wellkept")
@@ -45,16 +45,13 @@ def compaction_level_text(hook_input: dict) -> str | None:
 
 def _ask_wellkept(hook_input: dict) -> str | None:
     try:
-        return subprocess.run(
+        exit_status, text, _ = DirectProgram(
             ["node", WELLKEPT_COMMAND, "status", "--harness", "claude"],
-            input=json.dumps(hook_input),
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=WELLKEPT_TIMEOUT_SECONDS,
-        ).stdout
-    except (OSError, subprocess.SubprocessError):
+            json.dumps(hook_input),
+        ).finish(WELLKEPT_TIMEOUT_SECONDS)
+    except OSError:
         return None
+    return text if exit_status == 0 else None
 
 
 def _scan(transcript_path: str, offset: int) -> tuple[int, bool]:

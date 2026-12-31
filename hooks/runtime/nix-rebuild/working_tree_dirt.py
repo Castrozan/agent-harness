@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
 from collections import namedtuple
 
+from direct_program import DirectProgram
 from git_program import git_program
 
 GIT_STATUS_TIMEOUT_SECONDS = 5
@@ -39,22 +39,17 @@ def dirty_paths_in(working_trees: list[str]) -> list[DirtyPath]:
     program = git_program()
     running = [(tree, _start_status(program, tree)) for tree in working_trees]
     dirty_paths: list[DirtyPath] = []
-    for working_tree, status_process in running:
-        output, _ = status_process.communicate(timeout=GIT_STATUS_TIMEOUT_SECONDS)
-        if status_process.returncode != 0:
+    for working_tree, status in running:
+        exit_status, output, _ = status.finish(GIT_STATUS_TIMEOUT_SECONDS)
+        if exit_status != 0:
             raise RuntimeError(f"git status failed in {working_tree}")
         dirty_paths.extend(_parsed_status(working_tree, output))
     return dirty_paths
 
 
-def _start_status(program: str, working_tree: str) -> subprocess.Popen:
-    return subprocess.Popen(
-        [program, "--no-optional-locks", "-C", working_tree, *STATUS_ARGUMENTS],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        close_fds=False,
-        text=True,
+def _start_status(program: str, working_tree: str) -> DirectProgram:
+    return DirectProgram(
+        [program, "--no-optional-locks", "-C", working_tree, *STATUS_ARGUMENTS]
     )
 
 

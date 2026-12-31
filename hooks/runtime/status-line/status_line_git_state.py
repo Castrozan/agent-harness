@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import os
-import subprocess
 
+from direct_program import DirectProgram
 from git_program import git_program
 from working_tree_changes import (
     WorkingTreeChanges,
@@ -111,22 +111,17 @@ def _modified_at(path: str) -> int | None:
 def _read_statuses(working_trees: list[str]) -> dict:
     program = git_program()
     running = {
-        tree: subprocess.Popen(
-            [program, "--no-optional-locks", "-C", tree, *STATUS_ARGUMENTS],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            errors="replace",
+        tree: DirectProgram(
+            [program, "--no-optional-locks", "-C", tree, *STATUS_ARGUMENTS]
         )
         for tree in working_trees
     }
     statuses = {}
-    for tree, process in running.items():
-        output, _ = process.communicate(timeout=STATUS_TIMEOUT_SECONDS)
+    for tree, program in running.items():
+        exit_status, output, _ = program.finish(STATUS_TIMEOUT_SECONDS)
         statuses[tree] = {
             **_parsed_status(tree, output),
-            "readable": process.returncode == 0,
+            "readable": exit_status == 0,
         }
     return statuses
 

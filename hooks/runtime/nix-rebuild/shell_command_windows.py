@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import os
+import re
 import time
 from collections import namedtuple
 
@@ -101,10 +101,16 @@ def _windows_directory() -> str:
 def _window_path(hook_input: dict) -> str:
     tool_input = hook_input.get("tool_input")
     command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
-    call_identity = hook_input.get("tool_use_id") or str(command)
-    identity = f"{hook_input.get('session_id', '')}\0{call_identity}"
-    name = hashlib.sha256(identity.encode()).hexdigest()[:24]
+    call_identity = hook_input.get("tool_use_id") or _digest(str(command))
+    identity = f"{hook_input.get('session_id', '')}-{call_identity}"
+    name = re.sub(r"[^A-Za-z0-9_-]", "_", identity)
     return os.path.join(_windows_directory(), name)
+
+
+def _digest(command: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(command.encode("utf-8", "surrogateescape")).hexdigest()[:24]
 
 
 def _write(window: ShellWindow) -> None:
