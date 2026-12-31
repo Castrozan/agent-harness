@@ -12,6 +12,7 @@ LIVE_ROOT_DIRECTORIES = last_built_hook_modules.LIVE_ROOT_DIRECTORIES
 LIVE_LOCATIONS = last_built_hook_modules.LIVE_LOCATIONS
 GARBAGE_COLLECTION_THRESHOLD = 50_000
 LAST_BUILT_PREFIX = "last_built_hook_modules."
+WARM_SERVER_MODULE = "warm_hook_server"
 
 
 class BrokenLiveHookModule(ImportError):
@@ -169,11 +170,10 @@ def release_held_output(held_output, standard_output):
     standard_output.write(held_output.getvalue())
 
 
-def run_hook_module(name):
+def run_hook_module(name, standard_modules):
     arguments = list(sys.argv)
     replayable_input = sys.stdin = ReplayableInput(sys.stdin)
     standard_output = sys.stdout
-    standard_modules = set(sys.modules)
     sys.meta_path.insert(0, LiveHookModuleFinder)
     sys.meta_path.append(RelocatedLiveHookModuleFinder)
     held_output = sys.stdout = io.StringIO()
@@ -210,10 +210,22 @@ def exit_status_of(system_exit):
     return 1
 
 
-def leave_process(exit_status):
+def run_to_exit_status(name, standard_modules):
+    exit_status = 0
+    try:
+        run_hook_module(name, standard_modules)
+    except SystemExit as system_exit:
+        exit_status = exit_status_of(system_exit)
+    except BaseException:
+        sys.excepthook(*sys.exc_info())
+        exit_status = 1
     if "threading" in sys.modules:
         sys.modules["threading"]._shutdown()
     atexit._run_exitfuncs()
+    return exit_status
+
+
+def leave_process(exit_status):
     try:
         sys.stdout.flush()
         sys.stderr.flush()
@@ -224,12 +236,9 @@ def leave_process(exit_status):
 
 def main():
     gc.set_threshold(GARBAGE_COLLECTION_THRESHOLD)
-    exit_status = 0
-    try:
-        run_hook_module(sys.argv[0])
-    except SystemExit as system_exit:
-        exit_status = exit_status_of(system_exit)
-    except BaseException:
-        sys.excepthook(*sys.exc_info())
-        exit_status = 1
-    leave_process(exit_status)
+    if sys.argv[0] == WARM_SERVER_MODULE:
+        import warm_hook_server
+
+        warm_hook_server.main(sys.argv[1:])
+        return
+    leave_process(run_to_exit_status(sys.argv[0], set(sys.modules)))

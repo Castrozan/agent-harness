@@ -59,5 +59,8 @@ pkgs.runCommandCC "agent-hook-scripts" { preferLocalBuild = true; } ''
   $CC -O2 -DHOOK_RUNNER_PATH="\"$out/run-hook\"" \
     -I${./compiled-runner} -I${python}/include/python3.12 \
     ${hookRunnerSource} embedded_python_modules.o ${pythonRuntimeObject} \
-    ${platformLinkerFlags} -ldl -o "$out/run-hook"
+    ${platformLinkerFlags} -ldl -o "$out/hook-runner"
+  $CC -O2 -Wall -Werror -DINTERPRETER_PATH="\"$out/hook-runner\"" \
+    -DBUILD_IDENTITY="\"$(basename "$out")\"" \
+    ${./compiled-runner/run_hook_client.c} -o "$out/run-hook"
 ''

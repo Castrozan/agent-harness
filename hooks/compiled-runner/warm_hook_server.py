@@ -8,6 +8,7 @@ import signal
 import socket
 import struct
 import sys
+import threading
 
 import hook_module_launcher as launcher
 
@@ -24,7 +25,6 @@ MODULES_LOADED_ON_DEMAND = (
     "shutil",
     "subprocess",
     "tempfile",
-    "threading",
     "unicodedata",
 )
 VARIABLES_READ_WHILE_LOADING = (
@@ -52,7 +52,6 @@ class WarmHookServer:
             raise RuntimeError("the hooks changed while they were loading")
         self.listener = _listener(socket_path, listener_descriptor)
         self.selector = selectors.DefaultSelector()
-        self.connections_by_child = {}
 
     def serve(self):
         wakeup_reader, wakeup_writer = os.pipe()
@@ -66,17 +65,15 @@ class WarmHookServer:
         gc.freeze()
         while True:
             ready = self.selector.select(IDLE_SECONDS)
-            if not ready and not self.connections_by_child:
+            if not ready:
                 os.unlink(self.socket_path)
                 return
             for key, _ in ready:
                 if key.fileobj is self.listener:
                     self._accept()
-                elif key.fileobj == wakeup_reader:
+                else:
                     os.read(wakeup_reader, READ_BYTES)
-                    self._collect_finished_children()
-                elif key.data in self.connections_by_child:
-                    self._stop_abandoned_child(key.data)
+                    _collect_finished_children()
 
     def _accept(self):
         connection, _ = self.listener.accept()
@@ -91,11 +88,9 @@ class WarmHookServer:
         except OSError:
             connection.close()
             return
-        child = os.fork()
-        if child == 0:
+        if os.fork() == 0:
             self._answer(connection)
-        self.connections_by_child[child] = connection
-        self.selector.register(connection, selectors.EVENT_READ, child)
+        connection.close()
 
     def _load_again(self):
         os.set_inheritable(self.listener.fileno(), True)
@@ -112,45 +107,16 @@ class WarmHookServer:
             ],
         )
 
-    def _collect_finished_children(self):
-        while True:
-            try:
-                child, _ = os.waitpid(-1, os.WNOHANG)
-            except ChildProcessError:
-                return
-            if child == 0:
-                return
-            self._forget(child)
-
-    def _stop_abandoned_child(self, child):
-        try:
-            abandoned = not self.connections_by_child[child].recv(
-                1, socket.MSG_PEEK | socket.MSG_DONTWAIT
-            )
-        except BlockingIOError:
-            return
-        except OSError:
-            abandoned = True
-        if abandoned:
-            os.kill(child, signal.SIGKILL)
-        self.selector.unregister(self.connections_by_child[child])
-
-    def _forget(self, child):
-        connection = self.connections_by_child.pop(child, None)
-        if connection is None:
-            return
-        try:
-            self.selector.unregister(connection)
-        except KeyError:
-            pass
-        connection.close()
-
     def _answer(self, connection):
         try:
             signal.set_wakeup_fd(-1)
             signal.signal(signal.SIGCHLD, signal.SIG_DFL)
             self.listener.close()
-            reply = self._reply_to(_read_request(connection))
+            request = _read_request(connection)
+            threading.Thread(
+                target=_exit_when_the_client_leaves, args=(connection,), daemon=True
+            ).start()
+            reply = self._reply_to(request)
             if reply is not None:
                 connection.sendall(reply)
         finally:
@@ -178,6 +144,21 @@ class WarmHookServer:
             + output_bytes
             + error_bytes
         )
+
+
+def _collect_finished_children():
+    try:
+        while os.waitpid(-1, os.WNOHANG)[0]:
+            pass
+    except ChildProcessError:
+        pass
+
+
+def _exit_when_the_client_leaves(connection):
+    try:
+        connection.recv(1)
+    finally:
+        os._exit(1)
 
 
 def _loading_environment(environment):
@@ -238,9 +219,7 @@ def _sees_the_same_files(connection):
     )
     client = struct.unpack("3i", credentials)[0]
     try:
-        return os.readlink(f"/proc/{client}/ns/mnt") == os.readlink(
-            "/proc/self/ns/mnt"
-        )
+        return os.readlink(f"/proc/{client}/ns/mnt") == os.readlink("/proc/self/ns/mnt")
     except OSError:
         return False
 

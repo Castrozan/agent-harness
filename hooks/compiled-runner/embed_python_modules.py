@@ -10,6 +10,7 @@ LAST_BUILT_PREFIX = "last_built_hook_modules"
 RUNNER_MODULES = {
     "re": "cached_regular_expressions.py",
     "hook_module_launcher": "hook_module_launcher.py",
+    "warm_hook_server": "warm_hook_server.py",
 }
 MODULES_LOADED_ON_DEMAND = ("runpy", "shutil", "subprocess", "concurrent.futures.thread")
 
