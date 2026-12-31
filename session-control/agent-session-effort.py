@@ -14,7 +14,7 @@ RUN_AFTER_EXIT_PROGRAM = "agent-session-rex-pane"
 USAGE = "usage: agent-session effort [LEVEL]"
 
 
-def _restart_at_effort(program: str, process_identifier: int, level: str) -> None:
+def _restart_at_effort(level: str) -> None:
     run_after_exit_program = shutil.which(RUN_AFTER_EXIT_PROGRAM)
     if run_after_exit_program is None:
         raise effort.EffortUnavailable(f"{RUN_AFTER_EXIT_PROGRAM} is not installed.")
@@ -29,7 +29,7 @@ def _dispatch(arguments: list[str]) -> int:
     if len(arguments) > 1:
         print(USAGE, file=sys.stderr)
         return 2
-    program, process_identifier = effort.enclosing_harness()
+    program, _ = effort.enclosing_harness()
     if not arguments:
         print(effort.current_effort(program))
         return 0
@@ -41,7 +41,7 @@ def _dispatch(arguments: list[str]) -> int:
     if effort.current_effort(program) == level:
         print(f"This session already runs at effort {level}.")
         return 0
-    _restart_at_effort(program, process_identifier, level)
+    _restart_at_effort(level)
     return 0
 
 

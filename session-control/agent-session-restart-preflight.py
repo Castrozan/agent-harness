@@ -7,40 +7,8 @@ import os
 import sys
 from pathlib import Path
 
-CODEX_AGENT_NAME = "codex"
-CODEX_REPORT_SOURCE = "herdr:codex"
 SESSION_META_RECORD_TYPE = "session_meta"
-HERDR_PANE_MANAGER_NAME = "Herdr"
-REX_PANE_MANAGER_NAME = "Rex"
 REX_CODEX_SESSION_OPTION = "--rex-codex-session"
-
-
-def agent_information_from_response(agent_get_response: dict) -> dict | None:
-    result = agent_get_response.get("result")
-    if not isinstance(result, dict):
-        return None
-    agent_information = result.get("agent")
-    return agent_information if isinstance(agent_information, dict) else None
-
-
-def _is_codex_session_record(agent_session: dict) -> bool:
-    if (
-        agent_session.get("agent") != CODEX_AGENT_NAME
-        or agent_session.get("source") != CODEX_REPORT_SOURCE
-        or agent_session.get("kind") != "id"
-    ):
-        return False
-    return True
-
-
-def codex_session_identifier(agent_information: dict) -> str | None:
-    agent_session = agent_information.get("agent_session")
-    if not isinstance(agent_session, dict):
-        return None
-    if not _is_codex_session_record(agent_session):
-        return None
-    session_identifier = agent_session.get("value")
-    return session_identifier if isinstance(session_identifier, str) else None
 
 
 def _rollout_contains_session(rollout_path, session_identifier):
@@ -74,24 +42,14 @@ def fail(message: str) -> int:
     return 1
 
 
-def _agent_information_from_stdin():
-    try:
-        agent_get_response = json.load(sys.stdin)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(agent_get_response, dict):
-        return None
-    return agent_information_from_response(agent_get_response)
-
-
-def _validate_inherited_session(session_identifier, pane_manager_name):
+def _validate_inherited_session(session_identifier):
     inherited_session_identifier = os.environ.get("CODEX_THREAD_ID", "").strip()
     if (
         inherited_session_identifier
         and inherited_session_identifier != session_identifier
     ):
         return fail(
-            f"{pane_manager_name} targets {session_identifier}, but the running "
+            f"Rex targets {session_identifier}, but the running "
             f"Codex session is {inherited_session_identifier}."
         )
     return None
@@ -107,29 +65,17 @@ def _validate_saved_rollout(session_identifier):
     return 0
 
 
-def _preflight_session_identifier(session_identifier, pane_manager_name):
-    failure = _validate_inherited_session(session_identifier, pane_manager_name)
+def _preflight_session_identifier(session_identifier):
+    failure = _validate_inherited_session(session_identifier)
     if failure is not None:
         return failure
     return _validate_saved_rollout(session_identifier)
 
 
-def _preflight_codex_session(agent_information):
-    if agent_information.get("agent") != CODEX_AGENT_NAME:
-        return 0
-    session_identifier = codex_session_identifier(agent_information)
-    if not session_identifier:
-        return fail("Herdr has no resumable Codex session for this pane.")
-    return _preflight_session_identifier(session_identifier, HERDR_PANE_MANAGER_NAME)
-
-
 def main() -> int:
-    if len(sys.argv) == 3 and sys.argv[1] == REX_CODEX_SESSION_OPTION:
-        return _preflight_session_identifier(sys.argv[2], REX_PANE_MANAGER_NAME)
-    agent_information = _agent_information_from_stdin()
-    if agent_information is None:
-        return fail("Herdr returned an unreadable session target.")
-    return _preflight_codex_session(agent_information)
+    if len(sys.argv) != 3 or sys.argv[1] != REX_CODEX_SESSION_OPTION:
+        return fail(f"expected {REX_CODEX_SESSION_OPTION} SESSION.")
+    return _preflight_session_identifier(sys.argv[2])
 
 
 if __name__ == "__main__":

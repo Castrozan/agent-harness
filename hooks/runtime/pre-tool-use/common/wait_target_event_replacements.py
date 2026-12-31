@@ -67,8 +67,7 @@ EVENT_REPLACEMENT_BY_WAIT_TARGET = {
         "when its state is due."
     ),
     "pane-output": (
-        "in Rex, `rex wait <block>` returns when its command exits; on herdr, `herdr "
-        "pane wait-output <pane> --match <text> --timeout <ms>` when the text appears."
+        "`rex wait <block>` returns when its command exits."
     ),
     "process-exit": (
         "background the command itself and take its completion notification, or "
