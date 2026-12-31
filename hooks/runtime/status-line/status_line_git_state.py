@@ -49,6 +49,7 @@ def git_state_of(directory: str) -> dict | None:
             "refs": _refs_state(tree, statuses[tree]),
         }
         for tree, observation in changes.observations.items()
+        if statuses[tree]["readable"]
     }
     if observations and (
         fresh_trees or observations != _known(remembered, observations)
@@ -120,12 +121,14 @@ def _read_statuses(working_trees: list[str]) -> dict:
         )
         for tree in working_trees
     }
-    return {
-        tree: _parsed_status(
-            tree, process.communicate(timeout=STATUS_TIMEOUT_SECONDS)[0]
-        )
-        for tree, process in running.items()
-    }
+    statuses = {}
+    for tree, process in running.items():
+        output, _ = process.communicate(timeout=STATUS_TIMEOUT_SECONDS)
+        statuses[tree] = {
+            **_parsed_status(tree, output),
+            "readable": process.returncode == 0,
+        }
+    return statuses
 
 
 def _parsed_status(working_tree: str, output: str) -> dict:
