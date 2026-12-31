@@ -6,6 +6,7 @@ usage: agent-session launch NAME --brief FILE --model MODEL --effort LEVEL [--di
        agent-session restart     end and resume this session, prompted to continue
        agent-session effort [LEVEL]   print this session's effort, or change it and keep the conversation
        agent-session compact     compact this session once the turn ends, then continue
+       agent-session move HOST | HOST:DIR | DIR [--leave-large]
        agent-session exit [--print-target]
 
 launch opens a session that reads FILE and carries it out, and never takes the human's focus. It gets its own tab named
@@ -14,6 +15,12 @@ LEVEL from 'agent-api run model.map', the cheapest that can do the job. It print
 new pane's id, and a2a reaches the session once it has started.
 
 effort restarts Claude Code, Codex and Pi at LEVEL, prompted to continue, and switches OpenCode in place.
+
+move ends this session here and continues the same conversation on HOST, one of 'rex hosts', or in DIR, prompted with
+what travelled and what stayed. HOST alone picks its checkout of this repository, or this path under its home. A new or
+empty DIR gets the project with its uncommitted work; a checkout already there is left as it is and gets that work as a
+git reference. Transcripts, subagents, .deep-work and the scratchpad travel, up to 200 MiB unless --leave-large leaves
+.deep-work and the scratchpad. If anything fails, the session resumes where it was.
 HELP
 }
 
@@ -118,6 +125,13 @@ if [[ "${1:-}" == "effort" && "$#" -le 2 ]]; then
 		exit 1
 	fi
 	exec python3 -E -s -B "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/agent-session-effort.py" "${@:2}"
+fi
+if [[ "${1:-}" == "move" && "$#" -ge 2 ]]; then
+	if [[ -n "${CLAWDE_AGENT_NAME:-}" ]]; then
+		echo "Clawde-managed sessions must be relaunched by their wrapper." >&2
+		exit 1
+	fi
+	exec python3 -E -s -B "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/agent-session-move.py" "${@:2}"
 fi
 if [[ "${1:-}" == "exit" && "${2:-}" == "--print-target" && "$#" -eq 2 ]]; then
 	operation="print-target"
