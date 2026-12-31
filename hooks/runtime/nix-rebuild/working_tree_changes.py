@@ -38,7 +38,7 @@ class WorkingTreeChanges:
                 other for other in working_trees if other.startswith(tree + os.sep)
             ]
             git_state = [
-                git_state(git_directories[known]) for known in (tree, *nested_trees)
+                _git_state(git_directories[known]) for known in (tree, *nested_trees)
             ]
             answer = read_changes(question) if question else None
             if answer is None:
@@ -77,7 +77,7 @@ def _has_own_change(tree: str, paths: list[str], nested_trees: list[str]) -> boo
     )
 
 
-def git_state(git_directory: str) -> list:
+def _git_state(git_directory: str) -> list:
     return [_file_state(os.path.join(git_directory, name)) for name in GIT_STATE_FILES]
 
 

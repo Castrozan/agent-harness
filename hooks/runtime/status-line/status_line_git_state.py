@@ -3,9 +3,7 @@ from __future__ import annotations
 import os
 
 from direct_program import DirectProgram
-from file_monitor_client import can_monitor
 from git_program import git_program
-from tracked_files_state import tracked_files_state
 from working_tree_changes import (
     WorkingTreeChanges,
     read_observations,
@@ -31,17 +29,10 @@ def git_state_of(directory: str) -> dict | None:
     working_trees = with_submodules(working_tree)
     remembered = read_observations(OBSERVATIONS_NAME)
     changes = WorkingTreeChanges(working_trees, remembered, starts_monitors=False)
-    unmonitored = _unmonitored_observations(working_trees)
-    changed_trees = [
-        tree
-        for tree in changes.changed_trees
-        if tree not in unmonitored
-        or unmonitored[tree]["tracked"] != remembered.get(tree, {}).get("tracked")
-    ]
     fresh_trees = [
         tree
         for tree in working_trees
-        if tree in changed_trees or not _is_current(remembered.get(tree))
+        if tree in changes.changed_trees or not _is_current(remembered.get(tree))
     ]
     statuses = {
         **{
@@ -57,7 +48,7 @@ def git_state_of(directory: str) -> dict | None:
             "status": statuses[tree],
             "refs": _refs_state(tree, statuses[tree]),
         }
-        for tree, observation in {**changes.observations, **unmonitored}.items()
+        for tree, observation in changes.observations.items()
         if statuses[tree]["readable"]
     }
     if observations and (
@@ -69,15 +60,6 @@ def git_state_of(directory: str) -> dict | None:
         "working_tree": working_tree,
         "dirty": any(status["dirty"] for status in statuses.values()),
     }
-
-
-def _unmonitored_observations(working_trees: list[str]) -> dict[str, dict]:
-    states = {
-        tree: tracked_files_state(tree)
-        for tree in working_trees
-        if not can_monitor(git_directory_of(tree))
-    }
-    return {tree: {"tracked": state} for tree, state in states.items() if state}
 
 
 def shared_git_directory_of(working_tree: str) -> str:
