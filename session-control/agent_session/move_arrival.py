@@ -16,7 +16,7 @@ def _rex(place: Place, *arguments: str) -> dict:
     try:
         output = place.run('exec rex --autostart=false "$@"', *arguments)
     except MoveFailed as failure:
-        raise MoveFailed(f"Rex on {place.host}: {failure}") from failure
+        raise MoveFailed(f"Rex on {place.host or 'this machine'}: {failure}") from failure
     return json.loads(output) if output.strip() else {}
 
 
@@ -37,7 +37,7 @@ def rex_session_on(place: Place, preferred_label: str) -> str:
         if session["label"] == preferred_label:
             return session["session_id"]
     if not attended:
-        raise MoveFailed(f"Rex on {place.host} has no session to open a tab in")
+        raise MoveFailed(f"Rex on {place.host or 'this machine'} has no session to open a tab in")
     return attended[0]["session_id"]
 
 
@@ -99,7 +99,7 @@ def wait_until_it_works(place: Place, block_identifier: str) -> None:
                 return
         time.sleep(ARRIVAL_POLL_SECONDS)
     raise MoveFailed(
-        f"the session did not start working on {place.host} "
+        f"the session did not start working on {place.host or 'this machine'} "
         f"within {ARRIVAL_DEADLINE_SECONDS} seconds{last_failure}"
     )
 
@@ -109,7 +109,7 @@ def withdraw(place: Place, block_identifier: str, failure: MoveFailed) -> MoveFa
         close_tab(place, block_identifier)
     except MoveFailed as unclosed:
         return MoveFailed(
-            f"{failure}. Its tab {block_identifier} on {place.host} could not be closed and "
+            f"{failure}. Its tab {block_identifier} on {place.host or 'this machine'} could not be closed and "
             f"may hold a second copy of this session: {unclosed}"
         )
     return failure

@@ -45,7 +45,7 @@ def _rex_json_output(arguments: list[str]) -> dict:
 
 
 def _block_call(block_identifier: str, method: str) -> dict:
-    return _rex_json_output(["block", "call", "-b", block_identifier, method])
+    return _rex_json_output(["block", "call", "-s", block_identifier, "-b", block_identifier, method])
 
 
 def _records(response: dict) -> list[dict]:
