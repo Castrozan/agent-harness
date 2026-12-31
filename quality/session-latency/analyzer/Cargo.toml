@@ -1,0 +1,22 @@
+[package]
+name = "session-latency"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+indexmap = "2"
+jiff = { version = "0.2", features = ["serde"] }
+memchr = "2"
+memmap2 = "0.9"
+postcard = { version = "1", features = ["use-std"] }
+rayon = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sonic-rs = "0.5"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
