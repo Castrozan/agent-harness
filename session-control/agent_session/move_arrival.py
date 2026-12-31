@@ -82,21 +82,20 @@ def close_tab(place: Place, block_identifier: str) -> None:
     _rex(place, "block", "close", "-s", block_identifier, block_identifier)
 
 
+def _block_call(place: Place, block_identifier: str, method: str) -> dict:
+    return _rex(
+        place, "block", "call", "-s", block_identifier, "-b", block_identifier, method
+    )
+
+
 def wait_until_it_works(place: Place, block_identifier: str) -> None:
+    machine = place.host or "this machine"
     deadline = time.monotonic() + ARRIVAL_DEADLINE_SECONDS
     last_failure = ""
     while time.monotonic() < deadline:
         try:
-            status = _rex(
-                place,
-                "block",
-                "call",
-                "-s",
-                block_identifier,
-                "-b",
-                block_identifier,
-                "program_status",
-            )
+            status = _block_call(place, block_identifier, "program_status")
+            last_exit = _block_call(place, block_identifier, "process").get("last_exit")
         except MoveFailed as failure:
             last_failure = f": {failure}"
         else:
@@ -104,9 +103,14 @@ def wait_until_it_works(place: Place, block_identifier: str) -> None:
             state = root_program_state(status.get("records") or [])
             if state in WORKING_PROGRAM_STATES:
                 return
+            if last_exit:
+                raise MoveFailed(
+                    f"the session ended as it opened on {machine}, "
+                    f"with status {last_exit.get('exit_code')}"
+                )
         time.sleep(ARRIVAL_POLL_SECONDS)
     raise MoveFailed(
-        f"the session did not start working on {place.host or 'this machine'} "
+        f"the session did not start working on {machine} "
         f"within {ARRIVAL_DEADLINE_SECONDS} seconds{last_failure}"
     )
 
