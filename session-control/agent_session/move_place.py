@@ -6,6 +6,7 @@ import platform
 import re
 import shlex
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -79,23 +80,24 @@ class Place:
         return path if self.host is None else f"{self.host}:{path}"
 
     def send(self, source: str, names: list[str], destination: str) -> str:
-        sender = subprocess.Popen(
-            ["bash", "-c", SEND_SCRIPT, "agent-session", source, *names],
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-        )
-        receiver = subprocess.run(
-            self.command(RECEIVE_SCRIPT, destination),
-            stdin=sender.stdout,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        sender.stdout.close()
-        complaints = sender.stderr.read().strip()
-        sender.wait()
+        with tempfile.TemporaryFile("w+") as complaints_file:
+            sender = subprocess.Popen(
+                ["bash", "-c", SEND_SCRIPT, "agent-session", source, *names],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=complaints_file,
+            )
+            receiver = subprocess.run(
+                self.command(RECEIVE_SCRIPT, destination),
+                stdin=sender.stdout,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            sender.stdout.close()
+            sender.wait()
+            complaints_file.seek(0)
+            complaints = complaints_file.read().strip()
         if receiver.returncode != 0:
             raise MoveFailed(f"copying {source} failed: {receiver.stderr.strip()}")
         if sender.returncode != 0:
