@@ -43,6 +43,10 @@ PLANS = Path.home() / ".local/state/agent-session/moves"
 LARGE_MEBIBYTES = 200
 
 
+def _say(text: str) -> None:
+    print(text, flush=True)
+
+
 def _place_and_directory(target: str) -> tuple[Place, str | None]:
     name, colon, directory = target.partition(":")
     if name == this_machine_name() and directory:
@@ -108,6 +112,10 @@ def start(target: str, leave_large: bool) -> None:
     command = [str(word) for word in record["command"]]
     conversation = find_conversation(
         program, identifier_in(program, command), origin, here
+    )
+    _say(
+        f"Checking {target}. A slow link makes this take minutes; when the checks pass "
+        "this session ends here and resumes there, so end your turn and leave this be."
     )
     place, requested = _place_and_directory(target)
     source = inspect_directory(here, origin)
@@ -190,10 +198,6 @@ def _arrival_prompt(plan: dict, here: Place, place: Place, notes: list[str]) -> 
         "where you left off."
     )
     return "\n".join(lines)
-
-
-def _say(text: str) -> None:
-    print(text, flush=True)
 
 
 def _carry(plan: dict) -> list[str] | None:
