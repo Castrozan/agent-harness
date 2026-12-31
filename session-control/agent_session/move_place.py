@@ -18,6 +18,12 @@ SSH_COMMAND = (
     "ConnectTimeout=10",
     "-o",
     "ServerAliveInterval=15",
+    "-o",
+    "ControlMaster=auto",
+    "-o",
+    "ControlPath=~/.ssh/agent-session-%C",
+    "-o",
+    "ControlPersist=60",
 )
 REMOTE_PATH_SCRIPT = (
     'export PATH="/etc/profiles/per-user/$USER/bin:/run/current-system/sw/bin:$PATH"; '
