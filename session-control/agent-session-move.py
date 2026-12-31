@@ -233,6 +233,7 @@ def _carry(plan: dict) -> list[str] | None:
 
 def finish(plan_path: Path) -> int:
     plan = json.loads(plan_path.read_text())
+    plan_path.unlink()
     try:
         command = _carry(plan)
     except Exception as failure:
