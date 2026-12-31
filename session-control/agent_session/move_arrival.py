@@ -79,7 +79,7 @@ def open_tab(
 
 
 def close_tab(place: Place, block_identifier: str) -> None:
-    _rex(place, "block", "close", block_identifier)
+    _rex(place, "block", "close", "-s", block_identifier, block_identifier)
 
 
 def wait_until_it_works(place: Place, block_identifier: str) -> None:
@@ -88,7 +88,14 @@ def wait_until_it_works(place: Place, block_identifier: str) -> None:
     while time.monotonic() < deadline:
         try:
             status = _rex(
-                place, "block", "call", "-b", block_identifier, "program_status"
+                place,
+                "block",
+                "call",
+                "-s",
+                block_identifier,
+                "-b",
+                block_identifier,
+                "program_status",
             )
         except MoveFailed as failure:
             last_failure = f": {failure}"
