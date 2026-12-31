@@ -4,7 +4,7 @@ import hashlib
 import os
 import struct
 
-from working_tree_changes import git_files_state
+from working_tree_changes import git_state
 from working_tree_dirt import git_directory_of, is_working_tree
 
 INDEX_HEADER = struct.Struct(">4sII")
@@ -18,7 +18,7 @@ SUBMODULE_MODE = 0o160000
 
 def tracked_files_state(working_tree: str) -> str | None:
     git_directory = git_directory_of(working_tree)
-    own_state = git_files_state(git_directory)
+    own_state = git_state(git_directory)
     try:
         with open(os.path.join(git_directory, "index"), "rb") as index_file:
             index = index_file.read()
@@ -52,7 +52,7 @@ def _entries(index: bytes, entry_count: int):
 def _submodule_state(directory: str) -> list | None:
     if not is_working_tree(directory):
         return None
-    return git_files_state(git_directory_of(directory))
+    return git_state(git_directory_of(directory))
 
 
 def _file_state(path: bytes) -> tuple | None:
