@@ -62,7 +62,7 @@ def _record_hook_allowlist_assignment(
     command = hook.get("command")
     if not isinstance(command, str):
         return
-    command_tokens = shlex.split(command)
+    command_tokens = hook.get("args") or shlex.split(command)
     assignment_tokens = _prohibited_word_assignment_tokens(command_tokens)
     if not assignment_tokens:
         return

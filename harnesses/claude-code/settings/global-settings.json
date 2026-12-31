@@ -188,7 +188,7 @@
     ]
   },
   "statusLine": {
-    "command": "bash $HOME/.claude/statusline-command.sh",
+    "command": "exec $HOME/.claude/hooks/run-hook claude-status-line",
     "type": "command"
   }
 }

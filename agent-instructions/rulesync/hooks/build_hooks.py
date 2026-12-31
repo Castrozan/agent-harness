@@ -1,6 +1,7 @@
 import argparse
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -100,6 +101,31 @@ def _materialize_target_hooks(target, surface, artifact, source, runner, state, 
         timeout=30,
     )
     verify_generated_hooks(destination / artifact, target)
+    if target == "claudecode":
+        _start_hooks_without_shell(destination / artifact)
+
+
+def _start_hooks_without_shell(settings_path):
+    settings = json.loads(settings_path.read_text())
+    for groups in settings["hooks"].values():
+        for group in groups:
+            for hook in group["hooks"]:
+                hook.update(_direct_start(hook["command"]))
+    settings_path.chmod(0o644)
+    settings_path.write_text(json.dumps(settings, indent=2))
+
+
+def _direct_start(command):
+    words = shlex.split(command)
+    if words[0] == "exec":
+        words = words[1:]
+    program_position = next(
+        position for position, word in enumerate(words) if "=" not in word
+    )
+    program = words.pop(program_position)
+    if program_position and not program.endswith("/run-hook"):
+        raise ValueError(f"only run-hook takes variables as arguments: {command}")
+    return {"command": program, "args": words}
 
 
 def build_hooks(source, output, runner, opencode_runner):

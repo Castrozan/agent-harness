@@ -2,6 +2,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define PYTHON_ENVIRONMENT "@pythonEnvironment@"
 #define PYTHON_LIBRARY PYTHON_ENVIRONMENT "/lib/python3.12"
@@ -74,9 +75,18 @@ static void initialize_interpreter(int argument_count, char **arguments) {
   PyConfig_Clear(&config);
 }
 
+static int is_environment_assignment(const char *argument) {
+  return argument[0] != '-' && strchr(argument, '=') != NULL;
+}
+
 int main(int argument_count, char **arguments) {
+  while (argument_count > 1 && is_environment_assignment(arguments[1])) {
+    putenv(arguments[1]);
+    arguments++;
+    argument_count--;
+  }
   if (argument_count < 2) {
-    fprintf(stderr, "Usage: run-hook <hook-module> [args...]\n");
+    fprintf(stderr, "Usage: run-hook [NAME=VALUE...] <hook-module> [args...]\n");
     return 1;
   }
   export_tool_paths();
