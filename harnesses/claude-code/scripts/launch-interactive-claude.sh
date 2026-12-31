@@ -3,7 +3,19 @@
 case "$#:${1:-}" in
 1:--help | 1:-h | 1:--version | 1:-v) exec "$CLAUDE_LAUNCHER_BINARY" "$@" ;;
 esac
+interactivePreferencesArguments=(--append-system-prompt-file "$CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE")
 export AGENT_INTERACTIVE_PREFERENCES_PATH="$CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE"
+
+for argument in "$@"; do
+	case "$argument" in
+	--) break ;;
+	-p | --print)
+		interactivePreferencesArguments=()
+		unset AGENT_INTERACTIVE_PREFERENCES_PATH
+		break
+		;;
+	esac
+done
 case "${1-}" in
 remote-control | rc | remote | sync | bridge) exec "$CLAUDE_LAUNCHER_BINARY" "$@" ;;
 esac
@@ -22,7 +34,7 @@ if [[ -f "$accountFile" ]] && "$CLAUDE_LAUNCHER_JQ" -e '.oauthAccount.organizati
 fi
 exec "$CLAUDE_LAUNCHER_BINARY" \
 	--dangerously-skip-permissions \
-	--append-system-prompt-file "$CLAUDE_LAUNCHER_SYSTEM_PROMPT_FILE" \
+	"${interactivePreferencesArguments[@]}" \
 	--plugin-dir "$CLAUDE_LAUNCHER_PLUGIN_DIRECTORY" \
 	--settings "$CLAUDE_LAUNCHER_SETTINGS_FILE" \
 	"$@"
