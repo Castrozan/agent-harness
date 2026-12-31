@@ -19,8 +19,11 @@ START_RETRY_SECONDS = 300
 
 
 class WorkingTreeChanges:
-    def __init__(self, working_trees: list[str]):
-        self.remembered = _read_observations()
+    def __init__(
+        self, working_trees: list[str], remembered: dict, starts_monitors: bool = True
+    ):
+        self.remembered = remembered
+        self.starts_monitors = starts_monitors
         self.observations = {}
         self.changed_trees = []
         git_directories = {tree: git_directory_of(tree) for tree in working_trees}
@@ -49,18 +52,11 @@ class WorkingTreeChanges:
                 self.changed_trees.append(tree)
             self.observations[tree] = {"token": token, "git_state": git_state}
 
-    def remember(self) -> None:
-        path = _observations_path()
-        replacement_path = f"{path}.new"
-        with open(replacement_path, "w") as replacement:
-            json.dump({**self.remembered, **self.observations}, replacement)
-        os.replace(replacement_path, path)
-
     def _remembered(self, tree: str) -> dict:
         return self.remembered.get(tree, {})
 
     def _start_monitor_when_due(self, tree: str, git_directory: str) -> None:
-        if not can_monitor(git_directory):
+        if not self.starts_monitors or not can_monitor(git_directory):
             return
         started_at = self._remembered(tree).get("started_at", 0)
         if time.time() - started_at > START_RETRY_SECONDS:
@@ -93,13 +89,21 @@ def _file_state(path: str) -> list | None:
     return [state.st_ino, state.st_size, state.st_mtime_ns]
 
 
-def _observations_path() -> str:
-    return os.path.join(hook_state_directory(), "working-tree-changes.json")
-
-
-def _read_observations() -> dict:
+def read_observations(name: str) -> dict:
     try:
-        with open(_observations_path()) as observations:
+        with open(_observations_path(name)) as observations:
             return json.load(observations)
     except (OSError, ValueError):
         return {}
+
+
+def write_observations(name: str, observations: dict) -> None:
+    path = _observations_path(name)
+    replacement_path = f"{path}.{os.getpid()}"
+    with open(replacement_path, "w") as replacement:
+        json.dump(observations, replacement)
+    os.replace(replacement_path, path)
+
+
+def _observations_path(name: str) -> str:
+    return os.path.join(hook_state_directory(), f"{name}.json")

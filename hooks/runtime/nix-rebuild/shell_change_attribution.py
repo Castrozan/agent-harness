@@ -7,15 +7,25 @@ from known_dirty_paths import NOBODY, known_dirty_paths
 from nix_file_location import enclosing_dotfiles_repository
 from shell_command_windows import author_of_change, open_windows
 from shell_simple_commands import simple_commands_in
+from working_tree_changes import (
+    WorkingTreeChanges,
+    read_observations,
+    write_observations,
+)
 from working_tree_dirt import dirty_paths_in, is_working_tree, with_submodules
 
 MAIN_CHECKOUT = "~/.dotfiles"
+OBSERVATIONS_NAME = "attributed-working-trees"
 
 
 def record_changes_made_by(session_id: str, hook_input: dict) -> list[str]:
-    working_trees = _working_trees_reachable_from(hook_input)
+    monitored_trees = _main_checkout_trees()
+    other_trees = _other_trees_named_by(hook_input, monitored_trees)
     newly_attributed = []
     with known_dirty_paths() as author_by_path:
+        remembered = read_observations(OBSERVATIONS_NAME)
+        changes = WorkingTreeChanges(monitored_trees, remembered)
+        working_trees = changes.changed_trees + other_trees
         dirty_paths = dirty_paths_in(working_trees)
         _forget_clean_paths(author_by_path, working_trees, dirty_paths)
         windows = open_windows()
@@ -29,6 +39,7 @@ def record_changes_made_by(session_id: str, hook_input: dict) -> list[str]:
                 author_by_path[path] = session_id
                 append_dotfiles_write(session_id, path)
                 newly_attributed.append(path)
+    write_observations(OBSERVATIONS_NAME, changes.observations)
     return newly_attributed
 
 
@@ -42,12 +53,18 @@ def _forget_clean_paths(
             del author_by_path[path]
 
 
-def _working_trees_reachable_from(hook_input: dict) -> list[str]:
+def _main_checkout_trees() -> list[str]:
     main_checkout = os.path.realpath(os.path.expanduser(MAIN_CHECKOUT))
-    checkouts = [main_checkout] if is_working_tree(main_checkout) else []
-    checkouts += _other_checkouts_named_by(hook_input)
-    working_trees = [tree for top in checkouts for tree in with_submodules(top)]
-    return list(dict.fromkeys(working_trees))
+    return with_submodules(main_checkout) if is_working_tree(main_checkout) else []
+
+
+def _other_trees_named_by(hook_input: dict, monitored_trees: list[str]) -> list[str]:
+    named_trees = [
+        tree
+        for checkout in _other_checkouts_named_by(hook_input)
+        for tree in with_submodules(checkout)
+    ]
+    return [tree for tree in dict.fromkeys(named_trees) if tree not in monitored_trees]
 
 
 def _other_checkouts_named_by(hook_input: dict) -> list[str]:
