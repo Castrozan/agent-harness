@@ -1,6 +1,6 @@
 ---
 name: agent-session
-description: Launch a session, hand off work, or run sub-agents or a swarm on another model or harness, such as DeepSeek or Codex, with the shell command `agent-api run agent.swarm --help`. Restart, compact or end a session, move it to another directory or machine, or change your own effort. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
+description: Launch a session, hand off work, or run sub-agents or a swarm on another model or harness, such as DeepSeek or Codex, with the shell command `agent-api run agent.swarm --help`. Restart, compact or end a session, move it to another directory or machine, or change your own effort. Schedule a session to come back at a time or on a trigger, even after it exited. When Lucas sends you off in any words (get out, see ya, that's all), never just say goodbye, run `agent-session exit`.
 ---
 
 ### Launching
@@ -28,6 +28,14 @@ When Lucas asks you to run somewhere else, run `agent-session move HOST`, `HOST:
 travels in `agent-session --help`. It ends you here and continues this conversation there; a slow link takes minutes, so
 end your turn and never stop it. First commit what is yours and let your subagents and background jobs finish, since
 they end with you. If it refuses, fix what it names; never copy a transcript by hand.
+
+### Coming back later
+
+When work must wait for a time or an event, never stay open for it: run `agent-session schedule`, then `agent-session
+exit`. It brings this conversation back in Claude Code, Codex, OpenCode or Pi, with your prompt and the order to do the
+work and exit. Triggers are in `agent-session --help`; for a custom one, pass `--when` a command that blocks until the
+event, `wait-for-event` first. Never write a launchd or systemd job for this by hand. Tell Lucas the schedule's name and
+when it fires. Waits of a few minutes stay background commands.
 
 ### Ending
 
