@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -9,6 +10,7 @@ from pathlib import Path
 from .schedule_trigger import ScheduleRefused
 
 SCHEDULES = Path.home() / ".local/state/agent-session/schedules"
+LOCKS = SCHEDULES.with_name("schedule-locks")
 
 
 def _path(name: str) -> Path:
@@ -55,7 +57,9 @@ def names_for(identifier: str) -> list[str]:
 
 
 @contextmanager
-def one_delivery_at_a_time() -> Iterator[None]:
-    with (SCHEDULES / "delivery.lock").open("w") as lock:
+def one_delivery_at_a_time(identifier: str) -> Iterator[None]:
+    LOCKS.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(identifier.encode()).hexdigest()[:2]
+    with (LOCKS / digest).open("w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield

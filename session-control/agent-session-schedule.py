@@ -237,7 +237,7 @@ def _taken_by_open_session(block: str, prompt: str) -> bool:
 
 def _deliver(schedule: dict, outcome: str) -> None:
     for _ in range(DELIVERY_ATTEMPTS):
-        with schedule_store.one_delivery_at_a_time():
+        with schedule_store.one_delivery_at_a_time(schedule["identifier"]):
             open_block, rex_session = _where_to_deliver(schedule)
             if open_block is None:
                 prompt = _opening_prompt(schedule, outcome, was_open=False)
