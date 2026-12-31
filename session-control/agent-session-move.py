@@ -35,12 +35,12 @@ from agent_session.move_place import (
     this_place,
 )
 from agent_session.move_project import carry_project, ignored_work_directory
+from agent_session.move_size import refuse_large
 from agent_session.rex_resume_command import resume_command_opening_with
 
 USAGE = "usage: agent-session move HOST | HOST:DIR | DIR [--leave-large]"
 RUN_AFTER_EXIT_PROGRAM = "agent-session-rex-pane"
 PLANS = Path.home() / ".local/state/agent-session/moves"
-LARGE_MEBIBYTES = 200
 
 
 def _say(text: str) -> None:
@@ -67,29 +67,6 @@ def _place_and_directory(target: str) -> tuple[Place, str | None]:
                 f"{', '.join(sorted(hosts))}. Write a new directory as ./{target}"
             )
     return this_place(), os.path.abspath(os.path.expanduser(target))
-
-
-def _mebibytes(path: Path) -> int:
-    listed = subprocess.run(
-        ["du", "-sk", str(path)], capture_output=True, text=True, check=False
-    ).stdout.split()
-    return int(listed[0]) // 1024 if listed else 0
-
-
-def _refuse_large(paths: list[Path], place: Place, may_stay: bool) -> None:
-    sizes = {path: _mebibytes(path) for path in paths}
-    if sum(sizes.values()) <= LARGE_MEBIBYTES:
-        return
-    listed = ", ".join(f"{path} ({size} MiB)" for path, size in sizes.items())
-    advice = (
-        "Delete what can be made again, or pass --leave-large to leave them here."
-        if may_stay
-        else f"Copy it to {place.host} yourself, then move there."
-    )
-    raise MoveFailed(
-        f"over {LARGE_MEBIBYTES} MiB would travel while no session runs: {listed}. "
-        f"{advice}"
-    )
 
 
 def _window_labels(block_identifier: str) -> tuple[str, str]:
@@ -140,11 +117,11 @@ def start(target: str, leave_large: bool) -> None:
     if place.host is not None:
         rex_session = move_arrival.rex_session_on(place.host, session_label)
         if way == "copy":
-            _refuse_large([Path(origin)], place, False)
+            refuse_large([Path(origin)], place, False)
         if not leave_large:
             ignored_work = ignored_work_directory(source) if way != "stay" else None
             extra = [ignored_work] if ignored_work else []
-            _refuse_large([*conversation.temporary, *extra], place, True)
+            refuse_large([*conversation.temporary, *extra], place, True)
     plan = {
         "record": record,
         "identifier": conversation.identifier,
