@@ -244,9 +244,8 @@ def _carry(plan: dict) -> list[str] | None:
     )
     try:
         move_arrival.wait_until_it_works(place.host, tab)
-    except Exception:
-        move_arrival.close_tab(place.host, tab)
-        raise
+    except MoveFailed as failure:
+        raise move_arrival.withdraw(place.host, tab, failure) from failure
     retire(conversation, here, place, directory)
     return None
 

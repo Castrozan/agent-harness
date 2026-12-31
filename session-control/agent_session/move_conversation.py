@@ -23,6 +23,7 @@ else digest=$(shasum -a 256 <"$1"); fi
 echo "$size ${digest%% *}"
 """
 
+
 def _destination_of(
     path: Path, conversation: Conversation, source: Place, place: Place, directory: str
 ) -> str:

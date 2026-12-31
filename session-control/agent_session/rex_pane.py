@@ -155,7 +155,9 @@ def _restart(
             continuation_prompt(level),
         )
     _preflight_codex_session(resume_record)
-    replace_agent(block_identifier, resume_record, resume_command, run_after_exit_command)
+    replace_agent(
+        block_identifier, resume_record, resume_command, run_after_exit_command
+    )
 
 
 def enclosing_resume_record(block_identifier: str) -> dict:

@@ -203,9 +203,7 @@ def _ignored_entries_left(source_root: str) -> list[str]:
         "--exclude-standard",
         "--directory",
     ).splitlines()
-    return [
-        entry for entry in listed if entry.split("/")[0] != KEPT_IGNORED_DIRECTORY
-    ]
+    return [entry for entry in listed if entry.split("/")[0] != KEPT_IGNORED_DIRECTORY]
 
 
 def ignored_work_directory(source: DirectoryState) -> Path | None:
@@ -213,9 +211,7 @@ def ignored_work_directory(source: DirectoryState) -> Path | None:
     return directory if directory.is_dir() else None
 
 
-def _carry_ignored_work(
-    directory: Path, place: Place, target_root: str
-) -> list[str]:
+def _carry_ignored_work(directory: Path, place: Place, target_root: str) -> list[str]:
     destination = f"{target_root}/{KEPT_IGNORED_DIRECTORY}"
     present = place.run('ls -A "$1" 2>/dev/null || true', destination).splitlines()
     names = sorted(entry.name for entry in directory.iterdir())
