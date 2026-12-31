@@ -6,19 +6,22 @@ import shlex
 from hook_dispatch import HandlerResult
 
 WORKSPACE_STATE_FILE_ENVIRONMENT_VARIABLE = "CLAUDE_CODE_WORKSPACE_STATE_FILE"
-WORKSPACE_STATE_FILE = os.environ.get(
-    WORKSPACE_STATE_FILE_ENVIRONMENT_VARIABLE,
-    os.path.join(
-        os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
-        "agent-hooks",
-        "workspace-cwd",
-    ),
-)
+
+
+def workspace_state_file_path():
+    return os.environ.get(
+        WORKSPACE_STATE_FILE_ENVIRONMENT_VARIABLE,
+        os.path.join(
+            os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"),
+            "agent-hooks",
+            "workspace-cwd",
+        ),
+    )
 
 
 def read_target_workspace_directory():
     try:
-        with open(WORKSPACE_STATE_FILE) as workspace_state_file:
+        with open(workspace_state_file_path()) as workspace_state_file:
             recorded_directory = workspace_state_file.read().strip()
     except OSError:
         return None

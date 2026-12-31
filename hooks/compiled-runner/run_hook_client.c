@@ -19,6 +19,7 @@
 #define ACKNOWLEDGEMENT_TIMEOUT_MILLISECONDS 100
 #define SERVER_START_RETRY_SECONDS 30
 #define READ_BYTES 65536
+#define HIGHEST_INHERITED_DESCRIPTOR 4096
 
 extern char **environ;
 
@@ -114,6 +115,13 @@ static int claim_server_start(const char *socket_path) {
   return claimed;
 }
 
+static void reset_signals(void) {
+  sigset_t none;
+  sigemptyset(&none);
+  sigprocmask(SIG_SETMASK, &none, NULL);
+  for (int number = 1; number < NSIG; number++) signal(number, SIG_DFL);
+}
+
 static void start_server(const char *socket_path) {
   if (getpriority(PRIO_PROCESS, 0) != 0 || !claim_server_start(socket_path)) {
     return;
@@ -122,10 +130,12 @@ static void start_server(const char *socket_path) {
   if (starter > 0) waitpid(starter, NULL, 0);
   if (starter != 0) return;
   setsid();
+  reset_signals();
+  umask(077);
   if (fork() != 0) _exit(0);
   int null = open("/dev/null", O_RDWR);
   for (int descriptor = 0; descriptor < 3; descriptor++) dup2(null, descriptor);
-  for (int descriptor = 3; descriptor < 256; descriptor++) close(descriptor);
+  for (int descriptor = 3; descriptor < HIGHEST_INHERITED_DESCRIPTOR; descriptor++) close(descriptor);
   if (chdir("/") != 0) _exit(1);
   execl(INTERPRETER_PATH, INTERPRETER_PATH, "warm_hook_server", socket_path,
         (char *)NULL);
@@ -157,25 +167,38 @@ static int connect_to_server(void) {
   return connection;
 }
 
+static mode_t current_file_mask(void) {
+  mode_t mask = umask(077);
+  umask(mask);
+  return mask;
+}
+
 static int send_request(int connection, char **arguments,
                         const struct buffer *input) {
   char directory[PATH_MAX];
   struct buffer request = {0};
-  uint32_t lengths[2] = {0, (uint32_t)input->length};
+  struct rlimit files;
+  int64_t header[7] = {0};
   if (getcwd(directory, sizeof(directory)) == NULL) return 0;
-  if (!append(&request, lengths, sizeof(lengths)) ||
+  if (getrlimit(RLIMIT_NOFILE, &files) != 0) return 0;
+  if (!append(&request, header, sizeof(header)) ||
       !append_text(&request, directory)) {
     return 0;
   }
   for (char **argument = arguments; *argument != NULL; argument++) {
     if (!append_text(&request, *argument)) return 0;
+    header[2]++;
   }
-  if (!append_text(&request, "")) return 0;
   for (char **variable = environ; *variable != NULL; variable++) {
     if (!append_text(&request, *variable)) return 0;
   }
-  lengths[0] = (uint32_t)(request.length - sizeof(lengths));
-  memcpy(request.bytes, lengths, sizeof(lengths));
+  header[0] = (int64_t)(request.length - sizeof(header));
+  header[1] = (int64_t)input->length;
+  header[3] = (int64_t)current_file_mask();
+  header[4] = getpriority(PRIO_PROCESS, 0);
+  header[5] = (int64_t)files.rlim_cur;
+  header[6] = (int64_t)files.rlim_max;
+  memcpy(request.bytes, header, sizeof(header));
   return append(&request, input->bytes, input->length) &&
          write_everything(connection, request.bytes, request.length);
 }
@@ -194,23 +217,40 @@ static void answer_and_exit(int connection) {
   _exit(written || header[0] != 0 ? (int)header[0] : 120);
 }
 
+static void refuse_without_input(void) {
+  perror("run-hook: cannot hand over the hook input");
+  _exit(2);
+}
+
 static void give_input_back(const struct buffer *input) {
-  char path[PATH_MAX];
-  const char *directory = getenv("TMPDIR");
-  snprintf(path, sizeof(path), "%s/run-hook-input.XXXXXX",
-           directory != NULL && directory[0] != '\0' ? directory : "/tmp");
-  int descriptor = mkstemp(path);
-  if (descriptor < 0) {
-    perror("run-hook: cannot keep the hook input");
-    _exit(2);
+  int ends[2];
+  if (pipe(ends) != 0) refuse_without_input();
+  pid_t starter = fork();
+  if (starter < 0) refuse_without_input();
+  if (starter == 0) {
+    pid_t writer = fork();
+    if (writer != 0) _exit(writer < 0);
+    close(ends[0]);
+    close(STDIN_FILENO);
+    close(STDOUT_FILENO);
+    close(STDERR_FILENO);
+    write_everything(ends[1], input->bytes, input->length);
+    _exit(0);
   }
-  unlink(path);
-  if (!write_everything(descriptor, input->bytes, input->length) ||
-      lseek(descriptor, 0, SEEK_SET) != 0 || dup2(descriptor, 0) != 0) {
-    perror("run-hook: cannot keep the hook input");
-    _exit(2);
+  int status;
+  if (waitpid(starter, &status, 0) != starter || status != 0) {
+    refuse_without_input();
   }
-  close(descriptor);
+  close(ends[1]);
+  if (dup2(ends[0], STDIN_FILENO) < 0) refuse_without_input();
+  close(ends[0]);
+}
+
+static int has_standard_descriptors(void) {
+  for (int descriptor = 0; descriptor < 3; descriptor++) {
+    if (fcntl(descriptor, F_GETFD) < 0) return 0;
+  }
+  return 1;
 }
 
 static void ask_server(char **arguments) {
@@ -238,7 +278,9 @@ int main(int argument_count, char **arguments) {
     fprintf(stderr, "Usage: run-hook [NAME=VALUE...] <hook-module> [args...]\n");
     return 1;
   }
-  if (is_answered_by_the_server(arguments[1])) ask_server(arguments + 1);
+  if (is_answered_by_the_server(arguments[1]) && has_standard_descriptors()) {
+    ask_server(arguments + 1);
+  }
   arguments[0] = INTERPRETER_PATH;
   execv(INTERPRETER_PATH, arguments);
   perror("run-hook: cannot start " INTERPRETER_PATH);

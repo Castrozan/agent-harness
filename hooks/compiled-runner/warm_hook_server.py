@@ -4,12 +4,14 @@ import importlib
 import io
 import os
 import re
+import resource
 import selectors
 import signal
 import socket
 import struct
 import sys
 import threading
+import time
 
 import hook_module_launcher as launcher
 
@@ -17,7 +19,7 @@ ACKNOWLEDGEMENT = b"\1"
 IDLE_SECONDS = 1800
 PENDING_CONNECTIONS = 128
 READ_BYTES = 1 << 20
-REQUEST_HEADER = struct.Struct("II")
+REQUEST_HEADER = struct.Struct("7q")
 REPLY_HEADER = struct.Struct("III")
 MODULES_LOADED_ON_DEMAND = (
     "hashlib",
@@ -34,19 +36,22 @@ VARIABLES_READ_WHILE_LOADING = (
     "XDG_CONFIG_HOME",
     "XDG_STATE_HOME",
 )
-TOOL_VARIABLE_PREFIX = "DOTFILES_"
+TOOL_VARIABLES = (
+    "DOTFILES_CODE_SHAPE_AST_GREP",
+    "DOTFILES_CODE_SHAPE_BIOME",
+    "DOTFILES_CODE_SHAPE_RUFF",
+    "DOTFILES_HOOK_RUNNER",
+    "DOTFILES_WELLPUT_HOOK",
+)
 
 
 class WarmHookServer:
-    def __init__(self, socket_path, listener_descriptor):
+    def __init__(self, socket_path, lock, listener_descriptor):
+        self.lock = lock
         self.socket_path = socket_path
         self.standard_modules = set(sys.modules)
         self.loading_environment = _loading_environment(os.environ)
-        self.tool_paths = {
-            name: value
-            for name, value in os.environ.items()
-            if name.startswith(TOOL_VARIABLE_PREFIX)
-        }
+        self.tool_paths = {name: os.environ[name] for name in TOOL_VARIABLES}
         self.live_paths = _live_paths()
         self.live_files = self._live_file_states()
         _load_every_live_module()
@@ -58,7 +63,7 @@ class WarmHookServer:
         self.selector = selectors.DefaultSelector()
 
     def serve(self):
-        wakeup_reader, wakeup_writer = os.pipe()
+        self.wakeup = wakeup_reader, wakeup_writer = os.pipe()
         os.set_blocking(wakeup_reader, False)
         os.set_blocking(wakeup_writer, False)
         signal.signal(signal.SIGCHLD, lambda *_: None)
@@ -70,7 +75,8 @@ class WarmHookServer:
         while True:
             ready = self.selector.select(IDLE_SECONDS)
             if not ready:
-                os.unlink(self.socket_path)
+                for suffix in ("", ".started", ".lock"):
+                    os.unlink(self.socket_path + suffix)
                 return
             for key, _ in ready:
                 if key.fileobj is self.listener:
@@ -114,6 +120,7 @@ class WarmHookServer:
 
     def _load_again(self):
         os.set_inheritable(self.listener.fileno(), True)
+        os.set_inheritable(self.lock, True)
         runner = os.path.join(
             os.path.dirname(self.tool_paths["DOTFILES_HOOK_RUNNER"]), "hook-runner"
         )
@@ -123,6 +130,7 @@ class WarmHookServer:
                 runner,
                 "warm_hook_server",
                 self.socket_path,
+                str(self.lock),
                 str(self.listener.fileno()),
             ],
         )
@@ -132,6 +140,9 @@ class WarmHookServer:
             signal.set_wakeup_fd(-1)
             signal.signal(signal.SIGCHLD, signal.SIG_DFL)
             self.listener.close()
+            self.selector.close()
+            for descriptor in (self.lock, *self.wakeup):
+                os.close(descriptor)
             request = _read_request(connection)
             threading.Thread(
                 target=_exit_when_the_client_leaves, args=(connection,), daemon=True
@@ -144,13 +155,15 @@ class WarmHookServer:
             os._exit(0)
 
     def _reply_to(self, request):
-        directory, arguments, environment, hook_input = request
+        directory, arguments, environment, hook_input, limits = request
         if _loading_environment(environment) != self.loading_environment:
             return None
         os.chdir(directory)
         os.environ.clear()
         os.environ.update(environment)
         os.environ.update(self.tool_paths)
+        time.tzset()
+        _take_limits(*limits)
         sys.argv = arguments
         sys.stdin = _text_stream(hook_input)
         output = sys.stdout = _text_stream()
@@ -165,6 +178,14 @@ class WarmHookServer:
             + output_bytes
             + error_bytes
         )
+
+
+def _take_limits(file_mask, priority, *open_files):
+    os.umask(file_mask)
+    if os.getpriority(os.PRIO_PROCESS, 0) != priority:
+        os.setpriority(os.PRIO_PROCESS, 0, priority)
+    if resource.getrlimit(resource.RLIMIT_NOFILE) != tuple(open_files):
+        resource.setrlimit(resource.RLIMIT_NOFILE, open_files)
 
 
 def _collect_finished_children():
@@ -246,17 +267,18 @@ def _sees_the_same_files(connection):
 
 def _read_request(connection):
     header = _read_exactly(connection, REQUEST_HEADER.size)
-    context_length, input_length = REQUEST_HEADER.unpack(header)
+    context_length, input_length, argument_count, *limits = REQUEST_HEADER.unpack(
+        header
+    )
     context = _read_exactly(connection, context_length)
     hook_input = _read_exactly(connection, input_length)
     directory, *fields = os.fsdecode(context).removesuffix("\0").split("\0")
-    end_of_arguments = fields.index("")
     environment = {}
-    for variable in fields[end_of_arguments + 1 :]:
+    for variable in fields[argument_count:]:
         name, separator, value = variable.partition("=")
         if name and separator:
             environment[name] = value
-    return directory, fields[:end_of_arguments], environment, hook_input
+    return directory, fields[:argument_count], environment, hook_input, limits
 
 
 def _read_exactly(connection, length):
@@ -275,16 +297,26 @@ def _text_stream(contents=b""):
     )
 
 
-def main(arguments):
-    socket_path = arguments[0]
-    listener_descriptor = int(arguments[1]) if len(arguments) > 1 else None
-    lock = os.open(f"{socket_path}.lock", os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+def _start_lock(socket_path):
+    lock = os.open(f"{socket_path}.lock", os.O_RDWR | os.O_CREAT, 0o600)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
-        return
+        return None
+    return lock
+
+
+def main(arguments):
+    socket_path, *descriptors = arguments
+    if descriptors:
+        lock, listener_descriptor = map(int, descriptors)
+        os.set_inheritable(lock, False)
+    else:
+        lock, listener_descriptor = _start_lock(socket_path), None
+        if lock is None:
+            return
     try:
-        server = WarmHookServer(socket_path, listener_descriptor)
+        server = WarmHookServer(socket_path, lock, listener_descriptor)
     except BaseException:
         if listener_descriptor is not None:
             os.unlink(socket_path)
