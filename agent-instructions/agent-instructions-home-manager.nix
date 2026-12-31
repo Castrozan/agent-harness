@@ -55,7 +55,10 @@ in
 
     memory-system = {
       knowledgeFolder = "${config.home.homeDirectory}/.dotfiles";
-      ignoredKnowledgeFiles = [ "HEARTBEAT.md" ];
+      ignoredKnowledgeFiles = [
+        "HEARTBEAT.md"
+        "private-configuration/agent-harness/user-model/USER.md"
+      ];
     };
 
     ril = {
