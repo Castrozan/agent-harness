@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import fcntl
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from .schedule_trigger import ScheduleRefused
@@ -49,3 +52,10 @@ def names_for(identifier: str) -> list[str]:
         for schedule in every_schedule()
         if schedule["identifier"] == identifier
     ]
+
+
+@contextmanager
+def one_delivery_at_a_time() -> Iterator[None]:
+    with (SCHEDULES / "delivery.lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield

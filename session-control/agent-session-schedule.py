@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import secrets
@@ -31,6 +32,8 @@ from agent_session.schedule_trigger import (
 REX_DEADLINE_SECONDS = 600
 REX_RETRY_SECONDS = 15
 OUTPUT_CHARACTERS = 3000
+INBOX_POLL_SECONDS = 5
+DELIVERY_ATTEMPTS = 5
 
 
 def _trigger_from(options: argparse.Namespace) -> dict:
@@ -189,21 +192,7 @@ def _where_to_deliver(schedule: dict) -> tuple[str | None, str]:
             time.sleep(REX_RETRY_SECONDS)
 
 
-def _deliver(schedule: dict, outcome: str) -> None:
-    open_block, rex_session = _where_to_deliver(schedule)
-    prompt = _opening_prompt(schedule, outcome, was_open=open_block is not None)
-    if open_block:
-        sent = subprocess.run(
-            ["a2a", "notify", open_block, prompt, "--sender", "agent-session"],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if sent.returncode != 0:
-            raise ScheduleRefused(
-                f"the open session did not take the message: {sent.stderr.strip()}"
-            )
-        return
+def _reopen(schedule: dict, rex_session: str, prompt: str) -> None:
     record = schedule["record"]
     place = this_place()
     tab = move_arrival.open_tab(
@@ -218,6 +207,46 @@ def _deliver(schedule: dict, outcome: str) -> None:
         move_arrival.wait_until_it_works(place, tab)
     except MoveFailed as failure:
         raise move_arrival.withdraw(place, tab, failure) from failure
+
+
+def _a2a(*arguments: str) -> dict:
+    completed = subprocess.run(
+        ["a2a", *arguments], capture_output=True, text=True, check=False
+    )
+    if completed.returncode != 0:
+        raise ScheduleRefused(
+            f"the open session cannot be messaged: {completed.stderr.strip()}"
+        )
+    return json.loads(completed.stdout)
+
+
+def _taken_by_open_session(block: str, prompt: str) -> bool:
+    message = _a2a("notify", block, prompt, "--sender", "agent-session")["id"]
+    while True:
+        try:
+            waiting = _a2a("inbox", block)["messages"]
+        except ScheduleRefused:
+            return False
+        if not any(
+            entry["id"] == message and entry["deliveryState"] == "pending"
+            for entry in waiting
+        ):
+            return True
+        time.sleep(INBOX_POLL_SECONDS)
+
+
+def _deliver(schedule: dict, outcome: str) -> None:
+    for _ in range(DELIVERY_ATTEMPTS):
+        with schedule_store.one_delivery_at_a_time():
+            open_block, rex_session = _where_to_deliver(schedule)
+            if open_block is None:
+                prompt = _opening_prompt(schedule, outcome, was_open=False)
+                _reopen(schedule, rex_session, prompt)
+                return
+        prompt = _opening_prompt(schedule, outcome, was_open=True)
+        if _taken_by_open_session(open_block, prompt):
+            return
+    raise ScheduleRefused("the session is open but never took the message")
 
 
 def fire(name: str, waits_for_trigger: bool) -> None:
