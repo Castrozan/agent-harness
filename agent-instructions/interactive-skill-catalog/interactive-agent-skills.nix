@@ -42,7 +42,7 @@ let
     agent-api = " (sub-agents and swarms on any model or harness, voices, images, films, transcripts, downloads, compute)";
     deliver = " (goals, cron prompts)";
     process-design = " (agent pipelines)";
-    ui = " (design screens)";
+    ui = " (design screens, UX)";
   };
 
   privateIndexedSkillNamesFile =
