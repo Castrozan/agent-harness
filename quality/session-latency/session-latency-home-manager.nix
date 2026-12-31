@@ -18,7 +18,7 @@ let
   ingestApiBaseUrl = "https://lucaszanoni.com/ingest";
   ingestProducerSecretPath = "${config.home.homeDirectory}/.secrets/ingest-producer-secret";
   publishedWindowDays = 14;
-  publishIntervalSeconds = 3600;
+  publishHour = 3;
   publishTimeoutSeconds = 300;
 
   publishLauncher = pkgs.writeShellScript "session-latency-ingest-publish" ''
@@ -51,8 +51,12 @@ in
           Label = "com.dotfiles.session-latency-ingest-publish";
           ProgramArguments = [ "${publishLauncher}" ];
           EnvironmentVariables = publishEnvironment;
-          RunAtLoad = true;
-          StartInterval = publishIntervalSeconds;
+          StartCalendarInterval = [
+            {
+              Hour = publishHour;
+              Minute = 0;
+            }
+          ];
           ProcessType = "Background";
           LowPriorityIO = true;
           Nice = 19;
@@ -76,10 +80,9 @@ in
           };
         };
         timers.session-latency-ingest-publish = {
-          Unit.Description = "Hourly agent session latency publish to the ingestion api";
+          Unit.Description = "Daily agent session latency publish to the ingestion api";
           Timer = {
-            OnBootSec = "10min";
-            OnUnitActiveSec = "${toString publishIntervalSeconds}s";
+            OnCalendar = "*-*-* ${toString publishHour}:00:00";
             Persistent = true;
           };
           Install.WantedBy = [ "timers.target" ];
