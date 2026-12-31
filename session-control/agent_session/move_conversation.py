@@ -140,7 +140,8 @@ def command_after_move(
     directory: str,
 ) -> list[str]:
     if conversation.program == "codex":
-        return [*command, "-C", directory]
+        trust = f"projects.{json.dumps(directory)}.trust_level=\"trusted\""
+        return [*command, "-C", directory, "-c", trust]
     if conversation.program == "pi":
         moved = _destination_of(
             conversation.transcript, conversation, source, place, directory
