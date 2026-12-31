@@ -10,6 +10,7 @@ from .rex_program_rest import WORKING_PROGRAM_STATES, root_program_state
 UNATTENDED_REX_SESSION = "clawde"
 ARRIVAL_DEADLINE_SECONDS = 120
 ARRIVAL_POLL_SECONDS = 1
+IDLE_POLLS_BEFORE_ENTER = 3
 
 
 def _rex(place: Place, *arguments: str) -> dict:
@@ -88,10 +89,22 @@ def _block_call(place: Place, block_identifier: str, method: str) -> dict:
     )
 
 
+def _holds_an_unsent_prompt(records: list[dict]) -> bool:
+    return any(
+        record.get("app") == "opencode" and record.get("state") == "idle"
+        for record in records
+    )
+
+
+def _press_enter(place: Place, block_identifier: str) -> None:
+    _rex(place, "send-key", "-s", block_identifier, "-b", block_identifier, "enter")
+
+
 def wait_until_it_works(place: Place, block_identifier: str) -> None:
     machine = place.host or "this machine"
     deadline = time.monotonic() + ARRIVAL_DEADLINE_SECONDS
     last_failure = ""
+    idle_polls = 0
     while time.monotonic() < deadline:
         try:
             status = _block_call(place, block_identifier, "program_status")
@@ -100,7 +113,8 @@ def wait_until_it_works(place: Place, block_identifier: str) -> None:
             last_failure = f": {failure}"
         else:
             last_failure = ""
-            state = root_program_state(status.get("records") or [])
+            records = status.get("records") or []
+            state = root_program_state(records)
             if state in WORKING_PROGRAM_STATES:
                 return
             if last_exit:
@@ -108,6 +122,10 @@ def wait_until_it_works(place: Place, block_identifier: str) -> None:
                     f"the session ended as it opened on {machine}, "
                     f"with status {last_exit.get('exit_code')}"
                 )
+            if _holds_an_unsent_prompt(records):
+                idle_polls += 1
+                if idle_polls % IDLE_POLLS_BEFORE_ENTER == 0:
+                    _press_enter(place, block_identifier)
         time.sleep(ARRIVAL_POLL_SECONDS)
     raise MoveFailed(
         f"the session did not start working on {machine} "
