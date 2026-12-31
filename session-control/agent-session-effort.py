@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from agent_session import effort, herdr_pane, rex_pane
+from agent_session import effort, rex_pane
 from agent_session.rex_block import RexCommandFailed
 
 RUN_AFTER_EXIT_PROGRAM = "agent-session-rex-pane"
@@ -19,20 +19,10 @@ def _restart_at_effort(program: str, process_identifier: int, level: str) -> Non
     if run_after_exit_program is None:
         raise effort.EffortUnavailable(f"{RUN_AFTER_EXIT_PROGRAM} is not installed.")
     run_after_exit_command = [run_after_exit_program, "run-after-exit"]
-    rex_block_identifier = os.environ.get("REX_BLOCK", "")
-    herdr_pane_identifier = os.environ.get("HERDR_PANE_ID", "")
-    if herdr_pane_identifier:
-        herdr_pane.restart_at_effort(
-            herdr_pane_identifier,
-            program,
-            process_identifier,
-            level,
-            run_after_exit_command,
-        )
-    elif rex_block_identifier:
-        rex_pane.restart_at_effort(rex_block_identifier, level, run_after_exit_command)
-    else:
-        raise effort.EffortUnavailable("No enclosing Herdr or Rex pane was found.")
+    block_identifier = os.environ.get("REX_BLOCK", "")
+    if not block_identifier:
+        raise effort.EffortUnavailable("No enclosing Rex pane was found.")
+    rex_pane.restart_at_effort(block_identifier, level, run_after_exit_command)
 
 
 def _dispatch(arguments: list[str]) -> int:

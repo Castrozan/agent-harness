@@ -9,7 +9,6 @@ MEMORY_FAMILY_COMMAND_PATTERNS = {
     "node": "/node",
     "opencode": "opencode",
     "java": "/java",
-    "herdr": "herdr",
 }
 
 VM_STAT_CHURN_WINDOW_SECONDS = 5

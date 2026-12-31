@@ -33,10 +33,6 @@ STOP_HANDLERS = [
             GROK_SURFACE,
         ),
     ),
-    HookHandler(
-        handler_module_name="herdr_agent_session_report_handler",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, GROK_SURFACE),
-    ),
     HookHandler(handler_module_name="supervised_session_stop_card_handler"),
     HookHandler(handler_module_name="uncommitted_dotfiles_stop_handler"),
     HookHandler(

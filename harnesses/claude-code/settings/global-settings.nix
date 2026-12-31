@@ -16,23 +16,8 @@ let
     else
       { };
 
-  linuxSessionHooks = lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-    hooks.SessionStart = [
-      {
-        matcher = "*";
-        hooks = [
-          {
-            type = "command";
-            command = "bash ${lib.escapeShellArg "${config.home.homeDirectory}/.claude/hooks/herdr-agent-state.sh"} session";
-            timeout = 10;
-          }
-        ];
-      }
-    ];
-  };
-
   machineSettings = pkgs.writeText "claude-machine-settings.json" (
-    builtins.toJSON (linuxSessionHooks // privateMarketplacePlugins)
+    builtins.toJSON privateMarketplacePlugins
   );
   claudeGlobalSettingsJson =
     pkgs.runCommandLocal "claude-settings.json"

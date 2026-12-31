@@ -87,18 +87,7 @@ launch_session() {
 		opening=(--prompt "$prompt")
 	fi
 
-	if [[ -n "${HERDR_PANE_ID:-}" ]]; then
-		local created pane
-		if [[ -n "$beside" ]]; then
-			created="$(herdr pane split --pane "$HERDR_PANE_ID" --direction right --cwd "$directory" --no-focus)"
-		else
-			created="$(herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$directory" --label "$name" --no-focus)"
-		fi
-		pane="$(jq -er '[.. | objects | .pane_id? // empty][0]' <<<"$created")"
-		herdr agent start "$name" --kind "$harness" --pane "$pane" -- "$@" >/dev/null
-		herdr agent prompt "$pane" "$prompt" >/dev/null
-		echo "$pane"
-	elif [[ -n "${REX_BLOCK:-}" ]]; then
+	if [[ -n "${REX_BLOCK:-}" ]]; then
 		if [[ -n "$beside" ]]; then
 			rex split -b "$REX_BLOCK" --focus=false --cwd "$directory" --label "$name" --interactive --json -- \
 				"$harness" "$@" "${opening[@]}"
@@ -109,7 +98,7 @@ launch_session() {
 				"$harness" "$@" "${opening[@]}"
 		fi | jq -er '.block_ids[0]'
 	else
-		echo "No enclosing Herdr or Rex pane was found." >&2
+		echo "No enclosing Rex pane was found." >&2
 		exit 1
 	fi
 }
@@ -142,25 +131,9 @@ if [[ ("$operation" == "restart" || "$operation" == "exit") && -n "${CLAWDE_AGEN
 	echo "Clawde-managed sessions must be relaunched by their wrapper." >&2
 	exit 1
 fi
-if [[ -z "${HERDR_PANE_ID:-}" && -n "${REX_BLOCK:-}" ]]; then
-	exec agent-session-rex-pane "$operation"
-fi
-if [[ -z "${HERDR_PANE_ID:-}" ]]; then
-	echo "No enclosing Herdr or Rex pane was found." >&2
+if [[ -z "${REX_BLOCK:-}" ]]; then
+	echo "No enclosing Rex pane was found." >&2
 	exit 1
 fi
 
-if [[ "$operation" == "print-target" ]]; then
-	exec herdr agent get "$HERDR_PANE_ID"
-fi
-if [[ "$operation" == "compact" ]]; then
-	launch-command-detached-into-new-session /dev/null agent-session-compact-when-idle "$HERDR_PANE_ID" >/dev/null
-	echo "Compaction is queued: it starts when this turn ends, then a new turn continues the work."
-	exit 0
-fi
-if [[ "$operation" == "restart" ]]; then
-	agent_get_response="$(herdr agent get "$HERDR_PANE_ID")"
-	printf '%s\n' "$agent_get_response" | agent-session-restart-preflight
-	exec herdr agent restart --prompt "This session was restarted. Continue from where you left off."
-fi
-exec herdr agent exit
+exec agent-session-rex-pane "$operation"

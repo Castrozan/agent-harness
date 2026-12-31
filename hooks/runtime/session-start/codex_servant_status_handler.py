@@ -4,9 +4,9 @@ import os
 import re
 import shlex
 
+from agent_session_identity import belongs_to_a_subagent
 from codex_app_server_client import CodexAppServerClient, CodexThreadTitle
 from codex_session_title_state import generated_session_title_is_current
-from herdr_pane_client import belongs_to_a_subagent
 from hook_dispatch import HandlerResult
 from servant_identity_handler import servant_for_hook_input, session_id_of
 from catalog import SERVANT_CATALOG

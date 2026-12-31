@@ -12,7 +12,7 @@ from interactive_session_detection import (
 from supervised_session_card import has_supervised_session
 from wellkept_command import run_wellkept
 
-PANE_ENVIRONMENT_VARIABLES = ("REX_BLOCK", "HERDR_PANE_ID")
+PANE_ENVIRONMENT_VARIABLES = ("REX_BLOCK",)
 
 
 def _may_hand_off(session_id: str) -> bool:

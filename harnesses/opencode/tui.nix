@@ -14,7 +14,7 @@
   home.file.".config/opencode/cli.json".text = builtins.toJSON {
     "$schema" = "https://opencode.ai/v2/cli.json";
     theme.name = "kanagawa";
-    plugins = lib.optional pkgs.stdenv.hostPlatform.isLinux "./herdr-session" ++ [
+    plugins = [
       "./rex-session"
       "./wellkept-status"
     ];

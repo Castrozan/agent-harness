@@ -11,11 +11,11 @@ import sys
 import time
 import uuid
 
-from herdr_agent_session_report_handler import (
+from agent_session_identity import (
+    belongs_to_a_subagent,
     non_empty_string_or_none,
     reportable_agent_session_identifier,
 )
-from herdr_pane_client import belongs_to_a_subagent
 
 
 def resume_environment() -> tuple[str, str] | None:

@@ -89,7 +89,7 @@ in
   options.clawde.a2a.remotePeers = lib.mkOption {
     type = lib.types.attrsOf remotePeerType;
     default = { };
-    description = "Cloud agents without a herdr pane that the fleet daemon serves as A2A peers, keyed by peer name. Tasks and notifications reach them by webhook; they answer through the reply endpoint on this machine.";
+    description = "Cloud agents without a pane that the fleet daemon serves as A2A peers, keyed by peer name. Tasks and notifications reach them by webhook; they answer through the reply endpoint on this machine.";
   };
 
   options.home.file = lib.mkOption {

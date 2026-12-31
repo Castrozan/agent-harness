@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const wellkept = fileURLToPath(new URL("../../../../tools/wellkept/bin/wellkept.mjs", import.meta.url));
-const isInPane = process.env.REX_BLOCK || process.env.HERDR_PANE_ID;
+const isInPane = process.env.REX_BLOCK;
 const launch = isInPane ? ["--launch", "agent-session launch --harness grok"] : [];
 const { status } = spawnSync(
   process.execPath,

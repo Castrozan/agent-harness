@@ -13,12 +13,12 @@ WAIT_TARGET_PATTERNS_IN_PRIORITY_ORDER = (
     ),
     (
         "peer-agent",
-        r"\borchestrator\s+(?:heartbeat\s+show|status)\b|\bherdr\s+agent\s+(?:read|get|list|wait)\b"
+        r"\borchestrator\s+(?:heartbeat\s+show|status)\b"
         r"|\ba2a\s+(?:status|inbox|list)\b",
     ),
     (
         "pane-output",
-        r"\bherdr\s+pane\s+(?:read|get|list)\b|\brex\s+(?:block\s+)?capture\b"
+        r"\brex\s+(?:block\s+)?capture\b"
         r"|\btmux\s+capture-pane\b",
     ),
     (
@@ -63,8 +63,7 @@ EVENT_REPLACEMENT_BY_WAIT_TARGET = {
         "do not wait for CI; push and finish."
     ),
     "peer-agent": (
-        "`a2a ask`, or `orchestrator watch` under Monitor; in herdr also `herdr agent "
-        "wait <pane> --until done --until blocked`; read `orchestrator status` once "
+        "`a2a ask`, or `orchestrator watch` under Monitor; read `orchestrator status` once "
         "when its state is due."
     ),
     "pane-output": (

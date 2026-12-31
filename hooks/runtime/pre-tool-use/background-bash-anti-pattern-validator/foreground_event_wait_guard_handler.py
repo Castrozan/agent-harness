@@ -6,7 +6,6 @@ from hook_dispatch import CLAUDE_SURFACE, HandlerResult, requested_hook_surface
 
 BASH_TOOL_NAME = "Bash"
 WAITER_COMMAND_MARKERS = (
-    "herdr",
     "wait-for-event",
     "hypruse",
     "docker",

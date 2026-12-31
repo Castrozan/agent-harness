@@ -26,11 +26,6 @@ SESSION_START_HANDLERS = [
         handler_module_name="wellkept_restore_handler",
         surfaces=(CLAUDE_SURFACE, CODEX_SURFACE),
     ),
-    HookHandler(handler_module_name="herdr_agent_session_report_handler"),
-    HookHandler(
-        handler_module_name="servant_identity_handler",
-        surfaces=(CLAUDE_SURFACE, CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
-    ),
     HookHandler(
         handler_module_name="codex_servant_status_handler", surfaces=(CODEX_SURFACE,)
     ),

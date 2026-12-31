@@ -8,10 +8,8 @@ from shell_delay_durations import duration_word_seconds
 from shell_simple_commands import simple_commands_in
 
 FOREGROUND_WAIT_CEILING_SECONDS = 10.0
-SECONDS_PER_MILLISECOND = 0.001
 HYPRUSE_DEFAULT_TIMEOUT_WORD = "10"
 HELP_WORDS = frozenset({"--help", "-h"})
-HERDR_WAIT_SUBCOMMANDS = (["agent", "wait"], ["pane", "wait-output"])
 WAIT_FOR_EVENT_SUBCOMMANDS = frozenset({"file", "process"})
 
 WaiterInvocation = namedtuple(
@@ -34,17 +32,6 @@ def _seconds_in(value_word, seconds_per_unit=1.0):
         return None
     amount = duration_word_seconds(value_word)
     return None if amount is None else amount * seconds_per_unit
-
-
-def _herdr_wait(arguments):
-    if arguments[:2] not in HERDR_WAIT_SUBCOMMANDS:
-        return None
-    timeout_word = _option_value_word(arguments, "--timeout")
-    return WaiterInvocation(
-        "herdr " + " ".join(arguments[:2]),
-        _seconds_in(timeout_word, SECONDS_PER_MILLISECOND),
-        False,
-    )
 
 
 def _wait_for_event(arguments):
@@ -90,7 +77,6 @@ def _ci_watcher(_arguments):
 
 
 WAITER_READERS_BY_COMMAND_NAME = {
-    "herdr": _herdr_wait,
     "wait-for-event": _wait_for_event,
     "hypruse": _hypruse_wait,
     "docker": _docker_wait,
