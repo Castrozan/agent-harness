@@ -4,6 +4,7 @@ import subprocess
 from pathlib import Path
 
 from directory_entry_policy import DIRECTORY_ENTRY_LIMIT, directory_entry_counts
+from git_program import git_program
 
 BASELINE_RELATIVE_PATH = Path(
     "repository/verification/quality/directory-entries/baseline.json"
@@ -15,7 +16,7 @@ def repository_root_for_path(path: Path) -> Path | None:
     while not directory.is_dir() and directory != directory.parent:
         directory = directory.parent
     result = subprocess.run(
-        ["git", "-C", str(directory), "rev-parse", "--show-toplevel"],
+        [git_program(), "-C", str(directory), "rev-parse", "--show-toplevel"],
         capture_output=True,
         text=True,
         timeout=5,
@@ -25,7 +26,7 @@ def repository_root_for_path(path: Path) -> Path | None:
 
 def repository_entry_paths(repository_root: Path) -> list[str]:
     result = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        [git_program(), "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
         cwd=repository_root,
         capture_output=True,
         check=True,
@@ -40,7 +41,7 @@ def repository_entry_paths(repository_root: Path) -> list[str]:
 
 def paths_not_ignored_by_git(repository_root: Path, relative_paths) -> set[str]:
     result = subprocess.run(
-        ["git", "check-ignore", "--stdin", "-z"],
+        [git_program(), "check-ignore", "--stdin", "-z"],
         cwd=repository_root,
         input=b"\0".join(os.fsencode(path) for path in relative_paths),
         capture_output=True,

@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 
+from git_program import git_program
 from nix_file_location import enclosing_dotfiles_repository
 
 GIT_STATUS_TIMEOUT_SECONDS = 5
@@ -11,7 +12,7 @@ GIT_STATUS_TIMEOUT_SECONDS = 5
 def paths_still_uncommitted(repository_path: str, file_paths: list[str]) -> list[str]:
     try:
         completed = subprocess.run(
-            ["git", "-C", repository_path, "status", "--porcelain", "--", *file_paths],
+            [git_program(), "-C", repository_path, "status", "--porcelain", "--", *file_paths],
             capture_output=True,
             text=True,
             timeout=GIT_STATUS_TIMEOUT_SECONDS,

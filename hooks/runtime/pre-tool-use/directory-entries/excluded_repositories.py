@@ -3,6 +3,8 @@ import os
 import subprocess
 from pathlib import Path
 
+from git_program import git_program
+
 DEFAULT_EXCLUDED_REPOSITORIES_FILE = (
     Path.home()
     / ".dotfiles"
@@ -35,7 +37,7 @@ def load_excluded_repository_patterns() -> list[str]:
 
 def origin_remote_url(repository_root: Path) -> str | None:
     result = subprocess.run(
-        ["git", "-C", str(repository_root), "remote", "get-url", "origin"],
+        [git_program(), "-C", str(repository_root), "remote", "get-url", "origin"],
         capture_output=True,
         text=True,
         timeout=5,

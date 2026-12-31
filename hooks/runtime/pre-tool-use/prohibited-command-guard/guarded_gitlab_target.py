@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 
+from git_program import git_program
 from shell_command_wrappers import words_after_command_wrappers
 
 DEFAULT_GUARDED_GITLAB_HOST_FILE = os.path.join(
@@ -51,7 +52,7 @@ def _lookup_output(lookup_command, working_directory=None):
 
 
 def remote_locations_of(working_directory):
-    remote_lines = _lookup_output(["git", "remote", "-v"], working_directory)
+    remote_lines = _lookup_output([git_program(), "remote", "-v"], working_directory)
     return {
         remote_fields[1]
         for remote_fields in map(str.split, remote_lines.splitlines())

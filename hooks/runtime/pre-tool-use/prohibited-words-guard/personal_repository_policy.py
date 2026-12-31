@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 import re
 
+from git_program import git_program
+
 PERSONAL_REPOSITORY_OWNER = "castrozan"
 PERSONAL_IDENTITY_NAME = "Castrozan"
 PERSONAL_IDENTITY_EMAIL = "castro.lucas290@gmail.com"
@@ -80,7 +82,7 @@ def remote_urls_by_name(path: str) -> dict[str, str]:
     try:
         listing = subprocess.run(
             [
-                "git",
+                git_program(),
                 "-C",
                 _nearest_existing_directory(path),
                 "config",

@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 import subprocess
 
+from git_program import git_program
+
 GIT_QUERY_TIMEOUT_SECONDS = 5
 UNMERGED_STATUS_CODES = frozenset({"DD", "AU", "UD", "UA", "DU", "AA", "UU"})
 
@@ -87,7 +89,7 @@ def _uncommitted_paths(working_tree: str, paths: list[str]) -> list[str]:
 
 def _git_output(working_tree: str, arguments: list[str]) -> str:
     completed = subprocess.run(
-        ["git", "--literal-pathspecs", "-C", working_tree, *arguments],
+        [git_program(), "--literal-pathspecs", "-C", working_tree, *arguments],
         capture_output=True,
         text=True,
         timeout=GIT_QUERY_TIMEOUT_SECONDS,

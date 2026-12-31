@@ -7,6 +7,7 @@ import re
 import subprocess
 import time
 
+from git_program import git_program
 from hook_state_directory import hook_state_directory
 
 GIT_COMMAND_TIMEOUT_SECONDS = 60
@@ -62,7 +63,7 @@ def _commit_type_for(relative_path: str) -> str:
 def _git_failure(working_tree: str, arguments: list[str]) -> str:
     try:
         completed = subprocess.run(
-            ["git", "--literal-pathspecs", "-C", working_tree, *arguments],
+            [git_program(), "--literal-pathspecs", "-C", working_tree, *arguments],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,

@@ -3,12 +3,14 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
+from git_program import git_program
+
 GIT_TIMEOUT_SECONDS = 5
 
 
 def run_git(directory: Path, *arguments: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        ["git", "-C", str(directory), *arguments],
+        [git_program(), "-C", str(directory), *arguments],
         capture_output=True,
         timeout=GIT_TIMEOUT_SECONDS,
     )

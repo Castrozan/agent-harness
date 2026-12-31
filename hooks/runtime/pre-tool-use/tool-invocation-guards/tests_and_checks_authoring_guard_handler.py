@@ -5,6 +5,7 @@ import re
 import subprocess
 
 from changed_file_paths import collect_changed_file_paths
+from git_program import git_program
 from hook_dispatch import HandlerResult
 
 OWNED_REMOTE = re.compile(r"github\.com[:/]+castrozan/", re.IGNORECASE)
@@ -96,7 +97,7 @@ def repository_has_tests(path):
         directory = os.path.dirname(directory)
     for revision in ("origin/HEAD", "origin/main", "HEAD"):
         listing = subprocess.run(
-            ["git", "-C", directory, "ls-tree", "-r", "--full-tree", "--name-only", revision],
+            [git_program(), "-C", directory, "ls-tree", "-r", "--full-tree", "--name-only", revision],
             capture_output=True,
             text=True,
         )
