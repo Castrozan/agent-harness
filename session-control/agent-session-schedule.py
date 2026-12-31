@@ -163,8 +163,11 @@ def _open_block_of(identifier: str) -> str | None:
                 for record in rex_block.program_resume_records(block):
                     command = [str(word) for word in record.get("command") or []]
                     owner = record.get("owner") or {}
-                    if identifier in command and rex_pane.process_is_running(
-                        owner.get("pid") or 0
+                    process = owner.get("pid")
+                    if (
+                        identifier in command
+                        and process
+                        and rex_pane.process_is_running(process)
                     ):
                         return block
     return None

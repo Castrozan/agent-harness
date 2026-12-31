@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from agent_session import move_arrival, rex_block, rex_pane
+from agent_session import move_arrival, rex_block, rex_pane, schedule_store
 from agent_session.move_conversation import (
     carry_conversation,
     command_after_move,
@@ -87,9 +87,14 @@ def start(target: str, leave_large: bool) -> None:
     here = this_place()
     origin = record["cwd"]
     command = [str(word) for word in record["command"]]
-    conversation = find_conversation(
-        program, identifier_in(program, command), origin, here
-    )
+    identifier = identifier_in(program, command)
+    scheduled = schedule_store.names_for(identifier)
+    if scheduled:
+        raise MoveFailed(
+            f"this session is scheduled to come back here: {', '.join(scheduled)}. "
+            "Cancel with `agent-session schedule cancel NAME`, move, then schedule again"
+        )
+    conversation = find_conversation(program, identifier, origin, here)
     _say(
         f"Checking {target}. A slow link makes this take minutes; when the checks pass "
         "this session ends here and resumes there, so end your turn and leave this be."

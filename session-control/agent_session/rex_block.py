@@ -67,6 +67,19 @@ def program_resume_records(block_identifier: str) -> list[dict]:
     return _records(_block_call(block_identifier, "program_resume_records"))
 
 
+def session_identifiers() -> list[str]:
+    listed = _rex_json_output(["session", "list", "--json"])
+    return [session["session_id"] for session in listed.get("sessions", [])]
+
+
+def blocks_in(window: dict) -> list[str]:
+    return [
+        block["block_id"]
+        for layer in window.get("layers", [])
+        for block in layer.get("blocks", [])
+    ]
+
+
 def session_view(block_identifier: str) -> dict:
     return _rex_json_output(["session", "inspect", block_identifier, "--json"])
 

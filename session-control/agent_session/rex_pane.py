@@ -205,7 +205,7 @@ def restart_at_effort(
     _restart(block_identifier, level, run_after_exit_command)
 
 
-def _process_is_running(process_identifier: int) -> bool:
+def process_is_running(process_identifier: int) -> bool:
     try:
         os.kill(process_identifier, 0)
     except ProcessLookupError:
@@ -217,7 +217,7 @@ def _process_is_running(process_identifier: int) -> bool:
 
 def run_after_exit(previous_process_identifier: int, command: list[str]) -> None:
     deadline = time.monotonic() + PREVIOUS_AGENT_EXIT_DEADLINE_SECONDS
-    while _process_is_running(previous_process_identifier):
+    while process_is_running(previous_process_identifier):
         if time.monotonic() >= deadline:
             raise PaneOperationRefused(
                 f"The previous agent process {previous_process_identifier} is "

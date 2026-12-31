@@ -7,6 +7,8 @@ usage: agent-session launch NAME --brief FILE --model MODEL --effort LEVEL [--di
        agent-session effort [LEVEL]   print this session's effort, or change it and keep the conversation
        agent-session compact     compact this session once the turn ends, then continue
        agent-session move HOST | HOST:DIR | DIR [--leave-large]
+       agent-session schedule --at TIME | --cron EXPRESSION | --when COMMAND PROMPT
+       agent-session schedule list | cancel NAME | run NAME
        agent-session exit [--print-target]
 
 launch opens a session that reads FILE and carries it out, and never takes the human's focus. It gets its own tab named
@@ -21,6 +23,16 @@ what travelled and what stayed. HOST alone picks its checkout of this repository
 empty DIR gets the project with its uncommitted work; a checkout already there is left as it is and gets that work as a
 git reference. Transcripts, subagents, .deep-work and the scratchpad travel, up to 200 MiB unless --leave-large leaves
 .deep-work and the scratchpad. If anything fails, the session resumes where it was.
+
+schedule brings this conversation back on this machine, even after it exited, to do what PROMPT says and exit again. If
+it is still open then, it gets PROMPT as a message. The trigger is one of:
+  --at 03:00 or '2027-01-01 03:00'   once, in local time
+  --cron '0 3 * * 1-5'               every time it matches, until cancelled
+  --when COMMAND                     once, when COMMAND ends; its exit status and output come along
+COMMAND is any custom trigger that blocks until something happens, such as 'wait-for-event file LOG --match done'. It
+runs with bash in this directory, and starts over if the machine reboots. A sleeping machine fires on waking. The prompt
+already says to do the work and exit. Each schedule is a job in 'machine-status jobs', and one that cannot open its
+session stays in the list as FAILED: 'run' brings it back now.
 HELP
 }
 
@@ -132,6 +144,13 @@ if [[ "${1:-}" == "move" && "$#" -ge 2 ]]; then
 		exit 1
 	fi
 	exec python3 -E -s -B "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/agent-session-move.py" "${@:2}"
+fi
+if [[ "${1:-}" == "schedule" && "$#" -ge 2 ]]; then
+	if [[ -n "${CLAWDE_AGENT_NAME:-}" ]]; then
+		echo "Clawde-managed sessions must be relaunched by their wrapper." >&2
+		exit 1
+	fi
+	exec python3 -E -s -B "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/agent-session-schedule.py" "${@:2}"
 fi
 if [[ "${1:-}" == "exit" && "${2:-}" == "--print-target" && "$#" -eq 2 ]]; then
 	operation="print-target"

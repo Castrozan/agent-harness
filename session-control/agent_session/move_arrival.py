@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Sequence
 
 from .move_place import MoveFailed, Place
 from .rex_program_rest import WORKING_PROGRAM_STATES, root_program_state
@@ -41,7 +42,12 @@ def rex_session_on(place: Place, preferred_label: str) -> str:
 
 
 def open_tab(
-    place: Place, rex_session: str, label: str, directory: str, command: list[str]
+    place: Place,
+    rex_session: str,
+    label: str,
+    directory: str,
+    command: list[str],
+    environment: Sequence[str] = (),
 ) -> str:
     present = _tabs(place, rex_session)
     arguments = [
@@ -54,6 +60,7 @@ def open_tab(
         "--cwd",
         directory,
         "--interactive",
+        *(word for entry in environment for word in ("--env", entry)),
         "--json",
         "--",
         *command,
