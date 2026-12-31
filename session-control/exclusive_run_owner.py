@@ -20,7 +20,7 @@ OWNER_FIELDS = (
     "agent_name",
     "agent_harness",
     "agent_session",
-    "herdr_pane",
+    "rex_block",
 )
 
 
@@ -111,7 +111,7 @@ def resolve_run_owner(environment, process_identifier):
         "agent_name": agent_name or servant_name(session),
         "agent_harness": harness,
         "agent_session": single_line(session),
-        "herdr_pane": single_line(environment.get("HERDR_PANE_ID")),
+        "rex_block": single_line(environment.get("REX_BLOCK")),
     }
 
 

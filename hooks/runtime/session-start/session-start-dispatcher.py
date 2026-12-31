@@ -7,8 +7,6 @@ import sys
 from hook_dispatch import (
     CLAUDE_SURFACE,
     CODEX_SURFACE,
-    GROK_SURFACE,
-    OPENCODE_SURFACE,
     HookHandler,
     dispatched_hook_input_or_exit,
     requested_hook_surface,
