@@ -40,7 +40,7 @@ function observeSession(router, token) {
 export default {
   id: "dotfiles.opencode.rex-session",
   setup(api) {
-    const token = process.env.OSC7577_TOKEN;
+    const token = process.env.OPENCODE_REX_RESUME_CREDENTIAL;
     if (
       process.env.OPENCODE_REX_AUTORESTORE !== "1" ||
       !process.env.REX_BLOCK ||

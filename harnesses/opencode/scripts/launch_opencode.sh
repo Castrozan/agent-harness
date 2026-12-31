@@ -13,6 +13,7 @@ acp | api | auth | completion | debug | mcp | models | plugin | reload | serve |
 	export OPENCODE_CONFIG="$OPENCODE_LAUNCHER_CONFIG_OVERLAY"
 	export AGENT_INTERACTIVE_PREFERENCES_PATH="$OPENCODE_LAUNCHER_INSTRUCTIONS_FILE"
 	export OPENCODE_REX_AUTORESTORE=1
+	export OPENCODE_REX_RESUME_CREDENTIAL="${OSC7577_TOKEN:-}"
 	for argument in "$@"; do
 		case "$argument" in
 		--) break ;;
