@@ -1,25 +1,18 @@
-diff --git a/a2a_server/__main__.py b/a2a_server/__main__.py
-index d00e5b4..f237a5b 100644
---- a/a2a_server/__main__.py
-+++ b/a2a_server/__main__.py
-@@ -9,11 +9,11 @@ DEFAULT_LISTEN_PORT = 7000
- 
- 
+diff -ruN a/a2a_server/__main__.py b/a2a_server/__main__.py
+--- a/a2a_server/__main__.py	2026-12-31 06:39:22
++++ b/a2a_server/__main__.py	2026-12-31 06:39:22
+@@ -11,7 +11,7 @@
  def parse_command_line_arguments(argument_list=None) -> argparse.Namespace:
      parser = argparse.ArgumentParser(
          prog="a2a_server",
 -        description="Serve every herdr pane running an agent as an A2A peer.",
-+        description="Serve every herdr pane or Rex block running an agent as an A2A peer.",
++        description="Serve every Rex block running an agent as an A2A peer.",
      )
      parser.add_argument("--listen-host", default=DEFAULT_LISTEN_HOST)
      parser.add_argument("--listen-port", type=int, default=DEFAULT_LISTEN_PORT)
-     parser.add_argument("--public-base-url", default=None)
-     parser.add_argument("--agent-metadata-file", default=None)
-diff --git a/a2a_server/backends/herdr_backend.py b/a2a_server/backends/herdr_backend.py
-deleted file mode 100644
-index cc2940d..0000000
---- a/a2a_server/backends/herdr_backend.py
-+++ /dev/null
+diff -ruN a/a2a_server/backends/herdr_backend.py b/a2a_server/backends/herdr_backend.py
+--- a/a2a_server/backends/herdr_backend.py	2026-12-31 06:39:22
++++ b/a2a_server/backends/herdr_backend.py	1969-12-31 21:00:00
 @@ -1,85 +0,0 @@
 -import re
 -import time
@@ -106,11 +99,9 @@ index cc2940d..0000000
 -        return herdr_pane_resolution.capture_pane_text(
 -            self._pane_id, PANE_CAPTURE_LINE_COUNT
 -        )
-diff --git a/a2a_server/backends/herdr_pane_resolution.py b/a2a_server/backends/herdr_pane_resolution.py
-deleted file mode 100644
-index 3ea9bcd..0000000
---- a/a2a_server/backends/herdr_pane_resolution.py
-+++ /dev/null
+diff -ruN a/a2a_server/backends/herdr_pane_resolution.py b/a2a_server/backends/herdr_pane_resolution.py
+--- a/a2a_server/backends/herdr_pane_resolution.py	2026-12-31 06:39:22
++++ b/a2a_server/backends/herdr_pane_resolution.py	1969-12-31 21:00:00
 @@ -1,52 +0,0 @@
 -import json
 -import subprocess
@@ -164,58 +155,29 @@ index 3ea9bcd..0000000
 -
 -def send_key_to_pane(pane_id: str, key: str) -> None:
 -    run_herdr_command(["pane", "send-keys", pane_id, key])
-diff --git a/a2a_server/fleet/daemon.py b/a2a_server/fleet/daemon.py
-index 1d96d73..784cc0f 100644
---- a/a2a_server/fleet/daemon.py
-+++ b/a2a_server/fleet/daemon.py
-@@ -1,19 +1,30 @@
- import http.server
-+import shutil
- import socket
- from pathlib import Path
+diff -ruN a/a2a_server/fleet/daemon.py b/a2a_server/fleet/daemon.py
+--- a/a2a_server/fleet/daemon.py	2026-12-31 06:39:22
++++ b/a2a_server/fleet/daemon.py	2026-12-31 06:39:22
+@@ -4,6 +4,7 @@
  
  from ..remote_peers.directory import RemotePeerDirectory
  from ..remote_peers.webhook_payload import WebhookOrigin
-+from ..terminal_multiplexers.herdr import HerdrMultiplexer
-+from ..terminal_multiplexers.port import TerminalMultiplexer
 +from ..terminal_multiplexers.rex.multiplexer import RexMultiplexer
  
  from .agent_metadata import read_fleet_agent_metadata
  from .http_handler import build_http_request_handler_class
- from .observation_loop import FleetObservationLoop
- from .registry import AttachedAgentRegistry
- from .request_router import FleetRequestRouter
- 
- 
-+def multiplexers_on_this_machine() -> list[TerminalMultiplexer]:
-+    multiplexers: list[TerminalMultiplexer] = [HerdrMultiplexer()]
-+    if shutil.which("rex"):
-+        multiplexers.append(RexMultiplexer())
-+    return multiplexers
-+
-+
- def run_fleet_daemon_blocking(
-     host: str,
-     port: int,
-     daemon_base_url: str,
-     metadata_file_path: Path | None,
-@@ -25,11 +36,11 @@ def run_fleet_daemon_blocking(
-         RemotePeerDirectory(
-             remote_peers_file_path,
+@@ -27,7 +28,7 @@
              WebhookOrigin(socket.gethostname(), daemon_base_url),
          ),
      )
 -    observation_loop = FleetObservationLoop(registry)
-+    observation_loop = FleetObservationLoop(registry, multiplexers_on_this_machine())
++    observation_loop = FleetObservationLoop(registry, [RexMultiplexer()])
      observation_loop.run_one_pass()
      http_server = http.server.ThreadingHTTPServer(
          (host, port), build_http_request_handler_class(FleetRequestRouter(registry))
-     )
-     observation_loop.start()
-diff --git a/a2a_server/fleet/discovery.py b/a2a_server/fleet/discovery.py
-index 9d54752..a79468f 100644
---- a/a2a_server/fleet/discovery.py
-+++ b/a2a_server/fleet/discovery.py
+diff -ruN a/a2a_server/fleet/discovery.py b/a2a_server/fleet/discovery.py
+--- a/a2a_server/fleet/discovery.py	2026-12-31 06:39:22
++++ b/a2a_server/fleet/discovery.py	2026-12-31 06:39:22
 @@ -1,36 +1,9 @@
 -import dataclasses
 +from ..terminal_multiplexers.port import AgentPane, TerminalMultiplexer
@@ -258,12 +220,10 @@ index 9d54752..a79468f 100644
 -        for tab in tabs
 -        if tab.get("tab_id") and tab.get("label")
 -    }
-diff --git a/a2a_server/fleet/naming.py b/a2a_server/fleet/naming.py
-index dc47d81..91c6077 100644
---- a/a2a_server/fleet/naming.py
-+++ b/a2a_server/fleet/naming.py
-@@ -1,10 +1,10 @@
- import collections
+diff -ruN a/a2a_server/fleet/naming.py b/a2a_server/fleet/naming.py
+--- a/a2a_server/fleet/naming.py	2026-12-31 06:39:22
++++ b/a2a_server/fleet/naming.py	2026-12-31 06:39:22
+@@ -2,7 +2,7 @@
  import os
  import re
  
@@ -272,11 +232,7 @@ index dc47d81..91c6077 100644
  
  CHARACTERS_A_PEER_NAME_MAY_NOT_CARRY = re.compile(r"[^A-Za-z0-9._-]+")
  
- 
- def sanitize_for_use_in_a_url_path(candidate: str) -> str:
-@@ -13,29 +13,23 @@ def sanitize_for_use_in_a_url_path(candidate: str) -> str:
- 
- def label_says_something_a_caller_could_route_on(label: str | None) -> bool:
+@@ -15,12 +15,9 @@
      return bool(label) and not label.strip().isdigit()
  
  
@@ -292,7 +248,7 @@ index dc47d81..91c6077 100644
      if pane.working_directory:
          directory_name = os.path.basename(pane.working_directory.rstrip("/"))
          if directory_name:
-             return sanitize_for_use_in_a_url_path(directory_name)
+@@ -28,12 +25,9 @@
      return sanitize_for_use_in_a_url_path(pane.pane_id)
  
  
@@ -307,23 +263,17 @@ index dc47d81..91c6077 100644
      }
      times_each_name_was_preferred = collections.Counter(
          preferred_name_by_pane_id.values()
-     )
-     return {
-diff --git a/a2a_server/fleet/observation_loop.py b/a2a_server/fleet/observation_loop.py
-index 086ad34..56b43fb 100644
---- a/a2a_server/fleet/observation_loop.py
-+++ b/a2a_server/fleet/observation_loop.py
-@@ -1,20 +1,23 @@
+diff -ruN a/a2a_server/fleet/observation_loop.py b/a2a_server/fleet/observation_loop.py
+--- a/a2a_server/fleet/observation_loop.py	2026-12-31 06:39:22
++++ b/a2a_server/fleet/observation_loop.py	2026-12-31 06:39:22
+@@ -1,5 +1,6 @@
  import threading
  
 +from ..terminal_multiplexers.port import TerminalMultiplexer
  from . import discovery
  from .registry import AttachedAgentRegistry
  
- FLEET_OBSERVATION_INTERVAL_SECONDS = 1.0
- 
- 
- class FleetObservationLoop:
+@@ -10,9 +11,11 @@
      def __init__(
          self,
          registry: AttachedAgentRegistry,
@@ -335,11 +285,7 @@ index 086ad34..56b43fb 100644
          self._observation_interval_seconds = observation_interval_seconds
          self._should_stop = threading.Event()
          self._thread: threading.Thread | None = None
- 
-     def start(self) -> None:
-@@ -26,12 +29,11 @@ class FleetObservationLoop:
-         if self._thread is not None:
-             self._thread.join(timeout=2)
+@@ -28,8 +31,7 @@
  
      def run_one_pass(self) -> None:
          self._registry.reconcile_against_the_live_fleet(
@@ -349,15 +295,10 @@ index 086ad34..56b43fb 100644
          )
          self._registry.refresh_remote_peers()
          for session in self._registry.every_session():
-             session.observe_once()
- 
-diff --git a/a2a_server/fleet/registry.py b/a2a_server/fleet/registry.py
-index 7cd1cdc..24396c2 100644
---- a/a2a_server/fleet/registry.py
-+++ b/a2a_server/fleet/registry.py
-@@ -2,12 +2,12 @@ import threading
- 
- from ..peer_notification_mailbox import PeerNotificationMailbox
+diff -ruN a/a2a_server/fleet/registry.py b/a2a_server/fleet/registry.py
+--- a/a2a_server/fleet/registry.py	2026-12-31 06:39:22
++++ b/a2a_server/fleet/registry.py	2026-12-31 06:39:22
+@@ -4,8 +4,8 @@
  from ..remote_peers.directory import RemotePeerDirectory
  from ..remote_peers.session import RemoteWebhookPeerSession
  from ..remote_peers.webhook_payload import WebhookOrigin
@@ -367,11 +308,7 @@ index 7cd1cdc..24396c2 100644
  from .naming import unique_peer_names_by_pane_id
  from .session import AttachedAgentSession
  
- 
- class AttachedAgentRegistry:
-@@ -46,39 +46,46 @@ class AttachedAgentRegistry:
- 
-     def _every_attached_session(self) -> list[AttachedAgentSession]:
+@@ -48,20 +48,19 @@
          with self._lock:
              return list(self._sessions_by_peer_name.values())
  
@@ -398,7 +335,7 @@ index 7cd1cdc..24396c2 100644
              self._retire_session(session)
          for peer_name, pane in pane_by_peer_name.items():
              self._adopt_pane_if_not_already_attached(
-                 peer_name, pane, mailboxes_by_pane_id.get(pane.pane_id)
+@@ -69,14 +68,22 @@
              )
  
      def _sessions_no_longer_backed_by_a_pane(
@@ -424,11 +361,7 @@ index 7cd1cdc..24396c2 100644
              ]
  
      def _retire_session(self, session: AttachedAgentSession) -> None:
-         with self._lock:
-             if self._sessions_by_peer_name.get(session.peer_name) is session:
-@@ -86,19 +93,20 @@ class AttachedAgentRegistry:
-         session.stop()
- 
+@@ -88,7 +95,7 @@
      def _adopt_pane_if_not_already_attached(
          self,
          peer_name: str,
@@ -437,8 +370,7 @@ index 7cd1cdc..24396c2 100644
          notification_mailbox: PeerNotificationMailbox | None,
      ) -> None:
          with self._lock:
-             already_attached = self._sessions_by_peer_name.get(peer_name)
-             if (
+@@ -97,6 +104,7 @@
                  already_attached is not None
                  and already_attached.pane_id == pane.pane_id
              ):
@@ -446,13 +378,10 @@ index 7cd1cdc..24396c2 100644
                  return
          if notification_mailbox is None:
              notification_mailbox = PeerNotificationMailbox(pane.pane_id)
-         adopted_session = AttachedAgentSession(
-             peer_name, pane, self._metadata, self._daemon_base_url, notification_mailbox
-diff --git a/a2a_server/fleet/session.py b/a2a_server/fleet/session.py
-index 7a43701..594935a 100644
---- a/a2a_server/fleet/session.py
-+++ b/a2a_server/fleet/session.py
-@@ -1,42 +1,47 @@
+diff -ruN a/a2a_server/fleet/session.py b/a2a_server/fleet/session.py
+--- a/a2a_server/fleet/session.py	2026-12-31 06:39:22
++++ b/a2a_server/fleet/session.py	2026-12-31 06:39:22
+@@ -1,30 +1,30 @@
  from ..active_task_coordinator import ActiveTaskCoordinator
  from ..agent_card import AgentCard, build_agent_card_from_environment
 -from ..backends.herdr_backend import HerdrAttachedAgentBackend
@@ -490,10 +419,7 @@ index 7a43701..594935a 100644
              pane.pane_id,
              metadata.meaningful_line_pattern_for(peer_name, pane.harness),
          )
-         self.task_store = TaskStore()
-         self.coordinator = ActiveTaskCoordinator(self.task_store, self.backend)
-         self.notification_delivery = PeerNotificationDelivery(
-             notification_mailbox, self.coordinator
+@@ -35,6 +35,11 @@
          )
          self.agent_card = self._build_agent_card(daemon_base_url)
  
@@ -505,11 +431,7 @@ index 7a43701..594935a 100644
      def start(self) -> None:
          self.backend.start()
  
-     def stop(self) -> None:
-         self.coordinator.fail_active_task_because_the_target_vanished()
-@@ -79,18 +84,23 @@ class AttachedAgentSession:
-         self, task_id: str, output: str, state: str
-     ) -> tuple[int, dict]:
+@@ -81,7 +86,7 @@
          return 409, {"error": "pane_tasks_complete_from_observed_turns"}
  
      def to_registry_entry(self) -> dict:
@@ -518,7 +440,7 @@ index 7a43701..594935a 100644
              "name": self.peer_name,
              "description": self.description,
              "harness": self.harness,
-             "paneId": self.pane_id,
+@@ -89,6 +94,11 @@
              "transport": self.transport,
              "endpoint": self.agent_card.endpoint_url,
          }
@@ -530,69 +452,530 @@ index 7a43701..594935a 100644
  
      def _build_agent_card(self, daemon_base_url: str) -> AgentCard:
          return build_agent_card_from_environment(
-             self.peer_name,
-             self.description,
-diff --git a/a2a_server/tests/unit/fake_herdr_fleet.py b/a2a_server/tests/unit/fake_herdr_fleet.py
-index ce1ad19..907b483 100644
---- a/a2a_server/tests/unit/fake_herdr_fleet.py
-+++ b/a2a_server/tests/unit/fake_herdr_fleet.py
-@@ -1,9 +1,9 @@
- import json
- import subprocess
- 
+diff -ruN a/a2a_server/tests/unit/fake_agent_fleet.py b/a2a_server/tests/unit/fake_agent_fleet.py
+--- a/a2a_server/tests/unit/fake_agent_fleet.py	1969-12-31 21:00:00
++++ b/a2a_server/tests/unit/fake_agent_fleet.py	2026-12-31 06:39:22
+@@ -0,0 +1,124 @@
++from a2a_server.prompt_adapter import PROMPT_PREFIXES
++from a2a_server.terminal_multiplexers.port import (
++    AgentPane,
++    PaneAgentState,
++    TerminalMultiplexer,
++)
++
++
++class FakeAgentFleet:
++    def __init__(self) -> None:
++        self.workspaces: list[dict] = []
++        self.tabs: list[dict] = []
++        self.panes: list[dict] = []
++        self.pane_text_by_pane_id: dict[str, str] = {}
++        self.invocations: list[list[str]] = []
++
++    def with_agent_pane(
++        self,
++        pane_id: str,
++        tab_label: str | None = None,
++        workspace_label: str = "clawde",
++        agent: str | None = "claude",
++        agent_status: str = "idle",
++        cwd: str | None = None,
++    ) -> "FakeAgentFleet":
++        workspace_id = f"ws-of-{workspace_label}"
++        tab_id = f"tab-of-{pane_id}"
++        self._remember_workspace(workspace_id, workspace_label)
++        self.tabs.append(
++            {"tab_id": tab_id, "label": tab_label, "workspace_id": workspace_id}
++        )
++        pane = {"pane_id": pane_id, "tab_id": tab_id, "agent_status": agent_status}
++        if agent is not None:
++            pane["agent"] = agent
++        if cwd is not None:
++            pane["cwd"] = cwd
++        self.panes.append(pane)
++        return self
++
++    def showing(self, pane_text: str, pane_id: str | None = None) -> "FakeAgentFleet":
++        for pane in self.panes:
++            if pane_id is None or pane["pane_id"] == pane_id:
++                self.pane_text_by_pane_id[pane["pane_id"]] = pane_text
++        return self
++
++    def with_pane_removed(self, pane_id: str) -> "FakeAgentFleet":
++        self.panes = [pane for pane in self.panes if pane["pane_id"] != pane_id]
++        return self
++
++    def with_agent_status(self, pane_id: str, agent_status: str) -> "FakeAgentFleet":
++        for pane in self.panes:
++            if pane["pane_id"] == pane_id:
++                pane["agent_status"] = agent_status
++        return self
++
++    def install_into(self, monkeypatch) -> "FakeAgentFleet":
++        monkeypatch.setattr(FakeMultiplexer, "fleet", self)
++        return self
++
++    def invocations_matching(self, prefix: list[str]) -> list[list[str]]:
++        return [
++            invocation
++            for invocation in self.invocations
++            if invocation[: len(prefix)] == prefix
++        ]
++
++    def _remember_workspace(self, workspace_id: str, workspace_label: str) -> None:
++        if any(
++            workspace["workspace_id"] == workspace_id for workspace in self.workspaces
++        ):
++            return
++        self.workspaces.append({"workspace_id": workspace_id, "label": workspace_label})
++
++    def pane(self, pane_id: str) -> dict | None:
++        return next((pane for pane in self.panes if pane["pane_id"] == pane_id), None)
++
++    def tab_label(self, tab_id: str) -> str | None:
++        return next((tab["label"] for tab in self.tabs if tab["tab_id"] == tab_id), None)
++
++    def pane_text(self, pane_id: str) -> str:
++        return self.pane_text_by_pane_id.get(pane_id, "")
++
++
++class FakeMultiplexer(TerminalMultiplexer):
++    transport_name = "fake"
++    fleet = FakeAgentFleet()
++
++    def discover_agent_panes(self) -> list[AgentPane]:
++        self.fleet.invocations.append(["pane", "list"])
++        return [
++            AgentPane(
++                multiplexer=self,
++                pane_id=pane["pane_id"],
++                peer_label=self.fleet.tab_label(pane["tab_id"]),
++                harness=pane["agent"],
++                agent_status=pane.get("agent_status"),
++                working_directory=pane.get("cwd"),
++            )
++            for pane in self.fleet.panes
++            if pane.get("agent")
++        ]
++
++    def read_agent_state(self, pane_id: str) -> PaneAgentState | None:
++        self.fleet.invocations.append(["pane", "get", pane_id])
++        pane = self.fleet.pane(pane_id)
++        if pane is None:
++            return None
++        return PaneAgentState(
++            harness=pane.get("agent"), agent_status=pane.get("agent_status")
++        )
++
++    def capture_recent_text(self, pane_id: str, line_count: int) -> str:
++        self.fleet.invocations.append(["pane", "read", pane_id])
++        return self.fleet.pane_text(pane_id)
++
++    def capture_visible_styled_screen(self, pane_id: str) -> str:
++        pane = self.fleet.pane(pane_id) or {}
++        return f"\n{PROMPT_PREFIXES[pane['agent']]} \n\n"
++
++    def submit_prompt(self, pane_id: str, content: str) -> None:
++        self.fleet.invocations.append(["pane", "submit", pane_id, content])
++
++    def send_interrupt(self, pane_id: str) -> None:
++        self.fleet.invocations.append(["pane", "interrupt", pane_id])
+diff -ruN a/a2a_server/tests/unit/fake_herdr_fleet.py b/a2a_server/tests/unit/fake_herdr_fleet.py
+--- a/a2a_server/tests/unit/fake_herdr_fleet.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/fake_herdr_fleet.py	1969-12-31 21:00:00
+@@ -1,110 +0,0 @@
+-import json
+-import subprocess
+-
 -from a2a_server.backends import herdr_pane_resolution
-+from a2a_server.terminal_multiplexers import herdr
- 
- 
- class FakeHerdrFleet:
-     def __init__(self) -> None:
-         self.workspaces: list[dict] = []
-@@ -51,11 +51,11 @@ class FakeHerdrFleet:
-                 pane["agent_status"] = agent_status
-         return self
- 
-     def install_into(self, monkeypatch) -> "FakeHerdrFleet":
-         monkeypatch.setattr(
+-
+-
+-class FakeHerdrFleet:
+-    def __init__(self) -> None:
+-        self.workspaces: list[dict] = []
+-        self.tabs: list[dict] = []
+-        self.panes: list[dict] = []
+-        self.pane_text_by_pane_id: dict[str, str] = {}
+-        self.invocations: list[list[str]] = []
+-
+-    def with_agent_pane(
+-        self,
+-        pane_id: str,
+-        tab_label: str | None = None,
+-        workspace_label: str = "clawde",
+-        agent: str | None = "claude",
+-        agent_status: str = "idle",
+-        cwd: str | None = None,
+-    ) -> "FakeHerdrFleet":
+-        workspace_id = f"ws-of-{workspace_label}"
+-        tab_id = f"tab-of-{pane_id}"
+-        self._remember_workspace(workspace_id, workspace_label)
+-        self.tabs.append(
+-            {"tab_id": tab_id, "label": tab_label, "workspace_id": workspace_id}
+-        )
+-        pane = {"pane_id": pane_id, "tab_id": tab_id, "agent_status": agent_status}
+-        if agent is not None:
+-            pane["agent"] = agent
+-        if cwd is not None:
+-            pane["cwd"] = cwd
+-        self.panes.append(pane)
+-        return self
+-
+-    def showing(self, pane_text: str, pane_id: str | None = None) -> "FakeHerdrFleet":
+-        for pane in self.panes:
+-            if pane_id is None or pane["pane_id"] == pane_id:
+-                self.pane_text_by_pane_id[pane["pane_id"]] = pane_text
+-        return self
+-
+-    def with_pane_removed(self, pane_id: str) -> "FakeHerdrFleet":
+-        self.panes = [pane for pane in self.panes if pane["pane_id"] != pane_id]
+-        return self
+-
+-    def with_agent_status(self, pane_id: str, agent_status: str) -> "FakeHerdrFleet":
+-        for pane in self.panes:
+-            if pane["pane_id"] == pane_id:
+-                pane["agent_status"] = agent_status
+-        return self
+-
+-    def install_into(self, monkeypatch) -> "FakeHerdrFleet":
+-        monkeypatch.setattr(
 -            herdr_pane_resolution, "run_herdr_command", self.run_command
-+            herdr, "run_herdr_command", self.run_command
-         )
-         return self
+-        )
+-        return self
+-
+-    def invocations_matching(self, prefix: list[str]) -> list[list[str]]:
+-        return [
+-            invocation
+-            for invocation in self.invocations
+-            if invocation[: len(prefix)] == prefix
+-        ]
+-
+-    def run_command(self, arguments: list[str]) -> subprocess.CompletedProcess:
+-        self.invocations.append(arguments)
+-        if arguments[:2] == ["workspace", "list"]:
+-            return self._json_result({"workspaces": self.workspaces})
+-        if arguments[:2] == ["tab", "list"]:
+-            return self._json_result({"tabs": self._tabs_selected_by(arguments)})
+-        if arguments[:2] == ["pane", "list"]:
+-            return self._json_result({"panes": self.panes})
+-        if arguments[:2] == ["pane", "get"]:
+-            return self._pane_get_result(arguments[2])
+-        if arguments[:2] == ["pane", "read"]:
+-            return self._completed(0, self.pane_text_by_pane_id.get(arguments[2], ""))
+-        return self._completed(0, "")
+-
+-    def _remember_workspace(self, workspace_id: str, workspace_label: str) -> None:
+-        if any(
+-            workspace["workspace_id"] == workspace_id for workspace in self.workspaces
+-        ):
+-            return
+-        self.workspaces.append({"workspace_id": workspace_id, "label": workspace_label})
+-
+-    def _tabs_selected_by(self, arguments: list[str]) -> list[dict]:
+-        if "--workspace" not in arguments:
+-            return self.tabs
+-        workspace_id = arguments[arguments.index("--workspace") + 1]
+-        return [tab for tab in self.tabs if tab["workspace_id"] == workspace_id]
+-
+-    def _pane_get_result(self, pane_id: str) -> subprocess.CompletedProcess:
+-        pane = next(
+-            (pane for pane in self.panes if pane["pane_id"] == pane_id),
+-            None,
+-        )
+-        if pane is None:
+-            return self._completed(1, "")
+-        return self._json_result({"pane": pane})
+-
+-    def _json_result(self, result: dict) -> subprocess.CompletedProcess:
+-        return self._completed(0, json.dumps({"result": result}))
+-
+-    @staticmethod
+-    def _completed(returncode: int, stdout: str) -> subprocess.CompletedProcess:
+-        return subprocess.CompletedProcess(
+-            args=["herdr"], returncode=returncode, stdout=stdout, stderr=""
+-        )
+diff -ruN a/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py b/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py
+--- a/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py	2026-12-31 06:39:22
+@@ -18,6 +18,9 @@
+     def send_input_text(self, text: str) -> None:
+         return None
  
-     def invocations_matching(self, prefix: list[str]) -> list[list[str]]:
-         return [
-diff --git a/a2a_server/tests/unit/test_fleet_discovery_and_naming.py b/a2a_server/tests/unit/test_fleet_discovery_and_naming.py
-index 142d9f1..15355ee 100644
---- a/a2a_server/tests/unit/test_fleet_discovery_and_naming.py
-+++ b/a2a_server/tests/unit/test_fleet_discovery_and_naming.py
-@@ -1,24 +1,24 @@
++    def send_input_text_when_idle(self, text: str) -> None:
++        return None
++
+     def observe(self) -> BackendObservation:
+         agent_is_busy = self._busy_states_to_replay[
+             min(self._next_index, len(self._busy_states_to_replay) - 1)
+@@ -46,7 +49,7 @@
+             A_TIMEOUT_LONG_ENOUGH_THAT_ONLY_THE_REPORTED_TURN_CAN_COMPLETE_THE_TASK
+         ),
+     )
+-    task, _ = coordinator.submit_new_task_if_idle("ping")
++    task = coordinator.submit_new_task("ping")
+     for _ in busy_states_to_replay:
+         coordinator.observe_once_and_apply_to_active_task()
+     return task_store.get_task(task.id)
+@@ -79,10 +82,10 @@
+                 A_TIMEOUT_LONG_ENOUGH_THAT_ONLY_THE_REPORTED_TURN_CAN_COMPLETE_THE_TASK
+             ),
+         )
+-        first_task, _ = coordinator.submit_new_task_if_idle("first")
++        first_task = coordinator.submit_new_task("first")
+         coordinator.observe_once_and_apply_to_active_task()
+         coordinator.observe_once_and_apply_to_active_task()
+         assert task_store.get_task(first_task.id).state == "completed"
+-        second_task, _ = coordinator.submit_new_task_if_idle("second")
++        second_task = coordinator.submit_new_task("second")
+         coordinator.observe_once_and_apply_to_active_task()
+         assert task_store.get_task(second_task.id).state == "working"
+diff -ruN a/a2a_server/tests/unit/test_attached_backend_drives_the_agent_pane.py b/a2a_server/tests/unit/test_attached_backend_drives_the_agent_pane.py
+--- a/a2a_server/tests/unit/test_attached_backend_drives_the_agent_pane.py	1969-12-31 21:00:00
++++ b/a2a_server/tests/unit/test_attached_backend_drives_the_agent_pane.py	2026-12-31 06:39:22
+@@ -0,0 +1,62 @@
++from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
++
++
++def commands_sent_to_the_pane(fleet):
++    return [
++        invocation
++        for invocation in fleet.invocations
++        if invocation[:2] in (["pane", "submit"], ["pane", "interrupt"])
++    ]
++
++
++def fleet_hosting_jenny(monkeypatch):
++    fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++    fleet.install_into(monkeypatch)
++    return fleet
++
++
++class TestSendInputText:
++    def test_submits_the_text_to_the_pane(self, monkeypatch):
++        fleet = fleet_hosting_jenny(monkeypatch)
++        AttachedAgentBackend(FakeMultiplexer(), "w1:p9").send_input_text("ping")
++        assert commands_sent_to_the_pane(fleet) == [
++            ["pane", "submit", "w1:p9", "ping"],
++        ]
++
++
++class TestCancelGracefully:
++    def test_interrupts_the_agent_pane(self, monkeypatch):
++        fleet = fleet_hosting_jenny(monkeypatch)
++        AttachedAgentBackend(FakeMultiplexer(), "w1:p9").cancel_gracefully()
++        assert commands_sent_to_the_pane(fleet) == [
++            ["pane", "interrupt", "w1:p9"]
++        ]
++
++
++class TestStop:
++    def test_never_closes_the_pane_it_only_attached_to(self, monkeypatch):
++        fleet = fleet_hosting_jenny(monkeypatch)
++        backend = AttachedAgentBackend(FakeMultiplexer(), "w1:p9")
++        backend.start()
++        fleet.invocations.clear()
++        backend.stop()
++        assert fleet.invocations == []
++
++
++class TestAPaneThatWentAway:
++    def test_observe_reports_the_agent_gone_rather_than_raising(self, monkeypatch):
++        fleet = fleet_hosting_jenny(monkeypatch)
++        backend = AttachedAgentBackend(FakeMultiplexer(), "w1:p9")
++        backend.start()
++        fleet.with_pane_removed("w1:p9")
++        assert backend.observe().is_alive is False
++
++    def test_observe_never_captures_text_from_a_pane_that_is_gone(self, monkeypatch):
++        fleet = fleet_hosting_jenny(monkeypatch)
++        backend = AttachedAgentBackend(FakeMultiplexer(), "w1:p9")
++        backend.start()
++        fleet.with_pane_removed("w1:p9")
++        fleet.invocations.clear()
++        backend.observe()
++        assert fleet.invocations_matching(["pane", "read"]) == []
+diff -ruN a/a2a_server/tests/unit/test_attached_backend_observe.py b/a2a_server/tests/unit/test_attached_backend_observe.py
+--- a/a2a_server/tests/unit/test_attached_backend_observe.py	1969-12-31 21:00:00
++++ b/a2a_server/tests/unit/test_attached_backend_observe.py	2026-12-31 06:39:22
+@@ -0,0 +1,95 @@
++import re
++
++from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
++
++
++def attached_backend(fleet, monkeypatch, meaningful_line_pattern=None):
++    fleet.install_into(monkeypatch)
++    backend = AttachedAgentBackend(
++        FakeMultiplexer(),
++        "w1:p9", meaningful_line_pattern=meaningful_line_pattern
++    )
++    backend.start()
++    return backend
++
++
++class TestObserveReportsNewMeaningfulLines:
++    def test_reports_nothing_while_the_pane_has_not_changed(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++        fleet.showing("⏺ first response\n")
++        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
++        assert backend.observe().raw_output_since_last_call == ""
++
++    def test_reports_a_new_line_once_it_is_still_there_a_capture_later(
++        self, monkeypatch
++    ):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++        fleet.showing("⏺ first response\n")
++        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
++        fleet.showing("⏺ first response\n⏺ second response\n")
++        assert backend.observe().raw_output_since_last_call == ""
++        assert backend.observe().raw_output_since_last_call == "⏺ second response"
++
++    def test_never_reports_a_line_the_pane_redrew_away_before_the_next_capture(
++        self, monkeypatch
++    ):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++        fleet.showing("")
++        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
++        fleet.showing("⏺ Listing 1 directory · 4m 19s…\n")
++        backend.observe()
++        fleet.showing("⏺ Listing 1 directory · 4m 21s…\n")
++        assert backend.observe().raw_output_since_last_call == ""
++
++    def test_ignores_status_line_noise_that_changes_between_captures(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++        fleet.showing("⏺ first response\n  ctx 21% │ lim 19% 3h17m\n")
++        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
++        fleet.showing("⏺ first response\n  ctx 24% │ lim 20% 3h11m\n")
++        assert backend.observe().raw_output_since_last_call == ""
++
++
++class TestObserveReportsWhetherTheAgentIsAlive:
++    def test_a_pane_running_a_harness_is_alive(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++        assert attached_backend(fleet, monkeypatch).observe().is_alive is True
++
++    def test_a_pane_with_no_harness_in_it_is_not_alive(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny", agent=None)
++        assert attached_backend(fleet, monkeypatch).observe().is_alive is False
++
++
++class TestObserveReportsWhetherTheAgentIsBusy:
++    def test_a_working_agent_is_busy(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="working"
++        )
++        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is True
++
++    def test_a_blocked_agent_is_busy_because_its_turn_has_not_ended(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="blocked"
++        )
++        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is True
++
++    def test_an_idle_agent_is_not_busy(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="idle"
++        )
++        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is False
++
++    def test_a_status_reported_as_unknown_leaves_busyness_unknown_rather_than_idle(
++        self, monkeypatch
++    ):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="unknown"
++        )
++        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
++
++    def test_a_pane_reporting_no_status_at_all_leaves_busyness_unknown(
++        self, monkeypatch
++    ):
++        fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++        fleet.panes[0].pop("agent_status")
++        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
+diff -ruN a/a2a_server/tests/unit/test_fleet_discovery_and_naming.py b/a2a_server/tests/unit/test_fleet_discovery_and_naming.py
+--- a/a2a_server/tests/unit/test_fleet_discovery_and_naming.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/test_fleet_discovery_and_naming.py	2026-12-31 06:39:22
+@@ -1,35 +1,34 @@
  from a2a_server.fleet import discovery
  from a2a_server.fleet.naming import unique_peer_names_by_pane_id
-+from a2a_server.terminal_multiplexers.herdr import HerdrMultiplexer
  
- from fake_herdr_fleet import FakeHerdrFleet
+-from fake_herdr_fleet import FakeHerdrFleet
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
  
  
- def discovered_names(fleet: FakeHerdrFleet) -> dict[str, str]:
+-def discovered_names(fleet: FakeHerdrFleet) -> dict[str, str]:
++def discovered_names(fleet: FakeAgentFleet) -> dict[str, str]:
      return unique_peer_names_by_pane_id(
 -        discovery.read_agent_panes_from_the_live_fleet(),
 -        discovery.read_tab_labels_by_tab_id(),
-+        discovery.read_agent_panes_from_the_live_fleet([HerdrMultiplexer()])
++        discovery.read_agent_panes_from_the_live_fleet([FakeMultiplexer()])
      )
  
  
- def test_only_panes_herdr_flags_as_an_agent_become_peers(monkeypatch):
-     FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
+-def test_only_panes_herdr_flags_as_an_agent_become_peers(monkeypatch):
+-    FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
++def test_only_panes_running_an_agent_become_peers(monkeypatch):
++    FakeAgentFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
          "p2", tab_label="a-plain-shell", agent=None
      ).install_into(monkeypatch)
  
 -    panes = discovery.read_agent_panes_from_the_live_fleet()
-+    panes = discovery.read_agent_panes_from_the_live_fleet([HerdrMultiplexer()])
++    panes = discovery.read_agent_panes_from_the_live_fleet([FakeMultiplexer()])
  
      assert [pane.pane_id for pane in panes] == ["p1"]
  
  
- def test_an_undeclared_pane_is_named_after_its_herdr_tab(monkeypatch):
-@@ -73,12 +73,11 @@ def test_discovery_reads_the_whole_fleet_with_one_call_per_collection(monkeypatc
+-def test_an_undeclared_pane_is_named_after_its_herdr_tab(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane("p9", tab_label="betha-qa")
++def test_an_undeclared_pane_is_named_after_its_tab(monkeypatch):
++    fleet = FakeAgentFleet().with_agent_pane("p9", tab_label="betha-qa")
+     fleet.install_into(monkeypatch)
+ 
+     assert discovered_names(fleet) == {"p9": "betha-qa"}
+ 
+ 
+ def test_a_pane_with_no_tab_label_is_named_after_its_working_directory(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane(
++    fleet = FakeAgentFleet().with_agent_pane(
+         "p9", tab_label=None, cwd="/Users/lucas/repo/marketplace/"
+     )
+     fleet.install_into(monkeypatch)
+@@ -38,7 +37,7 @@
+ 
+ 
+ def test_a_pane_with_neither_label_nor_directory_falls_back_to_its_pane_id(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane("wS:p36", tab_label=None)
++    fleet = FakeAgentFleet().with_agent_pane("wS:p36", tab_label=None)
+     fleet.install_into(monkeypatch)
+ 
+     assert discovered_names(fleet) == {"wS:p36": "wS-p36"}
+@@ -46,7 +45,7 @@
+ 
+ def test_colliding_names_are_disambiguated_so_every_peer_stays_addressable(monkeypatch):
+     fleet = (
+-        FakeHerdrFleet()
++        FakeAgentFleet()
+         .with_agent_pane("wS:p1", tab_label=None, cwd="/repo/marketplace")
+         .with_agent_pane("wS:p2", tab_label=None, cwd="/other/marketplace")
+         .with_agent_pane("wS:p3", tab_label="jenny")
+@@ -61,29 +60,27 @@
+ 
+ 
+ def test_a_name_carrying_url_hostile_characters_is_sanitized(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane("p1", tab_label="feat/some thing")
++    fleet = FakeAgentFleet().with_agent_pane("p1", tab_label="feat/some thing")
+     fleet.install_into(monkeypatch)
+ 
+     assert discovered_names(fleet) == {"p1": "feat-some-thing"}
+ 
+ 
+-def test_discovery_reads_the_whole_fleet_with_one_call_per_collection(monkeypatch):
++def test_discovery_reads_the_whole_fleet_with_one_call(monkeypatch):
+     fleet = (
+-        FakeHerdrFleet()
++        FakeAgentFleet()
          .with_agent_pane("p1", tab_label="jenny")
          .with_agent_pane("p2", tab_label="steward")
      )
@@ -600,156 +983,324 @@ index 142d9f1..15355ee 100644
  
 -    discovery.read_agent_panes_from_the_live_fleet()
 -    discovery.read_tab_labels_by_tab_id()
-+    discovery.read_agent_panes_from_the_live_fleet([HerdrMultiplexer()])
++    discovery.read_agent_panes_from_the_live_fleet([FakeMultiplexer()])
  
      assert len(fleet.invocations_matching(["pane", "list"])) == 1
-     assert len(fleet.invocations_matching(["tab", "list"])) == 1
+-    assert len(fleet.invocations_matching(["tab", "list"])) == 1
  
  
-diff --git a/a2a_server/tests/unit/test_fleet_registry_reconcile.py b/a2a_server/tests/unit/test_fleet_registry_reconcile.py
-index a25d334..13986e1 100644
---- a/a2a_server/tests/unit/test_fleet_registry_reconcile.py
-+++ b/a2a_server/tests/unit/test_fleet_registry_reconcile.py
-@@ -1,19 +1,20 @@
- from a2a_server.fleet.agent_metadata import FleetAgentMetadata
+ def test_a_tab_numbered_rather_than_named_falls_through_to_its_directory(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane(
++    fleet = FakeAgentFleet().with_agent_pane(
+         "wS:p12", tab_label="3", cwd="/Users/lucas/repo/dotfiles"
+     )
+     fleet.install_into(monkeypatch)
+@@ -93,7 +90,7 @@
+ 
+ def test_two_numbered_tabs_in_one_repo_stay_distinct(monkeypatch):
+     fleet = (
+-        FakeHerdrFleet()
++        FakeAgentFleet()
+         .with_agent_pane("wS:p1", tab_label="2", cwd="/repo/dotfiles")
+         .with_agent_pane("wS:p2", tab_label="3", cwd="/repo/dotfiles")
+     )
+diff -ruN a/a2a_server/tests/unit/test_fleet_registry_reconcile.py b/a2a_server/tests/unit/test_fleet_registry_reconcile.py
+--- a/a2a_server/tests/unit/test_fleet_registry_reconcile.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/test_fleet_registry_reconcile.py	2026-12-31 06:39:22
+@@ -2,7 +2,7 @@
  from a2a_server.fleet.observation_loop import FleetObservationLoop
  from a2a_server.fleet.registry import AttachedAgentRegistry
-+from a2a_server.terminal_multiplexers.herdr import HerdrMultiplexer
  
- from fake_herdr_fleet import FakeHerdrFleet
+-from fake_herdr_fleet import FakeHerdrFleet
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
  
  DAEMON_BASE_URL = "http://127.0.0.1:7000"
  
- 
- def build_loop_over(metadata: dict | None = None) -> tuple:
+@@ -11,7 +11,7 @@
      registry = AttachedAgentRegistry(
          FleetAgentMetadata(metadata or {}), DAEMON_BASE_URL
      )
 -    return registry, FleetObservationLoop(registry)
-+    return registry, FleetObservationLoop(registry, [HerdrMultiplexer()])
++    return registry, FleetObservationLoop(registry, [FakeMultiplexer()])
  
  
  def attached_names(registry: AttachedAgentRegistry) -> list[str]:
-     return sorted(session.peer_name for session in registry.every_session())
+@@ -19,7 +19,7 @@
  
-diff --git a/a2a_server/tests/unit/test_fleet_request_routing.py b/a2a_server/tests/unit/test_fleet_request_routing.py
-index 8d3d56d..6456c25 100644
---- a/a2a_server/tests/unit/test_fleet_request_routing.py
-+++ b/a2a_server/tests/unit/test_fleet_request_routing.py
-@@ -5,6 +5,7 @@ import json
- from a2a_server.fleet.observation_loop import FleetObservationLoop
+ 
+ def test_every_agent_pane_is_attached_without_being_declared(monkeypatch):
+-    FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
++    FakeAgentFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
+         "p2", tab_label="betha-qa"
+     ).install_into(monkeypatch)
+     registry, loop = build_loop_over()
+@@ -30,7 +30,7 @@
+ 
+ 
+ def test_a_declared_agent_takes_its_description_from_the_metadata(monkeypatch):
+-    FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").install_into(monkeypatch)
++    FakeAgentFleet().with_agent_pane("p1", tab_label="jenny").install_into(monkeypatch)
+     registry, loop = build_loop_over(
+         {"agents": {"jenny": {"description": "the router"}}}
+     )
+@@ -41,7 +41,7 @@
+ 
+ 
+ def test_an_undeclared_agent_still_gets_a_card_describing_its_harness(monkeypatch):
+-    FakeHerdrFleet().with_agent_pane(
++    FakeAgentFleet().with_agent_pane(
+         "p1", tab_label="betha-qa", agent="opencode"
+     ).install_into(monkeypatch)
+     registry, loop = build_loop_over()
+@@ -53,7 +53,7 @@
+ 
+ def test_a_closed_pane_is_dropped_from_the_registry(monkeypatch):
+     fleet = (
+-        FakeHerdrFleet()
++        FakeAgentFleet()
+         .with_agent_pane("p1", tab_label="jenny")
+         .with_agent_pane("p2", tab_label="betha-qa")
+     )
+@@ -68,7 +68,7 @@
+ 
+ 
+ def test_a_respawned_agent_is_re_attached_to_its_new_pane(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny")
++    fleet = FakeAgentFleet().with_agent_pane("p1", tab_label="jenny")
+     fleet.install_into(monkeypatch)
+     registry, loop = build_loop_over()
+     loop.run_one_pass()
+@@ -80,8 +80,8 @@
+     assert registry.session_named("jenny").pane_id == "p2"
+ 
+ 
+-def test_an_empty_pane_list_is_treated_as_herdr_being_unreachable(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny")
++def test_an_empty_pane_list_is_treated_as_the_terminal_being_unreachable(monkeypatch):
++    fleet = FakeAgentFleet().with_agent_pane("p1", tab_label="jenny")
+     fleet.install_into(monkeypatch)
+     registry, loop = build_loop_over()
+     loop.run_one_pass()
+@@ -94,7 +94,7 @@
+ 
+ def test_the_loop_never_captures_a_pane_that_holds_no_task(monkeypatch):
+     fleet = (
+-        FakeHerdrFleet()
++        FakeAgentFleet()
+         .with_agent_pane("p1", tab_label="jenny")
+         .with_agent_pane("p2", tab_label="betha-qa")
+     )
+diff -ruN a/a2a_server/tests/unit/test_fleet_request_routing.py b/a2a_server/tests/unit/test_fleet_request_routing.py
+--- a/a2a_server/tests/unit/test_fleet_request_routing.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/test_fleet_request_routing.py	2026-12-31 06:39:22
+@@ -6,18 +6,17 @@
  from a2a_server.fleet.registry import AttachedAgentRegistry
  from a2a_server.fleet.request_router import FleetRequestRouter
-+from a2a_server.terminal_multiplexers.herdr import HerdrMultiplexer
-
- from fake_herdr_fleet import FakeHerdrFleet
-
-@@ -14,3 +15,3 @@
+ 
+-from fake_herdr_fleet import FakeHerdrFleet
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
+ 
+ DAEMON_BASE_URL = "http://127.0.0.1:7000"
+ 
+ 
  def build_router_over_a_two_agent_fleet(monkeypatch) -> FleetRequestRouter:
 -    monkeypatch.setattr("a2a_server.backends.herdr_backend.time.sleep", lambda _: None)
-+    monkeypatch.setattr("a2a_server.backends.attached_agent_backend.time.sleep", lambda _: None)
-     FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
-@@ -18,5 +19,5 @@
+-    FakeHerdrFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
++    FakeAgentFleet().with_agent_pane("p1", tab_label="jenny").with_agent_pane(
+         "p2", tab_label="betha-qa"
      ).install_into(monkeypatch)
      registry = AttachedAgentRegistry(FleetAgentMetadata({}), DAEMON_BASE_URL)
 -    FleetObservationLoop(registry).run_one_pass()
-+    FleetObservationLoop(registry, [HerdrMultiplexer()]).run_one_pass()
++    FleetObservationLoop(registry, [FakeMultiplexer()]).run_one_pass()
      return FleetRequestRouter(registry)
-
-diff --git a/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py b/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py
-index d176064..6e59d6b 100644
---- a/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py
-+++ b/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py
-@@ -1,13 +1,14 @@
- import pytest
--from a2a_server.backends.herdr_backend import HerdrAttachedAgentBackend
-+from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
-+from a2a_server.terminal_multiplexers.herdr import HerdrMultiplexer
- from fake_herdr_fleet import FakeHerdrFleet
  
  
- @pytest.fixture(autouse=True)
- def _no_delay_between_typing_and_enter(monkeypatch):
--    monkeypatch.setattr("a2a_server.backends.herdr_backend.time.sleep", lambda _: None)
-+    monkeypatch.setattr("a2a_server.backends.attached_agent_backend.time.sleep", lambda _: None)
+@@ -87,7 +86,7 @@
+     assert status_code == 404
  
  
- def commands_sent_to_the_pane(fleet):
-     return [
-         invocation
-@@ -23,47 +24,47 @@ def fleet_hosting_jenny(monkeypatch):
- 
- 
- class TestSendInputText:
-     def test_types_the_text_and_then_presses_enter(self, monkeypatch):
-         fleet = fleet_hosting_jenny(monkeypatch)
--        HerdrAttachedAgentBackend("w1:p9").send_input_text("ping")
-+        AttachedAgentBackend(HerdrMultiplexer(), "w1:p9").send_input_text("ping")
-         assert commands_sent_to_the_pane(fleet) == [
-             ["pane", "send-text", "w1:p9", "ping"],
-             ["pane", "send-keys", "w1:p9", "Enter"],
-         ]
- 
- 
- class TestCancelGracefully:
-     def test_interrupts_the_agent_pane(self, monkeypatch):
-         fleet = fleet_hosting_jenny(monkeypatch)
--        HerdrAttachedAgentBackend("w1:p9").cancel_gracefully()
-+        AttachedAgentBackend(HerdrMultiplexer(), "w1:p9").cancel_gracefully()
-         assert commands_sent_to_the_pane(fleet) == [
-             ["pane", "send-keys", "w1:p9", "C-c"]
-         ]
- 
- 
- class TestStop:
-     def test_never_closes_the_pane_it_only_attached_to(self, monkeypatch):
-         fleet = fleet_hosting_jenny(monkeypatch)
--        backend = HerdrAttachedAgentBackend("w1:p9")
-+        backend = AttachedAgentBackend(HerdrMultiplexer(), "w1:p9")
-         backend.start()
-         fleet.invocations.clear()
-         backend.stop()
-         assert fleet.invocations == []
- 
- 
- class TestAPaneThatWentAway:
-     def test_observe_reports_the_agent_gone_rather_than_raising(self, monkeypatch):
-         fleet = fleet_hosting_jenny(monkeypatch)
--        backend = HerdrAttachedAgentBackend("w1:p9")
-+        backend = AttachedAgentBackend(HerdrMultiplexer(), "w1:p9")
-         backend.start()
-         fleet.with_pane_removed("w1:p9")
-         assert backend.observe().is_alive is False
- 
-     def test_observe_never_captures_text_from_a_pane_that_is_gone(self, monkeypatch):
-         fleet = fleet_hosting_jenny(monkeypatch)
--        backend = HerdrAttachedAgentBackend("w1:p9")
-+        backend = AttachedAgentBackend(HerdrMultiplexer(), "w1:p9")
-         backend.start()
-         fleet.with_pane_removed("w1:p9")
-         fleet.invocations.clear()
-         backend.observe()
-         assert fleet.invocations_matching(["pane", "read"]) == []
-diff --git a/a2a_server/tests/unit/test_herdr_backend_observe.py b/a2a_server/tests/unit/test_herdr_backend_observe.py
-index 29db63a..2b9981f 100644
---- a/a2a_server/tests/unit/test_herdr_backend_observe.py
-+++ b/a2a_server/tests/unit/test_herdr_backend_observe.py
-@@ -1,14 +1,16 @@
- import re
- 
--from a2a_server.backends.herdr_backend import HerdrAttachedAgentBackend
-+from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
-+from a2a_server.terminal_multiplexers.herdr import HerdrMultiplexer
- from fake_herdr_fleet import FakeHerdrFleet
- 
- 
- def attached_backend(fleet, monkeypatch, meaningful_line_pattern=None):
-     fleet.install_into(monkeypatch)
--    backend = HerdrAttachedAgentBackend(
-+    backend = AttachedAgentBackend(
-+        HerdrMultiplexer(),
-         "w1:p9", meaningful_line_pattern=meaningful_line_pattern
+-def test_a_busy_agent_refuses_a_second_task_while_its_neighbour_accepts_one(
++def test_a_busy_agent_accepts_a_second_task_as_does_its_neighbour(
+     monkeypatch,
+ ):
+     router = build_router_over_a_two_agent_fleet(monkeypatch)
+@@ -100,7 +99,7 @@
+         route_post_request(router, "/agents/betha-qa/tasks/send", b'{"input": "hi"}')()
      )
-     backend.start()
-     return backend
  
+-    assert busy_status == 409
++    assert busy_status == 201
+     assert neighbour_status == 201
+ 
+ 
+diff -ruN a/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py b/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py
+--- a/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/test_herdr_backend_drives_the_agent_pane.py	1969-12-31 21:00:00
+@@ -1,69 +0,0 @@
+-import pytest
+-from a2a_server.backends.herdr_backend import HerdrAttachedAgentBackend
+-from fake_herdr_fleet import FakeHerdrFleet
+-
+-
+-@pytest.fixture(autouse=True)
+-def _no_delay_between_typing_and_enter(monkeypatch):
+-    monkeypatch.setattr("a2a_server.backends.herdr_backend.time.sleep", lambda _: None)
+-
+-
+-def commands_sent_to_the_pane(fleet):
+-    return [
+-        invocation
+-        for invocation in fleet.invocations
+-        if invocation[:2] in (["pane", "send-text"], ["pane", "send-keys"])
+-    ]
+-
+-
+-def fleet_hosting_jenny(monkeypatch):
+-    fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-    fleet.install_into(monkeypatch)
+-    return fleet
+-
+-
+-class TestSendInputText:
+-    def test_types_the_text_and_then_presses_enter(self, monkeypatch):
+-        fleet = fleet_hosting_jenny(monkeypatch)
+-        HerdrAttachedAgentBackend("w1:p9").send_input_text("ping")
+-        assert commands_sent_to_the_pane(fleet) == [
+-            ["pane", "send-text", "w1:p9", "ping"],
+-            ["pane", "send-keys", "w1:p9", "Enter"],
+-        ]
+-
+-
+-class TestCancelGracefully:
+-    def test_interrupts_the_agent_pane(self, monkeypatch):
+-        fleet = fleet_hosting_jenny(monkeypatch)
+-        HerdrAttachedAgentBackend("w1:p9").cancel_gracefully()
+-        assert commands_sent_to_the_pane(fleet) == [
+-            ["pane", "send-keys", "w1:p9", "C-c"]
+-        ]
+-
+-
+-class TestStop:
+-    def test_never_closes_the_pane_it_only_attached_to(self, monkeypatch):
+-        fleet = fleet_hosting_jenny(monkeypatch)
+-        backend = HerdrAttachedAgentBackend("w1:p9")
+-        backend.start()
+-        fleet.invocations.clear()
+-        backend.stop()
+-        assert fleet.invocations == []
+-
+-
+-class TestAPaneThatWentAway:
+-    def test_observe_reports_the_agent_gone_rather_than_raising(self, monkeypatch):
+-        fleet = fleet_hosting_jenny(monkeypatch)
+-        backend = HerdrAttachedAgentBackend("w1:p9")
+-        backend.start()
+-        fleet.with_pane_removed("w1:p9")
+-        assert backend.observe().is_alive is False
+-
+-    def test_observe_never_captures_text_from_a_pane_that_is_gone(self, monkeypatch):
+-        fleet = fleet_hosting_jenny(monkeypatch)
+-        backend = HerdrAttachedAgentBackend("w1:p9")
+-        backend.start()
+-        fleet.with_pane_removed("w1:p9")
+-        fleet.invocations.clear()
+-        backend.observe()
+-        assert fleet.invocations_matching(["pane", "read"]) == []
+diff -ruN a/a2a_server/tests/unit/test_herdr_backend_observe.py b/a2a_server/tests/unit/test_herdr_backend_observe.py
+--- a/a2a_server/tests/unit/test_herdr_backend_observe.py	2026-12-31 06:39:22
++++ b/a2a_server/tests/unit/test_herdr_backend_observe.py	1969-12-31 21:00:00
+@@ -1,94 +0,0 @@
+-import re
+-
+-from a2a_server.backends.herdr_backend import HerdrAttachedAgentBackend
+-from fake_herdr_fleet import FakeHerdrFleet
+-
+-
+-def attached_backend(fleet, monkeypatch, meaningful_line_pattern=None):
+-    fleet.install_into(monkeypatch)
+-    backend = HerdrAttachedAgentBackend(
+-        "w1:p9", meaningful_line_pattern=meaningful_line_pattern
+-    )
+-    backend.start()
+-    return backend
+-
+-
+-class TestObserveReportsNewMeaningfulLines:
+-    def test_reports_nothing_while_the_pane_has_not_changed(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-        fleet.showing("⏺ first response\n")
+-        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
+-        assert backend.observe().raw_output_since_last_call == ""
+-
+-    def test_reports_a_new_line_once_it_is_still_there_a_capture_later(
+-        self, monkeypatch
+-    ):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-        fleet.showing("⏺ first response\n")
+-        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
+-        fleet.showing("⏺ first response\n⏺ second response\n")
+-        assert backend.observe().raw_output_since_last_call == ""
+-        assert backend.observe().raw_output_since_last_call == "⏺ second response"
+-
+-    def test_never_reports_a_line_the_pane_redrew_away_before_the_next_capture(
+-        self, monkeypatch
+-    ):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-        fleet.showing("")
+-        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
+-        fleet.showing("⏺ Listing 1 directory · 4m 19s…\n")
+-        backend.observe()
+-        fleet.showing("⏺ Listing 1 directory · 4m 21s…\n")
+-        assert backend.observe().raw_output_since_last_call == ""
+-
+-    def test_ignores_status_line_noise_that_changes_between_captures(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-        fleet.showing("⏺ first response\n  ctx 21% │ lim 19% 3h17m\n")
+-        backend = attached_backend(fleet, monkeypatch, re.compile(r"^⏺ "))
+-        fleet.showing("⏺ first response\n  ctx 24% │ lim 20% 3h11m\n")
+-        assert backend.observe().raw_output_since_last_call == ""
+-
+-
+-class TestObserveReportsWhetherTheAgentIsAlive:
+-    def test_a_pane_running_a_harness_is_alive(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-        assert attached_backend(fleet, monkeypatch).observe().is_alive is True
+-
+-    def test_a_pane_with_no_harness_in_it_is_not_alive(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny", agent=None)
+-        assert attached_backend(fleet, monkeypatch).observe().is_alive is False
+-
+-
+-class TestObserveReportsWhetherTheAgentIsBusy:
+-    def test_a_working_agent_is_busy(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane(
+-            "w1:p9", tab_label="jenny", agent_status="working"
+-        )
+-        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is True
+-
+-    def test_a_blocked_agent_is_busy_because_its_turn_has_not_ended(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane(
+-            "w1:p9", tab_label="jenny", agent_status="blocked"
+-        )
+-        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is True
+-
+-    def test_an_idle_agent_is_not_busy(self, monkeypatch):
+-        fleet = FakeHerdrFleet().with_agent_pane(
+-            "w1:p9", tab_label="jenny", agent_status="idle"
+-        )
+-        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is False
+-
+-    def test_a_status_herdr_calls_unknown_leaves_busyness_unknown_rather_than_idle(
+-        self, monkeypatch
+-    ):
+-        fleet = FakeHerdrFleet().with_agent_pane(
+-            "w1:p9", tab_label="jenny", agent_status="unknown"
+-        )
+-        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
+-
+-    def test_a_pane_reporting_no_status_at_all_leaves_busyness_unknown(
+-        self, monkeypatch
+-    ):
+-        fleet = FakeHerdrFleet().with_agent_pane("w1:p9", tab_label="jenny")
+-        fleet.panes[0].pop("agent_status")
+-        assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
