@@ -140,10 +140,7 @@ in
         message = "clawde.a2a.remotePeers urlFile and secretFile must be absolute runtime paths outside the world-readable Nix store.";
       }
     ];
-    clawde.a2a.discoveryProviders = [
-      "herdr"
-      "rex"
-    ];
+    clawde.a2a.discoveryProviders = [ "rex" ];
     xdg.configFile.${remotePeersConfigurationFile} = lib.mkIf (remotePeers != { }) {
       text = builtins.toJSON remotePeerDocument;
     };
