@@ -8,7 +8,6 @@ clap = { version = "4", features = ["derive"] }
 indexmap = "2"
 jiff = { version = "0.2", features = ["serde"] }
 memchr = "2"
-memmap2 = "0.9"
 postcard = { version = "1", features = ["use-std"] }
 rayon = "1"
 regex = "1"
