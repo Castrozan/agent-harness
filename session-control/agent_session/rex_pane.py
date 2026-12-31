@@ -155,6 +155,23 @@ def _restart(
             continuation_prompt(level),
         )
     _preflight_codex_session(resume_record)
+    replace_agent(block_identifier, resume_record, resume_command, run_after_exit_command)
+
+
+def enclosing_resume_record(block_identifier: str) -> dict:
+    caller_lineage = process_lineage(os.getpid())
+    _enclosing_block_process(block_identifier, caller_lineage)
+    resume_record = _resume_record(block_identifier, caller_lineage)
+    _preflight_codex_session(resume_record)
+    return resume_record
+
+
+def replace_agent(
+    block_identifier: str,
+    resume_record: dict,
+    command: list[str],
+    run_after_exit_command: list[str],
+) -> None:
     presentation = presentation_in_active_window(block_identifier)
     environment_entries = resume_record.get("env")
     replacement_block_identifier = rex_block.split_block_running(
@@ -165,7 +182,7 @@ def _restart(
             *run_after_exit_command,
             str(resume_record["owner"]["pid"]),
             "--",
-            *resume_command,
+            *command,
         ],
     )
     try:

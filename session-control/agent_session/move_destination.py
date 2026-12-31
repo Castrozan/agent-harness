@@ -40,7 +40,7 @@ class DirectoryState:
     identity: str = ""
 
 
-def _repository_identity(origin: str) -> str:
+def repository_identity(origin: str) -> str:
     without_scheme = re.sub(r"^[a-z+]+://", "", origin)
     without_user = re.sub(r"^[^@/]+@", "", without_scheme)
     return re.sub(r"\.git/?$", "", without_user.replace(":", "/")).lower()
@@ -49,7 +49,7 @@ def _repository_identity(origin: str) -> str:
 def inspect_directory(place: Place, directory: str) -> DirectoryState:
     lines = place.run(INSPECT_SCRIPT, directory).split("\n")
     if lines[0] == "repository":
-        return DirectoryState("repository", lines[1], _repository_identity(lines[2]))
+        return DirectoryState("repository", lines[1], repository_identity(lines[2]))
     return DirectoryState(lines[0])
 
 
@@ -62,33 +62,30 @@ def joined(root: str, relative: str) -> str:
     return f"{root}/{relative}" if relative else root
 
 
-def matching_directory(
-    source: DirectoryState, directory: str, home: str, place: Place
-) -> str:
-    if directory != home and not directory.startswith(f"{home}/"):
+def matching_root(source: DirectoryState, root: str, home: str, place: Place) -> str:
+    if root != home and not root.startswith(f"{home}/"):
         raise MoveFailed(
-            f"{directory} is outside the home directory, so name where it goes: "
+            f"{root} is outside the home directory, so name where it goes: "
             f"agent-session move {place.host}:DIR"
         )
-    same_path = place.home + directory[len(home) :]
+    same_path = place.home + root[len(home) :]
     if source.kind != "repository":
         return same_path
     state = inspect_directory(place, same_path)
     if state.kind == "repository" and state.identity == source.identity:
         return same_path
-    inside = path_under(source.root, directory)
     checkouts = []
     for line in place.run(FIND_REPOSITORIES_SCRIPT).splitlines():
-        origin, _, root = line.partition("\t")
-        if _repository_identity(origin) == source.identity:
-            checkouts.append(root)
+        origin, _, checkout = line.partition("\t")
+        if repository_identity(origin) == source.identity:
+            checkouts.append(checkout)
     if len(checkouts) > 1:
         raise MoveFailed(
             f"{place.host} has several checkouts of this repository; choose one with "
             f"agent-session move {place.host}:DIR: {', '.join(checkouts)}"
         )
     if checkouts:
-        return joined(checkouts[0], inside)
+        return checkouts[0]
     if state.kind != "empty":
         raise MoveFailed(
             f"{same_path} on {place.host} holds something else; name where the "
