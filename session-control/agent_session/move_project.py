@@ -1,41 +1,15 @@
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import tempfile
-from dataclasses import dataclass
 from pathlib import Path
 
+from .move_destination import DirectoryState, inspect_directory, joined
 from .move_place import SSH_COMMAND, MoveFailed, Place
 
 KEPT_IGNORED_DIRECTORY = ".deep-work"
 LISTED_IGNORED_ENTRIES = 12
-INSPECT_SCRIPT = """
-directory=$1
-if [ -L "$directory" ] || [ -d "$directory" ]; then
-    cd "$directory" || exit 1
-    if [ -z "$(ls -A)" ]; then echo empty; exit; fi
-    if root=$(git rev-parse --show-toplevel 2>/dev/null); then
-        echo repository
-        echo "$root"
-        git remote get-url origin 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -1
-        exit
-    fi
-    echo directory
-elif [ -e "$directory" ]; then echo file
-else echo empty
-fi
-"""
-FIND_REPOSITORIES_SCRIPT = """
-for base in "$HOME/repo" "$HOME/.dotfiles"; do
-    [ -d "$base" ] || continue
-    find "$base" -maxdepth 4 -name .git -type d -prune 2>/dev/null
-done | while read -r git_directory; do
-    origin=$(git --git-dir="$git_directory" config remote.origin.url) || continue
-    printf '%s\\t%s\\n' "$origin" "${git_directory%/.git}"
-done
-"""
 CREATE_SCRIPT = """
 set -e
 destination=$1 url=$2 origin=$3
@@ -75,13 +49,6 @@ fi
 """
 
 
-@dataclass(frozen=True)
-class DirectoryState:
-    kind: str
-    root: str = ""
-    identity: str = ""
-
-
 def _git(repository: str, *arguments: str, environment: dict | None = None) -> str:
     completed = subprocess.run(
         ["git", "-C", repository, *arguments],
@@ -103,86 +70,6 @@ def _git_or_empty(repository: str, *arguments: str) -> str:
         return _git(repository, *arguments)
     except MoveFailed:
         return ""
-
-
-def _repository_identity(origin: str) -> str:
-    without_scheme = re.sub(r"^[a-z+]+://", "", origin)
-    without_user = re.sub(r"^[^@/]+@", "", without_scheme)
-    return re.sub(r"\.git/?$", "", without_user.replace(":", "/")).lower()
-
-
-def inspect_directory(place: Place, directory: str) -> DirectoryState:
-    lines = place.run(INSPECT_SCRIPT, directory).split("\n")
-    if lines[0] == "repository":
-        return DirectoryState("repository", lines[1], _repository_identity(lines[2]))
-    return DirectoryState(lines[0])
-
-
-def _path_under(root: str, directory: str) -> str:
-    relative = os.path.relpath(os.path.realpath(directory), os.path.realpath(root))
-    return "" if relative == "." else relative
-
-
-def _joined(root: str, relative: str) -> str:
-    return f"{root}/{relative}" if relative else root
-
-
-def matching_directory(
-    source: DirectoryState, directory: str, home: str, place: Place
-) -> str:
-    if directory != home and not directory.startswith(f"{home}/"):
-        raise MoveFailed(
-            f"{directory} is outside the home directory, so name where it goes: "
-            f"agent-session move {place.host}:DIR"
-        )
-    same_path = place.home + directory[len(home) :]
-    if source.kind != "repository":
-        return same_path
-    state = inspect_directory(place, same_path)
-    if state.kind == "repository" and state.identity == source.identity:
-        return same_path
-    inside = _path_under(source.root, directory)
-    checkouts = []
-    for line in place.run(FIND_REPOSITORIES_SCRIPT).splitlines():
-        origin, _, root = line.partition("\t")
-        if _repository_identity(origin) == source.identity:
-            checkouts.append(root)
-    if len(checkouts) > 1:
-        raise MoveFailed(
-            f"{place.host} has several checkouts of this repository; choose one with "
-            f"agent-session move {place.host}:DIR: {', '.join(checkouts)}"
-        )
-    if checkouts:
-        return _joined(checkouts[0], inside)
-    if state.kind != "empty":
-        raise MoveFailed(
-            f"{same_path} on {place.host} holds something else; name where the "
-            f"repository goes with agent-session move {place.host}:DIR"
-        )
-    return same_path
-
-
-def how_the_project_travels(
-    source: DirectoryState, directory: str, home: str, target: DirectoryState
-) -> str:
-    if target.kind == "file":
-        raise MoveFailed("the destination is a file, not a directory")
-    if target.kind == "empty":
-        if source.kind == "repository":
-            return "clone"
-        if os.path.realpath(directory) == os.path.realpath(home):
-            raise MoveFailed(
-                "the session runs in the home directory, which is never copied; "
-                "name a directory that exists"
-            )
-        return "copy"
-    if (
-        source.kind == "repository"
-        and target.kind == "repository"
-        and source.identity == target.identity
-    ):
-        return "reference"
-    return "stay"
 
 
 def _snapshot(repository: str, session_identifier: str) -> tuple[str, str]:
@@ -271,6 +158,11 @@ def _clone(
     return notes
 
 
+def _is_checkout_root(place: Place, directory: str) -> bool:
+    root = inspect_directory(place, directory).root
+    return bool(root) and os.path.realpath(root) == os.path.realpath(directory)
+
+
 def _reference(
     source_root: str, place: Place, target_root: str, session_identifier: str
 ) -> list[str]:
@@ -278,18 +170,13 @@ def _reference(
     notes = []
     submodules = _submodules_with_unpushed_work(source_root)
     for path in ["", *submodules]:
-        repository = _joined(source_root, path)
-        target = _joined(target_root, path)
+        repository = joined(source_root, path)
+        target = joined(target_root, path)
         head, snapshot = _snapshot(repository, session_identifier)
         unpushed = not _git_or_empty(repository, "branch", "-r", "--contains", head)
         if snapshot == head and not unpushed:
             continue
-        if (
-            path
-            and os.path.realpath(inspect_directory(place, target).root or "/")
-            != os.path.realpath(target)
-            and place.host is None
-        ):
+        if path and not _is_checkout_root(place, target):
             notes.append(f"{target} is not checked out, so {repository} stayed behind.")
             continue
         _push(repository, place, target, snapshot, reference)
