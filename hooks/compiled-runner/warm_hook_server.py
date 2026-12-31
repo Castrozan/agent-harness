@@ -47,11 +47,12 @@ class WarmHookServer:
             for name, value in os.environ.items()
             if name.startswith(TOOL_VARIABLE_PREFIX)
         }
-        self.live_files = _live_files()
+        self.live_paths = _live_paths()
+        self.live_files = self._live_file_states()
         _load_every_live_module()
         self.known_patterns = None
         self._learn_patterns()
-        if _live_files() != self.live_files:
+        if self._live_file_states() != self.live_files:
             raise RuntimeError("the hooks changed while they were loading")
         self.listener = _listener(socket_path, listener_descriptor)
         self.selector = selectors.DefaultSelector()
@@ -79,6 +80,9 @@ class WarmHookServer:
                     _collect_finished_children()
                     self._learn_patterns()
 
+    def _live_file_states(self):
+        return [_file_state(path) for path in self.live_paths]
+
     def _learn_patterns(self):
         known_patterns = _file_state(re.program_cache_path())
         if known_patterns == self.known_patterns:
@@ -93,7 +97,7 @@ class WarmHookServer:
 
     def _accept(self):
         connection, _ = self.listener.accept()
-        if _live_files() != self.live_files:
+        if self._live_file_states() != self.live_files:
             connection.close()
             self._load_again()
         if not _sees_the_same_files(connection):
@@ -135,6 +139,7 @@ class WarmHookServer:
             reply = self._reply_to(request)
             if reply is not None:
                 connection.sendall(reply)
+                connection.shutdown(socket.SHUT_WR)
         finally:
             os._exit(0)
 
@@ -181,24 +186,18 @@ def _loading_environment(environment):
     return [environment.get(name) for name in VARIABLES_READ_WHILE_LOADING]
 
 
-def _live_files():
-    states = []
-    for directory in launcher.LIVE_ROOT_DIRECTORIES:
-        states += _file_states(directory)
-    return states
-
-
-def _file_states(directory):
-    states = []
-    with os.scandir(directory) as entries:
-        for entry in entries:
-            if entry.name in ("__pycache__", "__tests__"):
-                continue
-            if entry.is_dir(follow_symlinks=False):
-                states += _file_states(entry.path)
-            else:
-                states.append(_file_state(entry.path))
-    return states
+def _live_paths():
+    paths = []
+    for root_directory in launcher.LIVE_ROOT_DIRECTORIES:
+        for directory, child_directories, filenames in os.walk(root_directory):
+            child_directories[:] = [
+                child
+                for child in child_directories
+                if child not in ("__pycache__", "__tests__")
+            ]
+            paths.append(directory)
+            paths += [os.path.join(directory, filename) for filename in filenames]
+    return paths
 
 
 def _file_state(path):
@@ -206,7 +205,7 @@ def _file_state(path):
         status = os.stat(path)
     except OSError:
         return None
-    return path, status.st_ino, status.st_size, status.st_mtime_ns
+    return status.st_ino, status.st_size, status.st_mtime_ns
 
 
 def _load_every_live_module():
