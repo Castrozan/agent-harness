@@ -12,11 +12,11 @@ in it.
 
 ### Agents on other models
 
-When Lucas names a model or harness your own subagent tool lacks, or asks for a swarm of one, launch it with
-`agent-api run agent.run` or, for several tasks, `agent-api run agent.swarm`, in the background so its end notifies you.
-Pass the model he named and leave out `--harness` unless he named one; `agent.models` lists names and the efforts each
-takes. Read early answers and progress with `agent-api operation ID`. Write each task whole, because the agent knows nothing of your conversation. An answer that needed a
-tool and shows `tool_calls` 0 was made up: ask again with `--session`.
+When Lucas names a model or harness your own subagent tool lacks, or asks for a swarm of one, launch it with `agent-api
+run agent.run` or, for several tasks, `agent-api run agent.swarm`, in the background so its end notifies you. Pass the
+model he named and leave out `--harness` unless he named one; `agent.models` lists names and the efforts each takes.
+Read early answers and progress with `agent-api operation ID`. Write each task whole, because the agent knows nothing of
+your conversation. An answer that needed a tool and shows `tool_calls` 0 was made up: ask again with `--session`.
 
 ### Media
 
