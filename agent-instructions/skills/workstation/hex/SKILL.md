@@ -6,8 +6,8 @@ description: Read Hex dictations, meetings, captures; transcribe; edit vocabular
 ### Looking back
 
 When Lucas points at something he said, showed or discussed, look before asking: Hex keeps his dictations, screen
-captures and calls, and `hex --help` reaches all three. On kira take dictations from `hex-edition` instead, because two
-editions take turns there and each keeps its own.
+captures and calls. On the Macs, Blood Hex holds them and `hex-edition history` reads them; elsewhere `hex --help`
+reaches all three.
 
 These hold other people's voices: keep them out of commits and outside services, and record or delete only when he asks.
 
