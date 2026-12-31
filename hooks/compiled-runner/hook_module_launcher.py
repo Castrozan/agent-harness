@@ -42,7 +42,7 @@ class LiveHookModuleFinder:
 class RelocatedLiveHookModuleFinder:
     @staticmethod
     def find_spec(name, path=None, target=None):
-        if "." in name:
+        if "." in name or name in sys.stdlib_module_names:
             return None
         for root_directory in LIVE_ROOT_DIRECTORIES:
             for directory, child_directories, filenames in os.walk(root_directory):

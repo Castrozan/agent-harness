@@ -93,7 +93,7 @@ def replace_claims(path: Path, claims: dict[str, dict]) -> None:
     os.replace(staged_path, path)
 
 
-def _recently_recorded_name(
+def recently_recorded_name(
     path: Path, session_id: str, preferred_names: list[str], now: float, shown: bool
 ) -> str | None:
     claim = recorded_claims(path).get(session_id)
@@ -114,7 +114,7 @@ def claimed_name(
 ) -> str:
     path = claims_path()
     now = time.time()
-    recorded_name = _recently_recorded_name(
+    recorded_name = recently_recorded_name(
         path, session_id, preferred_names, now, shown
     )
     if recorded_name:

@@ -117,8 +117,8 @@ def _read_statuses(working_trees: list[str]) -> dict:
         for tree in working_trees
     }
     statuses = {}
-    for tree, program in running.items():
-        exit_status, output, _ = program.finish(STATUS_TIMEOUT_SECONDS)
+    for tree, git_status in running.items():
+        exit_status, output, _ = git_status.finish(STATUS_TIMEOUT_SECONDS)
         statuses[tree] = {
             **_parsed_status(tree, output),
             "readable": exit_status == 0,

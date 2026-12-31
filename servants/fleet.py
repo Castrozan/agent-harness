@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -23,6 +22,8 @@ def declared_fleet() -> tuple[str, list[str]]:
 
 def _ownership_score(machine: str, servant_name: str) -> bytes:
     pair = f"{machine}\x00{servant_name}".encode("utf-8")
+    import hashlib
+
     return hashlib.sha256(pair).digest()
 
 

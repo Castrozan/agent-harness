@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import hashlib
+import time
 
-from claims import claimed_name
+from claims import claimed_name, claims_path, recently_recorded_name
 from fleet import names_owned_by_this_machine
 from roster import SERVANT_ROSTER  # noqa: E402
 
@@ -35,6 +35,8 @@ SERVANTS_BY_NAME = {entry["name"]: entry for entry in SERVANT_CATALOG}
 
 def _pairing_score(session_id: str, servant_name: str) -> bytes:
     pair = f"{session_id or 'unknown'}\x00{servant_name}".encode("utf-8")
+    import hashlib
+
     return hashlib.sha256(pair).digest()
 
 
@@ -47,6 +49,11 @@ def _names_by_preference_of(session_id: str) -> list[str]:
 
 
 def select_servant_for_session(session_id: str, shown: bool = False) -> dict:
+    recorded_name = recently_recorded_name(
+        claims_path(), session_id, list(SERVANTS_BY_NAME), time.time(), shown
+    )
+    if recorded_name:
+        return SERVANTS_BY_NAME[recorded_name]
     preferred_names = _names_by_preference_of(session_id)
     own_names = names_owned_by_this_machine(preferred_names)
     return SERVANTS_BY_NAME[claimed_name(session_id, preferred_names, own_names, shown)]
