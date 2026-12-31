@@ -115,7 +115,7 @@ def start(target: str, leave_large: bool) -> None:
     session_label, window_label = _window_labels(block)
     rex_session = ""
     if place.host is not None:
-        rex_session = move_arrival.rex_session_on(place.host, session_label)
+        rex_session = move_arrival.rex_session_on(place, session_label)
         if way == "copy":
             refuse_large([Path(origin)], place, False)
         if not leave_large:
@@ -221,12 +221,12 @@ def _carry(plan: dict) -> list[str] | None:
         return moved_command
     _say(f"Opening it on {place.host}")
     tab = move_arrival.open_tab(
-        place.host, plan["rex_session"], plan["label"], directory, moved_command
+        place, plan["rex_session"], plan["label"], directory, moved_command
     )
     try:
-        move_arrival.wait_until_it_works(place.host, tab)
+        move_arrival.wait_until_it_works(place, tab)
     except MoveFailed as failure:
-        raise move_arrival.withdraw(place.host, tab, failure) from failure
+        raise move_arrival.withdraw(place, tab, failure) from failure
     retire(conversation, here, place, directory)
     return None
 
