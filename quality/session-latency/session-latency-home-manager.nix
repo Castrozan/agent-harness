@@ -6,10 +6,20 @@
   ...
 }:
 let
-  sessionLatencySource = pkgs.liveCheckoutPath ../../agent-instructions/skills/agent-workflows/agent-harness/scripts/session_latency;
-  sessionLatency = pkgs.writeShellScriptBin "session-latency" ''
-    exec ${pkgs.python312}/bin/python ${sessionLatencySource}/main.py "$@"
-  '';
+  sessionLatency = pkgs.rustPlatform.buildRustPackage {
+    pname = "session-latency";
+    version = "1.0.0";
+    src = lib.fileset.toSource {
+      root = ./analyzer;
+      fileset = lib.fileset.unions [
+        ./analyzer/Cargo.toml
+        ./analyzer/Cargo.lock
+        ./analyzer/src
+      ];
+    };
+    cargoLock.lockFile = ./analyzer/Cargo.lock;
+    meta.mainProgram = "session-latency";
+  };
 
   latencyBaseline = pkgs.writeShellScriptBin "latency-baseline" ''
     exec ${pkgs.python312}/bin/python ${pkgs.liveCheckoutPath ./baselines/latency_baseline.py} "$@"
