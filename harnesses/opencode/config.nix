@@ -118,6 +118,9 @@ in
         config.lib.file.mkOutOfStoreSymlink (
           pkgs.liveCheckoutPath ./plugins/foreground-shell-auto-background.js
         );
+      ".config/opencode/plugins/retry-refused-picture.js".source = config.lib.file.mkOutOfStoreSymlink (
+        pkgs.liveCheckoutPath ./plugins/retry-refused-picture.js
+      );
     };
 
     sessionVariables = {
