@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 import subprocess
 from collections import namedtuple
+
+from git_program import git_program
 
 GIT_STATUS_TIMEOUT_SECONDS = 5
 SUBMODULE_PATH_PATTERN = re.compile(r"^\s*path\s*=\s*(.+?)\s*$", re.MULTILINE)
@@ -35,8 +36,8 @@ def is_working_tree(path: str) -> bool:
 
 
 def dirty_paths_in(working_trees: list[str]) -> list[DirtyPath]:
-    git_program = shutil.which("git") or "git"
-    running = [(tree, _start_status(git_program, tree)) for tree in working_trees]
+    program = git_program()
+    running = [(tree, _start_status(program, tree)) for tree in working_trees]
     dirty_paths: list[DirtyPath] = []
     for working_tree, status_process in running:
         output, _ = status_process.communicate(timeout=GIT_STATUS_TIMEOUT_SECONDS)
@@ -46,9 +47,9 @@ def dirty_paths_in(working_trees: list[str]) -> list[DirtyPath]:
     return dirty_paths
 
 
-def _start_status(git_program: str, working_tree: str) -> subprocess.Popen:
+def _start_status(program: str, working_tree: str) -> subprocess.Popen:
     return subprocess.Popen(
-        [git_program, "--no-optional-locks", "-C", working_tree, *STATUS_ARGUMENTS],
+        [program, "--no-optional-locks", "-C", working_tree, *STATUS_ARGUMENTS],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
@@ -90,12 +91,12 @@ def _nearest_directory_changed_at(directory: str) -> float:
 
 def _head_moved_at(working_tree: str) -> float:
     try:
-        return os.stat(os.path.join(_git_directory(working_tree), "logs/HEAD")).st_mtime
+        return os.stat(os.path.join(git_directory_of(working_tree), "logs/HEAD")).st_mtime
     except OSError:
         return 0.0
 
 
-def _git_directory(working_tree: str) -> str:
+def git_directory_of(working_tree: str) -> str:
     git_entry = os.path.join(working_tree, ".git")
     if os.path.isdir(git_entry):
         return git_entry
