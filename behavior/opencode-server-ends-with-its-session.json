@@ -1,0 +1,1 @@
+{"does":"OpenCode's server runs only while a session or command uses it and ends with it, on every machine, so no background server stays open when no session is.","paths":["harnesses/opencode/scripts/launch_authenticated_opencode.sh","session-control/agent_session/effort.py"]}
