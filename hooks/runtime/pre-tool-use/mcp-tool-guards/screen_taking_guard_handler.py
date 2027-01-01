@@ -64,9 +64,12 @@ def _opens_in_front(words: list[str]) -> bool:
 def _command_takes_the_screen(command: str) -> bool:
     if "open" not in command and "osascript" not in command:
         return False
+    from shell_data_heredoc_bodies import shell_text_outside_data_heredoc_bodies
     from shell_simple_commands import simple_commands_in
 
-    for prefixed_words in simple_commands_in(command):
+    for prefixed_words in simple_commands_in(
+        shell_text_outside_data_heredoc_bodies(command)
+    ):
         words = list(dropwhile(ASSIGNMENT.fullmatch, prefixed_words))
         if not words or ASKED_TO_SEE in prefixed_words:
             continue
