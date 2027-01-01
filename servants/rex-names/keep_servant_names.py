@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import threading
+import time
 
 from catalog import select_servant_for_session
 from interactive_session_detection import is_inside_a_clawde_agent_workspace
@@ -60,7 +61,7 @@ class ServantNameKeeper:
             self._something_changed.clear()
             self._name_everything()
             self._something_changed.wait()
-            threading.Event().wait(BURST_SETTLE_SECONDS)
+            time.sleep(BURST_SETTLE_SECONDS)
 
     def _followed_event_stream(
         self, apply_event, mark_everything_stale
@@ -100,12 +101,13 @@ class ServantNameKeeper:
             self._something_changed.set()
 
     def _title(self, session_id: str, block_id: str) -> str:
-        if block_id not in self._titles:
-            answer = command.call_block_method(session_id, block_id, "title") or {}
-            self._titles.setdefault(
-                block_id, without_spinner(answer.get("title") or "")
-            )
-        return self._titles[block_id]
+        known_title = self._titles.get(block_id)
+        if known_title is not None:
+            return known_title
+        answer = command.call_block_method(session_id, block_id, "title") or {}
+        return self._titles.setdefault(
+            block_id, without_spinner(answer.get("title") or "")
+        )
 
     def _servants_by_block(self) -> dict[str, str]:
         return {
@@ -194,8 +196,8 @@ class ServantNameKeeper:
                 "label": "" if restores_the_default else label,
             },
         )
+        self._structure_is_stale.set()
         if answer is None:
-            self._structure_is_stale.set()
             print(f"could not rename {target.target_id} to {label}", file=sys.stderr)
         return answer is not None
 

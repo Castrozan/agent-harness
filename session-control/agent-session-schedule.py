@@ -18,6 +18,7 @@ from agent_session import (
     rex_pane,
     schedule_job,
     schedule_store,
+    tab_name,
 )
 from agent_session.move_find import identifier_in
 from agent_session.move_place import MoveFailed, this_place
@@ -46,14 +47,6 @@ def _trigger_from(options: argparse.Namespace) -> dict:
     return {"kind": "when", "value": options.when}
 
 
-def _labels_around(block: str) -> tuple[str, str]:
-    view = rex_block.session_view(block)
-    for window in view.get("windows", []):
-        if block in rex_block.blocks_in(window):
-            return view.get("label") or "", window.get("label") or ""
-    return view.get("label") or "", ""
-
-
 def create(arguments: list[str]) -> None:
     parser = argparse.ArgumentParser(prog="agent-session schedule")
     trigger_options = parser.add_mutually_exclusive_group(required=True)
@@ -71,7 +64,7 @@ def create(arguments: list[str]) -> None:
     record = rex_pane.enclosing_resume_record(block)
     if resume_command_opening_with(record, options.prompt) is None:
         raise ScheduleRefused(f"{record['program']} cannot be reopened with a prompt")
-    session_label, window_label = _labels_around(block)
+    session_label, window_label = tab_name.names_around(block)
     slug = re.sub(r"[^a-z0-9]+", "-", window_label.lower()).strip("-")[:40]
     name = f"{slug or record['program']}-{secrets.token_hex(2)}"
     schedule_store.save(

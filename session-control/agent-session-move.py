@@ -10,7 +10,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from agent_session import move_arrival, rex_block, rex_pane, schedule_store
+from agent_session import move_arrival, rex_block, rex_pane, schedule_store, tab_name
 from agent_session.move_conversation import (
     carry_conversation,
     command_after_move,
@@ -69,14 +69,6 @@ def _place_and_directory(target: str) -> tuple[Place, str | None]:
     return this_place(), os.path.abspath(os.path.expanduser(target))
 
 
-def _window_labels(block_identifier: str) -> tuple[str, str]:
-    view = rex_block.session_view(block_identifier)
-    for window in view.get("windows", []):
-        if window.get("focused_block_id") == block_identifier:
-            return view.get("label") or "", window.get("label") or ""
-    return view.get("label") or "", ""
-
-
 def start(target: str, leave_large: bool) -> None:
     block = os.environ.get("REX_BLOCK", "")
     run_after_exit = shutil.which(RUN_AFTER_EXIT_PROGRAM)
@@ -117,7 +109,7 @@ def start(target: str, leave_large: bool) -> None:
     elif not place.run('command -v "$1" || true', program).strip():
         raise MoveFailed(f"{program} is not installed on {place.host}")
     refuse_a_different_copy(conversation, here, place, directory)
-    session_label, window_label = _window_labels(block)
+    session_label, window_label = tab_name.names_around(block)
     rex_session = ""
     if place.host is not None:
         rex_session = move_arrival.rex_session_on(place, session_label)
