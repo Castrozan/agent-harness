@@ -25,6 +25,7 @@ USER_PROMPT_SUBMIT_HANDLERS = [
         handler_module_name="replay_hook_handler",
         surfaces=(CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
     ),
+    HookHandler(handler_module_name="announcement_handler"),
 ]
 
 

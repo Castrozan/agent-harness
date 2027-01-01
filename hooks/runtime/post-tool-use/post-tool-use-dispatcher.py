@@ -56,6 +56,7 @@ POST_TOOL_USE_HANDLERS = [
     REPLAY_HANDLER,
     OPENCODE_REPLAY_NOTICE_HANDLER,
     HookHandler(handler_module_name="wellkept_deliver_handler", surfaces=(GROK_SURFACE,)),
+    HookHandler(handler_module_name="announcement_handler"),
 ]
 
 
