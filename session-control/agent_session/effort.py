@@ -15,6 +15,8 @@ from .processes import process_info_for
 MAXIMUM_ANCESTOR_HOPS = 12
 OPENCODE_API_TIMEOUT_SECONDS = 30
 OPENCODE_DEFAULT_VARIANT = "default"
+OPENCODE_EFFORT_REQUESTS = ".local/state/agent-session/opencode-effort"
+OPENCODE_WINDOW_TIMEOUT_SECONDS = 5
 RESTARTED_HARNESS_LEVELS = {
     "claude": ("low", "medium", "high", "xhigh", "max"),
     "codex": ("low", "medium", "high", "xhigh", "max"),
@@ -156,9 +158,29 @@ def _opencode_levels(model: dict) -> list[str]:
     raise EffortUnavailable(f"OpenCode does not list the model {model['id']}.")
 
 
+def _switch_opencode_window(level: str) -> None:
+    request = (
+        Path.home() / OPENCODE_EFFORT_REQUESTS / _environment_value("OPENCODE_SESSION_ID")
+    )
+    request.parent.mkdir(parents=True, exist_ok=True)
+    draft = request.with_suffix(".draft")
+    draft.write_text(level, encoding="utf-8")
+    draft.replace(request)
+    deadline = time.monotonic() + OPENCODE_WINDOW_TIMEOUT_SECONDS
+    while request.exists():
+        if time.monotonic() > deadline:
+            request.unlink(missing_ok=True)
+            raise EffortUnavailable(
+                "No open OpenCode window showing this session took the change. "
+                "A window opened before this feature needs reopening."
+            )
+        time.sleep(0.1)
+
+
 def switch_opencode_effort(level: str) -> str:
     model = _opencode_model()
     require_level(level, _opencode_levels(model), model["id"])
+    _switch_opencode_window(level)
     _opencode_request(
         "post", f"{_opencode_session_path()}/model", {"model": {**model, "variant": level}}
     )

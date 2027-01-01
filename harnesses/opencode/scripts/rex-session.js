@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
+import { applyRequestedEffort } from "./session-effort.js";
+
 function activeSession(route) {
   if (route.type === "session" && /^ses_[A-Za-z0-9]+$/.test(route.sessionID))
     return route.sessionID;
@@ -34,6 +36,14 @@ function observeSession(router, token) {
   };
   const observer = setInterval(synchronize, 250);
   synchronize();
+  return () => clearInterval(observer);
+}
+
+function observeEffortRequests(ui) {
+  const observer = setInterval(() => {
+    const session = activeSession(ui.router.current());
+    if (session) applyRequestedEffort(ui, session);
+  }, 250);
   return () => clearInterval(observer);
 }
 
