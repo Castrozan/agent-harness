@@ -22,8 +22,9 @@ timer.
 
 ### Inputs and secrets
 
-Bump an input only when asked, with `nix flake update dependencies/<name>`; a bare name only warns. Script tools are
-submodules under `tools/`: push inside the tool, then commit the gitlink. Set up agenix without asking: encrypt under
+Bump an input Lucas owns, forks, changed or uses from Blood to its latest commit without asking, once it is in use; move
+any other input only when asked. Bump one at a time with `nix flake update dependencies/<name>`; a bare name moves all.
+Script tools are submodules under `tools/`: push inside the tool, then commit the gitlink. Set up agenix without asking: encrypt under
 `secrets/`, register in `secrets/secrets.nix`, guard the consumer with `pathExists`, deploy. Clear state left by removed
 configuration with a one-off command per machine, never committed code.
 
