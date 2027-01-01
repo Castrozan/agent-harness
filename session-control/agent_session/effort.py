@@ -93,7 +93,6 @@ def _opencode_server() -> Iterator[tuple[str, dict[str, str]]]:
 def _opencode_request(
     method: str,
     path: str,
-    body: dict | None = None,
     server: tuple[str, dict[str, str]] | None = None,
 ) -> dict:
     command = ["opencode", "api", method, path]
@@ -101,8 +100,6 @@ def _opencode_request(
     if server is not None:
         address, environment = server
         command += ["--server", address]
-    if body is not None:
-        command += ["--data", json.dumps(body)]
     completed = subprocess.run(
         command,
         capture_output=True,
@@ -181,9 +178,6 @@ def switch_opencode_effort(level: str) -> str:
     model = _opencode_model()
     require_level(level, _opencode_levels(model), model["id"])
     _switch_opencode_window(level)
-    _opencode_request(
-        "post", f"{_opencode_session_path()}/model", {"model": {**model, "variant": level}}
-    )
     effort = _opencode_effort()
     if effort != level:
         raise EffortUnavailable(f"OpenCode kept effort {effort} instead of {level}.")
