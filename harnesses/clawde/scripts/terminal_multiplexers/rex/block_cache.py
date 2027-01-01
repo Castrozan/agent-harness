@@ -1,10 +1,11 @@
 import threading
+from concurrent.futures import ThreadPoolExecutor
 
 from . import command
-from .session_view import terminal_blocks_in_session_view
 from .terminal_block import RexTerminalBlock, root_program_record
 
 ROOT_PROGRAM_RECORD_ID = ""
+CONCURRENT_SESSION_READS = 4
 CLIENT_LIFECYCLE_EVENT_TYPES = frozenset(
     {"client_joined", "client_left", "client_connected", "client_disconnected"}
 )
@@ -138,21 +139,77 @@ class RexTerminalBlockCache:
     def _reload_the_structure(
         self, every_block_is_stale: bool, block_ids_needing_a_whole_read: set[str]
     ) -> None:
-        window_labels = self._read_terminal_blocks_of_every_session()
-        reusable_blocks = self._blocks_known_except(block_ids_needing_a_whole_read)
-        if every_block_is_stale:
-            reusable_blocks = {}
+        session_ids = command.list_rex_session_ids()
+        if session_ids is None:
+            self._remember_the_unfinished_reload(
+                every_block_is_stale, block_ids_needing_a_whole_read
+            )
+            return
+        with ThreadPoolExecutor(CONCURRENT_SESSION_READS) as readers:
+            snapshots = dict(
+                zip(
+                    session_ids,
+                    readers.map(command.read_session_snapshot, session_ids),
+                    strict=True,
+                )
+            )
+        known_blocks = self._blocks_known_except(set())
+        stale_block_ids = (
+            set(known_blocks)
+            if every_block_is_stale
+            else block_ids_needing_a_whole_read
+        )
         current_blocks = {}
-        for (session_id, block_id), window_label in window_labels.items():
-            block = reusable_blocks.get(block_id)
-            if block is None or block.session_id != session_id:
-                block = RexTerminalBlock(session_id, block_id, window_label)
-                self._read_the_whole_block_state(block)
-            block.window_label = window_label
-            current_blocks[block_id] = block
+        unread_block_ids = set()
+        for session_id, snapshot in snapshots.items():
+            if snapshot is None:
+                kept = {
+                    block_id: block
+                    for block_id, block in known_blocks.items()
+                    if block.session_id == session_id
+                }
+                current_blocks.update(kept)
+                unread_block_ids |= stale_block_ids & set(kept)
+                continue
+            for block_snapshot in snapshot:
+                block_id = block_snapshot["block_id"]
+                block = known_blocks.get(block_id)
+                is_new = block is None or block.session_id != session_id
+                if is_new:
+                    block = RexTerminalBlock(session_id, block_id, None)
+                block.window_label = block_snapshot.get("window_label")
+                if (is_new or block_id in stale_block_ids) and not (
+                    self._adopt_the_snapshot(block, block_snapshot)
+                ):
+                    unread_block_ids.add(block_id)
+                current_blocks[block_id] = block
         with self._state_changed:
             self._blocks_by_block_id = current_blocks
             self._state_changed.notify_all()
+        if unread_block_ids or None in snapshots.values():
+            self._remember_the_unfinished_reload(False, unread_block_ids)
+
+    def _remember_the_unfinished_reload(
+        self, every_block_is_stale: bool, block_ids_needing_a_whole_read: set[str]
+    ) -> None:
+        with self._state_changed:
+            self._structure_is_stale = True
+            self._every_block_is_stale |= every_block_is_stale
+            self._block_ids_changed_before_being_known |= block_ids_needing_a_whole_read
+
+    @staticmethod
+    def _adopt_the_snapshot(block: RexTerminalBlock, block_snapshot: dict) -> bool:
+        if "program_status" in block_snapshot:
+            block.program_record = root_program_record(block_snapshot["program_status"])
+        if "process" in block_snapshot:
+            block.foreground_process = block_snapshot["process"].get("foreground")
+        if "program_resume_records" in block_snapshot:
+            block.resume_records = (
+                block_snapshot["program_resume_records"].get("records") or []
+            )
+        return {"program_status", "process", "program_resume_records"} <= set(
+            block_snapshot
+        )
 
     def _blocks_known_except(
         self, excluded_block_ids: set[str]
@@ -163,25 +220,6 @@ class RexTerminalBlockCache:
                 for block_id, block in self._blocks_by_block_id.items()
                 if block_id not in excluded_block_ids
             }
-
-    @staticmethod
-    def _read_terminal_blocks_of_every_session() -> dict[tuple[str, str], str | None]:
-        return {
-            (session_id, block_id): window_label
-            for session_id in command.list_rex_session_ids()
-            for block_id, window_label in terminal_blocks_in_session_view(
-                command.call_rex_api(
-                    "session.view", session_id, {"session_id": session_id}
-                )
-            )
-        }
-
-    def _read_the_whole_block_state(self, block: RexTerminalBlock) -> None:
-        block.program_record = self._read_program_record(block)
-        block.foreground_process = (
-            command.call_block_method(block.session_id, block.block_id, "process") or {}
-        ).get("foreground")
-        block.resume_records = self._read_resume_records(block)
 
     @staticmethod
     def _read_program_record(block: RexTerminalBlock) -> dict | None:

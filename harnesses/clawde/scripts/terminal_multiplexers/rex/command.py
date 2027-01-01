@@ -1,7 +1,9 @@
 import json
 import subprocess
+from pathlib import Path
 
 REX_COMMAND_TIMEOUT_SECONDS = 10.0
+SESSION_SNAPSHOT_SCRIPT = Path(__file__).with_name("session_snapshot.lua")
 
 
 def run_rex_command(arguments: list[str]) -> subprocess.CompletedProcess:
@@ -45,12 +47,22 @@ def call_block_method(
     )
 
 
-def list_rex_session_ids() -> list[str]:
+def list_rex_session_ids() -> list[str] | None:
     result = run_rex_command(["ls", "--json"])
     if result.returncode != 0:
-        return []
+        return None
     try:
         sessions = json.loads(result.stdout).get("sessions") or []
     except (json.JSONDecodeError, AttributeError):
-        return []
+        return None
     return [session["session_id"] for session in sessions if session.get("session_id")]
+
+
+def read_session_snapshot(session_id: str) -> list[dict] | None:
+    result = run_rex_command(["do", "-s", session_id, str(SESSION_SNAPSHOT_SCRIPT)])
+    if result.returncode != 0:
+        return None
+    try:
+        return list(json.loads(result.stdout).get("blocks") or [])
+    except (json.JSONDecodeError, AttributeError):
+        return None
