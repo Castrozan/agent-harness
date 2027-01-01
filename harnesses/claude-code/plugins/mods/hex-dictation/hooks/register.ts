@@ -22,6 +22,7 @@ type Draft = { text: string; cursor: number };
 let release: Timer | undefined;
 let caretWhenPressed = 0;
 let isFollowingPress = false;
+let pressesFollowed = 0;
 let isHeld = false;
 let starter: Promise<Child> | undefined;
 
@@ -76,20 +77,23 @@ async function followPress($: EngineInterface) {
   isFollowingPress = true;
   try {
     const token = await keepStarterReady($);
+    const press = `${++pressesFollowed} `;
     let unread = "";
-    const nextLine = async () => {
-      while (!unread.includes("\n")) {
-        const piece = await $.process.read({ token });
-        if (!("text" in piece)) throw new Error("The Hex starter stopped");
-        unread += piece.text;
+    const nextAnswer = async () => {
+      while (true) {
+        while (!unread.includes("\n")) {
+          const piece = await $.process.read({ token });
+          if (!("text" in piece)) throw new Error("The Hex starter stopped");
+          unread += piece.text;
+        }
+        const end = unread.indexOf("\n");
+        const line = unread.slice(0, end);
+        unread = unread.slice(end + 1);
+        if (line.startsWith(press)) return line.slice(press.length);
       }
-      const end = unread.indexOf("\n");
-      const line = unread.slice(0, end);
-      unread = unread.slice(end + 1);
-      return line;
     };
-    await $.process.send({ token, text: "pressed\n" });
-    const answer = await nextLine();
+    await $.process.send({ token, text: `${press.trim()}\n` });
+    const answer = await nextAnswer();
     if (answer === "typed") return;
     if (answer !== "held") {
       $.ui.toast(`Hex could not start dictating: ${answer}`);
@@ -97,7 +101,7 @@ async function followPress($: EngineInterface) {
     }
     isHeld = true;
     await clearHeldSpaces($);
-    await nextLine();
+    await nextAnswer();
     void sendWhatHexHeard($);
   } catch (failure) {
     starter = undefined;
