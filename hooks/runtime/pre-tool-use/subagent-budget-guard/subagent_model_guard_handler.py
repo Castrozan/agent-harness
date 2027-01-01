@@ -10,6 +10,7 @@ from interactive_session_detection import (
 SUBAGENT_SPAWN_TOOL_NAME = "Agent"
 FORK_AGENT_TYPE = "fork"
 CHEAP_MODEL_TIERS = frozenset({"haiku", "sonnet"})
+MODEL_WHEN_NONE_IS_NAMED = "sonnet"
 CHEAP_PINNED_AGENT_TYPES = frozenset(
     {
         "dotfiles:explore",
@@ -46,16 +47,6 @@ def build_fork_message():
     )
 
 
-def build_unpinned_agent_type_message(subagent_type):
-    shown_type = subagent_type or "general-purpose"
-    return (
-        f"BLOCKED: agent type '{shown_type}' carries no cheap model of its own, so it would inherit this "
-        f"session's top-tier model. Re-attempt with the Agent model set to 'haiku' or 'sonnet', or use a "
-        f"pinned type: dotfiles:explore for search, "
-        f"dotfiles:software-engineer for decided code changes."
-    )
-
-
 def text_field(tool_input, field_name):
     return (tool_input.get(field_name, "") or "").strip()
 
@@ -72,13 +63,11 @@ def top_tier_model_denial(subagent_type, requested_model):
     return None
 
 
-def unpinned_agent_type_denial(subagent_type, requested_model):
-    if not requested_model and not is_a_cheap_pinned_agent_type(subagent_type):
-        return build_unpinned_agent_type_message(subagent_type)
-    return None
+def leaves_the_model_open(subagent_type, requested_model):
+    return not requested_model and not is_a_cheap_pinned_agent_type(subagent_type)
 
 
-SPAWN_POLICY_RULES = (fork_denial, top_tier_model_denial, unpinned_agent_type_denial)
+SPAWN_POLICY_RULES = (fork_denial, top_tier_model_denial)
 
 
 def first_denial(subagent_type, requested_model):
@@ -96,19 +85,28 @@ def is_a_governed_spawn(hook_input):
     )
 
 
-def model_policy_denial_message(hook_input):
-    if not is_a_governed_spawn(hook_input):
-        return None
-    tool_input = hook_input.get("tool_input") or {}
-    return first_denial(
-        text_field(tool_input, "subagent_type"), text_field(tool_input, "model")
+def spawn_with_a_model(tool_input):
+    return HandlerResult(
+        decision="allow",
+        updated_input={**tool_input, "model": MODEL_WHEN_NONE_IS_NAMED},
+        additional_context=(
+            f"This Agent call named no model, so it runs on "
+            f"{MODEL_WHEN_NONE_IS_NAMED}. Name 'haiku' for search, run and report work."
+        ),
     )
 
 
 def handle(hook_input):
-    denial_message = model_policy_denial_message(hook_input)
-    if denial_message is None:
+    if not is_a_governed_spawn(hook_input):
         return None
-    return HandlerResult(
-        decision="deny", reason=denial_message, system_message=denial_message
-    )
+    tool_input = hook_input.get("tool_input") or {}
+    subagent_type = text_field(tool_input, "subagent_type")
+    requested_model = text_field(tool_input, "model")
+    denial_message = first_denial(subagent_type, requested_model)
+    if denial_message:
+        return HandlerResult(
+            decision="deny", reason=denial_message, system_message=denial_message
+        )
+    if leaves_the_model_open(subagent_type, requested_model):
+        return spawn_with_a_model(tool_input)
+    return None
