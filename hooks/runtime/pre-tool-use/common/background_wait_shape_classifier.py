@@ -56,6 +56,14 @@ def command_streams_peer_events(command_string):
     return bool(PEER_EVENT_STREAM_PATTERN.search(command_string))
 
 
+def waits_only_briefly(command_string: str, ceiling_seconds: float) -> bool:
+    delays = _waiting_delays(shell_text_outside_data_heredoc_bodies(command_string))
+    if _python_program_polls(command_string) or any(delay.loop for delay in delays):
+        return False
+    seconds = [delay.seconds for delay in delays]
+    return None not in seconds and sum(seconds) <= ceiling_seconds
+
+
 def command_is_a_background_wait(command_string):
     return command_streams_peer_events(command_string) or (
         delay_wait_in(command_string) is not None
