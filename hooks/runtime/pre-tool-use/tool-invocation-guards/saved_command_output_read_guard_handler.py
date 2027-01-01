@@ -54,6 +54,36 @@ def exceeded_character_limit(tool_input):
     return None
 
 
+def count_lines_that_fit(path, offset, character_limit):
+    characters_read = 0
+    fitting_lines = 0
+    with open(path, encoding="utf-8", errors="replace") as saved_output:
+        for line in itertools.islice(saved_output, max(offset - 1, 0), None):
+            characters_read += len(line)
+            if characters_read > character_limit:
+                break
+            fitting_lines += 1
+    return fitting_lines
+
+
+def shortened_read(tool_input, character_limit):
+    offset, _ = requested_slice(tool_input)
+    fitting_lines = count_lines_that_fit(
+        tool_input["file_path"], offset, character_limit
+    )
+    if not fitting_lines:
+        return None
+    return HandlerResult(
+        decision="allow",
+        updated_input={**tool_input, "limit": fitting_lines},
+        additional_context=(
+            f"This Read was shortened to {fitting_lines} lines, as much as fits in "
+            f"{character_limit} characters. The file continues at offset "
+            f"{max(offset, 1) + fitting_lines}; `rg -n PATTERN FILE` finds a part sooner."
+        ),
+    )
+
+
 def handle(hook_input):
     try:
         character_limit = exceeded_character_limit(hook_input.get("tool_input") or {})
@@ -61,5 +91,11 @@ def handle(hook_input):
         return None
     if character_limit is None:
         return None
+    try:
+        shortened = shortened_read(hook_input["tool_input"], character_limit)
+    except OSError:
+        return None
+    if shortened:
+        return shortened
     message = denial_message(character_limit)
     return HandlerResult(decision="deny", reason=message, system_message=message)

@@ -1,1 +1,0 @@
-{"does":"On a Mac, git worktree add in a Rust repository is refused and the agent is given git sap new, so a new checkout starts with a warm build: the avatar took 25 seconds instead of 93. Other repositories, Linux and git sap new --cold still pass.","paths":["hooks/runtime/pre-tool-use/worktree-location-guard/worktree_location_guard_handler.py"]}
