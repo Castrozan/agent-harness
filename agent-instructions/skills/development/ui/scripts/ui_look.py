@@ -24,7 +24,7 @@ MEASURE_LAYOUT = r"""
   const screenHeight = window.innerHeight;
   const clippedTo = (element, box) => {
     let { left, top, right, bottom } = box;
-    for (let parent = element; parent !== document.body && parent; parent = parent.parentElement) {
+    for (let parent = element; parent !== document.body && parent; parent = parent.assignedSlot ?? parent.parentElement ?? parent.getRootNode().host) {
       if (getComputedStyle(parent).overflow === "visible") continue;
       const edge = parent.getBoundingClientRect();
       left = Math.max(left, edge.left);
@@ -34,15 +34,24 @@ MEASURE_LAYOUT = r"""
     }
     return { left, top, right, bottom };
   };
+  const textNodes = (root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.nodeType === Node.TEXT_NODE) found.push(node);
+      else if (node.shadowRoot) found.push(...textNodes(node.shadowRoot));
+    }
+    return found;
+  };
   const text = [];
   let lowestText = 0;
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  while (walker.nextNode()) {
-    const element = walker.currentNode.parentElement;
-    const words = (walker.currentNode.data.match(/\S*[\p{L}\p{N}]\S*/gu) ?? []).length;
+  for (const node of textNodes(document.body)) {
+    const element = node.parentElement ?? node.getRootNode().host;
+    const words = (node.data.match(/\S*[\p{L}\p{N}]\S*/gu) ?? []).length;
     if (!words || !element.checkVisibility(shown)) continue;
     const range = document.createRange();
-    range.selectNodeContents(walker.currentNode);
+    range.selectNodeContents(node);
     const box = range.getBoundingClientRect();
     const edge = element.getBoundingClientRect();
     if (Math.min(box.width, box.height, edge.width, edge.height) < 2) continue;
