@@ -164,6 +164,7 @@ def look(browser, view, arguments, accessibility_rules):
         reduced_motion="reduce",
         has_touch=width < 600,
         bypass_csp=True,
+        service_workers="block",
     )
     try:
         page = context.new_page()
