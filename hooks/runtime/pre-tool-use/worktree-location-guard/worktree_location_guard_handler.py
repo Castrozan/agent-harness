@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import os
 import re
 import shlex
+import sys
+from pathlib import Path
 
 from hook_dispatch import HandlerResult
 from shell_command_invocation_position import (
@@ -24,6 +27,10 @@ WORKTREE_CREATION_PATTERN = (
 )
 FLAGS_TAKING_A_SEPARATE_VALUE = ("-b", "-B", "--reason", "--track", "--include")
 CREATION_VERBS = ("add", "new")
+PLAIN_GIT_CREATION_PATTERN = (
+    rf"{COMMAND_INVOCATION_POSITION_PREFIX}git\b[^;&|\n]*?\bworktree\s+add\b"
+)
+RUST_LOCK_FILE_NAME = "Cargo.lock"
 WORKTREE_LOCATION_REFERENCE_FILE_PATH = "~/.claude/hooks/worktree-location.md"
 
 
@@ -86,7 +93,54 @@ def build_denial_reason(destination: str) -> str:
     )
 
 
-def _worktree_violation(command):
+def directory_named_after(segment: str, word: str) -> str | None:
+    try:
+        arguments = shlex.split(segment.strip(" \t(){}"), comments=True)
+    except ValueError:
+        return None
+    if word == "cd" and arguments[:1] != ["cd"]:
+        return None
+    if word not in arguments[:-1]:
+        return None
+    return os.path.expanduser(arguments[arguments.index(word) + 1])
+
+
+def is_inside_a_rust_repository(directory: Path) -> bool:
+    for candidate in (directory, *directory.parents):
+        if (candidate / RUST_LOCK_FILE_NAME).is_file():
+            return True
+        if (candidate / ".git").exists():
+            return False
+    return False
+
+
+def cold_rust_worktree_violation(executed_command: str, working_directory: str):
+    if sys.platform != "darwin":
+        return None
+    directory = Path(working_directory)
+    for segment in re.split(r"[;&|\n]+", executed_command):
+        entered_directory = directory_named_after(segment, "cd")
+        if entered_directory is not None:
+            directory = directory / entered_directory
+            continue
+        if not re.search(PLAIN_GIT_CREATION_PATTERN, f"\n{segment}"):
+            continue
+        if destination_argument_of(segment) is None:
+            continue
+        repository = directory / (directory_named_after(segment, "-C") or "")
+        if is_inside_a_rust_repository(Path(os.path.abspath(repository))):
+            reason = (
+                "BLOCKED (Bash): `git worktree add` starts this Rust repository "
+                "with a cold build. From its root run `mkdir -p .worktrees && git "
+                "sap new -b <branch> .worktrees/<branch> origin/main`, which starts "
+                "warm. For an existing branch: `git sap new .worktrees/<branch> "
+                "<branch>`. Add `--cold` only when a cold build is the point."
+            )
+            return HandlerResult(decision="deny", reason=reason, system_message=reason)
+    return None
+
+
+def _worktree_violation(command, working_directory):
     executed_command = command_text_the_shell_executes(command)
     for segment in worktree_creation_segments(executed_command):
         destination = destination_argument_of(segment)
@@ -96,7 +150,7 @@ def _worktree_violation(command):
             continue
         reason = build_denial_reason(destination)
         return HandlerResult(decision="deny", reason=reason, system_message=reason)
-    return None
+    return cold_rust_worktree_violation(executed_command, working_directory)
 
 
 def handle(hook_input):
@@ -105,4 +159,4 @@ def handle(hook_input):
     command = (hook_input.get("tool_input", {}) or {}).get("command", "") or ""
     if OUTSIDE_REPOSITORY_OVERRIDE_SENTINEL in command:
         return None
-    return _worktree_violation(command)
+    return _worktree_violation(command, hook_input.get("cwd") or os.getcwd())
