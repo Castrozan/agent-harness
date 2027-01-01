@@ -54,8 +54,9 @@ class Canvas:
         if os.environ.get("CLAUDECODE"):
             print("\n".join(self._tagged(row) for row in rows))
         else:
+            margin = " " * ((usable_columns() - max(map(len, rows))) // 2)
             print("```text")
-            print("\n".join(self._plain(row) for row in rows))
+            print("\n".join(margin + self._plain(row) for row in rows))
             print("```")
 
     def _place(self, column, row, character, color, bold=False):
