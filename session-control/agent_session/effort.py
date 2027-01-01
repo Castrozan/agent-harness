@@ -168,8 +168,9 @@ def _switch_opencode_window(level: str) -> None:
         if time.monotonic() > deadline:
             request.unlink(missing_ok=True)
             raise EffortUnavailable(
-                "No open OpenCode window showing this session took the change. "
-                "A window opened before this feature needs reopening."
+                "OpenCode's window did not take the change: it shows another session, "
+                "holds an effort picked by hand for the next message, or was opened "
+                "before this feature and needs reopening."
             )
         time.sleep(0.1)
 
