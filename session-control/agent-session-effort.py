@@ -36,7 +36,7 @@ def _dispatch(arguments: list[str]) -> int:
     level = arguments[0]
     if program == "opencode":
         print(
-            f"Effort is now {effort.switch_opencode_effort(level)}, from the next model call."
+            f"Effort is now {effort.switch_opencode_effort(level)}, from the next message."
         )
         return 0
     effort.require_level(level, effort.RESTARTED_HARNESS_LEVELS[program], program)

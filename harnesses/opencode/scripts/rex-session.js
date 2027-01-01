@@ -50,14 +50,19 @@ function observeEffortRequests(ui) {
 export default {
   id: "dotfiles.opencode.rex-session",
   setup(api) {
+    const stopEffortRequests = observeEffortRequests(api.ui);
     const token = process.env.OPENCODE_REX_RESUME_CREDENTIAL;
     if (
       process.env.OPENCODE_REX_AUTORESTORE !== "1" ||
       !process.env.REX_BLOCK ||
       !token
     )
-      return;
+      return stopEffortRequests;
 
-    return observeSession(api.ui.router, token);
+    const stopSession = observeSession(api.ui.router, token);
+    return () => {
+      stopEffortRequests();
+      stopSession();
+    };
   },
 };
