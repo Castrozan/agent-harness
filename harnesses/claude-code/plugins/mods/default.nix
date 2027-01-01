@@ -23,8 +23,8 @@ let
       src = pkgs.fetchFromGitHub {
         owner = "Castrozan";
         repo = "cc-crayon";
-        rev = "28c1471d6759dc113e6239a2f7b7a709f7716ab5";
-        hash = "sha256-ivV/qQ07mZuDXYrzGGWbMuuzwPoM3V+bCUTVVIN8Oi8=";
+        rev = "8c147ed3b8e9d1a54c75ff6f42738e0b2104cab0";
+        hash = "sha256-ynCp3NuKBi2WPhBNKAmoqdXHIDlnwWD+UOPwiXA9kvk=";
       };
       patches = [ ./crayon-leave-first-fullscreen-draw-to-engine.patch ];
       postPatch = ''
