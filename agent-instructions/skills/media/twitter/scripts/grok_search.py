@@ -11,6 +11,7 @@ GROK_EXIT_CODE = 1
 SIGNED_OUT_EXIT_CODE = 2
 REASONING_EFFORT_BY_MODE = {"fast": "low", "auto": "medium", "expert": "high"}
 TURN_LIMIT_BY_DEPTH = {False: 12, True: 40}
+TOOLS_THAT_ACT_ON_THE_MACHINE = "search_tool,use_tool,run_terminal_cmd,task,search_replace,write"
 X_POST_PATTERN = re.compile(
     r"https://(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/status/(\d+)"
 )
@@ -45,6 +46,8 @@ def grok_command(prompt, mode, deep):
         REASONING_EFFORT_BY_MODE[mode],
         "--max-turns",
         str(TURN_LIMIT_BY_DEPTH[deep]),
+        "--disallowed-tools",
+        TOOLS_THAT_ACT_ON_THE_MACHINE,
         "--rules",
         rules,
     ]
