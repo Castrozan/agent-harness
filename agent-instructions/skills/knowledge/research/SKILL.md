@@ -18,5 +18,8 @@ angle, some against the likely answer, and returns links with exact dates. They 
 every session, so never add `--directory` or a local path. Deep `grok-search` from the `twitter` skill covers X. Check
 the deciding claims at their pages.
 
+Read a page, or a feed such as GitHub's `releases.atom`, with `agent-api run web.extract URL` instead of stripping HTML
+yourself. It prints both ends of a long page and the path of the whole text.
+
 For "catch me up" or a community pulse, run `dotfiles-research-pulse` with the accounts in
 `research-pulse-seed-accounts.json`. Say when its `sourcesHit` is low.
