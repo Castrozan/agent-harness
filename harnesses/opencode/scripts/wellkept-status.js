@@ -243,29 +243,27 @@ function statusLine(context, input) {
   );
 }
 
+function backgroundJobs(context, sessionID) {
+  const count = sessionID ? context.data.job.list(sessionID).length : 0;
+  return count ? `${count} running` : "";
+}
+
+function interruptHint(running, frame) {
+  return running ? `${SPINNER_FRAMES[frame]} esc interrupt` : "";
+}
+
 function activity(context, input) {
   const [frame, setFrame] = createSignal(0);
-  const running = createMemo(
-    () =>
-      Boolean(input.sessionID) &&
-      context.data.session.status(input.sessionID) === "running",
-  );
-  const jobs = createMemo(() =>
-    input.sessionID ? context.data.session.job.list(input.sessionID).length : 0,
+  const running = createMemo(() =>
+    Boolean(input.sessionID && context.data.session.status(input.sessionID) === "running"),
   );
   createEffect(() => {
-    if (running())
-      every(SPINNER_EVERY_MILLISECONDS, () =>
-        setFrame((shown) => (shown + 1) % SPINNER_FRAMES.length),
-      );
+    if (running()) every(SPINNER_EVERY_MILLISECONDS, () => setFrame((shown) => (shown + 1) % SPINNER_FRAMES.length));
   });
   const words = () => {
     if (input.mode === "shell") return "esc exit shell mode";
-    const background = jobs() ? `${jobs()} running` : "";
-    const interrupt = running()
-      ? `${SPINNER_FRAMES[frame()]} esc interrupt`
-      : "";
-    return [background, interrupt].filter(Boolean).join(" · ");
+    const shown = [backgroundJobs(context, input.sessionID), interruptHint(running(), frame())];
+    return shown.filter(Boolean).join(" · ");
   };
   return textElement(words, MUTED);
 }
