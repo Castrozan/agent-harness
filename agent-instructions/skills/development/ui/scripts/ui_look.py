@@ -8,7 +8,7 @@ from pathlib import Path
 
 from playwright.sync_api import Error, sync_playwright
 
-MEASURE_LAYOUT = """
+MEASURE_LAYOUT = r"""
 () => {
   const describe = (element) =>
     element.tagName.toLowerCase() +
@@ -20,7 +20,53 @@ MEASURE_LAYOUT = """
     element.checkVisibility({ visibilityProperty: true, opacityProperty: true })
   );
   const unique = (elements) => [...new Set(elements.map(describe))].slice(0, 8);
+  const shown = { visibilityProperty: true, opacityProperty: true };
+  const screenHeight = window.innerHeight;
+  const clippedTo = (element, box) => {
+    let { left, top, right, bottom } = box;
+    for (let parent = element; parent !== document.body && parent; parent = parent.parentElement) {
+      if (getComputedStyle(parent).overflow === "visible") continue;
+      const edge = parent.getBoundingClientRect();
+      left = Math.max(left, edge.left);
+      top = Math.max(top, edge.top);
+      right = Math.min(right, edge.right);
+      bottom = Math.min(bottom, edge.bottom);
+    }
+    return { left, top, right, bottom };
+  };
+  const text = [];
+  let lowestText = 0;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const element = walker.currentNode.parentElement;
+    const words = (walker.currentNode.data.match(/\S*[\p{L}\p{N}]\S*/gu) ?? []).length;
+    if (!words || !element.checkVisibility(shown)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(walker.currentNode);
+    const box = range.getBoundingClientRect();
+    const edge = element.getBoundingClientRect();
+    if (Math.min(box.width, box.height, edge.width, edge.height) < 2) continue;
+    const matrix = element.getScreenCTM?.();
+    const scale = matrix ? Math.hypot(matrix.c, matrix.d) : 1;
+    const pixels = Math.round(parseFloat(getComputedStyle(element).fontSize) * scale * 10) / 10;
+    const seen = clippedTo(element, box);
+    const onFirstScreen =
+      Math.min(seen.bottom, screenHeight) - Math.max(seen.top, 0) > 1 &&
+      Math.min(seen.right, width) - Math.max(seen.left, 0) > 1;
+    lowestText = Math.max(lowestText, box.bottom);
+    text.push({ element, words, pixels, onFirstScreen });
+  }
+  const count = (items) => items.reduce((total, item) => total + item.words, 0);
+  const small = text.filter((item) => item.pixels < 14).sort((a, b) => b.words - a.words);
+  const tallest = Math.max(document.documentElement.scrollHeight, lowestText);
   return {
+    words_on_first_screen: count(text.filter((item) => item.onFirstScreen)),
+    words_on_page: count(text),
+    words_under_14_pixels: count(small),
+    small_words_in: unique(small.map((item) => item.element)),
+    smallest_text_pixels: text.length ? Math.min(...text.map((item) => item.pixels)) : null,
+    text_sizes: new Set(text.map((item) => item.pixels)).size,
+    screens_tall: Math.round((tallest / screenHeight) * 10) / 10,
     sideways_scroll_pixels: Math.max(0, pageWidth - width),
     past_the_right_edge:
       pageWidth > width
