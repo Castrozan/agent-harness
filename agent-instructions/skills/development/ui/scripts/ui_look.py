@@ -49,7 +49,7 @@ MEASURE_LAYOUT = r"""
   for (const node of textNodes(document.body)) {
     const element = node.parentElement ?? node.getRootNode().host;
     const words = (node.data.match(/\S*[\p{L}\p{N}]\S*/gu) ?? []).length;
-    if (!words || !element.checkVisibility(shown)) continue;
+    if (!words || !element.checkVisibility(shown) || element.matches("details:not([open])")) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const box = range.getBoundingClientRect();
