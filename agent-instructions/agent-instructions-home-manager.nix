@@ -29,6 +29,7 @@ in
   imports = [
     ../plugin-distribution/home-manager.nix
     ./production-plugin/home-manager.nix
+    ./wellput-plugin/user-configuration-home-manager.nix
     ../agent-to-agent-communication/client/a2a-client-home-manager.nix
     ../../tools/orchestrator/orchestrator-home-manager.nix
     ../servants/servants-home-manager.nix
