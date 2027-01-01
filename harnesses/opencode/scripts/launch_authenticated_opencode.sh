@@ -23,13 +23,19 @@ for argument in "$@"; do
 	esac
 done
 
-case "${1:-}" in
-run | mini)
+case "${1:-} ${2:-}" in
+"mcp list" | "mcp auth" | "mcp logout" | "plugin list" | "plugin check" | "plugin update" | "debug agents" | "debug config")
+	command="$1"
+	subcommand="$2"
+	shift 2
+	set -- "$command" "$subcommand" --standalone "$@"
+	;;
+"run "* | "mini "* | "api "* | "auth "* | "machine "* | "models "* | "reload "* | "session "* | "stats "*)
 	command="$1"
 	shift
 	set -- "$command" --standalone "$@"
 	;;
-acp | api | auth | completion | debug | mcp | models | plugin | reload | serve | service | session | stats | uninstall | update | upgrade | pair | --help | -h | --version | -v) ;;
+"acp "* | "completion "* | "debug "* | "mcp "* | "plugin "* | "serve "* | "service "* | "uninstall "* | "update "* | "upgrade "* | "pair "* | "--help "* | "-h "* | "--version "* | "-v "*) ;;
 *)
 	set -- --standalone "$@"
 	;;
