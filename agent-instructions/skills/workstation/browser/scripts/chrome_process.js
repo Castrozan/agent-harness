@@ -43,6 +43,7 @@ function listWindows(processIdentifier) {
       id: Number(property(window, "id")),
       active: Number(property(window.valueForKey("activeTab"), "id")),
       tabs: elements(window, "tabs").map((tab) => Number(property(tab, "id"))),
+      urls: elements(window, "tabs").map((tab) => String(property(tab, "URL"))),
     }));
 }
 
@@ -108,7 +109,20 @@ function openTab(processIdentifier, windowIdentifier, url) {
   );
 }
 
+function replaceTab(processIdentifier, windowIdentifier, tabIdentifier, url) {
+  const chrome = $.SBApplication.applicationWithProcessIdentifier(processIdentifier);
+  const window = elements(chrome, "windows").find(
+    (entry) => Number(property(entry, "id")) === Number(windowIdentifier),
+  );
+  const tabs = window ? elements(window, "tabs") : [];
+  const index = tabs.findIndex((tab) => Number(property(tab, "id")) === Number(tabIdentifier));
+  if (index < 0) throw new Error("The tab to replace was closed");
+  tabs[index].setValueForKey($(url), "URL");
+  window.setValueForKey($(index + 1), "activeTabIndex");
+  return Number(tabIdentifier);
+}
+
 function run([operation, processIdentifier, ...details]) {
-  const actions = { list: listWindows, open: openTab };
+  const actions = { list: listWindows, open: openTab, replace: replaceTab };
   return JSON.stringify(actions[operation](Number(processIdentifier), ...details));
 }

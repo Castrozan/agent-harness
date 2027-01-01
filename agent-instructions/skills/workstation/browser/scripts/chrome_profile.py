@@ -1,4 +1,5 @@
 import argparse
+import fcntl
 import json
 import os
 import struct
@@ -6,9 +7,11 @@ import subprocess
 import sys
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
 CHROME_GLOBAL = Path.home() / ".config/chrome-global"
 PROCESS_SCRIPT = Path(__file__).with_name("chrome_process.js")
+SHOWN_TABS = Path.home() / ".local/state/chrome-profile/shown-tabs.json"
 SESSION_HEADER = struct.pack("<4sI", b"SNSS", 3)
 SET_TAB_WINDOW = 0
 MAX_SESSION_BYTES = 32 * 1024 * 1024
@@ -87,12 +90,57 @@ def verified_windows(windows, profiles):
             yield owners.pop(), identity
 
 
+def same_page(one, other):
+    return urlsplit(one)[:3] == urlsplit(other)[:3]
+
+
+def replaceable_tab(windows, shown, url):
+    tabs = [
+        (window["id"], tab, current, tab == window["active"])
+        for window in windows
+        for tab, current in zip(window["tabs"], window["urls"])
+    ]
+    ours = [
+        entry
+        for entry in tabs
+        if str(entry[1]) in shown
+        and urlsplit(entry[2]).netloc == urlsplit(shown[str(entry[1])]).netloc
+    ]
+    candidates = (
+        [entry for entry in tabs if entry[2] == url]
+        + [entry for entry in ours if same_page(entry[2], url)]
+        + [entry for entry in ours if not entry[3]]
+    )
+    return candidates[0][:2] if candidates else None
+
+
 def show_page(url):
-    windows = automate("list")
+    SHOWN_TABS.parent.mkdir(parents=True, exist_ok=True)
+    with SHOWN_TABS.open("a+") as record:
+        fcntl.flock(record, fcntl.LOCK_EX)
+        record.seek(0)
+        shown = json.loads(record.read() or "{}")
+        windows = automate("list")
+        page = show_in_tab(windows, shown, url)
+        open_tabs = {str(tab) for window in windows for tab in window["tabs"]}
+        kept = {tab: address for tab, address in shown.items() if tab in open_tabs}
+        kept[str(page["tab"])] = url
+        record.seek(0)
+        record.truncate()
+        record.write(json.dumps(kept))
+    return page
+
+
+def show_in_tab(windows, shown, url):
     if not windows:
         raise ValueError(f"Chrome has no window; run summon-chrome-global {url}")
-    window = windows[0]["id"]
-    tab = automate("open", window, url)
+    found = replaceable_tab(windows, shown, url)
+    if found:
+        window, tab = found
+        automate("replace", window, tab, url)
+    else:
+        window = windows[0]["id"]
+        tab = automate("open", window, url)
     shown = next(entry for entry in automate("list") if entry["id"] == window)
     if shown["active"] != tab:
         raise ValueError(f"Tab {tab} opened in window {window} behind another tab")
