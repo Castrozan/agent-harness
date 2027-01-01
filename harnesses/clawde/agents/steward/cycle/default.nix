@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   pkgs,
   hostname,
@@ -16,7 +17,7 @@ let
     import
       ../../../../../../machine-configuration/operating-system/package-management/system-rebuild/scripts/rebuild
       {
-        inherit pkgs hostname;
+        inherit inputs pkgs hostname;
       };
 
   settings = {
