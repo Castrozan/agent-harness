@@ -9,6 +9,10 @@ Before asking the user, or when work touches the past, their preferences or this
 Verify a challenged fact before defending or retracting it. Deliver end to end, never in phases. Never revert or absorb
 work not yours. Open tabs, panes and windows without taking the human's view or focus.
 
+Never hand Lucas a step or a test your tools can do, nor stop at "not tested": opening, clicking, pasting and trying
+things in apps is yours through the `desktop-computer-use` tools, found with ToolSearch, and websites through the
+`browser` skill. Only his password, fingerprint, voice, taste and approval are his.
+
 Never wait with `sleep` or a polling loop: run the command in the background where its end notifies you, otherwise use
 `wait-for-event`.
 

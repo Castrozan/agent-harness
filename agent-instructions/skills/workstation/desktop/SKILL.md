@@ -6,7 +6,8 @@ description: Control native apps, mouse, keyboard, media; screenshots, recording
 ### Tools
 
 Pages belong to the `browser` skill, even to reproduce a real click. On macOS use the `desktop-computer-use` MCP;
-`front: true` takes the user's focus, so ask first. On Hyprland start with `hypruse desktop`, and run `marks` right
+`front: true` takes the screen,
+so it is refused while Lucas types: wait with `scripts/wait-until-away.sh` in the background, never ask him to do it. On Hyprland start with `hypruse desktop`, and run `marks` right
 before `click_ui --mark N`, since agents share the numbering. Exit 3 is a refusal, not something to route around.
 `scripts/media-control.sh` drives players on both.
 
