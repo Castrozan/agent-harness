@@ -1,6 +1,6 @@
 ---
 name: ui
-description: Design, build or critique an interface, how it looks and how it is used.
+description: Design, build or critique an interface, its look and use.
 ---
 
 ### Follow the best one
@@ -25,13 +25,12 @@ bright colour. The rest is small and quiet, each fact once; the minor waits a pa
 Labels take one to three words: no sentence, subtitle or note, nothing under 14 px. Cut what does not fit, never shrink
 or grey it.
 
-Everything clickable opens a page with its own address, never a modal or drawer, so back and forward work. There the
-thing is large, with what he can do about it: play, judge, answer, start. With nothing to do there, it is not clickable.
+Everything clickable looks it and opens a page with its own address, never a modal or drawer, so back and forward work.
+There the thing is large, beside what he can do about it: play, judge, answer, start. Without that, it is not clickable.
 
 ### Keep the person working
 
-Keep what a choice depends on in view. Start an action from the thing it concerns, already filled in. Show what is
-unavailable before it is chosen.
+Start an action from the thing it concerns, already filled in. Show what is unavailable before it is chosen.
 
 Typed work survives a stray click, Escape, a failed save and a refresh. Prefer undo to a confirmation.
 
@@ -41,8 +40,8 @@ Shape a design with Lucas through Claude Code's `/design` tools. Before each cha
 
 ### Look, then use it
 
-Run `ui-look` and open every screenshot of each panel, form, empty and error state, with the longest real content. Cut
-until it counts no more words than the example. Then a fresh agent, shown one picture, must say what happens now, what
-needs the person and whether it improves.
+Run `ui-look` and open every screenshot of each page, empty and error state, with the longest real content. Cut until it
+counts no more words than the example. Then a fresh agent, shown one picture, must say what happens now, what needs the
+person and whether it improves.
 
 Do the main task by keyboard and at phone width, badly: go back and forward, leave halfway, fail and retry.
