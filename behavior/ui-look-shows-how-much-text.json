@@ -1,0 +1,1 @@
+{"does":"ui-look says how many words a page shows first and in all, how many are under 14 px, the smallest size and the page's height in screens, before every other finding, because Lucas does not read screens full of small text and the agent must see it. Text inside web components counts.","paths":["agent-instructions/skills/development/ui/scripts/ui_look.py"]}
