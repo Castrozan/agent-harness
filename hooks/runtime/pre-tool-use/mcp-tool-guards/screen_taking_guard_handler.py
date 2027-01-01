@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sys
+from itertools import dropwhile
 
 from hook_dispatch import HandlerResult
 
@@ -25,6 +26,8 @@ SCREEN_TAKING_SCRIPT = re.compile(
     re.IGNORECASE,
 )
 BACKGROUND_OPEN_OPTION = re.compile(r"-[A-Za-z]*g[A-Za-z]*|--background")
+ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
+ASKED_TO_SEE = "LUCAS_ASKED_TO_SEE=1"
 WAIT_COMMAND = "~/.claude/skills/dotfiles/library/skills/desktop/scripts/wait-until-away.sh"
 DENIAL_REASON = (
     "Lucas is using this Mac right now and this would take the screen or the keyboard "
@@ -32,7 +35,7 @@ DENIAL_REASON = (
     "without `front`, `raise`, `activate` or `keystroke`. When it works only in front, "
     f"run `{WAIT_COMMAND}` in the background and do it when that ends. It is still "
     "your work: do not hand it to him. If he asked to see this now, "
-    "put `LUCAS_ASKED_TO_SEE=1` before the shell command."
+    f"put `{ASKED_TO_SEE}` before the shell command."
 )
 
 
@@ -62,7 +65,10 @@ def _command_takes_the_screen(command: str) -> bool:
         return False
     from shell_simple_commands import simple_commands_in
 
-    for words in simple_commands_in(command):
+    for prefixed_words in simple_commands_in(command):
+        words = list(dropwhile(ASSIGNMENT.fullmatch, prefixed_words))
+        if not words or ASKED_TO_SEE in prefixed_words:
+            continue
         program = words[0].rsplit("/", 1)[-1]
         if program == "open" and _opens_in_front(words):
             return True

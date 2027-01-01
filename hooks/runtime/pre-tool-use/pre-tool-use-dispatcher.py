@@ -60,6 +60,10 @@ PRE_TOOL_USE_HANDLERS = [
         tool_matcher="Bash",
     ),
     HookHandler(
+        handler_module_name="screen_taking_guard_handler",
+        tool_matcher=r"Bash|.*desktop[-_]computer[-_]use.*",
+    ),
+    HookHandler(
         handler_module_name="browser_computer_use_guard_handler",
         tool_matcher=r".*desktop[-_]computer[-_]use.*",
     ),
