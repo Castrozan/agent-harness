@@ -11,7 +11,7 @@ for _, window in ipairs(view.windows or {}) do
   for _, layer in ipairs(window.layers or {}) do
     for _, block in ipairs(layer.blocks or {}) do
       if block.creator_name == terminal_creator then
-        local snapshot = { block_id = block.block_id, window_label = window.label }
+        local snapshot = { block_id = block.block_id, window_id = window.window_id, window_label = window.label }
         for _, method in ipairs(state_methods) do
           local answer, failure = rex.call("block.method", {
             session_id = rex.session_id,

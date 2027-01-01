@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import command
 from .terminal_block import RexTerminalBlock, root_program_record
+from .worn_names import name_without_servant, read_worn_names
 
 ROOT_PROGRAM_RECORD_ID = ""
 CONCURRENT_SESSION_READS = 4
@@ -159,6 +160,7 @@ class RexTerminalBlockCache:
             if every_block_is_stale
             else block_ids_needing_a_whole_read
         )
+        worn_names = read_worn_names()
         current_blocks = {}
         unread_block_ids = set()
         for session_id, snapshot in snapshots.items():
@@ -177,7 +179,11 @@ class RexTerminalBlockCache:
                 is_new = block is None or block.session_id != session_id
                 if is_new:
                     block = RexTerminalBlock(session_id, block_id, None)
-                block.window_label = block_snapshot.get("window_label")
+                block.window_label = name_without_servant(
+                    block_snapshot["window_id"],
+                    block_snapshot.get("window_label"),
+                    worn_names,
+                )
                 if (is_new or block_id in stale_block_ids) and not (
                     self._adopt_the_snapshot(block, block_snapshot)
                 ):

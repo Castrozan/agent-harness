@@ -125,7 +125,7 @@ class ServantNameKeeper:
             session_id: command.call_rex_api(
                 "session.view", session_id, {"session_id": session_id}
             )
-            for session_id in command.list_rex_session_ids()
+            for session_id in command.list_rex_session_ids() or []
         }
         if not views or None in views.values():
             self._structure_is_stale.set()
