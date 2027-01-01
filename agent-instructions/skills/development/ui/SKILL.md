@@ -5,30 +5,31 @@ description: Design, build or critique an interface, how it looks and how it is 
 
 ### Follow the best one
 
-Before designing, find which existing screens of this kind people praise, open two or three and measure them with
-`ui-look`. Follow the best one's layout, order, sizes and way of showing, name it to Lucas, and invent only what it
-lacks. Live dashboards that open without an account: [Plausible](https://plausible.io/plausible.io),
-[Home Assistant](https://demo.home-assistant.io), [GitHub Status](https://www.githubstatus.com).
+First find which existing screens of this kind people praise, and open two or three with `ui-look`. Follow the best
+one's layout, order, sizes and way of showing, tell Lucas which, and invent only what it lacks. Dashboards open to all:
+[Plausible](https://plausible.io/plausible.io), [Home Assistant](https://demo.home-assistant.io),
+[GitHub Status](https://www.githubstatus.com).
 
-The look stays the product's own: one signature element from its real content. Avoid the generated look: identical
-rounded cards, coloured edge stripes, small capitals over headings, purple gradients, cream with serif and terracotta,
-near-black with one neon accent, monospace as costume, emoji as icons.
+The look stays the product's own, with one signature element from its real content. With `$OBSIDIAN_HOME` set, read "What
+to steal" in the notes linked from `Second Brain/Atlas/Design & Digital Art MOC.md`, and never quote a private note.
+
+Avoid the generated look: identical rounded cards, coloured edge stripes, small capitals over headings, purple
+gradients, cream with serif and terracotta, near-black with one neon accent, monospace as costume, emoji as icons.
 
 ### Show it, do not write it
 
-Lucas looks, he does not read: he refused a dashboard with 454 words on its first screen, where those three hold 68 to
-147. People [read a fifth of a page](https://www.nngroup.com/articles/how-little-do-users-read/) and
-[skip paragraphs](https://arxiv.org/html/2608.06845v1).
+Lucas looks, he does not read. He refused a dashboard with 454 words on its first screen; those three hold 68 to 147.
+People read [a fifth of a page](https://www.nngroup.com/articles/how-little-do-users-read/) and
+[skip its paragraphs](https://arxiv.org/html/2608.06845v1).
 
 A dashboard is [one screen](https://www.perceptualedge.com/articles/Whitepapers/Common_Pitfalls.pdf) of pictures,
-[bars, positions](https://www.nngroup.com/articles/dashboards-preattentive/) and large numbers beside what they compare
-to. What needs the person comes first; [colour marks only that](https://www.automation.com/article/the-high-performance-hmi)
-and the normal stays quiet.
+[bars](https://www.nngroup.com/articles/dashboards-preattentive/) and large numbers beside what they compare to. What
+needs the person comes first, and [bright colour](https://www.automation.com/article/the-high-performance-hmi) marks
+only that.
 
-Write names and labels of one to three words, no sentence, subtitle, note or explanation, and
-[nothing under 14 px](https://service-manual.ons.gov.uk/data-visualisation/build-specifications/typography). Text that
-does not fit is cut, never shrunk or greyed. The rest opens by clicking the thing it is about, one at a time, and a mark
-shows that it opens.
+Write names and labels of one to three words: no sentence, subtitle or note, and
+[nothing under 14 px](https://service-manual.ons.gov.uk/data-visualisation/build-specifications/typography). Cut what
+does not fit, never shrink or grey it. The rest opens by clicking the thing it is about, which shows that it opens.
 
 ### Keep the person working
 
@@ -40,14 +41,13 @@ undo to a confirmation. When a control disappears, focus moves on without openin
 
 ### Share a canvas
 
-To shape a design with Lucas, draw it with Claude Code's `/design` tools, give him the link, and before every change
-read his comments and keep what he edited.
+To shape a design with Lucas, draw it with Claude Code's `/design` tools and give him the link. Before every change read
+his comments and keep his edits.
 
 ### Look, then use it
 
 Run `ui-look` and open every screenshot, with each panel, form, empty and error state and the longest real content. Cut
-until its word counts are no higher than the example's. Then look for five seconds: what is happening, what needs the
-person and whether it improves must be plain without reading.
+until it counts no more words than the example.
 
 Do the main task by keyboard and at phone width, badly: leave halfway, start a second action while the first saves, fail
 and retry. Fix what lost work, hid something or took a step too many.
