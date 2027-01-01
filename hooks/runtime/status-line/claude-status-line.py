@@ -71,6 +71,8 @@ def _context_segment(status: dict) -> str:
 
 
 def _compaction_segment(status: dict) -> str:
+    if "session_level" in status:
+        return status["session_level"]
     text = compaction_level_text(status)
     return f"{RED}wellkept failed{RESET}" if text is None else text
 
