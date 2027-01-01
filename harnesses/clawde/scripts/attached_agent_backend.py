@@ -37,8 +37,10 @@ class AttachedAgentBackend(AgentBackend):
             self._capture_agent_pane_text()
         )
 
-    def send_input_text(self, text: str) -> None:
-        self._submit_from_a_fresh_baseline(self._prompt_adapter.submit, text)
+    def send_input_text(self, text: str, type_before_epoch_seconds: float) -> None:
+        self._submit_from_a_fresh_baseline(
+            self._prompt_adapter.submit, text, type_before_epoch_seconds
+        )
 
     def send_input_text_when_idle(self, text: str) -> None:
         self._submit_from_a_fresh_baseline(self._prompt_adapter.submit_when_idle, text)
@@ -73,11 +75,11 @@ class AttachedAgentBackend(AgentBackend):
     def stop(self) -> None:
         self._meaningful_line_tracker.forget_everything_observed_so_far()
 
-    def _submit_from_a_fresh_baseline(self, submit, text: str) -> None:
+    def _submit_from_a_fresh_baseline(self, submit, *submission) -> None:
         self._meaningful_line_tracker.adopt_capture_as_baseline(
             self._capture_agent_pane_text()
         )
-        submit(text)
+        submit(*submission)
         self._last_activity_at_epoch_seconds = time.time()
 
     def _capture_agent_pane_text(self) -> str:

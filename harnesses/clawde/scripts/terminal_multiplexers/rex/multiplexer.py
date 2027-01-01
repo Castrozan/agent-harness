@@ -1,6 +1,11 @@
 import re
 
-from ..port import AgentPane, PaneAgentState, TerminalMultiplexer
+from ..port import (
+    AgentPane,
+    PaneAgentState,
+    PromptUnconfirmed,
+    TerminalMultiplexer,
+)
 from . import command
 from .block_cache import RexTerminalBlockCache
 from .event_stream import RexEventStream
@@ -93,7 +98,7 @@ class RexMultiplexer(TerminalMultiplexer):
             PROGRAM_STATES_THAT_CONFIRM_A_DELIVERED_PROMPT,
             PROMPT_DELIVERY_OBSERVATION_SECONDS,
         ):
-            raise RuntimeError("agent_prompt_stalled")
+            raise PromptUnconfirmed("agent_prompt_stalled")
 
     def send_interrupt(self, pane_id: str) -> None:
         command.run_rex_command(["send-key", "-b", pane_id, "ctrl+c"])

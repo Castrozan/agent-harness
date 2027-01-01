@@ -1,7 +1,8 @@
 import re
+import time
 
 from .backends.base import AgentBusyError, PromptNotSubmitted
-from .terminal_multiplexers.port import TerminalMultiplexer
+from .terminal_multiplexers.port import PromptUnconfirmed, TerminalMultiplexer
 
 ANSI_STYLE_PATTERN = re.compile(r"\x1b\[([0-9;]*)m")
 CLAUDE_NAMED_BORDER_PATTERN = re.compile(r"─{3,} [^─\r\n]+ ─+")
@@ -132,26 +133,38 @@ class PromptAdapter:
         self._multiplexer = multiplexer
         self._pane_id = pane_id
 
-    def submit(self, content: str) -> None:
-        self._submit_to_an_agent_in(STATUSES_THAT_TAKE_INPUT, content)
+    def submit(self, content: str, type_before_epoch_seconds: float) -> None:
+        self._submit_to_an_agent_in(
+            STATUSES_THAT_TAKE_INPUT, content, type_before_epoch_seconds
+        )
 
     def submit_when_idle(self, content: str) -> None:
         self._submit_to_an_agent_in(STATUSES_BETWEEN_TURNS, content)
 
     def _submit_to_an_agent_in(
-        self, statuses_that_take_this_input: frozenset[str], content: str
+        self,
+        statuses_that_take_this_input: frozenset[str],
+        content: str,
+        type_before_epoch_seconds: float = float("inf"),
     ) -> None:
         try:
-            self._check_composer_before_input(statuses_that_take_this_input)
+            harness = self._check_composer_before_input(statuses_that_take_this_input)
+            if time.time() > type_before_epoch_seconds:
+                raise RuntimeError("too_late_to_type")
         except AgentBusyError:
             raise
         except Exception as error:
             raise PromptNotSubmitted(str(error)) from error
-        self._multiplexer.submit_prompt(self._pane_id, content)
+        try:
+            self._multiplexer.submit_prompt(self._pane_id, content)
+        except PromptUnconfirmed:
+            capture = self._multiplexer.capture_visible_styled_screen(self._pane_id)
+            if not composer_is_observably_empty(capture, harness):
+                raise
 
     def _check_composer_before_input(
         self, statuses_that_take_this_input: frozenset[str]
-    ) -> None:
+    ) -> str:
         harness = self._ready_harness(statuses_that_take_this_input)
         capture = self._multiplexer.capture_visible_styled_screen(self._pane_id)
         if not composer_is_observably_empty(capture, harness):
@@ -160,6 +173,7 @@ class PromptAdapter:
             )
         if self._ready_harness(statuses_that_take_this_input) != harness:
             raise RuntimeError("agent_changed_before_submission")
+        return harness
 
     def _ready_harness(
         self, statuses_that_take_this_input: frozenset[str]

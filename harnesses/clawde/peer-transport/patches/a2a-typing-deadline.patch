@@ -1,0 +1,36 @@
+--- a/a2a_server/active_task_coordinator.py
++++ b/a2a_server/active_task_coordinator.py
+@@ -5,6 +5,7 @@
+ from .task_store import Task, TaskStore
+ 
+ WORKING_TASK_IDLE_TIMEOUT_SECONDS_FOR_AUTO_COMPLETE = 30.0
++LATEST_TYPING_SECONDS_AFTER_SUBMISSION = 15.0
+ TARGET_VANISHED_ERROR_MESSAGE = "the agent pane this task was sent to is gone"
+ 
+ 
+@@ -82,7 +83,11 @@
+     def _deliver_after_collecting_output_of_earlier_tasks(self, new_task: Task) -> None:
+         self.observe_once_and_apply_to_active_task()
+         try:
+-            self._agent_backend.send_input_text(new_task.input_text)
++            self._agent_backend.send_input_text(
++                new_task.input_text,
++                new_task.created_at_epoch_seconds
++                + LATEST_TYPING_SECONDS_AFTER_SUBMISSION,
++            )
+         except Exception as delivery_failure:
+             self._task_store.mark_task_failed_with_error_message(
+                 new_task.id, f"delivery failed: {delivery_failure}"
+--- a/a2a_server/backends/base.py
++++ b/a2a_server/backends/base.py
+@@ -24,7 +24,9 @@
+     def start(self) -> None: ...
+ 
+     @abc.abstractmethod
+-    def send_input_text(self, text: str) -> None: ...
++    def send_input_text(
++        self, text: str, type_before_epoch_seconds: float
++    ) -> None: ...
+ 
+     @abc.abstractmethod
+     def send_input_text_when_idle(self, text: str) -> None: ...

@@ -4,6 +4,10 @@ import abc
 import dataclasses
 
 
+class PromptUnconfirmed(RuntimeError):
+    pass
+
+
 @dataclasses.dataclass(frozen=True)
 class AgentPane:
     multiplexer: TerminalMultiplexer
