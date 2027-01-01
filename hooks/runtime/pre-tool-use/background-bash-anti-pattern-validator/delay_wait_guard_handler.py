@@ -15,7 +15,7 @@ DELAY_COMMAND_MARKERS = (
     "tail --follow",
 )
 LONGEST_BRIEF_DELAY_SECONDS = 5.0
-LEADING_SLEEP_PATTERN = re.compile(r"\s*sleep\s+[\d.]+[smh]?\s*(?:;|&&|\n)\s*")
+LEADING_SLEEP_PATTERN = re.compile(r"\A\s*sleep\s+[\d.]+[smh]?\s*(?:;|&&|\n)\s*")
 EXECUTION_CONTEXT_LABEL_BY_CONTEXT = {
     (BASH_TOOL_NAME, False): "This Bash command",
     (BASH_TOOL_NAME, True): "The backgrounded Bash command",
