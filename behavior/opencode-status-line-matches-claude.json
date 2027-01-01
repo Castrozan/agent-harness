@@ -1,0 +1,1 @@
+{"does":"OpenCode's footer draws the same status line as Claude Code: branch, model with effort, context against the automatic compaction point, session level, five-hour limit, Servant and session id, in the same order and colours.","paths":["harnesses/opencode/scripts/wellkept-status.js","hooks/runtime/status-line/claude-status-line.py"]}
