@@ -14,8 +14,9 @@ Match the effort to the question, casting as many agents as you think it needs:
 
 Cast with `agent-api run agent.swarm --model opencode-go/deepseek-v4.1-flash --effort high`, across the web, scouring
 the literature, from niche white papers to forgotten blog posts, for any possibly useful information. Each gets its own
-angle, some against the likely answer, and returns links with exact dates. Keep the default eight at a time: each takes
-400 MB. Deep `grok-search` from the `twitter` skill covers X. Check the deciding claims at their pages.
+angle, some against the likely answer, and returns links with exact dates. They run on chise and share one limit with
+every session, so never add `--directory` or a local path. Deep `grok-search` from the `twitter` skill covers X. Check
+the deciding claims at their pages.
 
 For "catch me up" or a community pulse, run `dotfiles-research-pulse` with the accounts in
 `research-pulse-seed-accounts.json`. Say when its `sourcesHit` is low.
