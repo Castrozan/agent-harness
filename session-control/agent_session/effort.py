@@ -2,7 +2,11 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
 import subprocess
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from .harness import command_words
@@ -63,8 +67,38 @@ def _codex_turn_context() -> dict:
     return turn_context
 
 
-def _opencode_request(method: str, path: str, body: dict | None = None) -> dict:
+@contextmanager
+def _opencode_server() -> Iterator[tuple[str, dict[str, str]]]:
+    environment = {**os.environ, "OPENCODE_SERVER_PASSWORD": secrets.token_hex(32)}
+    with subprocess.Popen(
+        ["opencode", "serve", "--port", "0"],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        text=True,
+        env=environment,
+    ) as server:
+        try:
+            for line in server.stdout:
+                _, listening, address = line.partition("listening on ")
+                if listening:
+                    yield address.strip(), environment
+                    return
+            raise EffortUnavailable("OpenCode's server ended before it listened.")
+        finally:
+            server.terminate()
+
+
+def _opencode_request(
+    method: str,
+    path: str,
+    body: dict | None = None,
+    server: tuple[str, dict[str, str]] | None = None,
+) -> dict:
     command = ["opencode", "api", method, path]
+    environment = None
+    if server is not None:
+        address, environment = server
+        command += ["--server", address]
     if body is not None:
         command += ["--data", json.dumps(body)]
     completed = subprocess.run(
@@ -73,6 +107,7 @@ def _opencode_request(method: str, path: str, body: dict | None = None) -> dict:
         text=True,
         check=False,
         timeout=OPENCODE_API_TIMEOUT_SECONDS,
+        env=environment,
     )
     if completed.returncode != 0:
         raise EffortUnavailable(
@@ -104,8 +139,18 @@ def _opencode_effort() -> str:
     return _opencode_model().get("variant") or OPENCODE_DEFAULT_VARIANT
 
 
+def _opencode_models() -> list[dict]:
+    deadline = time.monotonic() + OPENCODE_API_TIMEOUT_SECONDS
+    with _opencode_server() as server:
+        while time.monotonic() < deadline:
+            models = _opencode_request("get", "/api/model", server=server)["data"]
+            if models:
+                return models
+    raise EffortUnavailable("OpenCode listed no models.")
+
+
 def _opencode_levels(model: dict) -> list[str]:
-    for candidate in _opencode_request("get", "/api/model")["data"]:
+    for candidate in _opencode_models():
         if (candidate["id"], candidate["providerID"]) == (model["id"], model["providerID"]):
             return [variant["id"] for variant in candidate.get("variants") or []]
     raise EffortUnavailable(f"OpenCode does not list the model {model['id']}.")
