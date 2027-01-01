@@ -17,11 +17,17 @@ function requestedEffort(request) {
   }
 }
 
-export function applyRequestedEffort(ui, session) {
-  const request = path.join(REQUESTS, session);
-  const level = requestedEffort(request);
-  if (!level) return;
-  ui.model.variant.set(level === DEFAULT_VARIANT ? undefined : level);
-  if ((ui.model.current()?.variant ?? DEFAULT_VARIANT) === level)
+export async function applyRequestedEffort({ client, ui }, sessionID) {
+  const request = path.join(REQUESTS, sessionID);
+  const variant = requestedEffort(request);
+  const model = ui.model.current();
+  if (!variant || !model) return;
+  if ((model.variant ?? DEFAULT_VARIANT) === variant) {
     unlinkSync(request);
+    return;
+  }
+  await client.session.switchModel({
+    sessionID,
+    model: { providerID: model.providerID, id: model.modelID, variant },
+  });
 }

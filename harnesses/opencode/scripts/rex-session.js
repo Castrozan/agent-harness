@@ -39,10 +39,18 @@ function observeSession(router, token) {
   return () => clearInterval(observer);
 }
 
-function observeEffortRequests(ui) {
-  const observer = setInterval(() => {
-    const session = activeSession(ui.router.current());
-    if (session) applyRequestedEffort(ui, session);
+function observeEffortRequests(api) {
+  let applying = false;
+  const observer = setInterval(async () => {
+    const session = activeSession(api.ui.router.current());
+    if (!session || applying) return;
+    applying = true;
+    try {
+      await applyRequestedEffort(api, session);
+    } catch {
+    } finally {
+      applying = false;
+    }
   }, 250);
   return () => clearInterval(observer);
 }
@@ -50,7 +58,7 @@ function observeEffortRequests(ui) {
 export default {
   id: "dotfiles.opencode.rex-session",
   setup(api) {
-    const stopEffortRequests = observeEffortRequests(api.ui);
+    const stopEffortRequests = observeEffortRequests(api);
     const token = process.env.OPENCODE_REX_RESUME_CREDENTIAL;
     if (
       process.env.OPENCODE_REX_AUTORESTORE !== "1" ||
