@@ -14,7 +14,6 @@ DELAY_COMMAND_MARKERS = (
     "tail -F",
     "tail --follow",
 )
-LONGEST_BRIEF_DELAY_SECONDS = 5.0
 LEADING_SLEEP_PATTERN = re.compile(r"\A\s*sleep\s+[\d.]+[smh]?\s*(?:;|&&|\n)\s*")
 EXECUTION_CONTEXT_LABEL_BY_CONTEXT = {
     (BASH_TOOL_NAME, False): "This Bash command",
@@ -68,7 +67,6 @@ def _delay_wait_result(tool_input, command_string, execution_context_label):
     from background_wait_shape_classifier import (
         build_delay_wait_deny_reason,
         delay_wait_in,
-        waits_only_briefly,
     )
 
     delay_wait = delay_wait_in(command_string)
@@ -78,8 +76,6 @@ def _delay_wait_result(tool_input, command_string, execution_context_label):
         corrected = _without_the_leading_sleep(tool_input, command_string)
         if corrected:
             return corrected
-    if waits_only_briefly(command_string, LONGEST_BRIEF_DELAY_SECONDS):
-        return None
     return HandlerResult(
         decision="deny",
         reason=build_delay_wait_deny_reason(delay_wait, execution_context_label),
