@@ -20,10 +20,10 @@ Lucas looks, he does not read. He refused a dashboard with 454 words on its firs
 
 Answer with pictures, bars and large numbers, each beside what it was before, a dashboard on one screen. What happens
 now is by far the largest: a picture if there is one, never a table. What needs the person is second and alone wears
-bright colour. The rest is small and quiet, each fact once; what answers no main question waits behind a click.
+bright colour. The rest is small and quiet, each fact once; the minor waits behind a click.
 
 Labels take one to three words: no sentence, subtitle or note, nothing under 14 px. Cut what does not fit, never shrink
-or grey it. The rest opens from the thing it is about, which shows that it opens.
+or grey it. The rest opens from the thing it is about.
 
 ### Keep the person working
 
@@ -40,7 +40,7 @@ Shape a design with Lucas through Claude Code's `/design` tools. Before each cha
 ### Look, then use it
 
 Run `ui-look` and open every screenshot of each panel, form, empty and error state, with the longest real content. Cut
-until it counts no more words than the example. Then show one picture to a fresh agent: it must say what happens now,
-what needs the person and whether it improves.
+until it counts no more words than the example. Then a fresh agent, shown one picture, must say what happens now, what
+needs the person and whether it improves.
 
 Do the main task by keyboard and at phone width, badly: leave halfway, act while it saves, fail and retry.
