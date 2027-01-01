@@ -34,3 +34,27 @@
  
      @abc.abstractmethod
      def send_input_text_when_idle(self, text: str) -> None: ...
+--- a/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py
++++ b/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py
+@@ -15,7 +15,7 @@
+     def start(self) -> None:
+         return None
+ 
+-    def send_input_text(self, text: str) -> None:
++    def send_input_text(self, text: str, type_before_epoch_seconds: float) -> None:
+         return None
+ 
+     def send_input_text_when_idle(self, text: str) -> None:
+--- a/a2a_server/tests/unit/test_attached_backend_drives_the_agent_pane.py
++++ b/a2a_server/tests/unit/test_attached_backend_drives_the_agent_pane.py
+@@ -19,7 +19,9 @@
+ class TestSendInputText:
+     def test_submits_the_text_to_the_pane(self, monkeypatch):
+         fleet = fleet_hosting_jenny(monkeypatch)
+-        AttachedAgentBackend(FakeMultiplexer(), "w1:p9").send_input_text("ping")
++        AttachedAgentBackend(FakeMultiplexer(), "w1:p9").send_input_text(
++            "ping", float("inf")
++        )
+         assert commands_sent_to_the_pane(fleet) == [
+             ["pane", "submit", "w1:p9", "ping"],
+         ]
