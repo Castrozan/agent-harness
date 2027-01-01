@@ -12,7 +12,7 @@ Keep the look the product's own. With `$OBSIDIAN_HOME` set, read "What to steal"
 Brain/Atlas/Design & Digital Art MOC.md`; never quote a private note.
 
 Avoid the generated look: identical rounded cards, coloured edge stripes, small capitals over headings, purple
-gradients, cream with serif and terracotta, near-black with neon, monospace as costume, emoji as icons.
+gradients, near-black with neon, monospace as costume, emoji as icons.
 
 ### Show it, do not write it
 
@@ -20,18 +20,20 @@ Lucas looks, he does not read. He refused 454 words on a dashboard's first scree
 
 Answer with pictures, bars and large numbers, each beside what it was before, a dashboard on one screen. What happens
 now is by far the largest: a picture if there is one, never a table. What needs the person is second and alone wears
-bright colour. The rest is small and quiet, each fact once; the minor waits behind a click.
+bright colour. The rest is small and quiet, each fact once; the minor waits a page away.
 
 Labels take one to three words: no sentence, subtitle or note, nothing under 14 px. Cut what does not fit, never shrink
-or grey it. The rest opens from the thing it is about.
+or grey it.
+
+Everything clickable opens a page with its own address, never a modal or drawer, so back and forward work. There the
+thing is large, with what he can do about it: play, judge, answer, start. With nothing to do there, it is not clickable.
 
 ### Keep the person working
 
 Keep what a choice depends on in view. Start an action from the thing it concerns, already filled in. Show what is
-unavailable before it is chosen, and answer a refusal with the nearest choice that works.
+unavailable before it is chosen.
 
-Typed work survives a stray click, Escape, a failed save and a refresh. A late save changes only its own item. Prefer
-undo to a confirmation.
+Typed work survives a stray click, Escape, a failed save and a refresh. Prefer undo to a confirmation.
 
 ### Share a canvas
 
@@ -43,4 +45,4 @@ Run `ui-look` and open every screenshot of each panel, form, empty and error sta
 until it counts no more words than the example. Then a fresh agent, shown one picture, must say what happens now, what
 needs the person and whether it improves.
 
-Do the main task by keyboard and at phone width, badly: leave halfway, act while it saves, fail and retry.
+Do the main task by keyboard and at phone width, badly: go back and forward, leave halfway, fail and retry.
