@@ -22,7 +22,8 @@ IDLE_NANOSECONDS = re.compile(r'"HIDIdleTime" = (\d+)')
 COMPUTER_USE_ACTION = re.compile(r".*desktop[-_]computer[-_]use[-_]+(act|script)")
 SCREEN_TAKING_WINDOW_OPERATIONS = frozenset({"raise", "full_screen"})
 SCREEN_TAKING_SCRIPT = re.compile(
-    r"\bactivate\b|\bfrontmost\b.{0,12}\btrue\b|\bkeystroke\b|\bkey code\b|\bkeyCode\b",
+    r"\bactivate\b|\bset\b.*\bfrontmost\b.*\bto true\b|\bfrontmost\s*=\s*true\b"
+    r"|\bkeystroke\b|\bkey code\b|\bkeyCode\b",
     re.IGNORECASE,
 )
 BACKGROUND_OPEN_OPTION = re.compile(r"-[A-Za-z]*g[A-Za-z]*|--background")
