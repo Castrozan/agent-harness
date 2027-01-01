@@ -16,7 +16,7 @@ gradients, cream with serif and terracotta, near-black with neon, monospace as c
 
 ### Show it, do not write it
 
-Lucas looks, he does not read. He refused a dashboard with 454 words on its first screen; praised ones hold 65 to 150.
+Lucas looks, he does not read. He refused 454 words on a dashboard's first screen; praised ones hold 65 to 150.
 
 Answer with pictures, bars and large numbers, each beside what it was before, a dashboard on one screen. What happens
 now is by far the largest: a picture if there is one, never a table. What needs the person is second and alone wears
