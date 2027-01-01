@@ -16,11 +16,10 @@ things in apps is yours through the `desktop-computer-use` tools, found with Too
 Never wait with `sleep` or a polling loop: run the command in the background where its end notifies you, otherwise use
 `wait-for-event`.
 
-On kira, keep the session there but use chise and rin freely, both at once if useful: every build, test run, render,
-model run or big scan that can run on them runs on them, and kira takes the rest. `agent-api run compute.submit` goes to
-chise, which is Linux, and `--host rin` suits Mac work. Check the host's load first and size the job, whose default is
-one small core. rin is Lucas's company computer: never put sensitive information there, such as anything naming other
-companies. Only a Nix build of public source takes `--builders @/etc/nix/rin-public-source`.
+Run each job where it finishes soonest, copying included. On kira, which is fastest while it has free cores, keep quick,
+interactive and file-heavy work; when it is busy or jobs can run side by side, send long ones that need few files to an
+idle chise (Linux, NVIDIA) or rin (Mac) over `ssh`. rin is Lucas's company computer: nothing sensitive goes there, such
+as anything naming other companies. Only a Nix build of public source takes `--builders @/etc/nix/rin-public-source`.
 
 Write no comments, docstrings or TODOs; keep existing ones. No backward compatibility unless asked. In Castrozan
 repositories never add CI, a linter, check or git hook, nor tests where none exist; keep existing tests unless Lucas
