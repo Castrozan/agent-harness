@@ -5,6 +5,7 @@ const Descriptor = $.NSAppleEventDescriptor;
 const WAIT_FOR_REPLY = 3;
 const REPLY_SECONDS = 15;
 const FOCUS_WATCH_MILLISECONDS = 1500;
+const FOCUS_SETTLE_MILLISECONDS = 400;
 const POLL_INTERVAL_SECONDS = 0.01;
 
 function fourCharacterCode(text) {
@@ -109,20 +110,24 @@ function openTab(processIdentifier, windowIdentifier, url) {
   );
 }
 
-function replaceTab(processIdentifier, windowIdentifier, tabIdentifier, url) {
-  const chrome = $.SBApplication.applicationWithProcessIdentifier(processIdentifier);
-  const window = elements(chrome, "windows").find(
-    (entry) => Number(property(entry, "id")) === Number(windowIdentifier),
-  );
-  const tabs = window ? elements(window, "tabs") : [];
-  const index = tabs.findIndex((tab) => Number(property(tab, "id")) === Number(tabIdentifier));
-  if (index < 0) throw new Error("The tab to replace was closed");
-  tabs[index].setValueForKey($(url), "URL");
-  window.setValueForKey($(index + 1), "activeTabIndex");
-  return Number(tabIdentifier);
+function keepFocus(processIdentifier) {
+  const user = frontmostApplication();
+  const output = $.NSFileHandle.fileHandleWithStandardOutput;
+  output.writeData($("ready\n").dataUsingEncoding($.NSUTF8StringEncoding));
+  if (user.processIdentifier === processIdentifier) return;
+  let deadline = Date.now() + FOCUS_WATCH_MILLISECONDS;
+  while (Date.now() < deadline) {
+    if (frontmostProcessIdentifier() === processIdentifier) {
+      user.application.frontmost = true;
+      deadline = Date.now() + FOCUS_SETTLE_MILLISECONDS;
+    }
+    $.NSRunLoop.currentRunLoop.runUntilDate(
+      $.NSDate.dateWithTimeIntervalSinceNow(POLL_INTERVAL_SECONDS),
+    );
+  }
 }
 
 function run([operation, processIdentifier, ...details]) {
-  const actions = { list: listWindows, open: openTab, replace: replaceTab };
+  const actions = { list: listWindows, open: openTab, keepFocus };
   return JSON.stringify(actions[operation](Number(processIdentifier), ...details));
 }

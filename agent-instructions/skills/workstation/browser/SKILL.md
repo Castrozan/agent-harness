@@ -1,6 +1,6 @@
 ---
 name: browser
-description: Read or fill in websites, YouTube, Reddit; drive Chrome. Tweets go to all-skills.
+description: Open a page or file for the user; read or fill in websites, YouTube, Reddit; drive Chrome. Tweets go to all-skills.
 ---
 
 ### Choosing a tool
@@ -9,8 +9,8 @@ Read sites and search social platforms with [OpenCLI](references/opencli.md); us
 user's login, or a page OpenCLI cannot read. Keep the tool the user asked for, through recovery. Reuse this task's own
 page: never open a visible window, replace a user's tab or borrow another worker's.
 
-Show the user a page or file with `browser-task --show`, which reaches their real Chrome while hidden browsers run;
-AppleScript picks a Chrome by name and can pick a hidden one.
+When the user asks to open or see a page or file, run `browser-task --show`: Chrome DevTools selects it in their own
+Chrome. Never use the hidden browser, `open` or AppleScript for that.
 
 All agents share one hidden browser, which quits once unused: never launch another. A script joins it by connecting over
 CDP to the address `hidden-browser lease PID` prints, and it stays open while PID lives. Only a renderer that needs its

@@ -1,17 +1,15 @@
 import argparse
-import fcntl
 import json
 import os
 import struct
 import subprocess
 import sys
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import urlsplit
 
 CHROME_GLOBAL = Path.home() / ".config/chrome-global"
 PROCESS_SCRIPT = Path(__file__).with_name("chrome_process.js")
-SHOWN_TABS = Path.home() / ".local/state/chrome-profile/shown-tabs.json"
 SESSION_HEADER = struct.pack("<4sI", b"SNSS", 3)
 SET_TAB_WINDOW = 0
 MAX_SESSION_BYTES = 32 * 1024 * 1024
@@ -56,17 +54,21 @@ def real_chrome_process():
     return owner
 
 
+def automation(operation, *details):
+    return [
+        "/usr/bin/osascript",
+        "-l",
+        "JavaScript",
+        str(PROCESS_SCRIPT),
+        operation,
+        real_chrome_process(),
+        *map(str, details),
+    ]
+
+
 def automate(operation, *details):
     result = subprocess.run(
-        [
-            "/usr/bin/osascript",
-            "-l",
-            "JavaScript",
-            str(PROCESS_SCRIPT),
-            operation,
-            real_chrome_process(),
-            *map(str, details),
-        ],
+        automation(operation, *details),
         capture_output=True,
         text=True,
         timeout=30,
@@ -74,6 +76,16 @@ def automate(operation, *details):
     if result.returncode:
         raise ValueError(result.stderr.strip())
     return json.loads(result.stdout)
+
+
+@contextmanager
+def focus_kept():
+    with subprocess.Popen(
+        automation("keepFocus"), stdout=subprocess.PIPE, text=True
+    ) as keeper:
+        if keeper.stdout.readline() != "ready\n":
+            raise ValueError("Cannot keep the user's focus; the tab was not selected")
+        yield
 
 
 def verified_windows(windows, profiles):
@@ -88,63 +100,6 @@ def verified_windows(windows, profiles):
         }
         if len(owners) == 1:
             yield owners.pop(), identity
-
-
-def same_page(one, other):
-    return urlsplit(one)[:3] == urlsplit(other)[:3]
-
-
-def replaceable_tab(windows, shown, url):
-    tabs = [
-        (window["id"], tab, current, tab == window["active"])
-        for window in windows
-        for tab, current in zip(window["tabs"], window["urls"])
-    ]
-    ours = [
-        entry
-        for entry in tabs
-        if str(entry[1]) in shown
-        and urlsplit(entry[2]).netloc == urlsplit(shown[str(entry[1])]).netloc
-    ]
-    candidates = (
-        [entry for entry in tabs if entry[2] == url]
-        + [entry for entry in ours if same_page(entry[2], url)]
-        + [entry for entry in ours if not entry[3]]
-    )
-    return candidates[0][:2] if candidates else None
-
-
-def show_page(url):
-    SHOWN_TABS.parent.mkdir(parents=True, exist_ok=True)
-    with SHOWN_TABS.open("a+") as record:
-        fcntl.flock(record, fcntl.LOCK_EX)
-        record.seek(0)
-        shown = json.loads(record.read() or "{}")
-        windows = automate("list")
-        page = show_in_tab(windows, shown, url)
-        open_tabs = {str(tab) for window in windows for tab in window["tabs"]}
-        kept = {tab: address for tab, address in shown.items() if tab in open_tabs}
-        kept[str(page["tab"])] = url
-        record.seek(0)
-        record.truncate()
-        record.write(json.dumps(kept))
-    return page
-
-
-def show_in_tab(windows, shown, url):
-    if not windows:
-        raise ValueError(f"Chrome has no window; run summon-chrome-global {url}")
-    found = replaceable_tab(windows, shown, url)
-    if found:
-        window, tab = found
-        automate("replace", window, tab, url)
-    else:
-        window = windows[0]["id"]
-        tab = automate("open", window, url)
-    shown = next(entry for entry in automate("list") if entry["id"] == window)
-    if shown["active"] != tab:
-        raise ValueError(f"Tab {tab} opened in window {window} behind another tab")
-    return {"window": window, "tab": tab, "url": url}
 
 
 def inventory(profiles, windows):
@@ -203,15 +158,7 @@ def main():
         metavar="DIRECTORY",
         help="Open by exact profile directory instead of display name.",
     )
-    selection.add_argument(
-        "--show",
-        metavar="URL",
-        help="Show the user a page in the frontmost window of their real Chrome.",
-    )
     arguments = parser.parse_args()
-    if arguments.show:
-        print(json.dumps(show_page(arguments.show)))
-        return
     profiles = json.loads((CHROME_GLOBAL / "Local State").read_text())["profile"][
         "info_cache"
     ]
