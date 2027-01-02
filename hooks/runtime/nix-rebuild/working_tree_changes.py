@@ -14,7 +14,7 @@ from hook_state_directory import hook_state_directory
 from working_tree_dirt import git_directory_of, with_submodules
 
 GIT_STATE_FILES = ("index", "HEAD", "logs/HEAD", "config", "info/exclude")
-START_RETRY_SECONDS = 300
+START_RETRY_SECONDS = 10
 
 
 class WorkingTreeChanges:
