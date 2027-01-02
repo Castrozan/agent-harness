@@ -5,21 +5,15 @@
   ...
 }:
 let
-  pythonEnvironment = pkgs.python312.withPackages (pythonPackages: [ pythonPackages.pyyaml ]);
-
   skillUsageSource = lib.fileset.toSource {
     root = ./.;
-    fileset = lib.fileset.unions [
-      ./skill_usage.py
-      ./skill_load_events.py
-      ./skill_catalogue.py
-    ];
+    fileset = lib.fileset.fileFilter (file: file.hasExt "py") ./.;
   };
 
   skillUsage = pkgs.writeShellScriptBin "skill-usage" ''
-    exec ${pythonEnvironment}/bin/python ${skillUsageSource}/skill_usage.py \
+    export PATH=${lib.makeBinPath [ pkgs.ripgrep ]}:$PATH
+    exec ${pkgs.python312}/bin/python3 ${skillUsageSource}/skill_usage.py \
       --plugin-root ${config.agentPlugins.bundle}/plugin \
-      --repository ${lib.escapeShellArg "${config.home.homeDirectory}/.dotfiles"} \
       "$@"
   '';
 in

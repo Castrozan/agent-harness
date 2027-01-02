@@ -1,33 +1,23 @@
 from __future__ import annotations
 
 import argparse
+import platform
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from itertools import chain
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from skill_catalogue import (  # noqa: E402
-    EvaluationCoverage,
-    InstalledSkill,
-    evaluation_coverage,
-    installed_skills,
-)
-from skill_load_events import SkillLoad, skill_loads  # noqa: E402
+from claude_code_skill_loads import claude_code_skill_loads  # noqa: E402
+from codex_skill_loads import codex_skill_loads  # noqa: E402
+from opencode_skill_loads import opencode_skill_loads  # noqa: E402
+from skill_catalogue import InstalledSkill, installed_skills  # noqa: E402
+from skill_load import AGENT_CHOSEN_CHANNELS, CHANNELS, SkillLoad  # noqa: E402
 
-CHANNELS = ("agent", "typed", "pinned", "nested")
-COLUMNS = (
-    "skill",
-    "tier",
-    *CHANNELS,
-    "sessions",
-    "last",
-    "routing",
-    "evals",
-    "chars",
-)
+COLUMNS = ("skill", "tier", *CHANNELS, "sessions", "last", "chars")
 
 
 @dataclass
@@ -66,9 +56,7 @@ def ranked_skill_names(
 
 
 def report_rows(
-    catalogue: dict[str, InstalledSkill],
-    usage: dict[str, SkillUsage],
-    coverage: EvaluationCoverage,
+    catalogue: dict[str, InstalledSkill], usage: dict[str, SkillUsage]
 ) -> list[tuple[str, ...]]:
     rows = []
     for name in ranked_skill_names(catalogue, usage):
@@ -82,8 +70,6 @@ def report_rows(
                 skill_usage.last_loaded.date().isoformat()
                 if skill_usage.last_loaded
                 else "-",
-                str(coverage.routing_cases[name]),
-                str(coverage.skill_cases[name]),
                 str(catalogue[name].instruction_characters),
             )
         )
@@ -103,39 +89,31 @@ def aligned_table(rows: list[tuple[str, ...]]) -> str:
     )
 
 
-def is_agent_chosen_without_eval_case(
-    name: str, usage: dict[str, SkillUsage], coverage: EvaluationCoverage
-) -> bool:
-    agent_loads = usage.get(name, SkillUsage()).loads_by_channel["agent"]
-    eval_cases = coverage.routing_cases[name] + coverage.skill_cases[name]
-    return bool(agent_loads) and not eval_cases
-
-
 def usage_report(
-    catalogue: dict[str, InstalledSkill],
-    usage: dict[str, SkillUsage],
-    coverage: EvaluationCoverage,
-    days: int,
+    catalogue: dict[str, InstalledSkill], usage: dict[str, SkillUsage], days: int
 ) -> str:
     unloaded = [name for name in sorted(catalogue) if name not in usage]
-    uncovered = [
-        name
-        for name in ranked_skill_names(catalogue, usage)
-        if is_agent_chosen_without_eval_case(name, usage, coverage)
-    ]
+    machine = platform.node().split(".")[0]
     return "\n\n".join(
         [
-            f"Skill loads in Claude Code transcripts over the last {days} days",
-            aligned_table(report_rows(catalogue, usage, coverage)),
-            f"Never loaded: {', '.join(unloaded) or 'none'}",
-            f"Chosen by agents with no eval case: {', '.join(uncovered) or 'none'}",
+            f"Skill loads on {machine} over the last {days} days, from Claude Code, "
+            "Codex and OpenCode sessions",
+            aligned_table(report_rows(catalogue, usage)),
+            f"Never loaded on {machine}: {', '.join(unloaded) or 'none'}",
+            "Sessions on other machines are counted only by running skill-usage there.",
         ]
     )
 
 
 def prompts_report(loads, skill: str, limit: int) -> str:
     prompted_loads = sorted(
-        (load for load in loads if load.skill == skill and load.prompt),
+        (
+            load
+            for load in loads
+            if load.skill == skill
+            and load.prompt
+            and load.channel in AGENT_CHOSEN_CHANNELS
+        ),
         key=lambda load: load.timestamp,
     )
     if not prompted_loads:
@@ -150,22 +128,35 @@ def parsed_arguments(arguments: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="skill-usage",
         description=(
-            "Rank installed skills by how often Claude Code sessions loaded them, "
-            "beside the eval cases that cover each one."
+            "Rank installed skills by how often agents on this machine loaded them. "
+            "agent: through the Skill tool. typed: as a slash command. pinned: "
+            "loaded for the agent. opened: the installed SKILL.md read by a file tool "
+            "or a shell command; reading a skill's source to edit it does not count."
         ),
     )
     parser.add_argument("--days", type=int, default=30)
     parser.add_argument(
         "--projects-directory", type=Path, default=Path.home() / ".claude" / "projects"
     )
+    parser.add_argument(
+        "--codex-sessions-directory",
+        type=Path,
+        default=Path.home() / ".codex" / "sessions",
+    )
+    parser.add_argument(
+        "--opencode-database",
+        type=Path,
+        default=Path.home() / ".local" / "share" / "opencode" / "opencode.db",
+    )
     parser.add_argument("--plugin-root", type=Path, required=True)
-    parser.add_argument("--repository", type=Path, required=True)
     parser.add_argument(
         "--prompts",
         metavar="SKILL",
-        help="print the latest real prompts that led an agent to load SKILL",
+        help="print the latest Claude Code prompts that led an agent to load SKILL",
     )
-    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument(
+        "--limit", type=int, default=20, help="how many prompts --prompts prints"
+    )
     return parser.parse_args(arguments)
 
 
@@ -180,12 +171,17 @@ def main(arguments: list[str]) -> int:
         )
         return 1
     if options.prompts:
-        loads = skill_loads(options.projects_directory, since, with_prompts=True)
+        loads = claude_code_skill_loads(
+            options.projects_directory, since, with_prompts=True
+        )
         print(prompts_report(loads, options.prompts, options.limit))
         return 0
-    usage = usage_by_skill(skill_loads(options.projects_directory, since), catalogue)
-    coverage = evaluation_coverage(options.repository)
-    print(usage_report(catalogue, usage, coverage, options.days))
+    loads = chain(
+        claude_code_skill_loads(options.projects_directory, since),
+        codex_skill_loads(options.codex_sessions_directory, since),
+        opencode_skill_loads(options.opencode_database, since),
+    )
+    print(usage_report(catalogue, usage_by_skill(loads, catalogue), options.days))
     return 0
 
 

@@ -42,6 +42,7 @@ COMMAND_PREFIXES = {
 }
 INSTALLED_SKILL_FILE = re.compile(
     r"/(?:\.(?:claude|codex|agents)/skills/dotfiles|agent-plugins/dotfiles|"
+    r"\.(?:claude|codex)/plugins/cache/[^/]+/dotfiles|"
     r"[^/]*-agent-plugin-bundle/plugin)/(?:[^/]+/)*([^/*?\[$]+)/SKILL\.md$"
 )
 HEREDOC = re.compile(
@@ -93,8 +94,8 @@ def simple_commands(command: str) -> list[list[str]]:
     skip_redirection_target = False
     for token in tokens_or_line_tokens(script):
         if token and set(token) <= set(SEPARATORS + REDIRECTIONS):
-            skip_redirection_target = ">" in token
-            if not set(token) & set(REDIRECTIONS):
+            skip_redirection_target = ">" in token and "(" not in token
+            if set(token) & set("()") or not set(token) & set(REDIRECTIONS):
                 commands.append([])
         elif skip_redirection_target:
             skip_redirection_target = False
