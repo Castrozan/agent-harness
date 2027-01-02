@@ -4,7 +4,7 @@
 }:
 let
   python = pkgs.python312;
-  twikitVersion = "2.5.0";
+  twikitVersion = "2.5.1";
   twikitVirtualenvPath = "${homeDir}/.local/share/twifork-venv";
   secretsDirectory = "${homeDir}/.secrets";
   twikitCookiesPath = "${homeDir}/.config/twikit/cookies.json";
