@@ -5,6 +5,7 @@
   DISABLE_INSTALLATION_CHECKS = "1";
   DISABLE_ERROR_REPORTING = "1";
 
+  CLAUDE_ENV_FILE = pkgs.liveCheckoutPath ../scripts/let-standin-answer-grep.sh;
   CLAUDE_CODE_SHELL = "${pkgs.bash}/bin/bash";
   CLAUDE_CODE_AUTO_COMPACT_WINDOW = "1000000";
   CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = "30";
