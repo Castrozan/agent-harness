@@ -15,6 +15,7 @@ FILE_NAME = re.compile(
     r"\.(py|tsx?|jsx?|mjs|md|json|jsonl|nix|sh|lua|java|sql|ya?ml|toml|txt|log|html|css|com|org|io|net|br)$",
     re.I,
 )
+TOOL_CALL_ID = re.compile(r"toolu_\w+$")
 UNSEARCHED = [
     f":(exclude)*{suffix}" for suffix in sorted((DATA | ROWS | {".lock"}) - {".json"})
 ]
@@ -27,6 +28,8 @@ MOST_STATEMENT_LINES = 14
 
 
 def is_code_name(name: str) -> bool:
+    if TOOL_CALL_ID.match(name):
+        return False
     joined = re.search(r"[a-z0-9][A-Z]|[A-Za-z0-9][_.:-]\w|^--", name)
     return len(name) > 4 and bool(joined) and not FILE_NAME.search(name)
 
