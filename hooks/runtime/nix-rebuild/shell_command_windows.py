@@ -20,24 +20,25 @@ POINTS_ELSEWHERE = 0
 ShellWindow = namedtuple(
     "ShellWindow",
     "path session_id opened_at in_background task_id command working_trees"
-    " dirty_before working_directory",
-    defaults=("", (), {}, ""),
+    " working_directory dirty_before",
+    defaults=("", (), "", {}),
 )
 
 
 def open_window(
     hook_input: dict, working_trees: list[str], dirty_before: dict[str, list[str]]
 ) -> None:
+    window_path = _window_path(hook_input)
+    _write_json(_dirty_before_path(window_path), dirty_before)
     _write(
         ShellWindow(
-            _window_path(hook_input),
+            window_path,
             hook_input.get("session_id", ""),
             time.time() - CLOCK_GRANULARITY_SECONDS,
             False,
             "",
             str(hook_input["tool_input"].get("command", "")),
             working_trees,
-            dirty_before,
             hook_input.get("cwd") or os.getcwd(),
         )
     )
@@ -68,11 +69,20 @@ def outlived_its_foreground_wait(window: ShellWindow, hook_input: dict) -> bool:
     return (time.time() - window.opened_at) * 1000 >= foreground_wait
 
 
-def close_window(window: ShellWindow) -> None:
+def with_dirty_before(window: ShellWindow) -> ShellWindow:
     try:
-        os.remove(window.path)
-    except FileNotFoundError:
-        pass
+        with open(_dirty_before_path(window.path)) as file:
+            return window._replace(dirty_before=json.load(file))
+    except (OSError, ValueError):
+        return window
+
+
+def close_window(window: ShellWindow) -> None:
+    for path in (window.path, _dirty_before_path(window.path)):
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
 
 
 def open_windows() -> list[ShellWindow]:
@@ -88,53 +98,24 @@ def open_windows() -> list[ShellWindow]:
     return windows
 
 
-def rivals_for(
-    window: ShellWindow, dirty, working_tree: str, windows: list[ShellWindow]
-) -> list[ShellWindow]:
-    own_claim = claim_of(window, dirty.path, working_tree)
-    return [
-        other
-        for other in windows
-        if other.session_id != window.session_id
-        and other.opened_at <= dirty.changed_at
-        and claim_of(other, dirty.path, working_tree)
-        >= max(own_claim, POINTS_AT_THE_TREE)
-    ]
-
-
-def may_settle(
-    window: ShellWindow, dirty, working_tree: str, windows: list[ShellWindow]
-) -> bool:
-    if window.opened_at > dirty.changed_at:
-        return False
-    own_claim = claim_of(window, dirty.path, working_tree)
-    for other in windows:
-        if other.path == window.path or other.opened_at > dirty.changed_at:
-            continue
-        other_claim = claim_of(other, dirty.path, working_tree)
-        if other.in_background and other_claim < NAMES_ITS_FOLDER:
-            continue
-        if other_claim > own_claim:
-            return False
-        if other_claim == own_claim and not other.in_background:
-            return False
-    return True
-
-
 def claim_of(window: ShellWindow, path: str, working_tree: str) -> int:
     if working_tree not in window.working_trees:
         return POINTS_ELSEWHERE
     if _names(os.path.basename(path), window.command):
         return NAMES_THE_PATH
     folder = os.path.dirname(path)
-    places = f"{window.working_directory}\n{window.command}"
-    if folder != working_tree and _names(os.path.basename(folder), places):
-        return NAMES_ITS_FOLDER
+    if folder != working_tree:
+        folder_name = os.path.basename(folder)
+        places = (window.command, window.working_directory)
+        if any(_names(folder_name, place) for place in places):
+            return NAMES_ITS_FOLDER
     return POINTS_AT_THE_TREE
 
 
 def _names(name: str, text: str) -> bool:
-    return bool(re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-]|\.\w)", text))
+    return name in text and bool(
+        re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-]|\.\w)", text)
+    )
 
 
 def _has_expired(window: ShellWindow) -> bool:
@@ -146,8 +127,17 @@ def _has_expired(window: ShellWindow) -> bool:
     return time.time() - window.opened_at > lifetime
 
 
+def _dirty_before_path(window_path: str) -> str:
+    directory = _state_directory("shell-command-dirty-paths")
+    return os.path.join(directory, os.path.basename(window_path))
+
+
 def _windows_directory() -> str:
-    directory = os.path.join(hook_state_directory(), "shell-command-windows")
+    return _state_directory("shell-command-windows")
+
+
+def _state_directory(name: str) -> str:
+    directory = os.path.join(hook_state_directory(), name)
     os.makedirs(directory, mode=0o700, exist_ok=True)
     return directory
 
@@ -168,10 +158,14 @@ def _digest(command: str) -> str:
 
 
 def _write(window: ShellWindow) -> None:
-    temporary_path = f"{window.path}.{os.getpid()}"
-    with open(temporary_path, "w") as window_file:
-        json.dump(window[1:], window_file)
-    os.replace(temporary_path, window.path)
+    _write_json(window.path, window[1:-1])
+
+
+def _write_json(path: str, content: object) -> None:
+    temporary_path = f"{path}.{os.getpid()}"
+    with open(temporary_path, "w") as file:
+        json.dump(content, file)
+    os.replace(temporary_path, path)
 
 
 def _read(path: str) -> ShellWindow | None:

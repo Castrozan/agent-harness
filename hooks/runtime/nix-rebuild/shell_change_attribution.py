@@ -9,8 +9,6 @@ from shell_command_windows import (
     NAMES_THE_PATH,
     ShellWindow,
     claim_of,
-    may_settle,
-    rivals_for,
 )
 from worked_repository import is_busy_with_an_operation
 from working_tree_dirt import DirtyPath, is_working_tree
@@ -32,16 +30,16 @@ def _changes_in_the_main_checkout(
     with known_dirty_paths() as author_by_path:
         dirty_by_tree = now.dirty_by_tree(main_checkout_trees())
         _forget_clean_paths(author_by_path, dirty_by_tree)
-        windows = now.open_windows()
         for working_tree, dirty_paths in dirty_by_tree.items():
             for dirty in dirty_paths:
                 if dirty.path in author_by_path:
                     continue
-                if may_settle(window, dirty, working_tree, windows):
+                if now.may_settle(window, dirty, working_tree):
                     author_by_path[dirty.path] = window.session_id
                     found.append(_change_by(window, dirty, working_tree, False))
                 elif not any(
-                    other.opened_at <= dirty.changed_at for other in windows
+                    other.opened_at <= dirty.changed_at
+                    for other in now.open_windows()
                 ):
                     author_by_path[dirty.path] = NOBODY
     return found
@@ -76,7 +74,6 @@ def _changes_elsewhere(
     dirty_by_tree = now.dirty_by_tree(working_trees, skips_unreadable_trees=True)
     if not any(dirty_by_tree.values()):
         return []
-    windows = now.open_windows()
     found = []
     with known_dirty_paths() as author_by_path:
         _forget_clean_paths(author_by_path, dirty_by_tree)
@@ -86,12 +83,18 @@ def _changes_elsewhere(
             for dirty in dirty_paths:
                 if window.opened_at > dirty.changed_at:
                     continue
-                has_rivals = bool(rivals_for(window, dirty, working_tree, windows))
-                if not may_settle(window, dirty, working_tree, windows):
+                was_dirty = dirty_before is None or dirty.path in known_before
+                if (
+                    was_dirty
+                    and (not dirty.is_new or dirty.path in author_by_path)
+                    and claim_of(window, dirty.path, working_tree) != NAMES_THE_PATH
+                ):
+                    continue
+                has_rivals = now.has_rivals(window, dirty, working_tree)
+                if not now.may_settle(window, dirty, working_tree):
                     if has_rivals and dirty.is_new:
                         author_by_path.setdefault(dirty.path, NOBODY)
                     continue
-                was_dirty = dirty_before is None or dirty.path in known_before
                 is_contested = has_rivals or author_by_path.get(dirty.path) == NOBODY
                 change = _change_by(
                     window, dirty, working_tree, was_dirty, is_contested

@@ -7,6 +7,7 @@ from shell_command_windows import (
     keep_window_in_background,
     outlived_its_foreground_wait,
     window_of,
+    with_dirty_before,
 )
 
 
@@ -21,6 +22,7 @@ def handle(hook_input: dict) -> HandlerResult | None:
     from shell_change_settlement import settle_changes_left_to
     from working_trees_now import WorkingTreesNow
 
+    window = with_dirty_before(window)
     close_window(window)
     notice = settle_changes_left_to(window, WorkingTreesNow())
     return HandlerResult(additional_context=notice) if notice else None

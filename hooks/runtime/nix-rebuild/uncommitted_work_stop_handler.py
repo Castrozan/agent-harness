@@ -6,7 +6,7 @@ from session_scoped_path_ledger import (
     clear_session_ledger,
     read_session_ledger,
 )
-from shell_command_windows import close_window, open_windows
+from shell_command_windows import close_window, open_windows, with_dirty_before
 from uncommitted_session_work import uncommitted_work_of
 
 ASKED_LEDGER_NAME = "uncommitted-at-stop"
@@ -51,6 +51,7 @@ def _settle_ended_commands(session_id: str, hook_input: dict) -> None:
             still_runs = a_subagent_may_run
         if still_runs:
             continue
+        window = with_dirty_before(window)
         if window.task_id or not window.in_background:
             close_window(window)
             now.leave_out(window)
