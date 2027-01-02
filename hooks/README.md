@@ -12,6 +12,8 @@ at the next tool call, except in `compiled-runner/`, which needs a rebuild. Try 
   its Git directory and asks Git's own file monitor what changed since: nothing changed costs no `git status`, a few
   paths or a commit cost one limited to them, and an ignore rule or a missing monitor costs a full one. On Linux the
   monitor needs Git 2.55 and loses track of new and moved folders, so any change costs a full one and a folder a restart.
+- A background command's changes commit at its session's next command once its output ends with the harness's exit line, or
+  when the turn ends.
 - Killing Git outright leaves its `index.lock` behind, which blocks that repository. Read with `--no-optional-locks`,
   and stop a write with `SIGTERM` well inside the 15 seconds a hook gets.
 - `systemMessage` reaches only the human; the model reads `additionalContext` and the reason of a denial or block.

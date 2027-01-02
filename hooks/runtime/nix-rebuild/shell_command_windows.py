@@ -77,17 +77,26 @@ def with_dirty_before(window: ShellWindow) -> ShellWindow:
         return window
 
 
-def close_window(window: ShellWindow) -> None:
-    for path in (window.path, _dirty_before_path(window.path)):
-        try:
-            os.remove(path)
-        except FileNotFoundError:
-            pass
+def close_window(window: ShellWindow) -> bool:
+    closed = _remove(window.path)
+    _remove(_dirty_before_path(window.path))
+    return closed
 
 
-def open_windows() -> list[ShellWindow]:
+def _remove(path: str) -> bool:
+    try:
+        os.remove(path)
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def open_windows(session_id: str = "") -> list[ShellWindow]:
+    prefix = _file_name(session_id)
     windows = []
     for entry in os.scandir(_windows_directory()):
+        if not entry.name.startswith(prefix):
+            continue
         window = None if "." in entry.name else _read(entry.path)
         if window is None:
             continue
@@ -146,9 +155,12 @@ def _window_path(hook_input: dict) -> str:
     tool_input = hook_input.get("tool_input")
     command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
     call_identity = hook_input.get("tool_use_id") or _digest(str(command))
-    identity = f"{hook_input.get('session_id', '')}-{call_identity}"
-    name = re.sub(r"[^A-Za-z0-9_-]", "_", identity)
+    name = _file_name(f"{hook_input.get('session_id', '')}-{call_identity}")
     return os.path.join(_windows_directory(), name)
+
+
+def _file_name(identity: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]", "_", identity)
 
 
 def _digest(command: str) -> str:
