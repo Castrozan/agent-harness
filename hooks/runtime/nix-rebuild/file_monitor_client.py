@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import socket
+import sys
 
 from git_program import git_program
 from hook_state_directory import hook_state_directory
@@ -11,6 +12,7 @@ LONGEST_SOCKET_PATH = 103
 ANSWER_TIMEOUT_SECONDS = 2
 UNKNOWN_TOKEN = "builtin:unknown:0"
 EVERYTHING_CHANGED = "/"
+MONITOR_FOLLOWS_FOLDERS = sys.platform == "darwin"
 END_OF_MESSAGE = b"0000"
 INHERITED_VARIABLES = ("HOME", "PATH", "USER", "LOGNAME", "TMPDIR")
 
@@ -52,14 +54,31 @@ def _packets(stream):
         yield packet
 
 
+def lost_a_folder(working_tree: str, changed_paths: list[str]) -> bool:
+    return not MONITOR_FOLLOWS_FOLDERS and any(
+        os.path.isdir(os.path.join(working_tree, path))
+        for path in changed_paths
+        if path != EVERYTHING_CHANGED
+    )
+
+
+def restart_monitor(working_tree: str) -> None:
+    _run_monitor_command(working_tree, "stop").wait()
+    start_monitor(working_tree)
+
+
 def start_monitor(working_tree: str) -> None:
+    _run_monitor_command(working_tree, "start")
+
+
+def _run_monitor_command(working_tree: str, command: str) -> subprocess.Popen:
     import subprocess
 
     environment = {
         name: os.environ[name] for name in INHERITED_VARIABLES if name in os.environ
     }
-    subprocess.Popen(
-        [git_program(), "-C", working_tree, "fsmonitor--daemon", "start"],
+    return subprocess.Popen(
+        [git_program(), "-C", working_tree, "fsmonitor--daemon", command],
         stdin=subprocess.DEVNULL,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,

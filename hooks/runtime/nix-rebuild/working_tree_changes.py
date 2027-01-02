@@ -7,13 +7,16 @@ import time
 from file_monitor_client import (
     EVERYTHING_CHANGED,
     ask_for_changes,
+    lost_a_folder,
     read_changes,
+    restart_monitor,
     start_monitor,
 )
 from hook_state_directory import hook_state_directory
 from working_tree_dirt import git_directory_of, with_submodules
 
-GIT_STATE_FILES = ("index", "HEAD", "logs/HEAD", "config", "info/exclude")
+FILES_A_COMMIT_MOVES = ("index", "HEAD", "logs/HEAD")
+GIT_STATE_FILES = (*FILES_A_COMMIT_MOVES, "config", "info/exclude")
 START_RETRY_SECONDS = 10
 
 
@@ -30,6 +33,7 @@ class WorkingTreeChanges:
         self.observations = {}
         self.changed_trees = []
         self.changed_paths = {}
+        self.moved_trees = set()
         git_directories = {tree: git_directory_of(tree) for tree in working_trees}
         questions = {
             tree: ask_for_changes(directory, self._remembered(tree).get("token"))
@@ -49,12 +53,22 @@ class WorkingTreeChanges:
                 self.changed_trees.append(tree)
                 continue
             token, paths = answer
+            if lost_a_folder(tree, paths):
+                restart_monitor(tree)
+                self.changed_trees.append(tree)
+                self.observations[tree] = {"started_at": time.time()}
+                continue
             own_paths = _own_paths(tree, paths, submodules)
-            same_git_state = git_state == self._remembered(tree).get("git_state")
+            known_state = self._remembered(tree).get("git_state")
+            same_git_state = git_state == known_state
             if own_paths or not same_git_state:
                 self.changed_trees.append(tree)
-            if same_git_state and EVERYTHING_CHANGED not in own_paths:
+            if EVERYTHING_CHANGED not in own_paths and _only_commits_moved(
+                known_state, git_state
+            ):
                 self.changed_paths[tree] = own_paths
+                if not same_git_state:
+                    self.moved_trees.add(tree)
             self.observations[tree] = {"token": token, "git_state": git_state}
 
     def _remembered(self, tree: str) -> dict:
@@ -80,6 +94,14 @@ def _own_paths(tree: str, paths: list[str], submodules: list[str]) -> list[str]:
             for nested in nested_paths
         )
     ]
+
+
+def _only_commits_moved(known_state: list | None, git_state: list) -> bool:
+    moved_by_commits = len(FILES_A_COMMIT_MOVES)
+    return bool(known_state) and (
+        [known_state[0][moved_by_commits:], *known_state[1:]]
+        == [git_state[0][moved_by_commits:], *git_state[1:]]
+    )
 
 
 def _git_state(git_directory: str) -> list:

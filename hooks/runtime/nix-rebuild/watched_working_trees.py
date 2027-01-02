@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 
-from file_monitor_client import EVERYTHING_CHANGED
+from committed_paths import head_of, paths_moved_by_commits
+from file_monitor_client import EVERYTHING_CHANGED, MONITOR_FOLLOWS_FOLDERS
 from working_tree_changes import WorkingTreeChanges
 from working_tree_dirt import (
     dirty_entries_by_tree,
@@ -15,7 +15,6 @@ from working_tree_dirt import (
 OBSERVATION_FILE = "agent-hooks-dirty-paths.json"
 MOST_PATHS_ASKED_ABOUT = 100
 IGNORE_RULES_FILE = ".gitignore"
-MONITOR_FOLLOWS_MOVED_FOLDERS = sys.platform == "darwin"
 
 
 def watched_dirty_entries(
@@ -27,6 +26,13 @@ def watched_dirty_entries(
     changes = WorkingTreeChanges(
         working_trees, remembered, starts_monitors, asks_twice
     )
+    heads = {tree: head_of(tree) for tree in changes.observations}
+    moved_paths = paths_moved_by_commits(
+        {
+            tree: (remembered[tree].get("head"), heads[tree])
+            for tree in changes.moved_trees
+        }
+    )
     kept = {}
     questions = {}
     for tree in working_trees:
@@ -34,8 +40,16 @@ def watched_dirty_entries(
         changed_paths = changes.changed_paths.get(tree)
         if known_entries is None or changed_paths is None:
             continue
-        if changed_paths and not MONITOR_FOLLOWS_MOVED_FOLDERS:
+        if changed_paths and not MONITOR_FOLLOWS_FOLDERS:
             continue
+        if tree in changes.moved_trees:
+            if moved_paths[tree] is None:
+                continue
+            changed_paths = [
+                *changed_paths,
+                *moved_paths[tree],
+                *(entry[3:] for entry in known_entries if entry[0] not in " ?"),
+            ]
         asked_paths = _paths_to_ask_about(tree, changed_paths, known_entries)
         if asked_paths is None:
             continue
@@ -56,6 +70,8 @@ def watched_dirty_entries(
         entries = entries_by_tree[tree]
         if "token" in observation and entries is not None:
             observation["entries"] = entries
+            if heads[tree] == head_of(tree):
+                observation["head"] = heads[tree]
         if observation != remembered[tree]:
             _write_observation(tree, observation)
     return entries_by_tree
