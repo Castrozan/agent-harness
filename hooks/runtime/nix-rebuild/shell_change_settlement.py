@@ -22,6 +22,7 @@ from uncommitted_write_notice import (
     notice_of_shell_changes,
 )
 from uncommitted_write_status import is_submodule_pin
+from working_trees_now import WorkingTreesNow
 
 LARGEST_COMMITTED_FILE_BYTES = 1_000_000
 BYTES_THAT_SHOW_A_BINARY_FILE = 8000
@@ -30,11 +31,13 @@ OUTPUT_SUFFIXES = (".log", ".out", ".err", ".tmp", ".bak", ".orig", ".pid")
 COMMITTED, OWED_NOW, OWED_AT_STOP, LEFT_ALONE = range(4)
 
 
-def settle_changes_left_to(window: ShellWindow) -> str:
-    changes = changes_left_to(window)
+def settle_changes_left_to(window: ShellWindow, now: WorkingTreesNow) -> str:
+    changes = changes_left_to(window, now)
     if not changes:
         return ""
     paths_by_fate = _paths_by_fate(window, changes)
+    if paths_by_fate[COMMITTED]:
+        now.look_again()
     notices = _commit_each(window.session_id, changes, paths_by_fate[COMMITTED])
     owed_now = paths_by_fate[OWED_NOW]
     _owe(window.session_id, owed_now)

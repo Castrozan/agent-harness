@@ -19,7 +19,8 @@ def handle(hook_input: dict) -> HandlerResult | None:
         keep_window_in_background(window, task_id)
         return None
     from shell_change_settlement import settle_changes_left_to
+    from working_trees_now import WorkingTreesNow
 
     close_window(window)
-    notice = settle_changes_left_to(window)
+    notice = settle_changes_left_to(window, WorkingTreesNow())
     return HandlerResult(additional_context=notice) if notice else None

@@ -35,7 +35,9 @@ def _settle_ended_commands(session_id: str, hook_input: dict) -> None:
     if not windows:
         return
     from shell_change_settlement import settle_changes_left_to
+    from working_trees_now import WorkingTreesNow
 
+    now = WorkingTreesNow()
     running_task_ids = {
         task.get("id")
         for task in hook_input.get("background_tasks") or []
@@ -51,4 +53,5 @@ def _settle_ended_commands(session_id: str, hook_input: dict) -> None:
             continue
         if window.task_id or not window.in_background:
             close_window(window)
-        settle_changes_left_to(window)
+            now.leave_out(window)
+        settle_changes_left_to(window, now)

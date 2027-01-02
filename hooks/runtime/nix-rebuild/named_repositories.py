@@ -5,7 +5,8 @@ import re
 
 from nix_file_location import is_inside_dotfiles_repository
 from worked_repository import enclosing_repository
-from working_tree_dirt import dirty_paths_by_tree, is_working_tree, with_submodules
+from watched_working_trees import watched_dirty_entries
+from working_tree_dirt import dirty_path_names, is_working_tree, with_submodules
 
 MAIN_CHECKOUT = "~/.dotfiles"
 MOST_PATHS_READ_FROM_A_COMMAND = 200
@@ -46,10 +47,8 @@ def _trees_of(repository: str) -> list[str]:
 def dirty_paths_before(working_trees: list[str]) -> dict[str, list[str] | None]:
     watched_trees = set(main_checkout_trees())
     other_trees = [tree for tree in working_trees if tree not in watched_trees]
-    dirty_by_tree = dirty_paths_by_tree(other_trees, skips_unreadable_trees=True)
+    entries_by_tree = watched_dirty_entries(other_trees)
     return {
-        tree: [dirty.path for dirty in dirty_by_tree[tree]]
-        if tree in dirty_by_tree
-        else None
-        for tree in other_trees
+        tree: None if entries is None else dirty_path_names(tree, entries)
+        for tree, entries in entries_by_tree.items()
     }

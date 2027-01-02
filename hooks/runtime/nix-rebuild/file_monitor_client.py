@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import os
 import socket
-import sys
 
 from git_program import git_program
+from hook_state_directory import hook_state_directory
 
 SOCKET_NAME = "fsmonitor--daemon.ipc"
 LONGEST_SOCKET_PATH = 103
@@ -15,19 +15,12 @@ END_OF_MESSAGE = b"0000"
 INHERITED_VARIABLES = ("HOME", "PATH", "USER", "LOGNAME", "TMPDIR")
 
 
-def can_monitor(git_directory: str) -> bool:
-    return (
-        sys.platform == "darwin"
-        and len(os.fsencode(_socket_path(git_directory))) <= LONGEST_SOCKET_PATH
-    )
-
-
 def ask_for_changes(git_directory: str, token: str | None) -> socket.socket | None:
     connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     connection.settimeout(ANSWER_TIMEOUT_SECONDS)
     question = (token or UNKNOWN_TOKEN).encode()
     try:
-        connection.connect(_socket_path(git_directory))
+        _connect(connection, git_directory)
         connection.sendall(b"%04x" % (len(question) + 4) + question + END_OF_MESSAGE)
     except OSError:
         connection.close()
@@ -75,5 +68,18 @@ def start_monitor(working_tree: str) -> None:
     )
 
 
-def _socket_path(git_directory: str) -> str:
-    return os.path.join(git_directory, SOCKET_NAME)
+def _connect(connection: socket.socket, git_directory: str) -> None:
+    socket_path = os.path.join(git_directory, SOCKET_NAME)
+    if len(os.fsencode(socket_path)) <= LONGEST_SOCKET_PATH:
+        connection.connect(socket_path)
+        return
+    if not os.path.exists(socket_path):
+        raise FileNotFoundError(socket_path)
+    short_directory = os.path.join(
+        hook_state_directory(), f"m{os.getpid()}-{connection.fileno()}"
+    )
+    os.symlink(git_directory, short_directory)
+    try:
+        connection.connect(os.path.join(short_directory, SOCKET_NAME))
+    finally:
+        os.unlink(short_directory)

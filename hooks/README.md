@@ -7,8 +7,11 @@ at the next tool call, except in `compiled-runner/`, which needs a rebuild. Try 
 - A handler that waits returns a callable, so the others are not held up.
 - Each program start costs 4 to 20 ms. Use `DirectProgram` and `git_program()`, and keep `subprocess` and `hashlib` out
   of what every tool call imports.
-- Agents' edits commit themselves in every repository. After a shell command, git's file monitor names the changed
-  dotfiles trees; any other repository is compared before and after, only when the command runs in it or names it.
+- Agents' edits commit themselves in every repository. A shell command is compared before and after in each repository it
+  runs in or names, and in the dotfiles trees after it. `watched_working_trees.py` keeps each tree's uncommitted paths in
+  its Git directory and asks Git's own file monitor what changed since: nothing changed costs no `git status`, a few
+  paths cost one limited to them, and a commit, an ignore rule or a missing monitor costs a full one. On Linux the
+  monitor needs Git 2.55 and reports files of a moved folder under its old path, so any change there costs a full one.
 - Killing Git outright leaves its `index.lock` behind, which blocks that repository. Read with `--no-optional-locks`,
   and stop a write with `SIGTERM` well inside the 15 seconds a hook gets.
 - `systemMessage` reaches only the human; the model reads `additionalContext` and the reason of a denial or block.

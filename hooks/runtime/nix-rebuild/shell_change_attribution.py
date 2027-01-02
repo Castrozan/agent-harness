@@ -10,37 +10,29 @@ from shell_command_windows import (
     ShellWindow,
     claim_of,
     may_settle,
-    open_windows,
     rivals_for,
 )
 from worked_repository import is_busy_with_an_operation
-from working_tree_changes import (
-    WorkingTreeChanges,
-    read_observations,
-    write_observations,
-)
-from working_tree_dirt import DirtyPath, dirty_paths_by_tree, is_working_tree
-
-OBSERVATIONS_NAME = "attributed-working-trees"
+from working_tree_dirt import DirtyPath, is_working_tree
+from working_trees_now import WorkingTreesNow
 
 ShellChange = namedtuple(
     "ShellChange", "working_tree path claim is_new was_dirty is_contested"
 )
 
 
-def changes_left_to(window: ShellWindow) -> list[ShellChange]:
-    return _changes_in_the_main_checkout(window) + _changes_elsewhere(window)
+def changes_left_to(window: ShellWindow, now: WorkingTreesNow) -> list[ShellChange]:
+    return _changes_in_the_main_checkout(window, now) + _changes_elsewhere(window, now)
 
 
-def _changes_in_the_main_checkout(window: ShellWindow) -> list[ShellChange]:
+def _changes_in_the_main_checkout(
+    window: ShellWindow, now: WorkingTreesNow
+) -> list[ShellChange]:
     found = []
     with known_dirty_paths() as author_by_path:
-        changes = WorkingTreeChanges(
-            main_checkout_trees(), read_observations(OBSERVATIONS_NAME)
-        )
-        dirty_by_tree = dirty_paths_by_tree(changes.changed_trees)
+        dirty_by_tree = now.dirty_by_tree(main_checkout_trees())
         _forget_clean_paths(author_by_path, dirty_by_tree)
-        windows = open_windows()
+        windows = now.open_windows()
         for working_tree, dirty_paths in dirty_by_tree.items():
             for dirty in dirty_paths:
                 if dirty.path in author_by_path:
@@ -48,11 +40,10 @@ def _changes_in_the_main_checkout(window: ShellWindow) -> list[ShellChange]:
                 if may_settle(window, dirty, working_tree, windows):
                     author_by_path[dirty.path] = window.session_id
                     found.append(_change_by(window, dirty, working_tree, False))
-                elif any(other.opened_at <= dirty.changed_at for other in windows):
-                    changes.observations.pop(working_tree, None)
-                else:
+                elif not any(
+                    other.opened_at <= dirty.changed_at for other in windows
+                ):
                     author_by_path[dirty.path] = NOBODY
-    write_observations(OBSERVATIONS_NAME, changes.observations)
     return found
 
 
@@ -74,16 +65,18 @@ def _enclosing_working_tree(path: str) -> str:
     return candidate
 
 
-def _changes_elsewhere(window: ShellWindow) -> list[ShellChange]:
+def _changes_elsewhere(
+    window: ShellWindow, now: WorkingTreesNow
+) -> list[ShellChange]:
     working_trees = [
         tree
         for tree in window.dirty_before
         if is_working_tree(tree) and not is_busy_with_an_operation(tree)
     ]
-    dirty_by_tree = dirty_paths_by_tree(working_trees, skips_unreadable_trees=True)
+    dirty_by_tree = now.dirty_by_tree(working_trees, skips_unreadable_trees=True)
     if not any(dirty_by_tree.values()):
         return []
-    windows = open_windows()
+    windows = now.open_windows()
     found = []
     with known_dirty_paths() as author_by_path:
         _forget_clean_paths(author_by_path, dirty_by_tree)

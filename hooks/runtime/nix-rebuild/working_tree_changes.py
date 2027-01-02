@@ -7,56 +7,61 @@ import time
 from file_monitor_client import (
     EVERYTHING_CHANGED,
     ask_for_changes,
-    can_monitor,
     read_changes,
     start_monitor,
 )
 from hook_state_directory import hook_state_directory
-from working_tree_dirt import git_directory_of
+from working_tree_dirt import git_directory_of, with_submodules
 
-GIT_STATE_FILES = ("index", "HEAD", "logs/HEAD")
+GIT_STATE_FILES = ("index", "HEAD", "logs/HEAD", "config", "info/exclude")
 START_RETRY_SECONDS = 300
 
 
 class WorkingTreeChanges:
     def __init__(
-        self, working_trees: list[str], remembered: dict, starts_monitors: bool = True
+        self,
+        working_trees: list[str],
+        remembered: dict,
+        starts_monitors: bool = True,
+        asks_twice: bool = False,
     ):
         self.remembered = remembered
         self.starts_monitors = starts_monitors
         self.observations = {}
         self.changed_trees = []
+        self.changed_paths = {}
         git_directories = {tree: git_directory_of(tree) for tree in working_trees}
         questions = {
             tree: ask_for_changes(directory, self._remembered(tree).get("token"))
-            if can_monitor(directory)
-            else None
             for tree, directory in git_directories.items()
         }
         for tree, question in questions.items():
-            nested_trees = [
-                other for other in working_trees if other.startswith(tree + os.sep)
-            ]
+            submodules = with_submodules(tree)[1:]
             git_state = [
-                _git_state(git_directories[known]) for known in (tree, *nested_trees)
+                _git_state(git_directory_of(known)) for known in (tree, *submodules)
             ]
             answer = read_changes(question) if question else None
+            if asks_twice and answer and not answer[1]:
+                repeated = ask_for_changes(git_directories[tree], answer[0])
+                answer = read_changes(repeated) if repeated else None
             if answer is None:
-                self._start_monitor_when_due(tree, git_directories[tree])
+                self._start_monitor_when_due(tree)
                 self.changed_trees.append(tree)
                 continue
             token, paths = answer
-            if git_state != self._remembered(tree).get("git_state") or _has_own_change(
-                tree, paths, nested_trees
-            ):
+            own_paths = _own_paths(tree, paths, submodules)
+            same_git_state = git_state == self._remembered(tree).get("git_state")
+            if own_paths or not same_git_state:
                 self.changed_trees.append(tree)
+            if same_git_state and EVERYTHING_CHANGED not in own_paths:
+                self.changed_paths[tree] = own_paths
             self.observations[tree] = {"token": token, "git_state": git_state}
 
     def _remembered(self, tree: str) -> dict:
         return self.remembered.get(tree, {})
 
-    def _start_monitor_when_due(self, tree: str, git_directory: str) -> None:
-        if not self.starts_monitors or not can_monitor(git_directory):
+    def _start_monitor_when_due(self, tree: str) -> None:
+        if not self.starts_monitors:
             return
         started_at = self._remembered(tree).get("started_at", 0)
         if time.time() - started_at > START_RETRY_SECONDS:
@@ -65,16 +70,16 @@ class WorkingTreeChanges:
         self.observations[tree] = {"started_at": started_at}
 
 
-def _has_own_change(tree: str, paths: list[str], nested_trees: list[str]) -> bool:
-    nested_paths = [os.path.relpath(nested, tree) for nested in nested_trees]
-    return any(
-        path == EVERYTHING_CHANGED
-        or not any(
+def _own_paths(tree: str, paths: list[str], submodules: list[str]) -> list[str]:
+    nested_paths = [os.path.relpath(nested, tree) for nested in submodules]
+    return [
+        path
+        for path in paths
+        if not any(
             path.rstrip("/") == nested or path.startswith(nested + "/")
             for nested in nested_paths
         )
-        for path in paths
-    )
+    ]
 
 
 def _git_state(git_directory: str) -> list:

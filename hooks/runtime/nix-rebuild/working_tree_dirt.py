@@ -35,37 +35,51 @@ def is_working_tree(path: str) -> bool:
     return os.path.exists(os.path.join(path, ".git"))
 
 
-def dirty_paths_by_tree(
-    working_trees: list[str], skips_unreadable_trees: bool = False
-) -> dict[str, list[DirtyPath]]:
+def dirty_entries_by_tree(
+    asked_paths: dict[str, list[str]],
+) -> dict[str, list[str] | None]:
     program = git_program()
-    running = [(tree, _start_status(program, tree)) for tree in working_trees]
-    dirty_by_tree = {}
+    running = [
+        (tree, _start_status(program, tree, paths))
+        for tree, paths in asked_paths.items()
+    ]
+    entries_by_tree = {}
     for working_tree, status in running:
         try:
             exit_status, output, _ = status.finish(GIT_STATUS_TIMEOUT_SECONDS)
         except TimeoutError:
             exit_status, output = 1, ""
-        if exit_status == 0:
-            dirty_by_tree[working_tree] = _parsed_status(working_tree, output)
-        elif not skips_unreadable_trees:
-            raise RuntimeError(f"git status failed in {working_tree}")
-    return dirty_by_tree
+        entries_by_tree[working_tree] = (
+            [entry for entry in output.split("\0") if len(entry) > 3]
+            if exit_status == 0
+            else None
+        )
+    return entries_by_tree
 
 
-def _start_status(program: str, working_tree: str) -> DirectProgram:
+def _start_status(program: str, working_tree: str, paths: list[str]) -> DirectProgram:
+    limit = ["--", *(f"./{path}" for path in paths)] if paths else []
     return DirectProgram(
-        [program, "--no-optional-locks", "-C", working_tree, *STATUS_ARGUMENTS]
+        [
+            program,
+            "--no-optional-locks",
+            "--literal-pathspecs",
+            "-C",
+            working_tree,
+            *STATUS_ARGUMENTS,
+            *limit,
+        ]
     )
 
 
-def _parsed_status(working_tree: str, output: str) -> list[DirtyPath]:
+def dirty_path_names(working_tree: str, entries: list[str]) -> list[str]:
+    return [os.path.join(working_tree, entry[3:]).rstrip(os.sep) for entry in entries]
+
+
+def dirty_paths_of(working_tree: str, entries: list[str]) -> list[DirtyPath]:
     head_moved_at = None
     dirty_paths = []
-    for entry in output.split("\0"):
-        if len(entry) <= 3:
-            continue
-        path = os.path.join(working_tree, entry[3:]).rstrip(os.sep)
+    for entry, path in zip(entries, dirty_path_names(working_tree, entries)):
         changed_at = _changed_at(path)
         if entry[0] not in " ?":
             if head_moved_at is None:
