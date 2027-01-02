@@ -19,6 +19,7 @@ RED = "\033[31m"
 DIM = "\033[2m"
 RESET = "\033[0m"
 SEPARATOR = f" {DIM}│{RESET} "
+OUTPUT_RESERVED_TOKENS = 20000
 AUTO_COMPACT_RESERVED_TOKENS = 13000
 
 
@@ -118,15 +119,13 @@ def _level_color(percentage: int, calm_color: str) -> str:
 def _auto_compact_trigger_tokens() -> int:
     window = os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW", "")
     percentage = os.environ.get("CLAUDE_AUTOCOMPACT_PCT_OVERRIDE", "")
-    if not (re.fullmatch("[0-9]+", window) and re.fullmatch("[0-9]+", percentage)):
+    if not re.fullmatch("[0-9]+", window):
         return 0
-    return max(
-        0,
-        min(
-            int(window) * int(percentage) // 100,
-            int(window) - AUTO_COMPACT_RESERVED_TOKENS,
-        ),
-    )
+    usable = int(window) - OUTPUT_RESERVED_TOKENS
+    trigger = usable - AUTO_COMPACT_RESERVED_TOKENS
+    if re.fullmatch("[0-9]+", percentage):
+        trigger = min(trigger, usable * int(percentage) // 100)
+    return max(0, trigger)
 
 
 def _time_until(moment) -> str:
