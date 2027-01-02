@@ -1,5 +1,4 @@
 import type { EngineInterface, HttpResponse, Register } from 'claude-code'
-import { continueStoredConversation } from './stored-conversation.ts'
 
 const PICTURE_SERVICE_COMMAND = '@pictureService@'
 const MESSAGES_PATH = /\/v1\/messages(\?|$)/
@@ -96,13 +95,6 @@ export const register: Register = (on) => {
   on('http.fetch', async ($, e, next) => {
     const body = e.init?.body
     const isPicturable = next.origin.plugin === 'engine' && isMessagesRequest(e.url, body)
-    const continuation = isPicturable ? continueStoredConversation(e.init ?? {}, body) : undefined
-    if (continuation) {
-      const pictured = (await pictureBody($, continuation.body)) ?? continuation.body
-      const answer = await next({ ...e, init: { ...continuation, body: pictured } })
-      $.ui.log(`Summary continued the stored conversation: ${answer.value?.status ?? 'no answer'}`)
-      if (answer.value && answer.value.status < 400) return answer
-    }
     const picturedBody = isPicturable ? await pictureBody($, body) : undefined
     if (!picturedBody) return next(e)
 
