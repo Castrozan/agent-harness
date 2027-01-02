@@ -27,6 +27,7 @@ class AgentPane:
 class PaneAgentState:
     harness: str | None
     agent_status: str | None
+    turn_ended_at_epoch_seconds: float | None = None
 
 
 class TerminalMultiplexer(abc.ABC):

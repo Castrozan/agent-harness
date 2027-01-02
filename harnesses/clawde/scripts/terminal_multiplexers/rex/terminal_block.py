@@ -1,7 +1,7 @@
 import dataclasses
-import json
 import re
-from pathlib import Path
+
+from ... import claude_session
 
 HARNESS_BY_REX_APPLICATION = {
     "claude-code": "claude",
@@ -28,14 +28,6 @@ def session_identifier_from_resume_command(command: list[str]) -> str | None:
         if argument in RESUME_COMMAND_SESSION_ARGUMENTS:
             return command[position + 1]
     return None
-
-
-def recorded_claude_session_identifier(process_identifier: int | None) -> str | None:
-    record_path = Path.home() / ".claude" / "sessions" / f"{process_identifier}.json"
-    try:
-        return json.loads(record_path.read_text()).get("sessionId")
-    except (OSError, ValueError):
-        return None
 
 
 def resume_record_session_identifier(record: dict) -> str | None:
@@ -67,9 +59,24 @@ class RexTerminalBlock:
     def agent_status(self) -> str | None:
         if self.program_record is None:
             return None
-        return AGENT_STATUS_BY_REX_PROGRAM_STATE.get(
+        status = AGENT_STATUS_BY_REX_PROGRAM_STATE.get(
             self.program_record.get("state"), "idle"
         )
+        if status == "working" and claude_session.turn_is_over(
+            self.claude_session_record()
+        ):
+            return "done"
+        return status
+
+    def claude_session_record(self) -> dict:
+        if self.harness() != "claude":
+            return {}
+        return claude_session.read_claude_session_record(
+            self.program_owner_process_identifier(), self.working_directory()
+        )
+
+    def turn_ended_at_epoch_seconds(self) -> float | None:
+        return claude_session.turn_ended_at_epoch_seconds(self.claude_session_record())
 
     def program_state(self) -> str | None:
         return (self.program_record or {}).get("state")
@@ -98,7 +105,7 @@ class RexTerminalBlock:
     def claude_session_identifier(self) -> str | None:
         if self.harness() != "claude":
             return None
-        return recorded_claude_session_identifier(self.program_owner_process_identifier())
+        return self.claude_session_record().get("sessionId")
 
     def peer_label(self) -> str | None:
         if not self.window_label:

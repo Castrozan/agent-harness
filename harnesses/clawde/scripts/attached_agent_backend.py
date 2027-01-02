@@ -1,7 +1,7 @@
 import re
 import time
 
-from ..prompt_adapter import PromptAdapter
+from ..prompt_adapter import STATUS_DURING_A_TURN, PromptAdapter
 from ..terminal_multiplexers.port import TerminalMultiplexer
 from .base import (
     AgentBackend,
@@ -52,21 +52,36 @@ class AttachedAgentBackend(AgentBackend):
         )
 
     def send_input_text_when_idle(self, text: str) -> None:
-        agent_state = self._multiplexer.read_agent_state(self._pane_id)
-        if (
-            agent_state is None
-            or agent_status_means_the_agent_is_busy(agent_state.agent_status)
-            is not False
-            or self._found_the_input_line_occupied_recently()
-        ):
+        if not self.takes_input_now(during_a_turn=False):
             raise AgentBusyError("target_busy")
-        try:
-            self._submit_from_a_fresh_baseline(
-                self._prompt_adapter.submit_when_idle, text
-            )
-        except PromptNotSubmitted:
-            self._found_the_input_line_occupied_at_monotonic_seconds = time.monotonic()
-            raise
+        self._submit_to_an_empty_input_line(self._prompt_adapter.submit_when_idle, text)
+
+    def send_input_text_during_a_turn(self, text: str) -> None:
+        if not self.takes_input_now(during_a_turn=True):
+            raise AgentBusyError("target_busy")
+        self._submit_to_an_empty_input_line(
+            self._prompt_adapter.submit, text, float("inf")
+        )
+
+    def takes_input_now(self, during_a_turn: bool) -> bool:
+        agent_state = self._multiplexer.read_agent_state(self._pane_id)
+        if agent_state is None or self._found_the_input_line_occupied_recently():
+            return False
+        if during_a_turn and agent_state.agent_status == STATUS_DURING_A_TURN:
+            return True
+        return agent_status_means_the_agent_is_busy(agent_state.agent_status) is False
+
+    def why_it_takes_no_input(self) -> str:
+        agent_state = self._multiplexer.read_agent_state(self._pane_id)
+        if agent_state is None or agent_state.agent_status is None:
+            return "its state cannot be read"
+        if agent_state.agent_status == STATUS_DURING_A_TURN:
+            return "it is in a turn, and gets it when that turn ends"
+        if agent_status_means_the_agent_is_busy(agent_state.agent_status):
+            return "it has a question open for its user, and gets it after the answer"
+        if self._found_the_input_line_occupied_recently():
+            return "unsent text stands in its input line, and it gets it after that"
+        return "it is free and gets it in a moment"
 
     def observe(self) -> BackendObservation:
         agent_state = self._multiplexer.read_agent_state(self._pane_id)
@@ -90,6 +105,7 @@ class AttachedAgentBackend(AgentBackend):
             agent_is_busy=agent_status_means_the_agent_is_busy(
                 agent_state.agent_status
             ),
+            turn_ended_at_epoch_seconds=agent_state.turn_ended_at_epoch_seconds,
         )
 
     def observe_sparingly(self) -> BackendObservation:
@@ -119,6 +135,13 @@ class AttachedAgentBackend(AgentBackend):
         )
         submit(*submission)
         self._last_activity_at_epoch_seconds = time.time()
+
+    def _submit_to_an_empty_input_line(self, submit, *submission) -> None:
+        try:
+            self._submit_from_a_fresh_baseline(submit, *submission)
+        except PromptNotSubmitted:
+            self._found_the_input_line_occupied_at_monotonic_seconds = time.monotonic()
+            raise
 
     def _read_the_screen_recently(self) -> bool:
         return (

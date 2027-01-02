@@ -1,0 +1,477 @@
+--- a/a2a_server/active_task_coordinator.py
++++ b/a2a_server/active_task_coordinator.py
+@@ -44,16 +44,33 @@
+                 self._task_ids_awaiting_delivery.discard(new_task.id)
+         return new_task
+ 
++    def can_take_a_notification(self, during_a_turn: bool = False) -> bool:
++        if self._delivered_unfinished_task_ids() and not during_a_turn:
++            return False
++        return self._agent_backend.takes_input_now(during_a_turn)
++
+     def deliver_notification_if_idle(self, input_text: str) -> bool:
+         with self._delivery_lock:
+             if self._delivered_unfinished_task_ids():
+                 return False
+-            try:
+-                self._agent_backend.send_input_text_when_idle(input_text)
+-            except (AgentBusyError, PromptNotSubmitted):
+-                return False
+-            return True
++            return self._was_typed(
++                self._agent_backend.send_input_text_when_idle, input_text
++            )
+ 
++    def deliver_notification_during_a_turn(self, input_text: str) -> bool:
++        with self._delivery_lock:
++            return self._was_typed(
++                self._agent_backend.send_input_text_during_a_turn, input_text
++            )
++
++    @staticmethod
++    def _was_typed(send_input_text, input_text: str) -> bool:
++        try:
++            send_input_text(input_text)
++        except (AgentBusyError, PromptNotSubmitted):
++            return False
++        return True
++
+     def cancel_task(self, task_id: str) -> Task | None:
+         with self._lock:
+             if task_id not in self._target_was_observed_busy_by_delivered_task_id:
+@@ -151,11 +168,19 @@
+             target_was_observed_busy = (
+                 self._target_was_observed_busy_by_delivered_task_id.get(task_id, False)
+             )
+-        if observation.agent_is_busy is False and target_was_observed_busy:
++        created_at_epoch_seconds = self._task_store.get_task(
++            task_id
++        ).created_at_epoch_seconds
++        a_turn_ended_since = (
++            observation.turn_ended_at_epoch_seconds or 0
++        ) > created_at_epoch_seconds
++        if observation.agent_is_busy is False and (
++            target_was_observed_busy or a_turn_ended_since
++        ):
+             return True
+         last_activity_at_epoch_seconds = max(
+             observation.last_activity_at_epoch_seconds,
+-            self._task_store.get_task(task_id).created_at_epoch_seconds,
++            created_at_epoch_seconds,
+         )
+         idle_for_seconds = time.time() - last_activity_at_epoch_seconds
+         return idle_for_seconds >= self._auto_complete_idle_timeout_seconds
+--- a/a2a_server/backends/base.py
++++ b/a2a_server/backends/base.py
+@@ -9,6 +9,7 @@
+     last_activity_at_epoch_seconds: float
+     exit_code: int | None = None
+     agent_is_busy: bool | None = None
++    turn_ended_at_epoch_seconds: float | None = None
+ 
+ 
+ class AgentBusyError(RuntimeError):
+@@ -30,6 +31,15 @@
+ 
+     @abc.abstractmethod
+     def send_input_text_when_idle(self, text: str) -> None: ...
++
++    @abc.abstractmethod
++    def send_input_text_during_a_turn(self, text: str) -> None: ...
++
++    @abc.abstractmethod
++    def takes_input_now(self, during_a_turn: bool) -> bool: ...
++
++    @abc.abstractmethod
++    def why_it_takes_no_input(self) -> str: ...
+ 
+     @abc.abstractmethod
+     def observe(self) -> BackendObservation: ...
+--- a/a2a_server/fleet/daemon.py
++++ b/a2a_server/fleet/daemon.py
+@@ -2,6 +2,7 @@
+ import socket
+ from pathlib import Path
+ 
++from ..peer_mail_store import PeerMailStore, default_mail_directory
+ from ..remote_peers.directory import RemotePeerDirectory
+ from ..remote_peers.webhook_payload import WebhookOrigin
+ from ..terminal_multiplexers.rex.multiplexer import RexMultiplexer
+@@ -27,6 +28,7 @@
+             remote_peers_file_path,
+             WebhookOrigin(socket.gethostname(), daemon_base_url),
+         ),
++        PeerMailStore(default_mail_directory()),
+     )
+     observation_loop = FleetObservationLoop(registry, [RexMultiplexer()])
+     observation_loop.run_one_pass()
+--- a/a2a_server/fleet/observation_loop.py
++++ b/a2a_server/fleet/observation_loop.py
+@@ -1,10 +1,14 @@
++import sys
+ import threading
++from concurrent.futures import Future, ThreadPoolExecutor
+ 
+ from ..terminal_multiplexers.port import TerminalMultiplexer
+ from . import discovery
+ from .registry import AttachedAgentRegistry
++from .waiting_mail_reports import WaitingMailReports
+ 
+ FLEET_OBSERVATION_INTERVAL_SECONDS = 1.0
++CONCURRENT_SESSION_OBSERVATIONS = 8
+ 
+ 
+ class FleetObservationLoop:
+@@ -16,9 +20,12 @@
+     ) -> None:
+         self._registry = registry
+         self._multiplexers = multiplexers
++        self._waiting_mail_reports = WaitingMailReports(registry, registry.mail_store)
+         self._observation_interval_seconds = observation_interval_seconds
+         self._should_stop = threading.Event()
+         self._thread: threading.Thread | None = None
++        self._observers = ThreadPoolExecutor(CONCURRENT_SESSION_OBSERVATIONS)
++        self._running_observations: dict[object, Future] = {}
+ 
+     def start(self) -> None:
+         self._thread = threading.Thread(target=self._run_until_stopped, daemon=True)
+@@ -28,15 +35,36 @@
+         self._should_stop.set()
+         if self._thread is not None:
+             self._thread.join(timeout=2)
++        self._observers.shutdown(wait=True, cancel_futures=True)
+ 
+     def run_one_pass(self) -> None:
+         self._registry.reconcile_against_the_live_fleet(
+             discovery.read_agent_panes_from_the_live_fleet(self._multiplexers)
+         )
+         self._registry.refresh_remote_peers()
++        self._running_observations = {
++            session: observation
++            for session, observation in self._running_observations.items()
++            if not observation.done()
++        }
+         for session in self._registry.every_session():
+-            session.observe_once()
++            if session not in self._running_observations:
++                self._running_observations[session] = self._observers.submit(
++                    _report_failure_of, session.observe_once
++                )
++        self._waiting_mail_reports.tell_senders()
+ 
+     def _run_until_stopped(self) -> None:
+         while not self._should_stop.wait(self._observation_interval_seconds):
+-            self.run_one_pass()
++            _report_failure_of(self.run_one_pass)
++
++
++def _report_failure_of(step) -> None:
++    try:
++        step()
++    except Exception as error:
++        print(
++            f"{getattr(step, '__qualname__', step)} failed: {error!r}",
++            file=sys.stderr,
++            flush=True,
++        )
+--- a/a2a_server/fleet/registry.py
++++ b/a2a_server/fleet/registry.py
+@@ -1,5 +1,6 @@
+ import threading
+ 
++from ..peer_mail_store import PeerMailStore
+ from ..peer_notification_mailbox import PeerNotificationMailbox
+ from ..remote_peers.directory import RemotePeerDirectory
+ from ..remote_peers.session import RemoteWebhookPeerSession
+@@ -16,8 +17,10 @@
+         metadata: FleetAgentMetadata,
+         daemon_base_url: str,
+         remote_peers: RemotePeerDirectory | None = None,
++        mail_store: PeerMailStore | None = None,
+     ) -> None:
+         self._metadata = metadata
++        self.mail_store = mail_store or PeerMailStore()
+         self._daemon_base_url = daemon_base_url
+         self._remote_peers = remote_peers or RemotePeerDirectory(
+             None, WebhookOrigin("", daemon_base_url)
+@@ -33,7 +36,7 @@
+         return attached_session or self._remote_peers.session_named(peer_name)
+ 
+     def every_session(self) -> list[AttachedAgentSession | RemoteWebhookPeerSession]:
+-        attached_sessions = self._every_attached_session()
++        attached_sessions = self.every_attached_session()
+         attached_peer_names = {session.peer_name for session in attached_sessions}
+         return attached_sessions + [
+             session
+@@ -44,7 +47,7 @@
+     def refresh_remote_peers(self) -> None:
+         self._remote_peers.refresh()
+ 
+-    def _every_attached_session(self) -> list[AttachedAgentSession]:
++    def every_attached_session(self) -> list[AttachedAgentSession]:
+         with self._lock:
+             return list(self._sessions_by_peer_name.values())
+ 
+@@ -56,7 +59,7 @@
+         reporting_transports = {pane.multiplexer.transport_name for pane in panes}
+         mailboxes_by_pane_id = {
+             session.pane_id: session.notification_mailbox
+-            for session in self._every_attached_session()
++            for session in self.every_attached_session()
+         }
+         for session in self._sessions_no_longer_backed_by_a_pane(
+             pane_by_peer_name, reporting_transports
+@@ -67,6 +70,15 @@
+                 peer_name, pane, mailboxes_by_pane_id.get(pane.pane_id)
+             )
+ 
++        self.mail_store.follow_sessions_to_their_panes(
++            {
++                pane.session_identifier: pane.pane_id
++                for pane in panes
++                if pane.session_identifier
++            },
++            {pane.pane_id for pane in panes},
++        )
++
+     def _sessions_no_longer_backed_by_a_pane(
+         self,
+         pane_by_peer_name: dict[str, AgentPane],
+@@ -107,7 +119,7 @@
+                 already_attached.adopt_pane_details(pane)
+                 return
+         if notification_mailbox is None:
+-            notification_mailbox = PeerNotificationMailbox(pane.pane_id)
++            notification_mailbox = PeerNotificationMailbox(pane.pane_id, self.mail_store)
+         adopted_session = AttachedAgentSession(
+             peer_name, pane, self._metadata, self._daemon_base_url, notification_mailbox
+         )
+--- a/a2a_server/fleet/request_router.py
++++ b/a2a_server/fleet/request_router.py
+@@ -20,6 +20,10 @@
+     return json_response(status_code, task.to_json_serializable_dict())
+ 
+ 
++def _text_or_none(value) -> str | None:
++    return value if isinstance(value, str) and value else None
++
++
+ class FleetRequestRouter:
+     def __init__(self, registry: AttachedAgentRegistry) -> None:
+         self._registry = registry
+@@ -82,7 +86,14 @@
+         if not isinstance(content, str) or not content:
+             return json_response(400, {"error": "missing_content"})
+         return json_response(
+-            *session.accept_notification(PeerNotificationInput(claimed_sender, content))
++            *session.accept_notification(
++                PeerNotificationInput(
++                    claimed_sender,
++                    content,
++                    sender_pane_id=_text_or_none(body.get("senderPaneId")),
++                    sender_session_id=_text_or_none(body.get("senderSessionId")),
++                )
++            )
+         )
+ 
+     def read_notifications(self, peer_name: str) -> tuple[int, str, bytes]:
+--- a/a2a_server/fleet/session.py
++++ b/a2a_server/fleet/session.py
+@@ -39,6 +39,8 @@
+         self.harness = pane.harness
+         self.session_identifier = pane.session_identifier
+         self.working_directory = pane.working_directory
++        self.notification_mailbox.recipient_name = self.peer_name
++        self.notification_mailbox.recipient_session_id = pane.session_identifier
+ 
+     def start(self) -> None:
+         self.backend.start()
+@@ -54,6 +56,9 @@
+         if self.is_holding_an_unfinished_task():
+             self.coordinator.watch_active_task()
+         self.notification_delivery.flush_once()
++
++    def why_mail_waits(self) -> str:
++        return self.backend.why_it_takes_no_input()
+ 
+     def accept_notification(
+         self, notification_input: PeerNotificationInput
+--- a/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py
++++ b/a2a_server/tests/unit/test_active_task_completion_follows_the_reported_turn.py
+@@ -21,6 +21,15 @@
+     def send_input_text_when_idle(self, text: str) -> None:
+         return None
+ 
++    def send_input_text_during_a_turn(self, text: str) -> None:
++        pass
++
++    def takes_input_now(self, during_a_turn: bool) -> bool:
++        return False
++
++    def why_it_takes_no_input(self) -> str:
++        return ""
++
+     def observe(self) -> BackendObservation:
+         agent_is_busy = self._busy_states_to_replay[
+             min(self._next_index, len(self._busy_states_to_replay) - 1)
+--- a/a2a_server/tests/unit/test_waiting_mail.py
++++ b/a2a_server/tests/unit/test_waiting_mail.py
+@@ -0,0 +1,158 @@
++import json
++import os
++import time
++
++import pytest
++
++from a2a_server import claude_session
++from a2a_server.fleet import waiting_mail_reports
++from a2a_server.fleet.agent_metadata import FleetAgentMetadata
++from a2a_server.fleet.registry import AttachedAgentRegistry
++from a2a_server.fleet.waiting_mail_reports import WaitingMailReports
++from a2a_server.peer_mail_store import PeerMailStore
++from a2a_server.peer_notification_mailbox import PeerNotificationInput
++from a2a_server.terminal_multiplexers.port import AgentPane
++from a2a_server.terminal_multiplexers.rex.terminal_block import RexTerminalBlock
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
++
++
++def claude_block(rex_state):
++    owner = {"pid": 42}
++    return RexTerminalBlock(
++        "session",
++        "pane",
++        "jenny",
++        {"state": rex_state, "app": "claude-code", "owner": owner},
++        {"pid": 42},
++    )
++
++
++@pytest.fixture
++def claude_directory(tmp_path, monkeypatch):
++    monkeypatch.setattr(claude_session, "CLAUDE_DIRECTORY", tmp_path)
++    (tmp_path / "sessions").mkdir()
++    (tmp_path / "projects" / "project").mkdir(parents=True)
++    return tmp_path
++
++
++def record(claude_directory, **fields):
++    (claude_directory / "sessions" / "42.json").write_text(json.dumps(fields))
++
++
++@pytest.mark.parametrize(
++    ("rex_state", "claude_status", "expected"),
++    [
++        ("working", "shell", "done"),
++        ("working", "idle", "done"),
++        ("working", "busy", "working"),
++        ("working", None, "working"),
++        ("blocked", "idle", "blocked"),
++        ("done", "shell", "done"),
++    ],
++)
++def test_a_turn_is_over_whatever_runs_in_the_background(
++    claude_directory, rex_state, claude_status, expected
++):
++    if claude_status:
++        record(claude_directory, status=claude_status)
++    assert claude_block(rex_state).agent_status() == expected
++
++
++def test_a_supervised_session_is_found_by_its_workspace(claude_directory):
++    block = claude_block("working")
++    block.foreground_process["cwd"] = "/workspace"
++    session = {"cwd": "/workspace", "entrypoint": "cli", "status": "shell"}
++    path = claude_directory / "sessions" / "7.json"
++    path.write_text(json.dumps({**session, "pid": os.getpid(), "sessionId": "s7"}))
++    assert block.agent_status() == "done"
++    assert block.session_identifier() == "s7"
++
++
++def registry_over(store):
++    return AttachedAgentRegistry(
++        FleetAgentMetadata({}), "http://127.0.0.1:7000", mail_store=store
++    )
++
++
++def pane(pane_id, name, session_identifier):
++    return AgentPane(
++        FakeMultiplexer(), pane_id, name, "claude", "idle", None, session_identifier
++    )
++
++
++def attach(monkeypatch, store, jenny_status="idle", jenny_pane="p1"):
++    fleet = (
++        FakeAgentFleet()
++        .with_agent_pane(jenny_pane, tab_label="jenny", agent_status=jenny_status)
++        .with_agent_pane("p2", tab_label="sender")
++        .install_into(monkeypatch)
++    )
++    registry = registry_over(store)
++    registry.reconcile_against_the_live_fleet(
++        [pane(jenny_pane, "jenny", "s1"), pane("p2", "sender", "s2")]
++    )
++    return fleet, registry
++
++
++def submitted(fleet):
++    return fleet.invocations_matching(["pane", "submit"])
++
++
++def test_mail_outlives_the_daemon_and_follows_its_session(monkeypatch, tmp_path):
++    _, registry = attach(monkeypatch, PeerMailStore(tmp_path), "working")
++    jenny = registry.session_named("jenny")
++    jenny.accept_notification(PeerNotificationInput("Sender", "hello"))
++    jenny.observe_once()
++
++    fleet, registry = attach(monkeypatch, PeerMailStore(tmp_path), jenny_pane="p9")
++    registry.session_named("jenny").observe_once()
++    registry.session_named("jenny").observe_once()
++
++    assert submitted(fleet) == [["pane", "submit", "p9", "From Sender:\nhello"]]
++    assert PeerMailStore(tmp_path).every_notification() == []
++
++
++@pytest.mark.parametrize("arrived", [True, False])
++def test_a_delivery_cut_short_is_settled_by_the_transcript(
++    monkeypatch, tmp_path, claude_directory, arrived
++):
++    store = PeerMailStore(tmp_path / "mail")
++    fleet, registry = attach(monkeypatch, store)
++    jenny = registry.session_named("jenny")
++    _, sent = jenny.accept_notification(PeerNotificationInput("Sender", "one\n two"))
++    jenny.notification_mailbox.claim([sent["id"]])
++    store.change([sent["id"]], typing_began_at_epoch_seconds=time.time() - 60)
++    prompt = "From Sender:\none\n two" if arrived else "something else"
++    entry = {
++        "type": "user",
++        "timestamp": "2099-01-01T00:00:00Z",
++        "message": {"content": prompt},
++    }
++    transcript = claude_directory / "projects" / "project" / "s1.jsonl"
++    transcript.write_text(json.dumps(entry) + "\n")
++
++    jenny.observe_once()
++
++    assert len(submitted(fleet)) == (0 if arrived else 1)
++    assert store.every_notification() == []
++
++
++def test_a_sender_is_told_once_even_during_its_own_turn(monkeypatch):
++    monkeypatch.setattr(waiting_mail_reports, "SECONDS_BEFORE_A_SENDER_IS_TOLD", 0)
++    store = PeerMailStore()
++    fleet, registry = attach(monkeypatch, store, "working")
++    fleet.with_agent_status("p2", "working")
++    registry.session_named("jenny").accept_notification(
++        PeerNotificationInput("Sender", "hello", sender_pane_id="p2")
++    )
++    reports = WaitingMailReports(registry, store)
++
++    for _ in range(3):
++        reports.tell_senders()
++        for session in registry.every_session():
++            session.observe_once()
++
++    [[_, _, pane_id, text]] = submitted(fleet)
++    assert pane_id == "p2"
++    assert 'to jenny, 0 min, "hello": it is in a turn' in text
++    assert [mail.content for mail in store.every_notification()] == ["hello"]

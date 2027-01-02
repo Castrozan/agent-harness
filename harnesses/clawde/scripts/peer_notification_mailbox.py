@@ -1,7 +1,8 @@
 import dataclasses
-import threading
 import time
 import uuid
+
+from .peer_mail_store import PeerMailStore, PeerNotification
 
 MAXIMUM_UNREAD_NOTIFICATION_COUNT = 64
 MAXIMUM_NOTIFICATION_REQUEST_BYTES = 8192
@@ -11,82 +12,64 @@ MAXIMUM_NOTIFICATION_REQUEST_BYTES = 8192
 class PeerNotificationInput:
     claimed_sender: str
     content: str
-
-
-@dataclasses.dataclass(frozen=True)
-class PeerNotification:
-    identifier: str
-    recipient_pane_id: str
-    claimed_sender: str
-    content: str
-    created_at_epoch_seconds: float
-    delivery_state: str = "pending"
-
-    def to_json_serializable_dict(self) -> dict:
-        return {
-            "id": self.identifier,
-            "recipientPaneId": self.recipient_pane_id,
-            "claimedSender": self.claimed_sender,
-            "content": self.content,
-            "createdAt": self.created_at_epoch_seconds,
-            "deliveryState": self.delivery_state,
-        }
+    sender_pane_id: str | None = None
+    sender_session_id: str | None = None
+    reports_waiting_mail: bool = False
 
 
 class PeerNotificationMailbox:
-    def __init__(self, recipient_pane_id: str) -> None:
+    def __init__(self, recipient_pane_id: str, store: PeerMailStore) -> None:
         self._recipient_pane_id = recipient_pane_id
-        self._unread_notifications_by_identifier: dict[str, PeerNotification] = {}
-        self._lock = threading.Lock()
+        self._store = store
+        self.recipient_name: str | None = None
+        self.recipient_session_id: str | None = None
 
     def publish(
         self, notification_input: PeerNotificationInput
     ) -> PeerNotification | None:
-        with self._lock:
-            if (
-                len(self._unread_notifications_by_identifier)
-                >= MAXIMUM_UNREAD_NOTIFICATION_COUNT
-            ):
-                return None
-            notification = PeerNotification(
-                identifier=str(uuid.uuid4()),
-                recipient_pane_id=self._recipient_pane_id,
-                claimed_sender=notification_input.claimed_sender,
-                content=notification_input.content,
-                created_at_epoch_seconds=time.time(),
-            )
-            self._unread_notifications_by_identifier[notification.identifier] = (
-                notification
-            )
+        notification = PeerNotification(
+            identifier=str(uuid.uuid4()),
+            recipient_pane_id=self._recipient_pane_id,
+            claimed_sender=notification_input.claimed_sender,
+            content=notification_input.content,
+            created_at_epoch_seconds=time.time(),
+            recipient_name=self.recipient_name,
+            recipient_session_id=self.recipient_session_id,
+            sender_pane_id=notification_input.sender_pane_id,
+            sender_session_id=notification_input.sender_session_id,
+            reports_waiting_mail=notification_input.reports_waiting_mail,
+        )
+        if self._store.add_unless_full(notification, MAXIMUM_UNREAD_NOTIFICATION_COUNT):
             return notification
+        return None
 
     def read(self) -> list[PeerNotification]:
-        with self._lock:
-            return list(self._unread_notifications_by_identifier.values())
+        return self._store.addressed_to(self._recipient_pane_id)
 
     def acknowledge(self, notification_identifier: str) -> None:
-        with self._lock:
-            self._unread_notifications_by_identifier.pop(notification_identifier, None)
+        if any(
+            notification.identifier == notification_identifier
+            for notification in self.read()
+        ):
+            self._store.remove(notification_identifier)
 
     def claim(self, identifiers: list[str]) -> bool:
-        with self._lock:
-            if not all(self._is_pending(identifier) for identifier in identifiers):
-                return False
-            self._set_delivery_state(identifiers, "uncertain")
-            return True
+        return self._store.change(
+            identifiers,
+            from_state="pending",
+            delivery_state="uncertain",
+            typing_began_at_epoch_seconds=time.time(),
+        )
 
-    def defer(self, identifiers: list[str]) -> None:
-        with self._lock:
-            self._set_delivery_state(identifiers, "pending")
+    def defer(self, notifications: list[PeerNotification]) -> None:
+        for notification in notifications:
+            self._store.change(
+                [notification.identifier],
+                delivery_state="pending",
+                typing_began_at_epoch_seconds=notification.typing_began_at_epoch_seconds,
+            )
 
-    def _is_pending(self, identifier: str) -> bool:
-        notification = self._unread_notifications_by_identifier.get(identifier)
-        return notification is not None and notification.delivery_state == "pending"
-
-    def _set_delivery_state(self, identifiers: list[str], state: str) -> None:
-        for identifier in identifiers:
-            notification = self._unread_notifications_by_identifier.get(identifier)
-            if notification is not None:
-                self._unread_notifications_by_identifier[identifier] = (
-                    dataclasses.replace(notification, delivery_state=state)
-                )
+    def return_what_never_arrived(self, identifier: str) -> None:
+        self._store.change(
+            [identifier], from_state="uncertain", delivery_state="pending"
+        )

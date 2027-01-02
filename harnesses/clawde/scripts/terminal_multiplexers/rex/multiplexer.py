@@ -1,5 +1,7 @@
 import re
+import time
 
+from ... import claude_session
 from ..port import (
     AgentPane,
     PaneAgentState,
@@ -14,6 +16,7 @@ from .terminal_block import RexTerminalBlock
 
 PROGRAM_STATES_THAT_CONFIRM_A_DELIVERED_PROMPT = frozenset({"working", "blocked"})
 PROMPT_DELIVERY_OBSERVATION_SECONDS = 2.0
+SECONDS_BETWEEN_LOOKS_FOR_A_TAKEN_PROMPT = 0.05
 IMMEDIATE_SUBMIT_KEYS = {"claude": "ctrl+enter"}
 CAPTURE_TAIL_BYTE_BUDGET = 65536
 CURSOR_FORWARD_SEQUENCE_PATTERN = re.compile(r"\x1b\[(\d*)C")
@@ -58,7 +61,9 @@ class RexMultiplexer(TerminalMultiplexer):
         if block is None:
             return None
         return PaneAgentState(
-            harness=block.harness(), agent_status=block.agent_status()
+            harness=block.harness(),
+            agent_status=block.agent_status(),
+            turn_ended_at_epoch_seconds=block.turn_ended_at_epoch_seconds(),
         )
 
     def capture_recent_text(self, pane_id: str, line_count: int) -> str:
@@ -92,17 +97,32 @@ class RexMultiplexer(TerminalMultiplexer):
         self.press_submit(pane_id)
 
     def press_submit(self, pane_id: str) -> None:
-        submit_key = IMMEDIATE_SUBMIT_KEYS.get(
-            self._block_or_raise(pane_id).harness(), "enter"
-        )
+        block = self._block_or_raise(pane_id)
+        submit_key = IMMEDIATE_SUBMIT_KEYS.get(block.harness(), "enter")
+        record_before = block.claude_session_record()
         if command.run_rex_command(["send-key", "-b", pane_id, submit_key]).returncode:
             raise PromptUnconfirmed("rex_enter_failed")
-        if not self._blocks.wait_for_program_state(
-            pane_id,
-            PROGRAM_STATES_THAT_CONFIRM_A_DELIVERED_PROMPT,
-            PROMPT_DELIVERY_OBSERVATION_SECONDS,
-        ):
+        if claude_session.turn_is_over(record_before):
+            prompt_was_taken = self._claude_takes_a_prompt(block, record_before)
+        else:
+            prompt_was_taken = self._blocks.wait_for_program_state(
+                pane_id,
+                PROGRAM_STATES_THAT_CONFIRM_A_DELIVERED_PROMPT,
+                PROMPT_DELIVERY_OBSERVATION_SECONDS,
+            )
+        if not prompt_was_taken:
             raise PromptUnconfirmed("agent_prompt_stalled")
+
+    @staticmethod
+    def _claude_takes_a_prompt(block: RexTerminalBlock, record_before: dict) -> bool:
+        deadline = time.monotonic() + PROMPT_DELIVERY_OBSERVATION_SECONDS
+        while time.monotonic() < deadline:
+            if claude_session.a_prompt_was_taken_since(
+                record_before, block.claude_session_record()
+            ):
+                return True
+            time.sleep(SECONDS_BETWEEN_LOOKS_FOR_A_TAKEN_PROMPT)
+        return False
 
     def _block_or_raise(self, pane_id: str) -> RexTerminalBlock:
         block = self._blocks.block(pane_id)
