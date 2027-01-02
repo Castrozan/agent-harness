@@ -7,6 +7,7 @@ pkgs.applyPatches {
     ./patches/a2a-remote-webhook-peers.patch
     ./patches/a2a-terminal-multiplexer-port.patch
     ./patches/a2a-typing-deadline.patch
+    ./patches/a2a-mid-turn-screen-reads.patch
   ];
   postPatch = ''
     cp ${../scripts/peer_notification_mailbox.py} a2a_server/peer_notification_mailbox.py

@@ -1,0 +1,82 @@
+--- a/a2a_server/active_task_coordinator.py
++++ b/a2a_server/active_task_coordinator.py
+@@ -72,6 +72,13 @@
+             return
+         self._apply_observation_to_delivered_tasks(self._agent_backend.observe())
+ 
++    def watch_active_task(self) -> None:
++        if not self._delivered_unfinished_task_ids():
++            return
++        self._apply_observation_to_delivered_tasks(
++            self._agent_backend.observe_sparingly()
++        )
++
+     def fail_active_task_because_the_target_vanished(self) -> None:
+         for task_id in self._forget_delivered_tasks(
+             self._delivered_unfinished_task_ids()
+--- a/a2a_server/backends/base.py
++++ b/a2a_server/backends/base.py
+@@ -34,6 +34,9 @@
+     @abc.abstractmethod
+     def observe(self) -> BackendObservation: ...
+ 
++    def observe_sparingly(self) -> BackendObservation:
++        return self.observe()
++
+     @abc.abstractmethod
+     def cancel_gracefully(self) -> None: ...
+ 
+--- a/a2a_server/fleet/session.py
++++ b/a2a_server/fleet/session.py
+@@ -52,7 +52,7 @@
+ 
+     def observe_once(self) -> None:
+         if self.is_holding_an_unfinished_task():
+-            self.coordinator.observe_once_and_apply_to_active_task()
++            self.coordinator.watch_active_task()
+         self.notification_delivery.flush_once()
+ 
+     def accept_notification(
+--- a/a2a_server/tests/unit/test_attached_backend_observe.py
++++ b/a2a_server/tests/unit/test_attached_backend_observe.py
+@@ -1,5 +1,6 @@
+ import re
+ 
++from a2a_server.backends import attached_agent_backend
+ from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
+ from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
+ 
+@@ -93,3 +94,33 @@
+         fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
+         fleet.panes[0].pop("agent_status")
+         assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
++
++
++class TestObserveSparinglyReadsABusyScreenLessOften:
++    def screen_reads_of(self, fleet, monkeypatch) -> int:
++        backend = attached_backend(fleet, monkeypatch)
++        reads_before = len(fleet.invocations_matching(["pane", "read"]))
++        assert backend.observe_sparingly().is_alive is True
++        return len(fleet.invocations_matching(["pane", "read"])) - reads_before
++
++    def test_a_working_agent_is_busy_without_another_read(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="working"
++        )
++        assert self.screen_reads_of(fleet, monkeypatch) == 0
++        assert attached_backend(fleet, monkeypatch).observe_sparingly().agent_is_busy
++
++    def test_a_working_agent_is_read_again_once_the_last_read_is_old(self, monkeypatch):
++        monkeypatch.setattr(
++            attached_agent_backend, "SECONDS_BETWEEN_SCREEN_READS_DURING_A_TURN", 0.0
++        )
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="working"
++        )
++        assert self.screen_reads_of(fleet, monkeypatch) == 1
++
++    def test_an_agent_whose_turn_ended_is_read_at_once(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="idle"
++        )
++        assert self.screen_reads_of(fleet, monkeypatch) == 1

@@ -7,6 +7,7 @@ from .base import AgentBackend, BackendObservation
 from .meaningful_line_tracking import MeaningfulLineTracker
 
 PANE_CAPTURE_LINE_COUNT = 200
+SECONDS_BETWEEN_SCREEN_READS_DURING_A_TURN = 10.0
 AGENT_STATUSES_THAT_MEAN_THE_TURN_IS_STILL_RUNNING = frozenset({"working", "blocked"})
 AGENT_STATUSES_THAT_MEAN_THE_TURN_HAS_ENDED = frozenset({"idle", "done"})
 
@@ -31,6 +32,7 @@ class AttachedAgentBackend(AgentBackend):
         self._prompt_adapter = PromptAdapter(multiplexer, pane_id)
         self._meaningful_line_tracker = MeaningfulLineTracker(meaningful_line_pattern)
         self._last_activity_at_epoch_seconds = time.time()
+        self._read_the_screen_at_monotonic_seconds = float("-inf")
 
     def start(self) -> None:
         self._meaningful_line_tracker.adopt_capture_as_baseline(
@@ -69,6 +71,21 @@ class AttachedAgentBackend(AgentBackend):
             ),
         )
 
+    def observe_sparingly(self) -> BackendObservation:
+        agent_state = self._multiplexer.read_agent_state(self._pane_id)
+        if (
+            agent_state is None
+            or not agent_status_means_the_agent_is_busy(agent_state.agent_status)
+            or not self._read_the_screen_recently()
+        ):
+            return self.observe()
+        return BackendObservation(
+            raw_output_since_last_call="",
+            is_alive=agent_state.harness is not None,
+            last_activity_at_epoch_seconds=self._last_activity_at_epoch_seconds,
+            agent_is_busy=True,
+        )
+
     def cancel_gracefully(self) -> None:
         self._multiplexer.send_interrupt(self._pane_id)
 
@@ -82,7 +99,14 @@ class AttachedAgentBackend(AgentBackend):
         submit(*submission)
         self._last_activity_at_epoch_seconds = time.time()
 
+    def _read_the_screen_recently(self) -> bool:
+        return (
+            time.monotonic() - self._read_the_screen_at_monotonic_seconds
+            < SECONDS_BETWEEN_SCREEN_READS_DURING_A_TURN
+        )
+
     def _capture_agent_pane_text(self) -> str:
+        self._read_the_screen_at_monotonic_seconds = time.monotonic()
         return self._multiplexer.capture_recent_text(
             self._pane_id, PANE_CAPTURE_LINE_COUNT
         )
