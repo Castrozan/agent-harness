@@ -1,4 +1,4 @@
-import type { EngineInterface, Register, SessionMessage } from 'claude-code'
+import type { EngineInterface, Register, SessionCompactInput, SessionMessage } from 'claude-code'
 
 export const COMPACTION_BRIEF = [
   'Above every other rule: never repeat anything the user asked to forget, not even inside a verbatim quote of their message. Write [forgotten] in its place.',
@@ -18,6 +18,23 @@ export const COMPACTION_BRIEF = [
 
 const LOOKUP_TIMEOUT_MILLISECONDS = 5_000
 const LONGEST_FAILURE_CHARACTERS = 500
+
+const lastMessageSummarizedAhead = new Map<string, string>()
+
+function withBrief(compaction: SessionCompactInput): SessionCompactInput {
+  return {
+    ...compaction,
+    instructions: compaction.instructions
+      ? `${compaction.instructions}\n\n${COMPACTION_BRIEF}`
+      : COMPACTION_BRIEF,
+  }
+}
+
+function takeSummaryMadeAhead({ trigger, agentId = '', messages }: SessionCompactInput): boolean {
+  const last = lastMessageSummarizedAhead.get(agentId)
+  lastMessageSummarizedAhead.delete(agentId)
+  return trigger === 'auto' && last !== undefined && messages.some(({ handle }) => handle === last)
+}
 
 async function agreedProposals($: EngineInterface): Promise<string> {
   const { transcriptPath } = await $.session.info()
@@ -40,13 +57,14 @@ function afterSummary(messages: readonly SessionMessage[], text: string): Sessio
 
 export const register: Register = (on) => {
   on('session.compact', async ($, compaction, next) => {
-    const compacted = await next({
-      ...compaction,
-      instructions: compaction.instructions
-        ? `${compaction.instructions}\n\n${COMPACTION_BRIEF}`
-        : COMPACTION_BRIEF,
-    })
-    if (compacted.skip !== undefined || compaction.agentId || compaction.trigger === 'precompute') return compacted
+    const compacted = await next(takeSummaryMadeAhead(compaction) ? compaction : withBrief(compaction))
+    if (compacted.skip !== undefined) return compacted
+    if (compaction.trigger === 'precompute') {
+      const last = compaction.messages.at(-1)?.handle
+      if (last) lastMessageSummarizedAhead.set(compaction.agentId ?? '', last)
+      return compacted
+    }
+    if (compaction.agentId) return compacted
     const proposals = await agreedProposals($).catch((failure) => `Agreed proposals were not restored: ${failure}`)
     return proposals ? { ...compacted, messages: afterSummary(compacted.messages, proposals) } : compacted
   })
