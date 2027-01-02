@@ -19,10 +19,14 @@ MONITOR_FOLLOWS_MOVED_FOLDERS = sys.platform == "darwin"
 
 
 def watched_dirty_entries(
-    working_trees: list[str], asks_twice: bool = False
+    working_trees: list[str],
+    asks_twice: bool = False,
+    starts_monitors: bool = True,
 ) -> dict[str, list[str] | None]:
     remembered = {tree: _read_observation(tree) for tree in working_trees}
-    changes = WorkingTreeChanges(working_trees, remembered, asks_twice=asks_twice)
+    changes = WorkingTreeChanges(
+        working_trees, remembered, starts_monitors, asks_twice
+    )
     kept = {}
     questions = {}
     for tree in working_trees:
