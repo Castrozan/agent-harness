@@ -4,7 +4,7 @@ import json
 import threading
 from contextlib import contextmanager
 
-from . import rex_block
+from . import claude_turn, rex_block
 
 RESTING_PROGRAM_STATES = frozenset({"idle", "done", "error"})
 WORKING_PROGRAM_STATES = frozenset({"working"})
@@ -83,7 +83,20 @@ def _session_events_within(block_identifier: str, deadline_seconds: float):
         event_stream.wait()
 
 
+def _claude_process_in(block_identifier: str) -> int | None:
+    return claude_turn.process_of_claude(
+        rex_block.program_status_records(block_identifier)
+    )
+
+
 def wait_until_program_rests(block_identifier: str, deadline_seconds: float) -> bool:
+    claude_process = _claude_process_in(block_identifier)
+    if claude_process:
+        return claude_turn.wait_until_turn_is(
+            over=True,
+            process_identifier=claude_process,
+            deadline_seconds=deadline_seconds,
+        )
     with _session_events_within(block_identifier, deadline_seconds) as event_lines:
         current_state = root_program_state(
             rex_block.program_status_records(block_identifier)
@@ -98,6 +111,14 @@ def wait_until_program_rests(block_identifier: str, deadline_seconds: float) -> 
 def submit_text_and_wait_until_program_works(
     block_identifier: str, text: str, deadline_seconds: float
 ) -> bool:
+    claude_process = _claude_process_in(block_identifier)
+    if claude_process:
+        rex_block.submit_text(block_identifier, text)
+        return claude_turn.wait_until_turn_is(
+            over=False,
+            process_identifier=claude_process,
+            deadline_seconds=deadline_seconds,
+        )
     with _session_events_within(block_identifier, deadline_seconds) as event_lines:
         rex_block.submit_text(block_identifier, text)
         return _state_verdict_from_stream(
