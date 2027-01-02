@@ -7,7 +7,7 @@ from datetime import datetime
 from itertools import batched
 from pathlib import Path
 
-TRANSCRIPTS_PER_SEARCH = 1000
+TRANSCRIPTS_PER_SEARCH = 3000
 SEARCH_THREADS = 4
 
 
