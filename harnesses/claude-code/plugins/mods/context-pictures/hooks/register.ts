@@ -5,6 +5,7 @@ const PICTURE_SERVICE_COMMAND = '@pictureService@'
 const MESSAGES_PATH = /\/v1\/messages(\?|$)/
 const PICTURE_TIMEOUT_MILLISECONDS = 10_000
 const SERVICE_START_TIMEOUT_MILLISECONDS = 10_000
+const MAXIMUM_PART_CHARACTERS = 4_000_000
 const REJECTED_REQUEST_STATUSES = [400, 413]
 
 let socketPath: string | undefined
@@ -53,17 +54,40 @@ async function readPicturedBody(
   return partPaths ? fetchParts($, partPaths.split(' ')) : response.text
 }
 
+const endsInsideCharacter = (text: string, end: number): boolean =>
+  /[\ud800-\udbff]/.test(text.charAt(end - 1))
+
+function splitBody(body: string): string[] {
+  const parts: string[] = []
+  let start = 0
+  while (start < body.length) {
+    const end = start + MAXIMUM_PART_CHARACTERS
+    const safeEnd = endsInsideCharacter(body, end) ? end - 1 : end
+    parts.push(body.slice(start, safeEnd))
+    start = safeEnd
+  }
+  return parts
+}
+
+async function sendBody($: EngineInterface, body: string): Promise<HttpResponse> {
+  const post = (path: string, content: string, headers?: Record<string, string>) =>
+    $.http.fetch(`http://context-pictures${path}`, {
+      method: 'POST',
+      body: content,
+      headers,
+      socketPath,
+      timeoutMs: PICTURE_TIMEOUT_MILLISECONDS,
+    })
+  if (body.length <= MAXIMUM_PART_CHARACTERS) return post('/', body)
+  const parts = await Promise.all(splitBody(body).map((part) => post('/parts', part)))
+  return post('/', '', { 'x-part-paths': parts.map(({ text }) => text).join(' ') })
+}
+
 async function pictureBody($: EngineInterface, body: string): Promise<string | undefined> {
   if (!socketPath) await startPictureService($)
   if (!socketPath) return undefined
   try {
-    const response = await $.http.fetch('http://context-pictures/', {
-      method: 'POST',
-      body,
-      socketPath,
-      timeoutMs: PICTURE_TIMEOUT_MILLISECONDS,
-    })
-    return await readPicturedBody($, response)
+    return await readPicturedBody($, await sendBody($, body))
   } catch {
     socketPath = undefined
     void startPictureService($)

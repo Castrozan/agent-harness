@@ -74,25 +74,38 @@ function escapeNonAscii(json: string): string {
   )
 }
 
+function holdPart(part: string): string {
+  const partPath = `/parts/${randomUUID()}`
+  waitingParts.set(partPath, part)
+  setTimeout(() => waitingParts.delete(partPath), PART_LIFETIME_MILLISECONDS)
+  return partPath
+}
+
+function takePart(partPath: string): string | undefined {
+  const part = waitingParts.get(partPath)
+  waitingParts.delete(partPath)
+  return part
+}
+
+async function readRequestBody(request: Request): Promise<Uint8Array | undefined> {
+  const partPaths = request.headers.get('x-part-paths')
+  if (!partPaths) return request.bytes()
+  const parts = partPaths.split(' ').map(takePart)
+  return parts.includes(undefined) ? undefined : new TextEncoder().encode(parts.join(''))
+}
+
 function answerWithPictures(body: string): Response {
   if (Buffer.byteLength(body) <= MAXIMUM_ANSWER_BYTES) return new Response(body)
   const singleByteBody = escapeNonAscii(body)
-  const answerPath = `/parts/${randomUUID()}`
   const partPaths: string[] = []
   for (let start = 0; start < singleByteBody.length; start += MAXIMUM_ANSWER_BYTES) {
-    const partPath = `${answerPath}/${partPaths.length}`
-    waitingParts.set(partPath, singleByteBody.slice(start, start + MAXIMUM_ANSWER_BYTES))
-    partPaths.push(partPath)
+    partPaths.push(holdPart(singleByteBody.slice(start, start + MAXIMUM_ANSWER_BYTES)))
   }
-  setTimeout(() => {
-    for (const partPath of partPaths) waitingParts.delete(partPath)
-  }, PART_LIFETIME_MILLISECONDS)
   return new Response(null, { headers: { 'x-part-paths': partPaths.join(' ') } })
 }
 
 function answerWithPart(partPath: string): Response {
-  const part = waitingParts.get(partPath)
-  waitingParts.delete(partPath)
+  const part = takePart(partPath)
   return new Response(part ?? null, { status: part === undefined ? 404 : 200 })
 }
 
@@ -129,7 +142,8 @@ function rememberSent(conversation: Conversation, sent: Conversation): void {
 
 async function pictureRequest(request: Request): Promise<Response> {
   const startedAt = performance.now()
-  const body = await request.bytes()
+  const body = await readRequestBody(request)
+  if (!body) return new Response(null, { status: 404 })
   const conversation = JSON.parse(new TextDecoder().decode(body))
   const { model, thread, tools, messages } = conversation
   const elapsed = () => Math.round(performance.now() - startedAt)
@@ -193,12 +207,13 @@ async function serve(): Promise<void> {
   Bun.serve({
     unix: socketPath,
     maxRequestBodySize: 64_000_000,
-    fetch(request) {
+    async fetch(request) {
       clearTimeout(idleExit)
       idleExit = setTimeout(() => process.exit(0), IDLE_EXIT_MILLISECONDS)
       const { pathname } = new URL(request.url)
       if (pathname.startsWith('/parts/')) return answerWithPart(pathname)
       if (request.method !== 'POST') return new Response(null, { status: 204 })
+      if (pathname === '/parts') return new Response(holdPart(await request.text()))
       return pathname === '/rejected'
         ? recordRejection(request)
         : pictureRequest(request)
