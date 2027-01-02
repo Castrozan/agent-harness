@@ -39,14 +39,18 @@
      def accept_notification(
 --- a/a2a_server/tests/unit/test_attached_backend_observe.py
 +++ b/a2a_server/tests/unit/test_attached_backend_observe.py
-@@ -1,5 +1,6 @@
+@@ -1,6 +1,10 @@
  import re
  
++import pytest
++
 +from a2a_server.backends import attached_agent_backend
  from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
++from a2a_server.backends.base import AgentBusyError
  from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
  
-@@ -93,3 +94,33 @@
+ 
+@@ -93,3 +97,45 @@
          fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
          fleet.panes[0].pop("agent_status")
          assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
@@ -80,3 +84,15 @@
 +            "w1:p9", tab_label="jenny", agent_status="idle"
 +        )
 +        assert self.screen_reads_of(fleet, monkeypatch) == 1
++
++
++class TestAWaitingNotificationLeavesABusyScreenAlone:
++    def test_a_working_agent_is_refused_without_a_screen_read(self, monkeypatch):
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="working"
++        )
++        backend = attached_backend(fleet, monkeypatch)
++        reads_before = len(fleet.invocations_matching(["pane", "read"]))
++        with pytest.raises(AgentBusyError):
++            backend.send_input_text_when_idle("hello")
++        assert len(fleet.invocations_matching(["pane", "read"])) == reads_before

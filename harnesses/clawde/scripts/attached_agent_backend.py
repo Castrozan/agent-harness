@@ -3,7 +3,7 @@ import time
 
 from ..prompt_adapter import PromptAdapter
 from ..terminal_multiplexers.port import TerminalMultiplexer
-from .base import AgentBackend, BackendObservation
+from .base import AgentBackend, AgentBusyError, BackendObservation
 from .meaningful_line_tracking import MeaningfulLineTracker
 
 PANE_CAPTURE_LINE_COUNT = 200
@@ -45,6 +45,13 @@ class AttachedAgentBackend(AgentBackend):
         )
 
     def send_input_text_when_idle(self, text: str) -> None:
+        agent_state = self._multiplexer.read_agent_state(self._pane_id)
+        if (
+            agent_state is None
+            or agent_status_means_the_agent_is_busy(agent_state.agent_status)
+            is not False
+        ):
+            raise AgentBusyError("target_busy")
         self._submit_from_a_fresh_baseline(self._prompt_adapter.submit_when_idle, text)
 
     def observe(self) -> BackendObservation:
