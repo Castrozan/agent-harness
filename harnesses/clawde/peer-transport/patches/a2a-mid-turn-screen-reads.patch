@@ -46,11 +46,11 @@
 +
 +from a2a_server.backends import attached_agent_backend
  from a2a_server.backends.attached_agent_backend import AttachedAgentBackend
-+from a2a_server.backends.base import AgentBusyError
++from a2a_server.backends.base import AgentBusyError, PromptNotSubmitted
  from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
  
  
-@@ -93,3 +97,45 @@
+@@ -93,3 +97,83 @@
          fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
          fleet.panes[0].pop("agent_status")
          assert attached_backend(fleet, monkeypatch).observe().agent_is_busy is None
@@ -96,3 +96,41 @@
 +        with pytest.raises(AgentBusyError):
 +            backend.send_input_text_when_idle("hello")
 +        assert len(fleet.invocations_matching(["pane", "read"])) == reads_before
++
++
++class TestAnOccupiedInputLineIsNotReadEverySecond:
++    def fleet_with_a_draft(self, monkeypatch) -> tuple[FakeAgentFleet, AttachedAgentBackend]:
++        fleet = FakeAgentFleet().with_agent_pane(
++            "w1:p9", tab_label="jenny", agent_status="idle"
++        )
++        monkeypatch.setattr(
++            FakeMultiplexer,
++            "capture_visible_styled_screen",
++            lambda self, pane_id: "\n❯ a draft of the human\n\n",
++        )
++        return fleet, attached_backend(fleet, monkeypatch)
++
++    def screen_reads_of_two_tries(self, fleet, backend) -> list[int]:
++        reads = []
++        for _ in range(2):
++            reads_before = len(fleet.invocations_matching(["pane", "read"]))
++            with pytest.raises((AgentBusyError, PromptNotSubmitted)):
++                backend.send_input_text_when_idle("hello")
++            reads.append(
++                len(fleet.invocations_matching(["pane", "read"])) - reads_before
++            )
++        return reads
++
++    def test_the_next_try_leaves_the_screen_alone(self, monkeypatch):
++        fleet, backend = self.fleet_with_a_draft(monkeypatch)
++        assert self.screen_reads_of_two_tries(fleet, backend) == [1, 0]
++
++    def test_a_try_after_the_wait_reads_it_again(self, monkeypatch):
++        monkeypatch.setattr(
++            attached_agent_backend,
++            "SECONDS_BETWEEN_TRIES_AT_AN_OCCUPIED_INPUT_LINE",
++            0.0,
++        )
++        fleet, backend = self.fleet_with_a_draft(monkeypatch)
++        assert self.screen_reads_of_two_tries(fleet, backend) == [1, 1]
++        assert fleet.invocations_matching(["pane", "submit"]) == []
