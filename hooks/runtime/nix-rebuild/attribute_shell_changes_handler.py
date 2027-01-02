@@ -18,10 +18,12 @@ from working_trees_now import WorkingTreesNow
 
 def handle(hook_input: dict) -> HandlerResult | None:
     window = window_of(hook_input)
-    if window is None:
-        return None
+    session_id = hook_input.get("session_id", "")
     now = WorkingTreesNow()
-    notices = [_settle(window, hook_input, now), _settle_finished(window, now)]
+    notices = [
+        _settle(window, hook_input, now) if window else "",
+        _settle_finished(session_id, now),
+    ]
     notice = " ".join(filter(None, notices))
     return HandlerResult(additional_context=notice) if notice else None
 
@@ -36,6 +38,6 @@ def _settle(window: ShellWindow, hook_input: dict, now: WorkingTreesNow) -> str:
     return settle_changes_left_to(window, now)
 
 
-def _settle_finished(window: ShellWindow, now: WorkingTreesNow) -> str:
-    own_windows = open_windows(window.session_id) if window.session_id else []
+def _settle_finished(session_id: str, now: WorkingTreesNow) -> str:
+    own_windows = open_windows(session_id) if session_id else []
     return settle_ended_commands(list(filter(has_written_its_exit, own_windows)), now)
