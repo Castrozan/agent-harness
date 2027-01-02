@@ -34,7 +34,9 @@ def handle(hook_input):
     execution_context_label = EXECUTION_CONTEXT_LABEL_BY_CONTEXT.get(
         (tool_name, runs_in_background), MONITOR_TOOL_NAME
     )
-    return _delay_wait_result(tool_input, command_string, execution_context_label)
+    return _delay_wait_result(
+        tool_input, command_string, execution_context_label, tool_name
+    )
 
 
 def _command_with_a_delay_marker(tool_input):
@@ -63,7 +65,28 @@ def _without_the_leading_sleep(tool_input, command_string):
     )
 
 
-def _delay_wait_result(tool_input, command_string, execution_context_label):
+def _without_endless_follows(tool_input, command_string, tool_name):
+    if tool_name == MONITOR_TOOL_NAME or "tail " not in command_string:
+        return None
+    from endless_follow_correction import command_without_endless_follows
+
+    corrected_command = command_without_endless_follows(command_string)
+    if corrected_command == command_string:
+        return None
+    return HandlerResult(
+        decision="allow",
+        updated_input={**tool_input, "command": corrected_command},
+        additional_context=(
+            "Nothing would have ended that `tail -f`, so it was run without the "
+            "follow option and read only what the file holds now. To wait for a "
+            "line, run `wait-for-event file PATH --match REGEX` in the background."
+        ),
+    )
+
+
+def _delay_wait_result(
+    tool_input, command_string, execution_context_label, tool_name=BASH_TOOL_NAME
+):
     from background_wait_shape_classifier import (
         build_delay_wait_deny_reason,
         delay_wait_in,
@@ -71,7 +94,7 @@ def _delay_wait_result(tool_input, command_string, execution_context_label):
 
     delay_wait = delay_wait_in(command_string)
     if delay_wait is None:
-        return None
+        return _without_endless_follows(tool_input, command_string, tool_name)
     if delay_wait.target_name == "background-task-output":
         corrected = _without_the_leading_sleep(tool_input, command_string)
         if corrected:

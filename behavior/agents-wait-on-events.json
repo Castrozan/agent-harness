@@ -1,0 +1,1 @@
+{"does":"Agents wait only on real events, never on a sleep, a polling loop or a followed file, however brief, because such commands hang, stay running in the background and slow the work. Short sleeps are refused on purpose.","paths":["hooks/runtime/pre-tool-use/background-bash-anti-pattern-validator"]}
