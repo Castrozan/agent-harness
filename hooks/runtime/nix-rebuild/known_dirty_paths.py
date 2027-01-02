@@ -47,7 +47,7 @@ def forget_paths(paths: list[str]) -> None:
 
 
 def _registry_path() -> str:
-    return os.path.join(hook_state_directory(), "known-dirty-dotfiles.json")
+    return os.path.join(hook_state_directory(), "known-dirty-paths.json")
 
 
 def _replace(registry_path: str, author_by_path: dict[str, str]) -> None:

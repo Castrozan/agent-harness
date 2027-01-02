@@ -21,11 +21,11 @@ PRE_TOOL_USE_HANDLERS = [
         handler_module_name="unjudged_command_contract_handler", tool_matcher=None
     ),
     HookHandler(
-        handler_module_name="uncommitted_dotfiles_write_gate_handler",
+        handler_module_name="uncommitted_work_gate_handler",
         tool_matcher=None,
     ),
     HookHandler(
-        handler_module_name="mark_clean_dotfiles_before_edit_handler",
+        handler_module_name="mark_clean_before_edit_handler",
         tool_matcher="Write|Edit",
     ),
     HookHandler(

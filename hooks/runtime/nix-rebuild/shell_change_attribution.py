@@ -1,90 +1,67 @@
 from __future__ import annotations
 
 import os
+from collections import namedtuple
 
-from dotfiles_write_ledger import append_dotfiles_write
 from known_dirty_paths import NOBODY, known_dirty_paths
-from nix_file_location import enclosing_dotfiles_repository
-from shell_command_windows import author_of_change, open_windows
-from shell_simple_commands import simple_commands_in
+from named_repositories import main_checkout_trees
+from shell_command_windows import (
+    NAMES_THE_PATH,
+    ShellWindow,
+    claim_of,
+    may_settle,
+    open_windows,
+)
+from worked_repository import is_busy_with_an_operation
 from working_tree_changes import (
     WorkingTreeChanges,
     read_observations,
     write_observations,
 )
-from working_tree_dirt import dirty_paths_in, is_working_tree, with_submodules
+from working_tree_dirt import DirtyPath, dirty_paths_by_tree, is_working_tree
 
-MAIN_CHECKOUT = "~/.dotfiles"
 OBSERVATIONS_NAME = "attributed-working-trees"
 
+ShellChange = namedtuple("ShellChange", "working_tree path claim is_new was_dirty")
 
-def record_changes_made_by(session_id: str, hook_input: dict) -> list[str]:
-    monitored_trees = _main_checkout_trees()
-    other_trees = _other_trees_named_by(hook_input, monitored_trees)
-    newly_attributed = []
+
+def changes_left_to(window: ShellWindow) -> list[ShellChange]:
+    return _changes_in_the_main_checkout(window) + _changes_elsewhere(window)
+
+
+def _changes_in_the_main_checkout(window: ShellWindow) -> list[ShellChange]:
+    found = []
     with known_dirty_paths() as author_by_path:
-        remembered = read_observations(OBSERVATIONS_NAME)
-        changes = WorkingTreeChanges(monitored_trees, remembered)
-        working_trees = changes.changed_trees + other_trees
-        dirty_paths = dirty_paths_in(working_trees)
-        _forget_clean_paths(author_by_path, working_trees, dirty_paths)
+        changes = WorkingTreeChanges(
+            main_checkout_trees(), read_observations(OBSERVATIONS_NAME)
+        )
+        dirty_by_tree = dirty_paths_by_tree(changes.changed_trees)
+        _forget_clean_paths(author_by_path, dirty_by_tree)
         windows = open_windows()
-        for path, changed_at in dirty_paths:
-            if path in author_by_path:
-                continue
-            author = author_of_change(changed_at, windows)
-            if author is None:
-                author_by_path[path] = NOBODY
-            elif author == session_id:
-                author_by_path[path] = session_id
-                append_dotfiles_write(session_id, path)
-                newly_attributed.append(path)
+        for working_tree, dirty_paths in dirty_by_tree.items():
+            for dirty in dirty_paths:
+                if dirty.path in author_by_path:
+                    continue
+                if may_settle(window, dirty, working_tree, windows):
+                    author_by_path[dirty.path] = window.session_id
+                    found.append(_change_by(window, dirty, working_tree, False))
+                elif any(other.opened_at <= dirty.changed_at for other in windows):
+                    changes.observations.pop(working_tree, None)
+                else:
+                    author_by_path[dirty.path] = NOBODY
     write_observations(OBSERVATIONS_NAME, changes.observations)
-    return newly_attributed
+    return found
 
 
 def _forget_clean_paths(
-    author_by_path: dict, working_trees: list[str], dirty_paths: list
+    author_by_path: dict, dirty_by_tree: dict[str, list[DirtyPath]]
 ) -> None:
-    still_dirty = {dirty.path for dirty in dirty_paths}
-    scanned = set(working_trees)
+    still_dirty = {
+        dirty.path for dirty_paths in dirty_by_tree.values() for dirty in dirty_paths
+    }
     for path in list(author_by_path):
-        if path not in still_dirty and _enclosing_working_tree(path) in scanned:
+        if path not in still_dirty and _enclosing_working_tree(path) in dirty_by_tree:
             del author_by_path[path]
-
-
-def _main_checkout_trees() -> list[str]:
-    main_checkout = os.path.realpath(os.path.expanduser(MAIN_CHECKOUT))
-    return with_submodules(main_checkout) if is_working_tree(main_checkout) else []
-
-
-def _other_trees_named_by(hook_input: dict, monitored_trees: list[str]) -> list[str]:
-    named_trees = [
-        tree
-        for checkout in _other_checkouts_named_by(hook_input)
-        for tree in with_submodules(checkout)
-    ]
-    return [tree for tree in dict.fromkeys(named_trees) if tree not in monitored_trees]
-
-
-def _other_checkouts_named_by(hook_input: dict) -> list[str]:
-    working_directory = hook_input.get("cwd") or os.getcwd()
-    tool_input = hook_input.get("tool_input")
-    command = tool_input.get("command", "") if isinstance(tool_input, dict) else ""
-    words = {word for words in simple_commands_in(str(command)) for word in words}
-    named_paths = [working_directory] + [
-        os.path.join(working_directory, os.path.expanduser(word))
-        for word in words
-        if "/" in word
-    ]
-    checkouts = []
-    for path in named_paths:
-        if not os.path.exists(path):
-            continue
-        checkout = enclosing_dotfiles_repository(os.path.realpath(path))
-        if checkout is not None:
-            checkouts.append(checkout)
-    return checkouts
 
 
 def _enclosing_working_tree(path: str) -> str:
@@ -92,3 +69,37 @@ def _enclosing_working_tree(path: str) -> str:
     while not is_working_tree(candidate) and candidate != os.path.dirname(candidate):
         candidate = os.path.dirname(candidate)
     return candidate
+
+
+def _changes_elsewhere(window: ShellWindow) -> list[ShellChange]:
+    working_trees = [
+        tree
+        for tree in window.dirty_before
+        if is_working_tree(tree) and not is_busy_with_an_operation(tree)
+    ]
+    dirty_by_tree = dirty_paths_by_tree(working_trees, skips_unreadable_trees=True)
+    windows = open_windows()
+    found = []
+    for working_tree, dirty_paths in dirty_by_tree.items():
+        dirty_before = window.dirty_before[working_tree]
+        known_before = set(dirty_before or ())
+        for dirty in dirty_paths:
+            if not may_settle(window, dirty, working_tree, windows):
+                continue
+            was_dirty = dirty_before is None or dirty.path in known_before
+            change = _change_by(window, dirty, working_tree, was_dirty)
+            if not was_dirty or change.claim == NAMES_THE_PATH:
+                found.append(change)
+    return found
+
+
+def _change_by(
+    window: ShellWindow, dirty: DirtyPath, working_tree: str, was_dirty: bool
+) -> ShellChange:
+    return ShellChange(
+        working_tree,
+        dirty.path,
+        claim_of(window, dirty.path, working_tree),
+        dirty.is_new,
+        was_dirty,
+    )

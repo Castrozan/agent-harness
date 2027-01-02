@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import os
 
-from dotfiles_write_ledger import session_has_recorded_dotfiles_writes
+from session_write_ledger import session_has_recorded_writes
 
 SHELL_TOOL_NAME = "Bash"
+DISOWNING_WORD = "not-mine"
 TOOL_NAMES_THAT_EDIT_FILES = frozenset(
     {"Edit", "Write", "MultiEdit", "NotebookEdit", "apply_patch"}
 )
@@ -19,39 +20,23 @@ SHELL_COMMAND_NAMES_THAT_ONLY_FILTER_OUTPUT = frozenset(
 
 def handle(hook_input: dict):
     session_id = hook_input.get("session_id", "")
-    if not session_has_recorded_dotfiles_writes(session_id):
+    if not session_has_recorded_writes(session_id):
         return None
 
-    uncommitted_entries = _entries_owed_now(session_id)
-    if uncommitted_entries and _hands_back_foreign_changes(
-        hook_input, uncommitted_entries
-    ):
-        uncommitted_entries = _entries_owed_now(session_id)
+    from uncommitted_session_work import uncommitted_work_of, work_owed_now_by
+
+    command_text = _command_text_of(hook_input)
+    if DISOWNING_WORD in command_text:
+        from disowned_changes import disown_paths_named_in
+
+        disown_paths_named_in(command_text, uncommitted_work_of(session_id))
+    uncommitted_entries = work_owed_now_by(session_id)
     if not uncommitted_entries or _tool_call_serves_the_pending_commit(hook_input):
         return None
 
     from uncommitted_write_notice import notice_to_commit_now
 
     return notice_to_commit_now(uncommitted_entries)
-
-
-def _entries_owed_now(session_id: str) -> list[str]:
-    from uncommitted_session_work import uncommitted_work_of
-    from uncommitted_write_status import is_submodule_pin
-
-    return [
-        entry
-        for entry in uncommitted_work_of(session_id)
-        if not is_submodule_pin(entry)
-    ]
-
-
-def _hands_back_foreign_changes(
-    hook_input: dict, uncommitted_entries: list[str]
-) -> bool:
-    from disowned_changes import disown_paths_named_in
-
-    return disown_paths_named_in(_command_text_of(hook_input), uncommitted_entries)
 
 
 def _edit_repairs_a_blocked_commit(hook_input: dict) -> bool:

@@ -26,7 +26,7 @@ def main() -> None:
         _after_tool(hook_input)
     else:
         emit_stop_decision(
-            _outcome(hook_input, ("uncommitted_dotfiles_stop_handler", None))
+            _outcome(hook_input, ("uncommitted_work_stop_handler", None))
         )
     sys.exit(0)
 
@@ -34,8 +34,8 @@ def main() -> None:
 def _before_tool(hook_input: dict) -> None:
     outcome = _outcome(
         hook_input,
-        ("uncommitted_dotfiles_write_gate_handler", None),
-        ("mark_clean_dotfiles_before_edit_handler", "Write|Edit"),
+        ("uncommitted_work_gate_handler", None),
+        ("mark_clean_before_edit_handler", "Write|Edit"),
         ("prohibited_command_guard_handler", None),
     )
     if outcome.decision != "deny":
@@ -48,8 +48,8 @@ def _after_tool(hook_input: dict) -> None:
         _outcome(
             hook_input,
             ("attribute_shell_changes_handler", "Bash"),
-            ("record_dotfiles_write_handler", "Write|Edit"),
-            ("commit_dotfiles_edit_handler", "Write|Edit"),
+            ("record_session_write_handler", "Write|Edit"),
+            ("commit_edit_handler", "Write|Edit"),
         )
     )
 

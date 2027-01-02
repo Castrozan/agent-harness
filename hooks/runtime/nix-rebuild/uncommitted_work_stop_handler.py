@@ -6,9 +6,8 @@ from session_scoped_path_ledger import (
     clear_session_ledger,
     read_session_ledger,
 )
-from shell_command_windows import ShellWindow, close_window, open_windows
+from shell_command_windows import close_window, open_windows
 from uncommitted_session_work import uncommitted_work_of
-
 
 ASKED_LEDGER_NAME = "uncommitted-at-stop"
 
@@ -17,7 +16,7 @@ def handle(hook_input: dict) -> HandlerResult | None:
     if hook_input.get("hook_event_name") == "SubagentStop":
         return None
     session_id = hook_input.get("session_id", "")
-    _record_background_changes(session_id, hook_input)
+    _settle_ended_commands(session_id, hook_input)
     uncommitted_entries = uncommitted_work_of(session_id)
     if not hook_input.get("stop_hook_active"):
         clear_session_ledger(ASKED_LEDGER_NAME, session_id)
@@ -31,26 +30,25 @@ def handle(hook_input: dict) -> HandlerResult | None:
     return notice_to_commit_before_stopping(uncommitted_entries)
 
 
-def _record_background_changes(session_id: str, hook_input: dict) -> None:
+def _settle_ended_commands(session_id: str, hook_input: dict) -> None:
     windows = [window for window in open_windows() if window.session_id == session_id]
-    for window in windows:
-        if not window.in_background:
-            close_window(window)
-    windows = [window for window in windows if window.in_background]
     if not windows:
         return
-    from shell_change_attribution import record_changes_made_by
+    from shell_change_settlement import settle_changes_left_to
 
-    record_changes_made_by(session_id, hook_input)
     running_task_ids = {
         task.get("id")
         for task in hook_input.get("background_tasks") or []
         if task.get("status") == "running"
     }
+    a_subagent_may_run = bool(running_task_ids - {window.task_id for window in windows})
     for window in windows:
-        if not _still_runs(window, running_task_ids):
+        if window.in_background:
+            still_runs = window.task_id in running_task_ids
+        else:
+            still_runs = a_subagent_may_run
+        if still_runs:
+            continue
+        if window.task_id or not window.in_background:
             close_window(window)
-
-
-def _still_runs(window: ShellWindow, running_task_ids: set[str]) -> bool:
-    return not window.task_id or window.task_id in running_task_ids
+        settle_changes_left_to(window)

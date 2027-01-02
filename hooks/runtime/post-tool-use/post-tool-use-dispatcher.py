@@ -44,18 +44,18 @@ POST_TOOL_USE_HANDLERS = [
         handler_module_name="record_changed_nix_file_handler", tool_matcher="Edit|Write"
     ),
     HookHandler(
-        handler_module_name="record_dotfiles_write_handler", tool_matcher="Edit|Write"
+        handler_module_name="record_session_write_handler", tool_matcher="Edit|Write"
     ),
     HookHandler(
         handler_module_name="line_count_limit_guard_handler", tool_matcher="Edit|Write"
     ),
     HookHandler(handler_module_name="code_shape_handler", tool_matcher="Edit|Write"),
-    HookHandler(
-        handler_module_name="commit_dotfiles_edit_handler", tool_matcher="Edit|Write"
-    ),
+    HookHandler(handler_module_name="commit_edit_handler", tool_matcher="Edit|Write"),
     REPLAY_HANDLER,
     OPENCODE_REPLAY_NOTICE_HANDLER,
-    HookHandler(handler_module_name="wellkept_deliver_handler", surfaces=(GROK_SURFACE,)),
+    HookHandler(
+        handler_module_name="wellkept_deliver_handler", surfaces=(GROK_SURFACE,)
+    ),
     HookHandler(handler_module_name="announcement_handler"),
 ]
 

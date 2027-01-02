@@ -18,7 +18,7 @@ STATUS_ARGUMENTS = (
     "--ignore-submodules=dirty",
 )
 
-DirtyPath = namedtuple("DirtyPath", "path changed_at")
+DirtyPath = namedtuple("DirtyPath", "path changed_at is_new")
 
 
 def with_submodules(working_tree: str) -> list[str]:
@@ -35,16 +35,22 @@ def is_working_tree(path: str) -> bool:
     return os.path.exists(os.path.join(path, ".git"))
 
 
-def dirty_paths_in(working_trees: list[str]) -> list[DirtyPath]:
+def dirty_paths_by_tree(
+    working_trees: list[str], skips_unreadable_trees: bool = False
+) -> dict[str, list[DirtyPath]]:
     program = git_program()
     running = [(tree, _start_status(program, tree)) for tree in working_trees]
-    dirty_paths: list[DirtyPath] = []
+    dirty_by_tree = {}
     for working_tree, status in running:
-        exit_status, output, _ = status.finish(GIT_STATUS_TIMEOUT_SECONDS)
-        if exit_status != 0:
+        try:
+            exit_status, output, _ = status.finish(GIT_STATUS_TIMEOUT_SECONDS)
+        except TimeoutError:
+            exit_status, output = 1, ""
+        if exit_status == 0:
+            dirty_by_tree[working_tree] = _parsed_status(working_tree, output)
+        elif not skips_unreadable_trees:
             raise RuntimeError(f"git status failed in {working_tree}")
-        dirty_paths.extend(_parsed_status(working_tree, output))
-    return dirty_paths
+    return dirty_by_tree
 
 
 def _start_status(program: str, working_tree: str) -> DirectProgram:
@@ -65,7 +71,7 @@ def _parsed_status(working_tree: str, output: str) -> list[DirtyPath]:
             if head_moved_at is None:
                 head_moved_at = _head_moved_at(working_tree)
             changed_at = max(changed_at, head_moved_at)
-        dirty_paths.append(DirtyPath(path, changed_at))
+        dirty_paths.append(DirtyPath(path, changed_at, entry[:2] == "??"))
     return dirty_paths
 
 
@@ -86,7 +92,9 @@ def _nearest_directory_changed_at(directory: str) -> float:
 
 def _head_moved_at(working_tree: str) -> float:
     try:
-        return os.stat(os.path.join(git_directory_of(working_tree), "logs/HEAD")).st_mtime
+        return os.stat(
+            os.path.join(git_directory_of(working_tree), "logs/HEAD")
+        ).st_mtime
     except OSError:
         return 0.0
 

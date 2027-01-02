@@ -32,7 +32,11 @@ def parse_arguments():
         required=True,
         help="Shell command run from each root; {files} expands to the quoted files modified since --revision. Repeatable.",
     )
-    parser.add_argument("--revision", default="HEAD")
+    parser.add_argument(
+        "--revision",
+        required=True,
+        help="Commit from before the change; hooks commit each edit, so HEAD has it.",
+    )
     parser.add_argument("--repository", type=Path, default=Path.cwd())
     parser.add_argument(
         "--path",

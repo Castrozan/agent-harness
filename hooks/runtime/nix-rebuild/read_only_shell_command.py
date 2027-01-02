@@ -30,6 +30,17 @@ def changes_no_file(command_text: str) -> bool:
     return all(map(_only_reads, simple_commands_in(shell_text)))
 
 
+def only_git_changes_files(command_text: str) -> bool:
+    shell_text = shell_text_outside_data_heredoc_bodies(command_text)
+    if ">" in HARMLESS_REDIRECTION_PATTERN.sub("", shell_text):
+        return False
+    return all(
+        os.path.basename(words[0]) == "git" or _only_reads(words)
+        for words in simple_commands_in(shell_text)
+        if words
+    )
+
+
 def _only_reads(simple_command: list[str]) -> bool:
     program = os.path.basename(simple_command[0])
     if program == "git":

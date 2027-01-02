@@ -34,7 +34,7 @@ STOP_HANDLERS = [
         ),
     ),
     HookHandler(handler_module_name="supervised_session_stop_card_handler"),
-    HookHandler(handler_module_name="uncommitted_dotfiles_stop_handler"),
+    HookHandler(handler_module_name="uncommitted_work_stop_handler"),
     HookHandler(
         handler_module_name="replay_hook_handler",
         surfaces=(CODEX_SURFACE, OPENCODE_SURFACE, GROK_SURFACE),
