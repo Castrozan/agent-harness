@@ -90,7 +90,7 @@ export class SentConversations {
       readdirSync(this.directory)
         .filter((file) => file.startsWith(prefix) && file.endsWith('.json'))
         .map((file): [number, string] => [Number(file.slice(prefix.length).split('-')[0]), file.slice(0, -'.json'.length)])
-        .filter(([count, file]) => count <= keys.length && file.endsWith(`-${digest(keys.slice(0, count))}`))
+        .filter(([count, file]) => count < keys.length && file.endsWith(`-${digest(keys.slice(0, count))}`))
         .sort(([first], [second]) => second - first)[0] ?? []
     const opening = name ? this.read<Opening>(name) : undefined
     return opening && length && name ? { length, name, opening } : undefined
