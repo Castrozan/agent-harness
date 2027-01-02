@@ -1,4 +1,5 @@
 import type { EngineInterface, HttpResponse, Register } from 'claude-code'
+import { writtenAtOnce } from './summary-request.ts'
 
 const PICTURE_SERVICE_COMMAND = '@pictureService@'
 const MESSAGES_PATH = /\/v1\/messages(\?|$)/
@@ -95,7 +96,9 @@ export const register: Register = (on) => {
   on('http.fetch', async ($, e, next) => {
     const body = e.init?.body
     const isPicturable = next.origin.plugin === 'engine' && isMessagesRequest(e.url, body)
-    const picturedBody = isPicturable ? await pictureBody($, body) : undefined
+    if (!isPicturable) return next(e)
+    const lighterBody = writtenAtOnce(body)
+    const picturedBody = (await pictureBody($, lighterBody ?? body)) ?? lighterBody
     if (!picturedBody) return next(e)
 
     const answer = await next({ ...e, init: { ...e.init, body: picturedBody } })
