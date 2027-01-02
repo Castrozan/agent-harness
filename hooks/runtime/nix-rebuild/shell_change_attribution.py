@@ -11,6 +11,7 @@ from shell_command_windows import (
     claim_of,
     may_settle,
     open_windows,
+    rivals_for,
 )
 from worked_repository import is_busy_with_an_operation
 from working_tree_changes import (
@@ -22,7 +23,9 @@ from working_tree_dirt import DirtyPath, dirty_paths_by_tree, is_working_tree
 
 OBSERVATIONS_NAME = "attributed-working-trees"
 
-ShellChange = namedtuple("ShellChange", "working_tree path claim is_new was_dirty")
+ShellChange = namedtuple(
+    "ShellChange", "working_tree path claim is_new was_dirty is_contested"
+)
 
 
 def changes_left_to(window: ShellWindow) -> list[ShellChange]:
@@ -78,23 +81,39 @@ def _changes_elsewhere(window: ShellWindow) -> list[ShellChange]:
         if is_working_tree(tree) and not is_busy_with_an_operation(tree)
     ]
     dirty_by_tree = dirty_paths_by_tree(working_trees, skips_unreadable_trees=True)
+    if not any(dirty_by_tree.values()):
+        return []
     windows = open_windows()
     found = []
-    for working_tree, dirty_paths in dirty_by_tree.items():
-        dirty_before = window.dirty_before[working_tree]
-        known_before = set(dirty_before or ())
-        for dirty in dirty_paths:
-            if not may_settle(window, dirty, working_tree, windows):
-                continue
-            was_dirty = dirty_before is None or dirty.path in known_before
-            change = _change_by(window, dirty, working_tree, was_dirty)
-            if not was_dirty or change.claim == NAMES_THE_PATH:
-                found.append(change)
+    with known_dirty_paths() as author_by_path:
+        _forget_clean_paths(author_by_path, dirty_by_tree)
+        for working_tree, dirty_paths in dirty_by_tree.items():
+            dirty_before = window.dirty_before[working_tree]
+            known_before = set(dirty_before or ())
+            for dirty in dirty_paths:
+                if window.opened_at > dirty.changed_at:
+                    continue
+                has_rivals = bool(rivals_for(window, dirty, working_tree, windows))
+                if not may_settle(window, dirty, working_tree, windows):
+                    if has_rivals and dirty.is_new:
+                        author_by_path.setdefault(dirty.path, NOBODY)
+                    continue
+                was_dirty = dirty_before is None or dirty.path in known_before
+                is_contested = has_rivals or author_by_path.get(dirty.path) == NOBODY
+                change = _change_by(
+                    window, dirty, working_tree, was_dirty, is_contested
+                )
+                if not was_dirty or change.claim == NAMES_THE_PATH:
+                    found.append(change)
     return found
 
 
 def _change_by(
-    window: ShellWindow, dirty: DirtyPath, working_tree: str, was_dirty: bool
+    window: ShellWindow,
+    dirty: DirtyPath,
+    working_tree: str,
+    was_dirty: bool,
+    is_contested: bool = False,
 ) -> ShellChange:
     return ShellChange(
         working_tree,
@@ -102,4 +121,5 @@ def _change_by(
         claim_of(window, dirty.path, working_tree),
         dirty.is_new,
         was_dirty,
+        is_contested,
     )

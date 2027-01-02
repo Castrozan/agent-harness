@@ -59,6 +59,13 @@ def notice_of_automatic_commit(working_tree: str, paths: list[str]) -> str:
     return f"Committed by itself: {_listed(names)}."
 
 
+def notice_of_earlier_work(paths: set[str]) -> str:
+    if not paths:
+        return ""
+    names = _listed(sorted(map(os.path.basename, paths)))
+    return f"Earlier uncommitted changes in {names} went into that commit too."
+
+
 def notice_of_refused_commit(paths: list[str], failure: str) -> str:
     return (
         f"The automatic commit of {_listed(paths)} was refused. Repair the cause and "

@@ -22,13 +22,13 @@ def needs_a_branch(working_tree: str) -> bool:
         return True
     return (
         _is_shared(branch)
-        and _belongs_to_others(working_tree)
+        and belongs_to_others(working_tree)
         and not _takes_direct_commits(working_tree, branch)
     )
 
 
 def is_squashed_before_review(working_tree: str) -> bool:
-    return not _is_shared(current_branch(working_tree)) and _belongs_to_others(
+    return not _is_shared(current_branch(working_tree)) and belongs_to_others(
         working_tree
     )
 
@@ -44,7 +44,7 @@ def _is_shared(branch: str) -> bool:
     return bool(SHARED_BRANCH_PATTERN.fullmatch(branch))
 
 
-def _belongs_to_others(working_tree: str) -> bool:
+def belongs_to_others(working_tree: str) -> bool:
     from personal_repository_policy import is_personal_remote, remote_urls_by_name
 
     if is_inside_dotfiles_repository(working_tree):

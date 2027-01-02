@@ -15,6 +15,7 @@ from shell_change_attribution import ShellChange, changes_left_to
 from shell_command_windows import NAMES_THE_PATH, POINTS_ELSEWHERE, ShellWindow
 from uncommitted_write_notice import (
     notice_of_automatic_commit,
+    notice_of_earlier_work,
     notice_of_new_files,
     notice_of_possible_secrets,
     notice_of_refused_commit,
@@ -59,10 +60,13 @@ def settle_changes_left_to(window: ShellWindow) -> str:
 def _commit_each(
     session_id: str, changes: list[ShellChange], committed_paths: list[str]
 ) -> list[str]:
-    if not changes:
+    if not committed_paths:
         return []
     from automatic_commit import commit_paths
 
+    own_waiting_paths = paths_waiting_for_the_stop(session_id)
+    earlier_work = {change.path for change in changes if change.was_dirty}
+    earlier_work.difference_update(own_waiting_paths)
     paths_by_tree: dict[str, list[str]] = {}
     for change in changes:
         if change.path in committed_paths:
@@ -77,6 +81,7 @@ def _commit_each(
             notices.append(notice_of_refused_commit(paths, outcome.failure))
         else:
             notices.append(notice_of_automatic_commit(working_tree, paths))
+            notices.append(notice_of_earlier_work(earlier_work.intersection(paths)))
             notices.append(outcome.advice)
     return notices
 
@@ -91,6 +96,8 @@ def _owe(session_id: str, paths: list[str]) -> None:
 def _paths_by_fate(
     window: ShellWindow, changes: list[ShellChange]
 ) -> dict[int, list[str]]:
+    from shared_branch import belongs_to_others
+
     main_trees = main_checkout_trees()
     is_left_to_git = only_git_changes_files(window.command)
     own_waiting_paths = set(paths_waiting_for_the_stop(window.session_id))
@@ -104,13 +111,21 @@ def _paths_by_fate(
     }
     for change in changes:
         is_in_main_checkout = change.working_tree in main_trees
-        mixes_earlier_work = change.was_dirty and change.path not in own_waiting_paths
+        may_share_earlier_work = (
+            change.was_dirty
+            and change.path not in own_waiting_paths
+            and belongs_to_others(change.working_tree)
+        )
         is_deliberate = os.path.basename(change.path) in moved_names or (
             change.claim == NAMES_THE_PATH and not _looks_like_output(change.path)
         )
         if is_submodule_pin(change.path):
             fate = OWED_AT_STOP if is_in_main_checkout else LEFT_ALONE
-        elif is_left_to_git or mixes_earlier_work or change.claim == POINTS_ELSEWHERE:
+        elif change.is_new and change.is_contested and not is_deliberate:
+            fate = LEFT_ALONE
+        elif (
+            is_left_to_git or may_share_earlier_work or change.claim == POINTS_ELSEWHERE
+        ):
             fate = OWED_NOW
         elif change.is_new and may_hold_a_secret(change.path):
             fate = OWED_AT_STOP

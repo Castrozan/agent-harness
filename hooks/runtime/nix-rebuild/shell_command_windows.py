@@ -12,13 +12,16 @@ FOREGROUND_LIFETIME_SECONDS = 15 * 60
 BACKGROUND_LIFETIME_SECONDS = 60 * 60
 CLOCK_GRANULARITY_SECONDS = 0.02
 
-NAMES_THE_PATH, POINTS_AT_THE_TREE, POINTS_ELSEWHERE = 2, 1, 0
+NAMES_THE_PATH = 3
+NAMES_ITS_FOLDER = 2
+POINTS_AT_THE_TREE = 1
+POINTS_ELSEWHERE = 0
 
 ShellWindow = namedtuple(
     "ShellWindow",
     "path session_id opened_at in_background task_id command working_trees"
-    " dirty_before",
-    defaults=("", (), {}),
+    " dirty_before working_directory",
+    defaults=("", (), {}, ""),
 )
 
 
@@ -35,6 +38,7 @@ def open_window(
             str(hook_input["tool_input"].get("command", "")),
             working_trees,
             dirty_before,
+            hook_input.get("cwd") or os.getcwd(),
         )
     )
 
@@ -84,9 +88,18 @@ def open_windows() -> list[ShellWindow]:
     return windows
 
 
-def names_path(window: ShellWindow, path: str) -> bool:
-    name = re.escape(os.path.basename(path))
-    return bool(re.search(rf"(?<![\w.-]){name}(?![\w-]|\.\w)", window.command))
+def rivals_for(
+    window: ShellWindow, dirty, working_tree: str, windows: list[ShellWindow]
+) -> list[ShellWindow]:
+    own_claim = claim_of(window, dirty.path, working_tree)
+    return [
+        other
+        for other in windows
+        if other.session_id != window.session_id
+        and other.opened_at <= dirty.changed_at
+        and claim_of(other, dirty.path, working_tree)
+        >= max(own_claim, POINTS_AT_THE_TREE)
+    ]
 
 
 def may_settle(
@@ -99,7 +112,7 @@ def may_settle(
         if other.path == window.path or other.opened_at > dirty.changed_at:
             continue
         other_claim = claim_of(other, dirty.path, working_tree)
-        if other.in_background and other_claim < NAMES_THE_PATH:
+        if other.in_background and other_claim < NAMES_ITS_FOLDER:
             continue
         if other_claim > own_claim:
             return False
@@ -111,7 +124,17 @@ def may_settle(
 def claim_of(window: ShellWindow, path: str, working_tree: str) -> int:
     if working_tree not in window.working_trees:
         return POINTS_ELSEWHERE
-    return NAMES_THE_PATH if names_path(window, path) else POINTS_AT_THE_TREE
+    if _names(os.path.basename(path), window.command):
+        return NAMES_THE_PATH
+    folder = os.path.dirname(path)
+    places = f"{window.working_directory}\n{window.command}"
+    if folder != working_tree and _names(os.path.basename(folder), places):
+        return NAMES_ITS_FOLDER
+    return POINTS_AT_THE_TREE
+
+
+def _names(name: str, text: str) -> bool:
+    return bool(re.search(rf"(?<![\w.-]){re.escape(name)}(?![\w-]|\.\w)", text))
 
 
 def _has_expired(window: ShellWindow) -> bool:
