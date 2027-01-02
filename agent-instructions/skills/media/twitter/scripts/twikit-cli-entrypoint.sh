@@ -3,7 +3,7 @@ set -euo pipefail
 
 VENV="$TWIKIT_VIRTUALENV_PATH"
 
-INSTALLED_TWIKIT_VERSION=$("$VENV/bin/pip" show twifork 2>/dev/null | grep -oP 'Version: \K.*' || echo "none")
+INSTALLED_TWIKIT_VERSION=$("$VENV/bin/pip" show twifork 2>/dev/null | sed -n 's|^Version: ||p' || echo "none")
 if [ ! -f "$VENV/bin/python" ] || [ "$INSTALLED_TWIKIT_VERSION" != "$TWIKIT_VERSION" ]; then
 	echo "[nix] Installing twifork $TWIKIT_VERSION..." >&2
 	python -m venv "$VENV" 2>/dev/null || true
