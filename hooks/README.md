@@ -9,5 +9,7 @@ at the next tool call, except in `compiled-runner/`, which needs a rebuild. Try 
   of what every tool call imports.
 - Agents' edits commit themselves in every repository. After a shell command, git's file monitor names the changed
   dotfiles trees; any other repository is compared before and after, only when the command runs in it or names it.
+- Killing Git outright leaves its `index.lock` behind, which blocks that repository. Read with `--no-optional-locks`, and
+  stop a write with `SIGTERM` well inside the 15 seconds a hook gets.
 - `systemMessage` reaches only the human; the model reads `additionalContext` and the reason of a denial or block.
 - OpenCode drops pre-tool `additionalContext` and allows one correction after a reply. Pi runs no command hooks.

@@ -89,7 +89,14 @@ def _uncommitted_paths(working_tree: str, paths: list[str]) -> list[str]:
 
 def _git_output(working_tree: str, arguments: list[str]) -> str:
     completed = subprocess.run(
-        [git_program(), "--literal-pathspecs", "-C", working_tree, *arguments],
+        [
+            git_program(),
+            "--no-optional-locks",
+            "--literal-pathspecs",
+            "-C",
+            working_tree,
+            *arguments,
+        ],
         capture_output=True,
         text=True,
         timeout=GIT_QUERY_TIMEOUT_SECONDS,

@@ -4,8 +4,10 @@ import fcntl
 import hashlib
 import os
 import re
+import signal
 import subprocess
 import time
+from contextlib import suppress
 
 from git_program import git_program
 from hook_state_directory import hook_state_directory
@@ -15,7 +17,7 @@ from shared_branch import (
     needs_a_branch,
 )
 
-GIT_COMMAND_TIMEOUT_SECONDS = 60
+GIT_COMMAND_TIMEOUT_SECONDS = 8
 COLLISION_ATTEMPTS = 25
 COLLISION_RETRY_SECONDS = 0.2
 COLLISION_MARKERS = ("index.lock", "cannot lock ref")
@@ -122,21 +124,33 @@ def _git_failure(
     working_tree: str, arguments: list[str], paths: list[str] | None = None
 ) -> str:
     from_input = PATHS_FROM_INPUT if paths else ()
+    process = subprocess.Popen(
+        [git_program(), "--literal-pathspecs", "-C", working_tree]
+        + [*arguments, *from_input],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        errors="surrogateescape",
+        env={**os.environ, "GIT_REFLOG_ACTION": "edit"},
+        start_new_session=True,
+    )
     try:
-        completed = subprocess.run(
-            [git_program(), "--literal-pathspecs", "-C", working_tree]
-            + [*arguments, *from_input],
-            input="\0".join(paths or ()),
-            capture_output=True,
-            text=True,
-            errors="surrogateescape",
-            timeout=GIT_COMMAND_TIMEOUT_SECONDS,
-            env={**os.environ, "GIT_REFLOG_ACTION": "edit"},
+        output, errors = process.communicate(
+            "\0".join(paths or ()), GIT_COMMAND_TIMEOUT_SECONDS
         )
     except subprocess.TimeoutExpired:
-        return f"git {arguments[0]} exceeded {GIT_COMMAND_TIMEOUT_SECONDS} seconds"
-    if completed.returncode == 0:
+        with suppress(ProcessLookupError, PermissionError):
+            os.killpg(process.pid, signal.SIGTERM)
+        if process.wait() == 0:
+            return ""
+        return (
+            f"git {arguments[0]} took over {GIT_COMMAND_TIMEOUT_SECONDS} seconds, "
+            "probably in this repository's own checks, so run it yourself in the "
+            "background"
+        )
+    if process.returncode == 0:
         return ""
-    return (completed.stderr.strip() or completed.stdout.strip())[-600:] or (
-        f"git {arguments[0]} exited {completed.returncode}"
+    return (errors.strip() or output.strip())[-600:] or (
+        f"git {arguments[0]} exited {process.returncode}"
     )
