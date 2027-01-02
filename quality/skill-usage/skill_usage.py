@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import platform
 import sys
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -90,10 +89,12 @@ def aligned_table(rows: list[tuple[str, ...]]) -> str:
 
 
 def usage_report(
-    catalogue: dict[str, InstalledSkill], usage: dict[str, SkillUsage], days: int
+    catalogue: dict[str, InstalledSkill],
+    usage: dict[str, SkillUsage],
+    days: int,
+    machine: str,
 ) -> str:
     unloaded = [name for name in sorted(catalogue) if name not in usage]
-    machine = platform.node().split(".")[0]
     return "\n\n".join(
         [
             f"Skill loads on {machine} over the last {days} days, from Claude Code, "
@@ -149,6 +150,7 @@ def parsed_arguments(arguments: list[str]) -> argparse.Namespace:
         default=Path.home() / ".local" / "share" / "opencode" / "opencode.db",
     )
     parser.add_argument("--plugin-root", type=Path, required=True)
+    parser.add_argument("--machine-name", required=True)
     parser.add_argument(
         "--prompts",
         metavar="SKILL",
@@ -181,7 +183,8 @@ def main(arguments: list[str]) -> int:
         codex_skill_loads(options.codex_sessions_directory, since),
         opencode_skill_loads(options.opencode_database, since),
     )
-    print(usage_report(catalogue, usage_by_skill(loads, catalogue), options.days))
+    usage = usage_by_skill(loads, catalogue)
+    print(usage_report(catalogue, usage, options.days, options.machine_name))
     return 0
 
 

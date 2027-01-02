@@ -2,18 +2,15 @@
   pkgs,
   lib,
   config,
+  hostname,
   ...
 }:
 let
-  skillUsageSource = lib.fileset.toSource {
-    root = ./.;
-    fileset = lib.fileset.fileFilter (file: file.hasExt "py") ./.;
-  };
-
   skillUsage = pkgs.writeShellScriptBin "skill-usage" ''
     export PATH=${lib.makeBinPath [ pkgs.ripgrep ]}:$PATH
-    exec ${pkgs.python312}/bin/python3 ${skillUsageSource}/skill_usage.py \
+    exec ${pkgs.python312}/bin/python3 ${pkgs.liveCheckoutPath ./skill_usage.py} \
       --plugin-root ${config.agentPlugins.bundle}/plugin \
+      --machine-name ${lib.escapeShellArg hostname} \
       "$@"
   '';
 in
