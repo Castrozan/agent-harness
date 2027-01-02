@@ -5,6 +5,7 @@ from ..port import (
     PaneAgentState,
     PromptUnconfirmed,
     TerminalMultiplexer,
+    TypingUnconfirmed,
 )
 from . import command
 from .block_cache import RexTerminalBlockCache
@@ -77,9 +78,7 @@ class RexMultiplexer(TerminalMultiplexer):
         return visible_text_with_only_style_sequences(capture)
 
     def submit_prompt(self, pane_id: str, content: str) -> None:
-        block = self._blocks.block(pane_id)
-        if block is None:
-            raise RuntimeError("rex_block_not_found")
+        block = self._block_or_raise(pane_id)
         paste = {"type": "paste", "payload": {"text": content}}
         if (
             command.call_rex_api(
@@ -89,16 +88,27 @@ class RexMultiplexer(TerminalMultiplexer):
             )
             is None
         ):
-            raise RuntimeError("rex_paste_failed")
-        submit_key = IMMEDIATE_SUBMIT_KEYS.get(block.harness(), "enter")
+            raise TypingUnconfirmed("rex_paste_failed")
+        self.press_submit(pane_id)
+
+    def press_submit(self, pane_id: str) -> None:
+        submit_key = IMMEDIATE_SUBMIT_KEYS.get(
+            self._block_or_raise(pane_id).harness(), "enter"
+        )
         if command.run_rex_command(["send-key", "-b", pane_id, submit_key]).returncode:
-            raise RuntimeError("rex_enter_failed")
+            raise PromptUnconfirmed("rex_enter_failed")
         if not self._blocks.wait_for_program_state(
             pane_id,
             PROGRAM_STATES_THAT_CONFIRM_A_DELIVERED_PROMPT,
             PROMPT_DELIVERY_OBSERVATION_SECONDS,
         ):
             raise PromptUnconfirmed("agent_prompt_stalled")
+
+    def _block_or_raise(self, pane_id: str) -> RexTerminalBlock:
+        block = self._blocks.block(pane_id)
+        if block is None:
+            raise RuntimeError("rex_block_not_found")
+        return block
 
     def send_interrupt(self, pane_id: str) -> None:
         command.run_rex_command(["send-key", "-b", pane_id, "ctrl+c"])

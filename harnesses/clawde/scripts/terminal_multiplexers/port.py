@@ -8,6 +8,10 @@ class PromptUnconfirmed(RuntimeError):
     pass
 
 
+class TypingUnconfirmed(PromptUnconfirmed):
+    pass
+
+
 @dataclasses.dataclass(frozen=True)
 class AgentPane:
     multiplexer: TerminalMultiplexer
@@ -42,6 +46,9 @@ class TerminalMultiplexer(abc.ABC):
 
     @abc.abstractmethod
     def submit_prompt(self, pane_id: str, content: str) -> None: ...
+
+    @abc.abstractmethod
+    def press_submit(self, pane_id: str) -> None: ...
 
     @abc.abstractmethod
     def send_interrupt(self, pane_id: str) -> None: ...

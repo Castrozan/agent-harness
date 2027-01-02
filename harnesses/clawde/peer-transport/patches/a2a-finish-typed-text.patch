@@ -1,0 +1,146 @@
+--- a/a2a_server/tests/unit/fake_agent_fleet.py
++++ b/a2a_server/tests/unit/fake_agent_fleet.py
+@@ -120,5 +120,8 @@
+     def submit_prompt(self, pane_id: str, content: str) -> None:
+         self.fleet.invocations.append(["pane", "submit", pane_id, content])
+ 
++    def press_submit(self, pane_id: str) -> None:
++        self.fleet.invocations.append(["pane", "press", pane_id])
++
+     def send_interrupt(self, pane_id: str) -> None:
+         self.fleet.invocations.append(["pane", "interrupt", pane_id])
+--- a/a2a_server/tests/unit/test_text_left_in_the_input_line.py
++++ b/a2a_server/tests/unit/test_text_left_in_the_input_line.py
+@@ -0,0 +1,132 @@
++import pytest
++
++from a2a_server.backends.base import PromptNotSubmitted
++from a2a_server.prompt_adapter import PromptAdapter
++from a2a_server.terminal_multiplexers.port import (
++    PromptUnconfirmed,
++    TypingUnconfirmed,
++)
++from fake_agent_fleet import FakeAgentFleet, FakeMultiplexer
++
++BORDER = "─" * 60
++THREE_MESSAGES = "From A:\nfirst\n\nFrom B:\nsecond\n\nFrom C:\nthird"
++
++
++def screen_showing(*input_lines):
++    first, *others = input_lines
++    rows = [
++        BORDER,
++        f"❯\xa0{first}",
++        *(f"  {line}" for line in others),
++        BORDER,
++        "  main",
++    ]
++    return "\n".join(rows)
++
++
++EMPTY_SCREEN = screen_showing("")
++
++
++class TerminalWhereSubmittingFails(FakeMultiplexer):
++    def __init__(self, failure, screens, presses_that_fail=0):
++        self.failure = failure
++        self.screens = [EMPTY_SCREEN, *screens]
++        self.presses_that_fail = presses_that_fail
++
++    def capture_visible_styled_screen(self, pane_id):
++        screen = self.screens.pop(0) if len(self.screens) > 1 else self.screens[0]
++        if isinstance(screen, Exception):
++            raise screen
++        return screen
++
++    def submit_prompt(self, pane_id, content):
++        super().submit_prompt(pane_id, content)
++        raise self.failure
++
++    def press_submit(self, pane_id):
++        super().press_submit(pane_id)
++        if self.presses_that_fail:
++            self.presses_that_fail -= 1
++            raise PromptUnconfirmed("rex_enter_failed")
++
++
++@pytest.fixture
++def fleet(monkeypatch):
++    fleet = FakeAgentFleet().with_agent_pane("w1:p9", tab_label="jenny")
++    return fleet.install_into(monkeypatch)
++
++
++def presses_after_submitting(fleet, terminal, content=THREE_MESSAGES):
++    PromptAdapter(terminal, "w1:p9").submit_when_idle(content)
++    return len(fleet.invocations_matching(["pane", "press"]))
++
++
++class TestTextTheServerTypedButDidNotSubmit:
++    @pytest.mark.parametrize("failure", [PromptUnconfirmed, TypingUnconfirmed])
++    def test_is_submitted_when_rex_gave_no_answer(self, fleet, failure):
++        waiting = screen_showing("[Pasted text #2 +7 lines]")
++        terminal = TerminalWhereSubmittingFails(failure("slow"), [waiting])
++        assert presses_after_submitting(fleet, terminal) == 1
++
++    def test_is_typed_only_once_however_often_enter_is_pressed(self, fleet):
++        waiting = screen_showing("[Pasted text #2 +7 lines]")
++        terminal = TerminalWhereSubmittingFails(
++            PromptUnconfirmed("slow"), [waiting], presses_that_fail=2
++        )
++        assert presses_after_submitting(fleet, terminal) == 3
++        assert len(fleet.invocations_matching(["pane", "submit"])) == 1
++
++    def test_is_recognised_when_it_is_shown_in_full_and_wrapped(self, fleet):
++        waiting = screen_showing("From A:", "one line that is", "wrapped")
++        terminal = TerminalWhereSubmittingFails(PromptUnconfirmed("slow"), [waiting])
++        text = "From A:\none line that is wrapped"
++        assert presses_after_submitting(fleet, terminal, text) == 1
++
++    def test_is_found_after_a_screen_that_could_not_be_read(self, fleet):
++        waiting = screen_showing("[Pasted text #2 +7 lines]")
++        terminal = TerminalWhereSubmittingFails(
++            PromptUnconfirmed("slow"), [RuntimeError("rex_capture_failed"), waiting]
++        )
++        assert presses_after_submitting(fleet, terminal) == 1
++
++    def test_is_given_up_loudly_after_three_more_presses(self, fleet):
++        waiting = screen_showing("[Pasted text #2 +7 lines]")
++        terminal = TerminalWhereSubmittingFails(
++            PromptUnconfirmed("slow"), [waiting], presses_that_fail=9
++        )
++        with pytest.raises(PromptUnconfirmed):
++            presses_after_submitting(fleet, terminal)
++        assert len(fleet.invocations_matching(["pane", "press"])) == 3
++
++
++class TestEnterIsNeverPressedAgain:
++    @pytest.mark.parametrize(
++        "input_line",
++        [
++            "[Pasted text #2 +7 lines] and words of the person",
++            "[Pasted text #3 +41 lines]",
++            "words of the person",
++        ],
++    )
++    def test_on_words_the_server_did_not_type(self, fleet, input_line):
++        terminal = TerminalWhereSubmittingFails(
++            PromptUnconfirmed("slow"), [screen_showing(input_line)]
++        )
++        with pytest.raises(PromptUnconfirmed):
++            presses_after_submitting(fleet, terminal)
++        assert fleet.invocations_matching(["pane", "press"]) == []
++
++    def test_once_the_input_line_is_empty(self, fleet):
++        terminal = TerminalWhereSubmittingFails(
++            PromptUnconfirmed("slow"), [EMPTY_SCREEN]
++        )
++        assert presses_after_submitting(fleet, terminal) == 0
++
++
++class TestTextThatNeverArrived:
++    def test_is_reported_as_not_submitted_so_it_keeps_waiting(self, fleet):
++        terminal = TerminalWhereSubmittingFails(
++            TypingUnconfirmed("slow"), [EMPTY_SCREEN]
++        )
++        with pytest.raises(PromptNotSubmitted):
++            presses_after_submitting(fleet, terminal)

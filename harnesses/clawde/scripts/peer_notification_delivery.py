@@ -1,3 +1,5 @@
+import sys
+
 from .active_task_coordinator import ActiveTaskCoordinator
 from .peer_notification_mailbox import PeerNotification, PeerNotificationMailbox
 
@@ -23,7 +25,12 @@ class PeerNotificationDelivery:
     def _deliver_claimed(self, identifiers: list[str], content: str) -> None:
         try:
             accepted = self._coordinator.deliver_notification_if_idle(content)
-        except Exception:
+        except Exception as error:
+            print(
+                f"notifications {identifiers} may not have arrived: {error!r}",
+                file=sys.stderr,
+                flush=True,
+            )
             return
         if not accepted:
             self._mailbox.defer(identifiers)

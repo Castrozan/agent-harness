@@ -2,14 +2,21 @@ import re
 import time
 
 from .backends.base import AgentBusyError, PromptNotSubmitted
-from .terminal_multiplexers.port import PromptUnconfirmed, TerminalMultiplexer
+from .terminal_multiplexers.port import (
+    PromptUnconfirmed,
+    TerminalMultiplexer,
+    TypingUnconfirmed,
+)
 
 ANSI_STYLE_PATTERN = re.compile(r"\x1b\[([0-9;]*)m")
+CLAUDE_BORDER_PATTERN = re.compile(r"─{3,}")
 CLAUDE_NAMED_BORDER_PATTERN = re.compile(r"─{3,} [^─\r\n]+ ─+")
+CLAUDE_PASTE_PATTERN = re.compile(r"\[Pastedtext#\d+(?:\+(\d+)lines)?\]")
 PROMPT_PREFIXES = {"codex": "›", "claude": "❯", "opencode": ">"}
 STATUS_DURING_A_TURN = "working"
 STATUSES_BETWEEN_TURNS = frozenset({"idle", "done"})
 STATUSES_THAT_TAKE_INPUT = STATUSES_BETWEEN_TURNS | {STATUS_DURING_A_TURN}
+FURTHER_PRESSES_OF_THE_SUBMIT_KEY = 3
 
 
 def styled_characters(line: str) -> list[tuple[str, bool]]:
@@ -61,6 +68,29 @@ def composer_is_observably_empty(capture: str, harness: str) -> bool:
     return _prompt_content_is_empty(
         rows[prompt_index], prefix, harness
     ) and _prompt_has_empty_boundaries(rows, prompt_index, harness)
+
+
+def claude_composer_holds_only(capture: str, content: str) -> bool:
+    rows = [styled_characters(line) for line in capture.splitlines()]
+    prompt_index = _last_prompt_index(rows, PROMPT_PREFIXES["claude"])
+    if prompt_index is None:
+        return False
+    held = ""
+    for row in rows[prompt_index:]:
+        line = "".join(character for character, _ in row if not character.isspace())
+        if CLAUDE_BORDER_PATTERN.fullmatch(line):
+            return _is_how_claude_shows(
+                content, held.removeprefix(PROMPT_PREFIXES["claude"])
+            )
+        held += line
+    return False
+
+
+def _is_how_claude_shows(content, held):
+    paste = CLAUDE_PASTE_PATTERN.fullmatch(held)
+    if paste:
+        return int(paste.group(1) or 0) == content.count("\n")
+    return held == "".join(content.split())
 
 
 def _prompt_has_empty_boundaries(rows, prompt_index, harness):
@@ -123,7 +153,7 @@ def _prompt_has_claude_borders(rows, prompt_index):
         return False
     before = "".join(character for character, _ in rows[prompt_index - 1]).strip()
     after = "".join(character for character, _ in rows[prompt_index + 1]).strip()
-    if re.fullmatch(r"─{3,}", after) is None:
+    if CLAUDE_BORDER_PATTERN.fullmatch(after) is None:
         return False
     return before == after or CLAUDE_NAMED_BORDER_PATTERN.fullmatch(before) is not None
 
@@ -157,10 +187,35 @@ class PromptAdapter:
             raise PromptNotSubmitted(str(error)) from error
         try:
             self._multiplexer.submit_prompt(self._pane_id, content)
+        except TypingUnconfirmed:
+            self._finish_submitting(harness, content, submit_was_pressed=False)
         except PromptUnconfirmed:
-            capture = self._multiplexer.capture_visible_styled_screen(self._pane_id)
-            if not composer_is_observably_empty(capture, harness):
-                raise
+            self._finish_submitting(harness, content, submit_was_pressed=True)
+
+    def _finish_submitting(
+        self, harness: str, content: str, submit_was_pressed: bool
+    ) -> None:
+        for presses_left in range(FURTHER_PRESSES_OF_THE_SUBMIT_KEY, -1, -1):
+            try:
+                capture = self._multiplexer.capture_visible_styled_screen(self._pane_id)
+            except RuntimeError:
+                continue
+            if composer_is_observably_empty(capture, harness):
+                if submit_was_pressed:
+                    return
+                raise PromptNotSubmitted("text_never_arrived")
+            if (
+                not presses_left
+                or harness != "claude"
+                or not claude_composer_holds_only(capture, content)
+            ):
+                break
+            submit_was_pressed = True
+            try:
+                return self._multiplexer.press_submit(self._pane_id)
+            except PromptUnconfirmed:
+                continue
+        raise PromptUnconfirmed("agent_prompt_stalled")
 
     def _check_composer_before_input(
         self, statuses_that_take_this_input: frozenset[str]
